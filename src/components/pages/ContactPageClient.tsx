@@ -11,12 +11,16 @@ type FormState = {
   company: string;
   email: string;
   details: string;
+  name: string;
+  phone: string;
   website: string;
 };
 const initialFormState: FormState = {
   company: "",
   email: "",
   details: "",
+  name: "",
+  phone: "",
   website: "",
 };
 export function ContactPageClient() {
@@ -28,8 +32,10 @@ export function ContactPageClient() {
   function buildMailtoHref(values: FormState) {
     const subject = `NextGridIT inquiry from ${values.company || "Website visitor"}`;
     const body = [
+      `Name: ${values.name || "Not provided"}`,
       `Company: ${values.company || "Not provided"}`,
       `Email: ${values.email}`,
+      `Phone: ${values.phone || "Not provided"}`,
       "",
       "Project details:",
       values.details,
@@ -44,10 +50,20 @@ export function ContactPageClient() {
     setStatus("sending");
 
     try {
+      const params = new URLSearchParams(window.location.search);
+      const attribution = {
+        landingPage: `${window.location.pathname}${window.location.search}`,
+        referrer: document.referrer,
+        utmCampaign: params.get("utm_campaign") ?? "",
+        utmContent: params.get("utm_content") ?? "",
+        utmMedium: params.get("utm_medium") ?? "",
+        utmSource: params.get("utm_source") ?? "",
+        utmTerm: params.get("utm_term") ?? "",
+      };
       const response = await fetch("/api/contact", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(form),
+        body: JSON.stringify({ ...form, ...attribution }),
         signal: AbortSignal.timeout(20000),
       });
       const payload = await response.json();
@@ -117,6 +133,24 @@ export function ContactPageClient() {
               />
             </div>
             <div className="form-field">
+              <label htmlFor="name">
+                Your name <span>Optional</span>
+              </label>
+              <input
+                id="name"
+                name="name"
+                type="text"
+                autoComplete="name"
+                maxLength={120}
+                value={form.name}
+                onChange={(event) =>
+                  setForm({ ...form, name: event.target.value })
+                }
+                className="theme-input"
+                placeholder="Your name"
+              />
+            </div>
+            <div className="form-field">
               <label htmlFor="company">
                 Organization <span>Optional</span>
               </label>
@@ -151,6 +185,24 @@ export function ContactPageClient() {
                 }
                 className="theme-input"
                 placeholder="you@yourcompany.com"
+              />
+            </div>
+            <div className="form-field">
+              <label htmlFor="phone">
+                Phone <span>Optional</span>
+              </label>
+              <input
+                id="phone"
+                name="phone"
+                type="tel"
+                autoComplete="tel"
+                maxLength={40}
+                value={form.phone}
+                onChange={(event) =>
+                  setForm({ ...form, phone: event.target.value })
+                }
+                className="theme-input"
+                placeholder="(864) 555-0100"
               />
             </div>
             <div className="form-field">
