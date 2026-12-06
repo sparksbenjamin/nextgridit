@@ -17,7 +17,9 @@ pattern = "www.nextgridit.com"
 zone_name = "nextgridit.com"
 custom_domain = true
 
-# Intercept the existing proxied apex only to redirect to the www origin.
+# Serve the existing proxied apex directly from this worker so bots that
+# refuse cross-host redirects still get content and the bot discovery files;
+# www stays canonical through page canonicals, the sitemap, and robots.txt.
 # This route does not replace or create DNS records/custom-domain bindings.
 [[routes]]
 pattern = "nextgridit.com/*"

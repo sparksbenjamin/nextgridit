@@ -259,35 +259,62 @@ test("API misses return JSON; page requests are delegated to assets", async () =
 });
 
 
-test("production aliases redirect permanently without losing path or query", async () => {
-  for (const source of ["http://www.nextgridit.com/services/?ref=test", "https://nextgridit.com/services/?ref=test"]) {
+test("production hosts upgrade to https on their own host without losing path or query", async () => {
+  for (const source of ["http://www.nextgridit.com/services/?ref=test", "http://nextgridit.com/services/?ref=test"]) {
     const response = await worker.fetch(new Request(source), env);
     assert.equal(response.status, 308);
-    assert.equal(response.headers.get("location"), "https://www.nextgridit.com/services/?ref=test");
+    assert.equal(response.headers.get("location"), source.replace("http://", "https://"));
+  }
+});
+
+test("the apex serves content directly instead of redirecting to www", async () => {
+  const response = await worker.fetch(new Request("https://nextgridit.com/services/?ref=test"), env);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get("location"), null);
+  assert.equal(await response.text(), "static asset");
+});
+
+test("bot discovery files serve on the apex in one hop", async () => {
+  for (const path of ["/llms.txt", "/llms-full.txt", "/robots.txt", "/sitemap.xml"]) {
+    const response = await worker.fetch(new Request(`https://nextgridit.com${path}`), env);
+    assert.equal(response.status, 200, path);
+    assert.equal(response.headers.get("location"), null, path);
+    assert.equal(response.headers.get("x-robots-tag"), null, path);
   }
 });
 
 test("preview assets carry noindex while production assets remain indexable", async () => {
-  for (const host of ["preview.example.workers.dev", "localhost:8787", "www.nextgridit.com"]) {
+  const productionHosts = ["www.nextgridit.com", "nextgridit.com"];
+  for (const host of ["preview.example.workers.dev", "localhost:8787", ...productionHosts]) {
     const response = await worker.fetch(new Request(`https://${host}/about/`), env);
-    assert.equal(response.headers.get("x-robots-tag"), host === "www.nextgridit.com" ? null : "noindex, nofollow");
+    assert.equal(
+      response.headers.get("x-robots-tag"),
+      productionHosts.includes(host) ? null : "noindex, nofollow",
+      host,
+    );
   }
 });
 
-test("Aegis WAF migration preserves query strings and normalizes product aliases", async () => {
-  for (const path of ["/aegis", "/aegis/", "/aegis.html", "/aegis/index.html", "/aegis/WAF", "/aegis/waf/", "/aegis/WAF/index.html", "/aegis/WAF.html"]) {
-    for (const method of ["GET", "HEAD"]) {
-      const response = await worker.fetch(new Request(`http://nextgridit.com${path}?ref=github`, { method }), env);
-      assert.equal(response.status, 308, path);
-      assert.equal(response.headers.get("location"), "https://www.nextgridit.com/aegis/WAF/?ref=github");
+test("Aegis WAF migration preserves query strings and normalizes product aliases on the same host", async () => {
+  for (const host of ["nextgridit.com", "www.nextgridit.com"]) {
+    for (const path of ["/aegis", "/aegis/", "/aegis.html", "/aegis/index.html", "/aegis/WAF", "/aegis/waf/", "/aegis/WAF/index.html", "/aegis/WAF.html"]) {
+      for (const method of ["GET", "HEAD"]) {
+        const response = await worker.fetch(new Request(`http://${host}${path}?ref=github`, { method }), env);
+        assert.equal(response.status, 308, `${host}${path}`);
+        assert.equal(response.headers.get("location"), `https://${host}/aegis/WAF/?ref=github`, `${host}${path}`);
+      }
     }
+    const secure = await worker.fetch(new Request(`https://${host}/aegis`), env);
+    assert.equal(secure.headers.get("location"), `https://${host}/aegis/WAF/`, host);
   }
   const preview = await worker.fetch(new Request("http://localhost:8790/aegis/"), env);
   assert.equal(preview.headers.get("location"), "http://localhost:8790/aegis/WAF/");
-  for (const path of ["/aegis/WAF/", "/aegis/social.png", "/aegis/overview.webp", "/aegis/another-project/"]) {
-    const response = await worker.fetch(new Request(`https://www.nextgridit.com${path}`), env);
-    assert.equal(response.status, 200, path);
-    assert.equal(response.headers.get("location"), null, path);
+  for (const host of ["www.nextgridit.com", "nextgridit.com"]) {
+    for (const path of ["/aegis/WAF/", "/aegis/social.png", "/aegis/overview.webp", "/aegis/another-project/"]) {
+      const response = await worker.fetch(new Request(`https://${host}${path}`), env);
+      assert.equal(response.status, 200, `${host}${path}`);
+      assert.equal(response.headers.get("location"), null, `${host}${path}`);
+    }
   }
 });
 

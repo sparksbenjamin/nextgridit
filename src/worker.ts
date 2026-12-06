@@ -747,26 +747,28 @@ const worker = {
   async fetch(request: Request, env: WorkerEnv) {
     const url = new URL(request.url);
 
-    // Only the public production origin should be indexed. Keep preview URLs
-    // crawlable so search engines can see the noindex response header.
-    const productionHost = "www.nextgridit.com";
+    // Both public hosts serve content directly: AI-agent browsers and other
+    // bots that refuse cross-host redirects still get the apex, while page
+    // canonicals, the sitemap, and robots keep www the indexed origin. Keep
+    // preview URLs crawlable so search engines can see the noindex header.
+    const productionHosts = new Set(["www.nextgridit.com", "nextgridit.com"]);
     // Keep the WAF's legacy and alternate URLs on one product-specific canonical.
     // Match pages exactly so screenshots and future Aegis products remain separate.
     if (["GET", "HEAD"].includes(request.method) &&
         /^\/aegis(?:\/(?:waf(?:\/index\.html|\.html|\/)?|index\.html)?|\.html)?$/i.test(url.pathname) &&
         url.pathname !== "/aegis/WAF/") {
       url.pathname = "/aegis/WAF/";
-      if ([productionHost, "nextgridit.com"].includes(url.hostname)) {
-        url.hostname = productionHost;
+      // Same-host canonicalization only: the apex redirects to the apex, www to www.
+      if (productionHosts.has(url.hostname)) {
         url.protocol = "https:";
         url.port = "";
       }
       return Response.redirect(url.toString(), 308);
     }
-    if ([productionHost, "nextgridit.com"].includes(url.hostname) &&
-        (url.hostname !== productionHost || url.protocol !== "https:") &&
+    // Same-host HTTPS upgrade only; no production host redirects to another host.
+    if (productionHosts.has(url.hostname) &&
+        url.protocol !== "https:" &&
         ["GET", "HEAD"].includes(request.method)) {
-      url.hostname = productionHost;
       url.protocol = "https:";
       url.port = "";
       return Response.redirect(url.toString(), 308);
@@ -795,7 +797,7 @@ const worker = {
         headers: response.headers,
       });
     }
-    if (url.hostname !== productionHost) {
+    if (!productionHosts.has(url.hostname)) {
       const preview = new Response(response.body, response);
       preview.headers.set("X-Robots-Tag", "noindex, nofollow");
       return preview;
