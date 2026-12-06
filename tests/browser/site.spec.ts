@@ -299,7 +299,7 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
     page.getByRole("button", { name: "Sending your brief…" }),
   ).toBeDisabled();
   await expect(page.locator(".contact-form").getByRole("status")).toContainText(
-    "Your brief is in",
+    "We received your brief",
   );
   await expect(page.locator(".contact-form").getByRole("status")).toContainText(
     "NGI-20261205-ABC123",

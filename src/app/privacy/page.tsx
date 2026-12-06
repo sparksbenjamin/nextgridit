@@ -48,13 +48,10 @@ export default function PrivacyPage() {
             services.
           </p>
           <p>
-            The website loads two analytics tools: Freshsales tracking
-            (fw-cdn.com) and Cloudflare Web Analytics. They collect technical
-            usage data such as page visits, browser and device details, and
-            referral context. That information is used to understand inbound
-            interest and follow up on legitimate business inquiries. It is not
-            used for advertising profiles, and contact details are not stored
-            in analytics tools.
+            The website may load third-party analytics scripts, including
+            Freshsales tracking (fw-cdn.com) and Cloudflare Web Analytics.
+            Exactly what these tools collect, and who reads it, is being
+            reviewed; this policy will be updated with the confirmed details.
           </p>
           <p>
             When you submit the contact form, the message is processed by

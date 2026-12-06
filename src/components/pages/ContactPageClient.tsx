@@ -573,10 +573,10 @@ export function ContactPageClient() {
               </fieldset>
               {status === "sent" && (
                 <div role="status" className="form-message">
-                  <strong>Your brief is in.</strong>
+                  <strong>We received your brief.</strong>
                   {reference && (
                     <p>
-                      Reference: <code>{reference}</code>
+                      Your reference is <code>{reference}</code>.
                     </p>
                   )}
                   <p>
@@ -597,10 +597,9 @@ export function ContactPageClient() {
                   </ol>
                   {sentAt && (
                     <p>
-                      Sent just now - {sentAt} - to the email you entered. If
-                      the reply doesn’t arrive within the window, check your
-                      spam folder; adding contact@nextgridit.com to your safe
-                      list now keeps it from getting lost.
+                      Received {sentAt}. If the reply doesn’t arrive within the
+                      window, check your spam folder; adding contact@nextgridit.com
+                      to your safe list now keeps it from getting lost.
                     </p>
                   )}
                 </div>
