@@ -147,7 +147,7 @@ export function Footer() {
           </p>
           <div className="theme-soft flex flex-wrap items-center justify-center gap-4 font-mono text-xs">
             <span>Email: <a className="theme-accent hover:underline" href="mailto:contact@nextgridit.com">contact@nextgridit.com</a></span>
-            <span>Phone: <a className="theme-accent-strong hover:underline" href="tel:8647800202">864-780-0202</a></span>
+            <span>Phone: <a className="theme-accent-strong hover:underline" href={`tel:${siteConfig.phone}`}>{siteConfig.phoneDisplay}</a></span>
             <a href="https://www.linkedin.com/company/next-grid-it" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)]">LinkedIn</a>
             <a href="https://github.com/nextgridit-team" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-alt)]">GitHub</a>
           </div>

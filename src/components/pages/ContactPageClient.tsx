@@ -2,7 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import Link from "next/link";
-import { IconArrowRight, IconMail, IconMapPin, IconPhone } from "@tabler/icons-react";
+import { IconArrowRight, IconMail, IconMapPin, IconPhone, IconStar } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
 import { BookingLink } from "@/components/content/BookingLink";
 import { siteConfig } from "@/lib/site-data";
@@ -216,6 +216,17 @@ export function ContactPageClient() {
               >
                 <IconMapPin size={19} aria-hidden="true" />
                 Find us on Google
+              </a>
+            )}
+            {siteConfig.googleReviewUrl && (
+              <a
+                className="contact-direct"
+                href={siteConfig.googleReviewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <IconStar size={19} aria-hidden="true" />
+                Leave a review
               </a>
             )}
           </section>

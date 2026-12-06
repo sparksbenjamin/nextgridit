@@ -3,7 +3,7 @@ export const siteConfig = {
   legalName: "NextGridIT Systems LLC",
   url: "https://www.nextgridit.com",
   phone: "+1-864-780-0202",
-  phoneDisplay: "864-780-0202",
+  phoneDisplay: "(864) 780-0202",
   email: "contact@nextgridit.com",
   founderLinkedin: "https://www.linkedin.com/in/sparks-benjamin/",
   bookingUrl:
@@ -17,7 +17,13 @@ export const siteConfig = {
     "https://github.com/nextgridit-team",
     "https://www.linkedin.com/company/next-grid-it",
   ],
+  // GBP readiness (SEO-33): once Ben verifies the Google Business Profile, the
+  // one-line change is to set these two values — schema sameAs, the footer
+  // social row, and the contact page pick them up automatically.
+  // googleBusinessUrl: "https://maps.app.goo.gl/<profile-id>"
+  // googleReviewUrl: "https://g.page/r/<place-id>/review"
   googleBusinessUrl: "",
+  googleReviewUrl: "",
 } as const;
 
 export type Testimonial = {
