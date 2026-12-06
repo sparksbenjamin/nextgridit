@@ -408,6 +408,10 @@ svg {
 :root[data-theme="hacker"] .brand-symbol .brand-symbol-reversed {
   display: block;
 }
+:root[data-theme="dark"] .brand-symbol .brand-symbol-default,
+:root[data-theme="hacker"] .brand-symbol .brand-symbol-default {
+  display: none;
+}
 .desktop-nav {
   display: flex;
   align-items: center;
