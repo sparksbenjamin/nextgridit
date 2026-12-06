@@ -45,6 +45,11 @@ yarn-error.log*
 next-env.d.ts
 /out/
 
+# generated llms surface (scripts/generate-llms.ts writes these at build)
+/public/llms.txt
+/public/llms-full.txt
+/public/llms/
+
 # browser verification artifacts
 /test-results/
 /playwright-report/

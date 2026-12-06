@@ -1,0 +1,231 @@
+import { execSync } from "node:child_process";
+import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import matter from "gray-matter";
+import { locations, services, siteConfig, technologyCatalog } from "../src/lib/site-data";
+
+// Generates the llms.txt surface from two sources so it can never drift from
+// the site: prose lives in content/llms/**.md (Ben's v2 draft, split by topic)
+// and every service/technology/service-area URL is generated from site-data
+// slugs at build time. Output (gitignored, regenerated on every build):
+//   public/llms.txt          - concise index (1-2 screens)
+//   public/llms-full.txt     - concatenation of the /llms/ tree
+//   public/llms/*.md         - topic files, one per file below
+//
+// To add a service: add it to site-data services AND create
+// content/llms/services/<slug>.md - the build fails until both exist.
+
+type ServiceRef = { slug: string };
+
+type MarkdownSource = {
+  file: string;
+  title: string;
+  summary: string;
+  body: string;
+};
+
+const TOPIC_ORDER = [
+  "about.md",
+  "ai-policy.md",
+  "aegis-waf.md",
+  "technologies.md",
+  "service-areas.md",
+  "process-and-fit.md",
+  "contact-and-intake.md",
+] as const;
+
+// Index sections; services get their own section between the first and last.
+const INDEX_SECTIONS: Array<{ heading: string; topics: string[] }> = [
+  { heading: "Company and policy", topics: ["about.md", "ai-policy.md"] },
+  { heading: "Reference", topics: ["aegis-waf.md", "technologies.md", "service-areas.md", "process-and-fit.md"] },
+  { heading: "Contact", topics: ["contact-and-intake.md"] },
+];
+
+const CONTENT_DIR = "content/llms";
+
+function readMarkdown(file: string): MarkdownSource {
+  const parsed = matter(
+    readFileSync(path.resolve(CONTENT_DIR, file), "utf8"),
+  );
+  const title = String(parsed.data.title ?? "");
+  const summary = String(parsed.data.summary ?? "");
+  if (!title || !summary) {
+    throw new Error(`llms: ${file} is missing frontmatter title or summary.`);
+  }
+  return { file, title, summary, body: parsed.content.trim() };
+}
+
+function readServiceSources(): Map<string, MarkdownSource> {
+  const dir = path.resolve(CONTENT_DIR, "services");
+  const sources = new Map<string, MarkdownSource>();
+  for (const entry of readdirSync(dir).sort()) {
+    if (!entry.endsWith(".md")) continue;
+    sources.set(entry.replace(/\.md$/, ""), readMarkdown(path.join("services", entry)));
+  }
+  return sources;
+}
+
+function validateServiceCoverage(
+  serviceList: ServiceRef[],
+  sources: Map<string, MarkdownSource>,
+) {
+  const missing = serviceList
+    .filter((service) => !sources.has(service.slug))
+    .map((service) => service.slug);
+  if (missing.length) {
+    throw new Error(
+      `llms: site services without a content/llms/services/<slug>.md source: ${missing.join(", ")}. Add the prose source so llms stays current with the site.`,
+    );
+  }
+  const known = new Set(serviceList.map((service) => service.slug));
+  const orphans = [...sources.keys()].filter((slug) => !known.has(slug));
+  if (orphans.length) {
+    throw new Error(
+      `llms: content/llms/services sources without a matching site service: ${orphans.join(", ")}. Remove the file or add the service to site-data.`,
+    );
+  }
+}
+
+// Real ship date only: the last commit that touched the llms sources, falling
+// back to the build date when git is unavailable or nothing is committed yet.
+function lastUpdatedDate(): string {
+  const fallback = new Date().toISOString().slice(0, 10);
+  try {
+    const date = execSync(
+      "git log -1 --format=%cs -- content/llms src/lib/site-data.ts scripts/generate-llms.ts",
+      { encoding: "utf8" },
+    ).trim();
+    return /^\d{4}-\d{2}-\d{2}$/.test(date) ? date : fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function technologyReferencePages() {
+  return technologyCatalog
+    .map((technology) => `- ${technology.name}: ${siteConfig.url}/technologies/${technology.slug}/`)
+    .join("\n");
+}
+
+function localServicePages() {
+  // Every service area is in South Carolina.
+  return locations
+    .map((location) => `- ${location.city}, SC: ${siteConfig.url}/service-areas/${location.slug}/`)
+    .join("\n");
+}
+
+function topicContent(topic: MarkdownSource) {
+  let content = `# ${topic.title}\n\n${topic.body}\n`;
+  if (topic.file === "technologies.md") {
+    content += `\n## Technology Reference Pages\n\n${technologyReferencePages()}\n`;
+  }
+  if (topic.file === "service-areas.md") {
+    content += `\n## Local Service Pages\n\n${localServicePages()}\n`;
+  }
+  return content;
+}
+
+function serviceContent(slug: string, source: MarkdownSource) {
+  const body = source.body || source.summary;
+  return `# ${source.title}\n\n${body}\n\n- Service page: ${siteConfig.url}/services/${slug}/\n`;
+}
+
+function buildIndex(
+  index: MarkdownSource,
+  topics: Map<string, MarkdownSource>,
+  serviceList: ServiceRef[],
+  serviceSources: Map<string, MarkdownSource>,
+) {
+  const link = (file: string) => {
+    const topic = topics.get(file);
+    if (!topic) throw new Error(`llms: missing topic source ${file}.`);
+    return `- [${topic.title}](${siteConfig.url}/llms/${file}): ${topic.summary}`;
+  };
+  const [first, ...rest] = INDEX_SECTIONS;
+  const sections: string[] = [`## ${first.heading}\n\n${first.topics.map(link).join("\n")}`];
+  const servicesSection = [
+    `## Services`,
+    "",
+    index.body,
+    ...serviceList.map((service) => {
+      const source = serviceSources.get(service.slug);
+      if (!source) throw new Error(`llms: missing service source ${service.slug}.`);
+      return `- [${source.title}](${siteConfig.url}/llms/services/${service.slug}.md): ${source.summary}`;
+    }),
+  ].join("\n");
+  for (const section of rest) {
+    sections.push(`## ${section.heading}\n\n${section.topics.map(link).join("\n")}`);
+  }
+  return [
+    `# ${index.title}`,
+    "",
+    `> ${index.summary}`,
+    "",
+    `Base URL: ${siteConfig.url}/`,
+    "",
+    sections[0],
+    "",
+    servicesSection,
+    "",
+    ...sections.slice(1).flatMap((section) => [section, ""]),
+    `Full version: ${siteConfig.url}/llms-full.txt`,
+    "",
+  ].join("\n");
+}
+
+export function generateLlms(options: { target?: string; serviceList?: ServiceRef[] } = {}): string[] {
+  const target = options.target ?? "public";
+  const serviceList = options.serviceList ?? services;
+
+  const index = readMarkdown("index.md");
+  const topics = new Map(TOPIC_ORDER.map((file) => [file as string, readMarkdown(file)]));
+  const serviceSources = readServiceSources();
+  validateServiceCoverage(serviceList, serviceSources);
+
+  const files = new Map<string, string>();
+  for (const file of TOPIC_ORDER) {
+    files.set(`llms/${file}`, topicContent(topics.get(file)!));
+  }
+  for (const service of serviceList) {
+    files.set(
+      `llms/services/${service.slug}.md`,
+      serviceContent(service.slug, serviceSources.get(service.slug)!),
+    );
+  }
+  files.set("llms.txt", buildIndex(index, topics, serviceList, serviceSources));
+
+  const fullOrder = [
+    "llms/about.md",
+    "llms/ai-policy.md",
+    ...serviceList.map((service) => `llms/services/${service.slug}.md`),
+    "llms/aegis-waf.md",
+    "llms/technologies.md",
+    "llms/service-areas.md",
+    "llms/process-and-fit.md",
+    "llms/contact-and-intake.md",
+  ];
+  files.set(
+    "llms-full.txt",
+    `${fullOrder.map((file) => files.get(file)!).join("\n\n---\n\n")}\n\n- Last updated: ${lastUpdatedDate()}\n`,
+  );
+
+  const written: string[] = [];
+  for (const [file, content] of files) {
+    const destination = path.join(target, file);
+    mkdirSync(path.dirname(destination), { recursive: true });
+    writeFileSync(destination, content);
+    written.push(destination);
+  }
+  return written;
+}
+
+const invokedDirectly = process.argv[1]
+  ? path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+  : false;
+if (invokedDirectly) {
+  const written = generateLlms();
+  console.log(
+    `Generated ${written.length} llms files (llms.txt, llms-full.txt, and the /llms/ tree).`,
+  );
+}

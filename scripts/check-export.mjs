@@ -204,12 +204,26 @@ if (exportedKeyFiles.length !== 1) {
   if (exportedContent !== exportedKey)
     errors.push("IndexNow: key file content does not match its name");
 }
-for (const name of ["llms.txt", "llms-full.txt"]) {
+const llmsArtifacts = [
+  "llms.txt",
+  "llms-full.txt",
+  ...(existsSync(path.join(output, "llms"))
+    ? filesIn(path.join(output, "llms")).map((file) => path.relative(output, file))
+    : []),
+];
+for (const name of llmsArtifacts) {
   const content = readFileSync(path.join(output, name), "utf8");
   for (const [url] of content.matchAll(
     /https:\/\/www\.nextgridit\.com\/[^\s)<>]*/g,
   )) {
-    if (!indexable.has(url)) errors.push(`${name}: stale page URL ${url}`);
+    if (url.startsWith(`${origin}/llms`)) {
+      // Generated llms files link each other; validate them as files in the
+      // export rather than sitemap entries (agent files, not search pages).
+      const target = path.join(output, decodeURIComponent(new URL(url).pathname));
+      if (!existsSync(target)) errors.push(`${name}: missing llms file ${url}`);
+    } else if (!indexable.has(url)) {
+      errors.push(`${name}: stale page URL ${url}`);
+    }
   }
 }
 const headerRules = new Map();
