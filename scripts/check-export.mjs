@@ -185,6 +185,25 @@ for (const url of indexable.keys()) {
 const robots = readFileSync(path.join(output, "robots.txt"), "utf8");
 if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`))
   errors.push("Robots: incorrect sitemap URL");
+// IndexNow key file must be exported verbatim: exactly one 32-hex .txt file
+// whose name matches its own content.
+const keyFilePattern = /^[0-9a-f]{32}\.txt$/;
+const exportedKeyFiles = readdirSync(output).filter((name) =>
+  keyFilePattern.test(name),
+);
+if (exportedKeyFiles.length !== 1) {
+  errors.push(
+    `IndexNow: expected exactly one key file in the export, found ${exportedKeyFiles.length}`,
+  );
+} else {
+  const exportedKey = exportedKeyFiles[0].slice(0, -4);
+  const exportedContent = readFileSync(
+    path.join(output, exportedKeyFiles[0]),
+    "utf8",
+  ).trim();
+  if (exportedContent !== exportedKey)
+    errors.push("IndexNow: key file content does not match its name");
+}
 for (const name of ["llms.txt", "llms-full.txt"]) {
   const content = readFileSync(path.join(output, name), "utf8");
   for (const [url] of content.matchAll(
