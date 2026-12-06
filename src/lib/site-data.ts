@@ -15,7 +15,7 @@ export const siteConfig = {
     "Helping Upstate South Carolina businesses take back control of cloud, hybrid, and on-prem IT — from MSP transitions and vendor lockout recovery to HIPAA security assessments and vulnerability remediation.",
   sameAs: [
     "https://github.com/nextgridit-team",
-    "https://www.linkedin.com/company/nextgridit",
+    "https://www.linkedin.com/company/next-grid-it",
   ],
   googleBusinessUrl: "",
 } as const;

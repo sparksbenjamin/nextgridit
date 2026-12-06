@@ -38,7 +38,7 @@ export function Footer() {
               <a href={`tel:${siteConfig.phone.replace(/[^\d+]/g, "")}`} className="theme-copy hover:text-[var(--accent-alt)]" aria-label="Phone">
                 <IconPhone className="h-5 w-5" />
               </a>
-              <a href="https://www.linkedin.com/company/nextgridit" target="_blank" rel="noopener noreferrer" className="theme-copy hover:text-[var(--accent)]" aria-label="LinkedIn">
+              <a href="https://www.linkedin.com/company/next-grid-it" target="_blank" rel="noopener noreferrer" className="theme-copy hover:text-[var(--accent)]" aria-label="LinkedIn">
                 <IconBrandLinkedin className="h-5 w-5" />
               </a>
               <a href="https://github.com/nextgridit-team" target="_blank" rel="noopener noreferrer" className="theme-copy hover:text-[var(--accent-alt)]" aria-label="GitHub">
@@ -148,7 +148,7 @@ export function Footer() {
           <div className="theme-soft flex flex-wrap items-center justify-center gap-4 font-mono text-xs">
             <span>Email: <a className="theme-accent hover:underline" href="mailto:contact@nextgridit.com">contact@nextgridit.com</a></span>
             <span>Phone: <a className="theme-accent-strong hover:underline" href="tel:8647800202">864-780-0202</a></span>
-            <a href="https://www.linkedin.com/company/nextgridit" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)]">LinkedIn</a>
+            <a href="https://www.linkedin.com/company/next-grid-it" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent)]">LinkedIn</a>
             <a href="https://github.com/nextgridit-team" target="_blank" rel="noopener noreferrer" className="hover:text-[var(--accent-alt)]">GitHub</a>
           </div>
         </div>
