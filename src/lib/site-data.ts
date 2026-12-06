@@ -395,6 +395,76 @@ export const services: Service[] = [
     ],
   },
   {
+    slug: "cybersecurity-services",
+    shortLabel: "Cybersecurity Services",
+    title: "Cybersecurity services in Upstate SC",
+    summary:
+      "HIPAA assessments, vulnerability management, NIST 800-171 readiness, and hardening from a practicing senior security analyst serving Upstate SC.",
+    description:
+      "Most cybersecurity options for Upstate businesses sit at two ends of a spectrum: an MSP that sells \u201csecurity\u201d as an add-on — antivirus, a firewall, a monthly patch report — or an enterprise consulting firm whose engagement starts where your annual revenue has too many digits. What is missing in between is the thing a small business actually needs: someone who does security work every day, at enterprise standards, for organizations that do not have a security department. That is the gap NextGridIT occupies. The security work behind this practice is current and daily: senior security analyst work in Medicaid compliance environments (MARS-E and NIST 800-53 controls, POA&M remediation, risk-based vulnerability management with Tenable.sc), more than 100 medical offices assessed for HIPAA security, Microsoft 365 migrations of over 4,000 accounts with zero data loss, and credit in Microsoft's own security advisory for CVE-2025-33051.",
+    audience:
+      "For organizations that do not have a security department. Medical practices face HIPAA Security Rule obligations and audit pressure with small teams. Defense suppliers carry DFARS 252.204-7012 flow-down requirements — 800-171 and a SPRS score, even with CMMC Phase 2 suspended. Municipalities and small businesses mostly need someone to tell them the truth about what is exposed and what to fix first. If you do not know which service you need, that is the normal starting point, not a problem.",
+    outcomes: [
+      "Findings ranked by real exploitability and business impact — what an attacker would actually use, what it would actually cost you — not by CVSS score alone",
+      "An executive summary your owner, board, or practice manager can read in ten minutes",
+      "A prioritized remediation roadmap with effort estimates — the plan your team or your IT provider executes against",
+    ],
+    deliverables: [
+      "An executive summary your owner, board, or practice manager can read in ten minutes — what matters, why, and what to do first",
+      "A technical findings document with evidence for each item, mapped to the relevant requirement where compliance applies (HIPAA Security Rule, NIST 800-171 controls)",
+      "A prioritized remediation roadmap with effort estimates — the plan your team or your IT provider executes against",
+    ],
+    process: [
+      { title: "Scoping conversation", description: "What is driving the question — an audit, a contract requirement, an insurer, or the feeling that nobody has ever actually looked. The scoping call is free and you will leave it knowing what the first engagement should be.", duration: "Free" },
+      { title: "Assessment or scan", description: "The entry point is usually an assessment or a vulnerability scan, and the rest of the roadmap follows from what those find.", duration: "First engagement" },
+      { title: "Findings and roadmap", description: "Evidence-based findings, ranked by real exploitability and business impact, mapped to the relevant requirement where compliance applies.", duration: "Weeks, scoped to the work" },
+      { title: "Optional remediation support", description: "Help executing the roadmap, including confirming that fixes actually closed the gap.", duration: "As needed" },
+    ],
+    pricing:
+      "Scoped per engagement — assessments, testing, readiness, and hardening each carry their own project pricing, agreed before work begins (see the individual service pages). The scoping call is free.",
+    delivery:
+      "Security assessments involve walking your space, interviewing your people, and understanding how work actually happens — not just scanning an IP range. On-site in Seneca, Clemson, Anderson, Easley, and Greenville, with remote work for analysis and follow-up. When the assessment is done, the person who wrote it is the person who answers the phone.",
+    buyerPersonas: [
+      "Medical practices with HIPAA obligations, audit pressure, and small teams",
+      "Defense suppliers carrying DFARS 252.204-7012 flow-down requirements",
+      "Municipalities and small businesses that need the truth about what is exposed and what to fix first",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "manufacturing-defense", "municipalities", "small-business"],
+    relatedLocations: ["greenville-sc"],
+    technologies: ["Tenable.sc", "Microsoft 365", "NIST 800-171", "HIPAA Security Rule"],
+    relatedServices: [
+      "hipaa-security-assessment",
+      "vulnerability-assessment",
+      "security-audits-pentesting",
+      "nist-800-171-readiness",
+      "infrastructure-hardening",
+      "vciso-security-leadership",
+      "ransomware-response-recovery",
+    ],
+    relatedGuides: [
+      "hipaa-security-assessment-checklist",
+      "why-your-small-business-needs-a-vulnerability-assessment",
+    ],
+    faq: [
+      {
+        question: "What is the difference between an assessment and a penetration test?",
+        answer:
+          "An assessment finds and prioritizes weaknesses. A penetration test actively tries to exploit them to prove real-world impact. Many organizations start with the assessment and move to testing for specific high-risk areas. Both are offered — see the vulnerability assessment and penetration testing services.",
+      },
+      {
+        question: "How often should we reassess?",
+        answer:
+          "Environments change. Accounts are added, systems exposed, configurations drifted. An annual assessment is a reasonable baseline for most small businesses; compliance-driven organizations follow their regulatory schedule. The answer is driven by your environment, not a subscription.",
+      },
+      {
+        question: "Do you fix what you find?",
+        answer:
+          "Findings come with a remediation roadmap you can execute yourself, and optional remediation support and validation is available — including confirming that fixes actually closed the gap.",
+      },
+    ],
+  },
+  {
     slug: "infrastructure-hardening",
     shortLabel: "Infrastructure Hardening",
     title: "Infrastructure Hardening and Security Cleanup",
