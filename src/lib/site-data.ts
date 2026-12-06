@@ -59,6 +59,8 @@ export type Service = {
   relatedLocations: string[];
   technologies: string[];
   relatedTechnologies?: string[];
+  relatedServices?: string[];
+  relatedGuides?: string[];
   faq: { question: string; answer: string }[];
 };
 
@@ -174,6 +176,64 @@ export const services: Service[] = [
         question: "What kinds of systems can you recover access to?",
         answer:
           "Common targets include network switches, routers, firewalls, wireless controllers, camera systems and NVRs, cloud accounts, and domain registrations. If it's equipment or a service your organization owns, there's usually a path to recovery.",
+      },
+    ],
+  },
+  {
+    slug: "managed-it-co-managed-it",
+    shortLabel: "Managed IT & Co-Managed IT",
+    title: "Managed IT and co-managed IT in Upstate SC",
+    summary:
+      "Project-led managed and co-managed IT support for Upstate SC businesses, without a forced retainer. You own your systems; we keep them running.",
+    description:
+      "Most small businesses know the usual model: a per-user monthly retainer where the provider picks the tools, holds the administrator credentials, and bills you for anything outside the agreement. NextGridIT provides ongoing IT support without a forced retainer. You buy planned work in scoped blocks — a quarterly health review, a patching and maintenance window, a project with a beginning and an end. Between engagements, you own your systems completely: every credential, every license, every document. Co-managed support means NextGridIT works alongside people you already have, with the division of labor written down before work starts so nobody is surprised by who owns what. Many support relationships begin where an MSP transition ends.",
+    audience:
+      "Best fit for businesses in Seneca, Clemson, Anderson, Easley, and Greenville with roughly 10 to 250 seats that want senior-level IT attention without hiring a senior full time or signing a retainer. Medical practices that need compliance-aware support. Manufacturers whose IT needs swing between quiet months and project-heavy quarters. Municipalities and small organizations that need real expertise on call without a full department. It is not for organizations that need 24/7 monitoring, a large help desk, or someone to answer the phone at 2 a.m.",
+    outcomes: [
+      "You own every credential, license, and document between engagements — nothing was ever locked in, so there is nothing to escape from",
+      "Senior attention on your schedule — planned work in scoped blocks, documented well enough that you could hand it to anyone",
+      "A written division of labor for co-managed setups, decided before work starts",
+    ],
+    deliverables: [
+      "Scheduled maintenance windows — updates, patching, and configuration review on a planned cadence rather than when something breaks",
+      "Backup verification — confirming backups run, testing that restores actually work",
+      "Periodic security review — identity and access hygiene, exposure of public-facing systems, and the findings that matter prioritized by real risk",
+      "Documentation upkeep — so the answer to \u201cwhat do we have, and who has access to it\u201d is never a guess",
+      "A named engineer who knows your environment, not a rotating queue",
+    ],
+    process: [
+      { title: "Scoping conversation", description: "What support actually needs to exist — what breaks most, what is aging, who handles what today — and whether a support relationship is the right answer at all.", duration: "Free" },
+      { title: "Support plan in writing", description: "Scoped blocks of planned work with the deliverables written down, and for co-managed setups the division of labor documented before work starts.", duration: "First engagement" },
+      { title: "Scheduled work", description: "Maintenance windows, backup verification, security reviews, and documentation upkeep on a planned cadence rather than when something breaks.", duration: "Ongoing" },
+      { title: "Review and re-scope", description: "A periodic look at what changed and what the next block should contain — you buy the work you need, never a month you did not use.", duration: "Quarterly" },
+    ],
+    pricing:
+      "Support is purchased as scoped work — blocks of hours or scheduled engagements, agreed up front, with the deliverable written down. You are never paying for a month you did not use.",
+    delivery:
+      "One senior practitioner with 20+ years of experience — no 24/7 network operations center, no per-user pricing treadmill, no guaranteed response-time SLA in the fine print. On-site across Seneca, Clemson, Anderson, Easley, and Greenville; remote beyond.",
+    buyerPersonas: [
+      "Businesses with roughly 10 to 250 seats that want senior-level IT attention without a full-time hire or a retainer",
+      "Medical practices that need compliance-aware support",
+      "Manufacturers whose IT needs swing between quiet months and project-heavy quarters",
+      "Municipalities and small organizations that need real expertise on call without a full department",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["small-business", "medical-offices", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["seneca-sc", "greenville-sc"],
+    technologies: ["Microsoft 365", "Backup systems", "Ubiquiti UniFi", "Active Directory"],
+    relatedTechnologies: ["backup-systems", "ubiquiti-unifi"],
+    relatedServices: ["msp-transition", "it-consulting", "infrastructure-hardening", "microsoft-365"],
+    relatedGuides: ["how-to-transition-away-from-your-msp"],
+    faq: [
+      {
+        question: "Is this a contract?",
+        answer:
+          "Engagements are scoped and agreed in writing; the model is designed to earn the next engagement rather than lock one in.",
+      },
+      {
+        question: "Do you replace our IT person?",
+        answer:
+          "No — and often the better fit is the opposite. Co-managed means your person keeps their job and gains a senior escalation path. If you are deciding whether to hire at all, an IT consulting engagement can tell you what the role should own before you post it.",
       },
     ],
   },

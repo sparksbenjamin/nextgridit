@@ -88,17 +88,22 @@ export default async function ServiceDetailPage({
     serviceType: service.shortLabel,
   });
 
-  const relatedGuides = getAllGuides()
-    .filter((guide) => {
-      const terms = `${service.shortLabel} ${service.technologies.join(" ")}`
-        .toLowerCase()
-        .split(/\W+/)
-        .filter((term) => term.length > 3);
-      return terms.some((term) =>
-        `${guide.title} ${guide.tags.join(" ")}`.toLowerCase().includes(term),
-      );
-    })
-    .slice(0, 3);
+  const relatedGuides = service.relatedGuides
+    ? service.relatedGuides.flatMap((slug) => {
+        const guide = getAllGuides().find((entry) => entry.slug === slug);
+        return guide ? [guide] : [];
+      })
+    : getAllGuides()
+        .filter((guide) => {
+          const terms = `${service.shortLabel} ${service.technologies.join(" ")}`
+            .toLowerCase()
+            .split(/\W+/)
+            .filter((term) => term.length > 3);
+          return terms.some((term) =>
+            `${guide.title} ${guide.tags.join(" ")}`.toLowerCase().includes(term),
+          );
+        })
+        .slice(0, 3);
 
   return (
     <div className="page-shell container">
@@ -307,6 +312,28 @@ export default async function ServiceDetailPage({
                     className="text-link"
                   >
                     {technology.name}
+                    <IconArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                )
+              );
+            })}
+          </nav>
+        ) : null}
+        {service.relatedServices?.length ? (
+          <nav
+            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
+            aria-label="Related services"
+          >
+            {service.relatedServices.map((serviceSlug) => {
+              const related = getService(serviceSlug);
+              return (
+                related && (
+                  <Link
+                    key={serviceSlug}
+                    href={`/services/${related.slug}/`}
+                    className="text-link"
+                  >
+                    {related.shortLabel}
                     <IconArrowRight size={15} aria-hidden="true" />
                   </Link>
                 )
