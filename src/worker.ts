@@ -11,6 +11,8 @@ type WorkerEnv = {
   M365_CLIENT_ID?: string;
   M365_CLIENT_SECRET?: string;
   M365_TENANT_ID?: string;
+  TWENTY_API_URL?: string;
+  TWENTY_API_KEY?: string;
 };
 
 type ContactSecretKey =
@@ -24,6 +26,15 @@ type ContactFormPayload = {
   company?: string;
   details?: string;
   email?: string;
+  landingPage?: string;
+  name?: string;
+  phone?: string;
+  referrer?: string;
+  utmCampaign?: string;
+  utmContent?: string;
+  utmMedium?: string;
+  utmSource?: string;
+  utmTerm?: string;
   website?: string;
 };
 
@@ -35,6 +46,15 @@ type NormalizedContactForm = {
   company: string;
   details: string;
   email: string;
+  landingPage: string;
+  name: string;
+  phone: string;
+  referrer: string;
+  utmCampaign: string;
+  utmContent: string;
+  utmMedium: string;
+  utmSource: string;
+  utmTerm: string;
   website: string;
 };
 
@@ -124,6 +144,15 @@ function parseContactFormPayload(payload: unknown): NormalizedContactForm {
   const company = normalizeField(candidate.company, 200);
   const email = normalizeField(candidate.email, 320).toLowerCase();
   const details = normalizeField(candidate.details, 5000);
+  const landingPage = normalizeField(candidate.landingPage, 500);
+  const name = normalizeField(candidate.name, 120);
+  const phone = normalizeField(candidate.phone, 40);
+  const referrer = normalizeField(candidate.referrer, 500);
+  const utmCampaign = normalizeField(candidate.utmCampaign, 120);
+  const utmContent = normalizeField(candidate.utmContent, 120);
+  const utmMedium = normalizeField(candidate.utmMedium, 120);
+  const utmSource = normalizeField(candidate.utmSource, 120);
+  const utmTerm = normalizeField(candidate.utmTerm, 120);
   const website = normalizeField(candidate.website, 200);
 
   if (!email || !EMAIL_PATTERN.test(email)) {
@@ -138,6 +167,15 @@ function parseContactFormPayload(payload: unknown): NormalizedContactForm {
     company,
     details,
     email,
+    landingPage,
+    name,
+    phone,
+    referrer,
+    utmCampaign,
+    utmContent,
+    utmMedium,
+    utmSource,
+    utmTerm,
     website,
   };
 }
@@ -213,8 +251,15 @@ function buildContactEmailBody(form: NormalizedContactForm, request: Request) {
     "",
     `Submitted at (UTC): ${submittedAt}`,
     `Page: ${requestUrl.origin}/contact/`,
+    `Name: ${form.name || "Not provided"}`,
     `Company: ${form.company || "Not provided"}`,
     `Reply-to email: ${form.email}`,
+    `Phone: ${form.phone || "Not provided"}`,
+    `Source: ${form.utmSource || "direct"}`,
+    `Medium: ${form.utmMedium || "none"}`,
+    `Campaign: ${form.utmCampaign || "none"}`,
+    `Landing page: ${form.landingPage || requestUrl.pathname}`,
+    `Referrer: ${form.referrer || "none"}`,
     `IP address: ${ipAddress}`,
     `User agent: ${userAgent}`,
     "",
@@ -277,6 +322,114 @@ async function sendContactEmail(form: NormalizedContactForm, request: Request, e
   }
 }
 
+type TwentyRecordResponse = {
+  data?: Record<string, { id?: string }>;
+};
+
+async function createTwentyRecord(env: WorkerEnv, path: string, body: unknown) {
+  const baseUrl = env.TWENTY_API_URL?.trim().replace(/\/+$/, "");
+  const apiKey = env.TWENTY_API_KEY?.trim();
+
+  if (!baseUrl || !apiKey) {
+    return null;
+  }
+
+  const response = await fetch(`${baseUrl}${path}`, {
+    method: "POST",
+    signal: AbortSignal.timeout(8000),
+    headers: {
+      authorization: `Bearer ${apiKey}`,
+      "content-type": "application/json",
+    },
+    body: JSON.stringify(body),
+  });
+
+  if (!response.ok) {
+    throw new Error(`Twenty ${path} failed: ${response.status}`);
+  }
+
+  return (await response.json()) as TwentyRecordResponse;
+}
+
+function splitContactName(form: NormalizedContactForm) {
+  const fallback = form.email.split("@")[0]?.slice(0, 80) || "Website lead";
+  const parts = (form.name || fallback).split(/\s+/).filter(Boolean);
+  const firstName = (parts.shift() || fallback).slice(0, 80);
+  const lastName = parts.join(" ").slice(0, 80);
+
+  return { firstName, lastName };
+}
+
+function normalizeUsPhone(value: string) {
+  const digits = value.replace(/\D/g, "");
+  const national = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+
+  return national.length === 10 ? national : "";
+}
+
+async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv) {
+  if (!env.TWENTY_API_URL?.trim() || !env.TWENTY_API_KEY?.trim()) {
+    return;
+  }
+
+  let companyId: string | undefined;
+
+  if (form.company) {
+    const company = await createTwentyRecord(env, "/rest/companies", {
+      name: form.company,
+    });
+    companyId = company?.data?.createCompany?.id;
+  }
+
+  const personBody: Record<string, unknown> = {
+    name: splitContactName(form),
+    emails: { primaryEmail: form.email },
+  };
+  const phoneNumber = normalizeUsPhone(form.phone);
+
+  if (phoneNumber) {
+    personBody.phones = {
+      primaryPhoneNumber: phoneNumber,
+      primaryPhoneCountryCode: "US",
+      primaryPhoneCallingCode: "+1",
+    };
+  }
+
+  if (companyId) {
+    personBody.companyId = companyId;
+  }
+
+  const person = await createTwentyRecord(env, "/rest/people", personBody);
+  const personId = person?.data?.createPerson?.id;
+
+  if (!companyId && !personId) {
+    return;
+  }
+
+  const opportunityBody: Record<string, unknown> = {
+    name: (
+      form.company
+        ? `${form.company} - Website inquiry`
+        : `Website inquiry - ${form.email}`
+    ).slice(0, 200),
+    stage: "NEW",
+    leadSource: "WEBSITE",
+    inquiryDetails: form.details,
+  };
+
+  if (companyId) opportunityBody.companyId = companyId;
+  if (personId) opportunityBody.pointOfContactId = personId;
+  if (form.utmSource) opportunityBody.utmSource = form.utmSource;
+  if (form.utmMedium) opportunityBody.utmMedium = form.utmMedium;
+  if (form.utmCampaign) opportunityBody.utmCampaign = form.utmCampaign;
+  if (form.utmTerm) opportunityBody.utmTerm = form.utmTerm;
+  if (form.utmContent) opportunityBody.utmContent = form.utmContent;
+  if (form.landingPage) opportunityBody.landingPage = form.landingPage;
+  if (form.referrer) opportunityBody.referrer = form.referrer;
+
+  await createTwentyRecord(env, "/rest/opportunities", opportunityBody);
+}
+
 async function handleContactRequest(request: Request, env: WorkerEnv) {
   if (request.method === "OPTIONS") {
     return new Response(null, {
@@ -331,6 +484,14 @@ async function handleContactRequest(request: Request, env: WorkerEnv) {
 
   try {
     await sendContactEmail(form, request, env);
+
+    // Email delivery is the source of truth for the inquiry. CRM sync failures
+    // are logged but never turn a delivered inquiry into a visible error.
+    try {
+      await createTwentyLead(form, env);
+    } catch (error) {
+      console.error("Contact form CRM sync failed.", error);
+    }
 
     return jsonResponse({ ok: true }, { status: 202 });
   } catch (error) {

@@ -3,3 +3,6 @@ M365_CLIENT_ID=
 M365_CLIENT_SECRET=
 CONTACT_FORM_FROM_EMAIL=contact@nextgridit.com
 CONTACT_FORM_TO_EMAIL=contact@nextgridit.com
+# Optional: create the same lead in Twenty CRM after email delivery.
+TWENTY_API_URL=
+TWENTY_API_KEY=

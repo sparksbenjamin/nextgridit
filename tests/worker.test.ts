@@ -39,6 +39,74 @@ test("contact delivers through Graph with a fixed recipient and visitor reply-to
   assert.equal(calls.length, 2);
 });
 
+test("contact form creates a Twenty lead when CRM sync is configured", async () => {
+  const calls: string[] = [];
+  const crmBodies: unknown[] = [];
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    calls.push(url);
+    if (url.includes("login.microsoftonline.com")) {
+      return Response.json({ access_token: "token" });
+    }
+    if (url.includes("graph.microsoft.com")) {
+      return new Response(null, { status: 202 });
+    }
+    crmBodies.push(init?.body ? JSON.parse(String(init.body)) : {});
+    if (url.endsWith("/rest/companies")) {
+      return Response.json({ data: { createCompany: { id: "company-1" } } });
+    }
+    if (url.endsWith("/rest/people")) {
+      return Response.json({ data: { createPerson: { id: "person-1" } } });
+    }
+    if (url.endsWith("/rest/opportunities")) {
+      return Response.json({ data: { createOpportunity: { id: "opportunity-1" } } });
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const crmEnv = {
+    ...env,
+    TWENTY_API_URL: "https://crm.example.com/",
+    TWENTY_API_KEY: "crm-key",
+  };
+  const response = await worker.fetch(
+    post("/api/contact/", {
+      ...inquiry,
+      name: "Ben Sparks",
+      phone: "864-555-0100",
+      utmSource: "google",
+      utmMedium: "organic",
+      utmCampaign: "spring",
+      landingPage: "/contact/",
+      referrer: "https://www.google.com/",
+    }),
+    crmEnv,
+  );
+  assert.equal(response.status, 202);
+  assert.equal(calls.length, 5);
+  assert.deepEqual(crmBodies[0], { name: "Example" });
+  assert.deepEqual((crmBodies[1] as { name: unknown }).name, {
+    firstName: "Ben",
+    lastName: "Sparks",
+  });
+  assert.equal(
+    (crmBodies[1] as { emails: { primaryEmail: string } }).emails.primaryEmail,
+    "visitor@example.com",
+  );
+  assert.equal((crmBodies[1] as { companyId: string }).companyId, "company-1");
+  assert.equal((crmBodies[2] as { stage: string }).stage, "NEW");
+  assert.equal((crmBodies[2] as { leadSource: string }).leadSource, "WEBSITE");
+  assert.equal((crmBodies[2] as { companyId: string }).companyId, "company-1");
+  assert.equal(
+    (crmBodies[2] as { pointOfContactId: string }).pointOfContactId,
+    "person-1",
+  );
+  assert.equal((crmBodies[2] as { utmSource: string }).utmSource, "google");
+  assert.match(
+    (crmBodies[2] as { inquiryDetails: string }).inquiryDetails,
+    /Please review our network/,
+  );
+});
+
 test("honeypot submissions do not send mail", async () => {
   globalThis.fetch = async () => { throw new Error("No external request expected"); };
   assert.equal((await worker.fetch(post("/api/contact", { ...inquiry, website: "bot" }), env)).status, 202);
