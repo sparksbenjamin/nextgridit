@@ -516,6 +516,66 @@ export const services: Service[] = [
     ],
   },
   {
+    slug: "it-consulting",
+    shortLabel: "IT Consulting",
+    title: "IT consulting in Greenville, SC",
+    summary:
+      "Practical IT consulting for Greenville SC small businesses: strategy, vendor decisions, and project leadership from a 20-year practitioner.",
+    description:
+      "Not every technology problem needs more support hours. Most of the expensive ones need a decision made correctly the first time: a growth step — new office, new building, more staff — that your current setup will not carry; a vendor decision where the quotes do not compare like for like; the question of whether to hire IT staff, outsource, or some mix; an inherited environment that nobody fully understands, right when it needs to change; or a compliance requirement arriving with a deadline. A consultant's job is to make those decisions cheaper: fewer wrong purchases, fewer dead ends, a plan your people can execute.",
+    audience:
+      "For Greenville's professional services along Main Street and the West End, medical practices throughout the county, manufacturers in the I-85 corridor, and the steady population of growing 10-to-100-person companies whose IT outgrew whoever set it up originally. Also for any organization facing a decision it needs made correctly the first time: cloud versus on-premises, whether an IT hire makes sense yet, which of three competing quotes is actually quoting the same scope, or what a compliance requirement means in plain language.",
+    outcomes: [
+      "Fewer wrong purchases and fewer dead ends — decisions made correctly the first time, with the reasoning written down",
+      "A plan your people can execute, with options priced and trade-offs stated plainly",
+      "The same person who made the recommendation can lead the work, so the plan and the implementation never diverge",
+    ],
+    deliverables: [
+      "The assessment itself — an inventory of what exists, what it costs, and where the risk sits, documented so it stays useful after the engagement ends",
+      "An options analysis with real numbers for each path — cost, effort, trade-offs — including the do-nothing baseline",
+      "A written recommendation with its reasoning, so a future decision can be checked against it instead of re-litigated",
+      "An implementation plan your staff, your IT provider, or NextGridIT can execute against",
+    ],
+    process: [
+      { title: "Assessment", description: "What you have, what it costs, what depends on what, and where the risk sits. Documented, not from memory.", duration: "1-2 weeks" },
+      { title: "Options with real numbers", description: "Two or three paths, each with cost, effort, and trade-offs stated plainly — including the option of doing nothing, if that is the honest answer.", duration: "1 week" },
+      { title: "Decision support", description: "The recommendation, the reasoning, and what would have to be true for a different choice to win. You keep the analysis.", duration: "1 week" },
+      { title: "Project leadership", description: "If the decision needs execution, the same person who made the recommendation can lead the work — vendor coordination, cutover planning, verification — so the plan and the implementation never diverge.", duration: "As needed" },
+    ],
+    pricing:
+      "Consulting engagements are scoped like the engineering work they come from — assessment, options, decision support, and optional project leadership — with the quote agreed before work begins.",
+    delivery:
+      "NextGridIT is based in Seneca, and Greenville is a short drive up the road — close enough for on-site work, scoping visits, and sitting in the meeting where the decision actually gets made. Serving Greenville businesses from Seneca, on-site when the work calls for it.",
+    buyerPersonas: [
+      "Owner-operators weighing a growth step their current setup will not carry",
+      "Organizations deciding whether to hire IT staff — and what the role should own",
+      "Buyers staring at three competing quotes that do not compare like for like",
+      "Organizations with an inherited environment nobody fully understands",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["small-business", "medical-offices", "manufacturing-defense"],
+    relatedLocations: ["greenville-sc"],
+    technologies: ["Microsoft 365", "Cloud infrastructure", "Network infrastructure"],
+    relatedServices: ["msp-transition", "vendor-lockout-recovery", "managed-it-co-managed-it", "infrastructure-hardening"],
+    faq: [
+      {
+        question: "Do you sell hardware or software?",
+        answer:
+          "Recommendations name products, because a decision without a name is not a decision — and the advice is not shaped by the sale.",
+      },
+      {
+        question: "Can you review our MSP's proposal or contract?",
+        answer:
+          "Yes. Reviewing proposals, contracts, and scopes from other providers is a standard engagement. The deliverable is what the proposal actually commits to, what it leaves out, and what it should cost.",
+      },
+      {
+        question: "How is this different from your other services?",
+        answer:
+          "Assessments and hardening are engagements that do the work. Consulting is the engagement that decides what work to do. They connect: most consulting engagements end by handing into one of the services, and most service work starts from a consulting decision.",
+      },
+    ],
+  },
+  {
     slug: "microsoft-365",
     shortLabel: "Microsoft 365",
     title: "Microsoft 365 Support in Seneca, SC",
