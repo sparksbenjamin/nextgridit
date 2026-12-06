@@ -18,6 +18,7 @@ import {
   getIndustry,
   getLocation,
   getService,
+  getTechnology,
   services,
 } from "@/lib/site-data";
 import { getAllGuides } from "@/lib/guides";
@@ -287,6 +288,28 @@ export default async function ServiceDetailPage({
             );
           })}
         </nav>
+        {service.relatedTechnologies?.length ? (
+          <nav
+            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
+            aria-label="Related technology"
+          >
+            {service.relatedTechnologies.map((techSlug) => {
+              const technology = getTechnology(techSlug);
+              return (
+                technology && (
+                  <Link
+                    key={techSlug}
+                    href={`/technologies/${technology.slug}/`}
+                    className="text-link"
+                  >
+                    {technology.name}
+                    <IconArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                )
+              );
+            })}
+          </nav>
+        ) : null}
       </section>
       {relatedGuides.length > 0 && (
         <section className="detail-section">

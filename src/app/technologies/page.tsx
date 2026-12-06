@@ -10,7 +10,7 @@ import {
 import { technologyCatalog } from "@/lib/site-data";
 
 export const metadata = createMetadata({
-  title: "Technologies",
+  title: "Technology Expertise in Upstate SC",
   description:
     "See the platforms, infrastructure, and system types commonly involved in NextGridIT projects.",
   path: "/technologies/",
@@ -39,8 +39,8 @@ export default function TechnologiesPage() {
       <JsonLd id="technologies-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Technology expertise"
-        title="The right tools."
-        accent="A supportable environment."
+        title="Technology expertise"
+        accent="for a supportable environment."
         description="Explore the platforms and infrastructure we work with. Filter by your industry or the service you need, then see how each technology fits into a practical project."
       />
       <TechnologiesFilterClient />

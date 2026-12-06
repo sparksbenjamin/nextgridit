@@ -11,7 +11,7 @@ import {
 import { getService, locations } from "@/lib/site-data";
 
 export const metadata = createMetadata({
-  title: "Service Areas",
+  title: "Service Areas in Upstate SC",
   description:
     "Explore the primary NextGridIT service areas across Seneca, Clemson, Anderson, Easley, and Greenville, South Carolina.",
   path: "/service-areas/",
@@ -40,8 +40,8 @@ export default function ServiceAreasPage() {
       <JsonLd id="service-areas-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Local knowledge. Practical support."
-        title="Rooted in"
-        accent="Upstate South Carolina."
+        title="Service areas"
+        accent="in Upstate SC."
         description="Based in Seneca, with on-site project work across the Upstate. Remote support and travel are available when the project calls for them."
       />
       <div className="resource-grid">

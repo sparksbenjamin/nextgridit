@@ -31,8 +31,8 @@ export function ServicesPage2026() {
     <div className="page-shell container">
       <PageIntro
         eyebrow="Our expertise"
-        title="The right help."
-        accent="For the work ahead."
+        title="IT services in Seneca"
+        accent="and Upstate SC."
         description="Recover access, strengthen security, or build more dependable infrastructure. Find the service that fits the problem you need solved."
       />
       {groups.map((group) => (

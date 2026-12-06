@@ -52,6 +52,7 @@ export type Service = {
   relatedIndustries: string[];
   relatedLocations: string[];
   technologies: string[];
+  relatedTechnologies?: string[];
   faq: { question: string; answer: string }[];
 };
 
@@ -73,7 +74,7 @@ export const services: Service[] = [
   {
     slug: "msp-transition",
     shortLabel: "MSP Transition",
-    title: "MSP Transition and Vendor Independence",
+    title: "MSP Transition in Upstate SC",
     summary:
       "Plan a controlled transition from your MSP, recover ownership of your systems, and give your team a documented path forward.",
     description:
@@ -123,7 +124,7 @@ export const services: Service[] = [
   {
     slug: "vendor-lockout-recovery",
     shortLabel: "Vendor Lockout Recovery",
-    title: "Vendor Lockout Recovery",
+    title: "Vendor Lockout Recovery in Upstate SC",
     summary:
       "Recover authorized access to the systems your organization owns, reset credentials, and establish a clear handoff.",
     description:
@@ -173,7 +174,7 @@ export const services: Service[] = [
   {
     slug: "hipaa-security-assessment",
     shortLabel: "HIPAA Assessment",
-    title: "HIPAA Security Assessment for Medical Practices",
+    title: "HIPAA Security Assessment in Upstate SC",
     summary:
       "Security assessments for medical offices and healthcare-adjacent practices that need to demonstrate compliance — not just check boxes.",
     description:
@@ -223,7 +224,7 @@ export const services: Service[] = [
   {
     slug: "vulnerability-assessment",
     shortLabel: "Vulnerability Assessment",
-    title: "Vulnerability Assessment and Remediation Planning",
+    title: "Vulnerability Assessment in Upstate SC",
     summary:
       "Find what's actually vulnerable in your environment and get a prioritized plan to fix it — not a 200-page report that sits on a shelf.",
     description:
@@ -257,6 +258,7 @@ export const services: Service[] = [
     relatedIndustries: ["small-business", "medical-offices", "municipalities"],
     relatedLocations: ["seneca-sc", "anderson-sc", "greenville-sc"],
     technologies: ["Tenable.sc", "NIST 800-53", "Risk-based prioritization", "Remediation tracking"],
+    relatedTechnologies: ["tenable-sc"],
     faq: [
       {
         question: "What's the difference between a vulnerability assessment and a penetration test?",
@@ -273,7 +275,7 @@ export const services: Service[] = [
   {
     slug: "nist-800-171-readiness",
     shortLabel: "NIST 800-171 Readiness",
-    title: "NIST 800-171 Readiness for Defense Suppliers",
+    title: "NIST 800-171 Readiness in Upstate SC",
     summary:
       "Gap assessments, System Security Plan support, and SPRS score preparation for Upstate SC manufacturers that hold or bid on Department of Defense contracts.",
     description:
@@ -363,6 +365,7 @@ export const services: Service[] = [
     relatedIndustries: ["small-business", "municipalities", "medical-offices"],
     relatedLocations: ["seneca-sc", "clemson-sc", "anderson-sc"],
     technologies: ["Microsoft 365", "Active Directory", "DNS", "Firewalls"],
+    relatedTechnologies: ["windows-server", "active-directory", "tenable-sc"],
     faq: [
       {
         question: "Do you replace an internal IT team?",
@@ -379,7 +382,7 @@ export const services: Service[] = [
   {
     slug: "microsoft-365",
     shortLabel: "Microsoft 365",
-    title: "Microsoft 365 and Cloud Services",
+    title: "Microsoft 365 Support in Seneca, SC",
     summary:
       "Administration, cleanup, security, and migration support across Microsoft 365, Entra ID, Azure, and related cloud systems.",
     description:
@@ -413,6 +416,7 @@ export const services: Service[] = [
     relatedIndustries: ["medical-offices", "small-business", "multi-site-properties"],
     relatedLocations: ["greenville-sc", "easley-sc", "clemson-sc"],
     technologies: ["Microsoft 365", "Entra ID", "Azure", "Exchange Online"],
+    relatedTechnologies: ["microsoft-365", "entra-id"],
     faq: [
       {
         question: "Do you handle Microsoft 365 cleanup after a rushed setup?",
@@ -468,6 +472,7 @@ export const services: Service[] = [
     relatedIndustries: ["municipalities", "campgrounds", "multi-site-properties"],
     relatedLocations: ["seneca-sc", "anderson-sc", "greenville-sc"],
     technologies: ["Ethernet cabling", "Patch panels", "Ubiquiti UniFi", "Firewalls", "VLANs", "Public Wi-Fi"],
+    relatedTechnologies: ["ubiquiti-unifi"],
     faq: [
       {
         question: "Do you install business network cabling?",
@@ -633,6 +638,7 @@ export const services: Service[] = [
     relatedIndustries: ["small-business", "medical-offices"],
     relatedLocations: ["greenville-sc", "clemson-sc", "anderson-sc"],
     technologies: ["Local LLM deployment", "GPU infrastructure", "Private inference workflows"],
+    relatedTechnologies: ["backup-systems"],
     faq: [
       {
         question: "Is local AI ready for production use in small businesses?",
@@ -1079,7 +1085,7 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Ubiquiti UniFi",
     category: "Networking and Wi-Fi",
     summary: "UniFi switching, Wi-Fi, guest access, routing, and maintainable small-site network design.",
-    relatedServices: ["network-wifi", "camera-systems"],
+    relatedServices: ["network-wifi", "camera-systems", "vendor-lockout-recovery"],
     relatedIndustries: ["small-business", "campgrounds", "municipalities"],
   },
   {
@@ -1111,7 +1117,7 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Tenable.sc",
     category: "Security and Compliance",
     summary: "Vulnerability scanning, risk-based prioritization, and remediation tracking for enterprise compliance environments.",
-    relatedServices: ["vulnerability-assessment", "hipaa-security-assessment"],
+    relatedServices: ["vulnerability-assessment", "hipaa-security-assessment", "nist-800-171-readiness"],
     relatedIndustries: ["medical-offices", "small-business", "municipalities"],
   },
   {
@@ -1243,6 +1249,10 @@ export const caseStudies = [
       "New internal IT hire supported through onboarding with full documentation",
       "All systems under the organization's own control for the first time",
     ],
+    relatedLinks: [
+      { label: "Plan your MSP transition", path: "/services/msp-transition/" },
+      { label: "Working with businesses in Seneca", path: "/service-areas/seneca-sc/" },
+    ],
   },
   {
     slug: "vendor-lockout-recovery",
@@ -1256,6 +1266,10 @@ export const caseStudies = [
       "Documented authorization trail protecting both the city and NextGridIT",
       "New credential sets and security controls that the city owns going forward",
     ],
+    relatedLinks: [
+      { label: "Vendor lockout recovery", path: "/services/vendor-lockout-recovery/" },
+      { label: "IT for municipalities", path: "/industries/municipalities/" },
+    ],
   },
   {
     slug: "m365-admin-reset",
@@ -1268,6 +1282,10 @@ export const caseStudies = [
       "Cleaner tenant administration with documented ownership",
       "More consistent access control practices with MFA enforced",
       "Reduced operational confusion around identity and change management",
+    ],
+    relatedLinks: [
+      { label: "Microsoft 365 support", path: "/services/microsoft-365/" },
+      { label: "Infrastructure hardening", path: "/services/infrastructure-hardening/" },
     ],
   },
 ];

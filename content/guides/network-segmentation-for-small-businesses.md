@@ -128,4 +128,4 @@ This is not a weekend project for every environment, but it is achievable for mo
 
 If your network is flat today, segmentation is one of the highest-impact changes you can make. It reduces blast radius, simplifies compliance, and gives you real boundaries instead of hoping everything stays safe on one network.
 
-For help planning or implementing segmented networks, see [Network and Wi-Fi Services](/services/network-wifi/). For a related foundation topic that matters once you have multiple VLANs in place, read [Why Local DHCP Matters for Stable Business Networks](/guides/why-local-dhcp-matters/).
+For help planning or implementing segmented networks, see [Network and Wi-Fi Services](/services/network-wifi/). If your environment runs on [UniFi networking](/technologies/ubiquiti-unifi/), VLAN and guest-access design are part of the same platform work. For a related foundation topic that matters once you have multiple VLANs in place, read [Why Local DHCP Matters for Stable Business Networks](/guides/why-local-dhcp-matters/).

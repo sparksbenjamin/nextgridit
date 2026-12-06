@@ -9,7 +9,7 @@ import {
 import { services } from "@/lib/site-data";
 
 export const metadata: Metadata = createMetadata({
-  title: "Services",
+  title: "IT Services in Seneca & Upstate SC",
   description:
     "IT services for Upstate SC businesses: MSP transitions, security assessments, Microsoft 365, network infrastructure, camera systems, and private AI consulting.",
   path: "/services/",
