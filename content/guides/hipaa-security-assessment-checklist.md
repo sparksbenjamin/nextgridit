@@ -1,6 +1,6 @@
 ---
 title: HIPAA Security Assessment Checklist for Medical Offices
-summary: A practical checklist for small medical practices preparing for a HIPAA security assessment, including what to gather, what auditors look for, and how to close common gaps.
+summary: "A practical checklist for medical practices preparing for a HIPAA security assessment: what to gather, what auditors look for, and how to close common gaps."
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags: HIPAA, security assessment, medical offices, compliance

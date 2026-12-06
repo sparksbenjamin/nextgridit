@@ -12,12 +12,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer2026 } from "@/components/layout/Footer2026";
 import { MobileStickyBar } from "@/components/layout/MobileStickyBar";
 import { SiteMotion } from "@/components/layout/SiteMotion";
-import {
-  locations,
-  services,
-  siteConfig,
-  technologyCatalog,
-} from "@/lib/site-data";
+import { locations, services, siteConfig } from "@/lib/site-data";
 
 const themeInitScript = `
   (() => {
@@ -105,28 +100,48 @@ export const metadata: Metadata = {
   },
 };
 
-const knowledgeAreas = Array.from(
-  new Set([
-    ...services.map((service) => service.title),
-    ...technologyCatalog.map((technology) => technology.name),
-    "MSP transition and vendor independence",
-    "Vendor lockout recovery",
-    "HIPAA security assessment",
-    "Vulnerability assessment and remediation",
-    "Infrastructure hardening",
-    "Microsoft 365 administration",
-    "Network infrastructure and Wi-Fi",
-    "Penetration testing",
-    "Camera systems and surveillance",
-    "Private AI consulting",
-    "HIPAA-aware support",
-    "PCI DSS-informed support",
-    "NIST 800-53 compliance",
-    "MARS-E compliance",
-    "Public Wi-Fi",
-    "Local-first camera systems",
-  ]),
-);
+// SEO-31: keep knowsAbout to real, distinct capabilities.
+const knowledgeAreas = [
+  "MSP transition",
+  "Vendor lockout recovery",
+  "HIPAA security assessment",
+  "Vulnerability assessment",
+  "Penetration testing",
+  "NIST 800-171 readiness",
+  "Infrastructure hardening",
+  "Microsoft 365 administration",
+  "Network infrastructure and Wi-Fi",
+  "Camera systems and surveillance",
+  "Private AI consulting",
+  "Security research",
+];
+
+const founderKnowsAbout = [
+  "HIPAA compliance",
+  "NIST 800-53",
+  "MARS-E",
+  "Vulnerability assessment",
+  "Microsoft 365 administration",
+  "Network infrastructure",
+  "Vendor lockout recovery",
+  "MSP transition",
+  "Penetration testing",
+  "Security research",
+];
+
+const founderPersonSchema = {
+  "@context": "https://schema.org",
+  "@type": "Person",
+  "@id": `${siteConfig.url}/#founder`,
+  name: "Benjamin Sparks",
+  jobTitle: "Senior Security Analyst and IT Consultant",
+  url: `${siteConfig.url}/about/`,
+  sameAs: [siteConfig.founderLinkedin, "https://github.com/sparksbenjamin"],
+  knowsAbout: founderKnowsAbout,
+  worksFor: {
+    "@id": `${siteConfig.url}/#organization`,
+  },
+};
 
 const professionalServiceSchema = {
   "@context": "https://schema.org",
@@ -168,18 +183,7 @@ const professionalServiceSchema = {
     "@type": "Person",
     name: "Benjamin Sparks",
     jobTitle: "Senior Security Analyst and IT Consultant",
-    knowsAbout: [
-      "HIPAA compliance",
-      "NIST 800-53",
-      "MARS-E",
-      "Vulnerability assessment",
-      "Microsoft 365 administration",
-      "Network infrastructure",
-      "Vendor lockout recovery",
-      "MSP transition",
-      "Penetration testing",
-      "Security research",
-    ],
+    knowsAbout: founderKnowsAbout,
   },
   contactPoint: [
     {
@@ -271,6 +275,7 @@ export default function RootLayout({
         <JsonLd id="website-schema" data={websiteSchema} />
         <JsonLd id="organization-schema" data={organizationSchema} />
         <JsonLd id="local-business-schema" data={professionalServiceSchema} />
+        <JsonLd id="founder-schema" data={founderPersonSchema} />
         <script
           id="freshsales-tracking"
           src="https://fw-cdn.com/16007206/7027400.js"

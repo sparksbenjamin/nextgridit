@@ -1,6 +1,6 @@
 ---
 title: What to Do When Your IT Vendor Walks Away
-summary: If your IT provider disappeared and left you locked out of your own systems, this guide covers the immediate steps to take, the legal framework for recovery, and how to prevent it from happening again.
+summary: If your IT provider disappeared and left you locked out, this guide covers the immediate steps, your legal options, and how to prevent it from happening again.
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags: vendor lockout, IT recovery, vendor management, business continuity

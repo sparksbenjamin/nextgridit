@@ -1,6 +1,6 @@
 ---
-title: How to Transition Away from Your MSP and Take Control of Your IT
-summary: A practical guide for businesses that have outgrown their MSP, want to bring IT in-house, or need to fire their current provider without losing access to their systems.
+title: How to Transition Away from Your MSP
+summary: A practical guide for businesses that have outgrown their MSP, want to bring IT in-house, or need to fire their provider without losing access to their systems.
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags: MSP, IT transition, vendor independence, IT support

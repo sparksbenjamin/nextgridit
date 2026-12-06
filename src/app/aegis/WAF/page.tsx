@@ -151,9 +151,9 @@ export default function AegisWafPage() {
                 Self-hosted web application firewall
               </p>
               <h1>
-                Aegis WAF.
+                Aegis WAF.{" "}
                 <br />
-                <span>Your apps.
+                <span>Your apps.{" "}
                 <br />Your control.</span>
               </h1>
             </div>

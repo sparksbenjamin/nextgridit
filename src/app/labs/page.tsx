@@ -4,7 +4,7 @@ import { LabsPageClient } from "@/components/pages/LabsPageClient"
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo"
 
 export const metadata: Metadata = createMetadata({
-  title: "NextGrid Labs — Security Research and Vulnerability Discovery",
+  title: "NextGrid Labs — Security Research",
   description:
     "Active bug bounty research on Microsoft and HackerOne platforms. Identity exposure analysis, vulnerability discovery, and perimeter intelligence from NextGridIT.",
   path: "/labs/",

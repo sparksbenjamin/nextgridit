@@ -1,6 +1,6 @@
 ---
 title: Microsoft 365 Security Basics Every Business Should Know
-summary: Most small businesses set up Microsoft 365 and never look at the security settings again. This guide covers the essentials that every M365 tenant should have configured — and what happens when they aren't.
+summary: Most small businesses never revisit Microsoft 365 security settings. This guide covers the essentials every tenant should have — and what happens when they aren't.
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags: Microsoft 365, M365 security, Entra ID, identity management, small business
