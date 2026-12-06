@@ -21,6 +21,7 @@ const representativePages = [
   "/services/network-wifi/",
   "/case-studies/",
   "/products/",
+  "/products/aegis-ssh-mcp/",
   "/products/exposure-intelligence/",
   "/process/",
   "/compliance/",

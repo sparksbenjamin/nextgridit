@@ -15,6 +15,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: `${base}/` },
     { url: `${base}/products/` },
+    { url: `${base}/products/aegis-ssh-mcp/` },
     { url: `${base}/products/exposure-intelligence/` },
     { url: `${base}/labs/` },
     { url: `${base}/aegis/WAF/` },

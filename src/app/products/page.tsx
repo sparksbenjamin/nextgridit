@@ -10,11 +10,12 @@ import { PageIntro } from "@/components/content/PageIntro";
 import { createBreadcrumbSchema, createCollectionPageSchema, createFaqSchema, createMetadata } from "@/lib/seo";
 
 const repo = "https://github.com/nextgridit-team/Aegis-WAF";
+const sshMcpRepo = "https://github.com/nextgridit-team/Aegis-SSH-MCP";
 
 export const metadata: Metadata = createMetadata({
   title: "Products from NextGridIT",
   description:
-    "Free, open-source Aegis WAF: self-hosted protection for the apps you run. Exposure Intelligence, a separate SaaS, is in development.",
+    "Free, open-source Aegis tools — the self-hosted WAF and the SSH-MCP bridge for AI agents — plus Exposure Intelligence, a separate SaaS in development.",
   path: "/products/",
 });
 
@@ -37,7 +38,7 @@ const faq = [
   {
     question: "Are all NextGridIT products free and open source?",
     answer:
-      "No. Aegis WAF is free and open source. Exposure Intelligence will be a separate hosted SaaS; pricing has not been announced. Each product page states its own model.",
+      "Aegis WAF and Aegis SSH-MCP are free and open source. Exposure Intelligence will be a separate hosted SaaS; pricing has not been announced. Each product page states its own model.",
   },
 ];
 
@@ -49,7 +50,7 @@ export default function ProductsPage() {
   const collectionSchema = createCollectionPageSchema({
     name: "NextGridIT Products",
     description:
-      "NextGridIT products: the free, open-source Aegis WAF, and Exposure Intelligence, a separate hosted SaaS in development.",
+      "NextGridIT products: the free, open-source Aegis WAF and Aegis SSH-MCP, and Exposure Intelligence, a separate hosted SaaS in development.",
     path: "/products/",
     items: [
       {
@@ -57,6 +58,12 @@ export default function ProductsPage() {
         description:
           "Free, open-source, self-hosted web application firewall and reverse proxy.",
         path: "/aegis/WAF/",
+      },
+      {
+        name: "Aegis SSH-MCP",
+        description:
+          "Free, open-source MCP bridge that lets AI agents run rule-checked commands on Linux hosts over SSH.",
+        path: "/products/aegis-ssh-mcp/",
       },
       {
         name: "Exposure Intelligence",
@@ -77,7 +84,7 @@ export default function ProductsPage() {
         eyebrow="Products"
         title="Products from"
         accent="NextGridIT."
-        description="Free, open-source Aegis WAF: self-hosted protection for the apps you run. Exposure Intelligence, a separate SaaS, is in development."
+        description="Free, open-source Aegis tools — the self-hosted WAF and the SSH-MCP bridge for AI agents — plus Exposure Intelligence, a separate SaaS in development."
       />
       <p className="products-thesis">
         NextGridIT builds the tooling its field work demanded. Offense is
@@ -102,6 +109,35 @@ export default function ProductsPage() {
             </Link>
             <a
               href={repo}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-link"
+            >
+              <IconBrandGithub size={17} aria-hidden="true" />
+              View on GitHub
+              <IconArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </div>
+        </article>
+        <article className="product-card">
+          <p className="eyebrow">Free · Open source · Early stage</p>
+          <h2>Aegis SSH-MCP</h2>
+          <p>
+            An MCP bridge that lets an AI agent run approved commands on
+            Linux hosts over SSH — each request checked against per-host rule
+            profiles, run in a fresh session, and audited. The agent never
+            gets a shell and never holds your keys.
+          </p>
+          <div className="product-actions">
+            <Link
+              href="/products/aegis-ssh-mcp/"
+              className="text-link"
+            >
+              Explore Aegis SSH-MCP
+              <IconArrowRight size={17} aria-hidden="true" />
+            </Link>
+            <a
+              href={sshMcpRepo}
               target="_blank"
               rel="noopener noreferrer"
               className="text-link"
