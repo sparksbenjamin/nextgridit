@@ -18,6 +18,7 @@ import {
   getIndustry,
   getLocation,
   getService,
+  getTechnology,
   services,
 } from "@/lib/site-data";
 import { getAllGuides } from "@/lib/guides";
@@ -125,6 +126,10 @@ export default async function ServiceDetailPage({
             What’s included
             <IconArrowRight size={17} aria-hidden="true" />
           </a>
+          <a href="#investment" className="text-link">
+            Scope and typical investment
+            <IconArrowRight size={17} aria-hidden="true" />
+          </a>
         </PageIntro>
         <aside className="detail-outcomes">
           {serviceArtwork[service.slug] && (
@@ -192,7 +197,7 @@ export default async function ServiceDetailPage({
             ))}
           </ol>
         </div>
-        <aside className="detail-aside">
+        <aside className="detail-aside" id="investment">
           <h2>Project investment</h2>
           <p className="theme-copy text-sm leading-7">{service.pricing}</p>
           <p className="theme-soft mt-4 text-xs">
@@ -287,6 +292,35 @@ export default async function ServiceDetailPage({
             );
           })}
         </nav>
+        {service.relatedTechnologies?.length ? (
+          <nav
+            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
+            aria-label="Related technology"
+          >
+            {service.relatedTechnologies.map((techSlug) => {
+              const technology = getTechnology(techSlug);
+              return (
+                technology && (
+                  <Link
+                    key={techSlug}
+                    href={`/technologies/${technology.slug}/`}
+                    className="text-link"
+                  >
+                    {technology.name}
+                    <IconArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                )
+              );
+            })}
+          </nav>
+        ) : null}
+        <p className="mt-6">
+          Not sure this is the right kind of work?{" "}
+          <Link href="/project-fit/" className="text-link">
+            Is this a fit for us?
+            <IconArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </p>
       </section>
       {relatedGuides.length > 0 && (
         <section className="detail-section">

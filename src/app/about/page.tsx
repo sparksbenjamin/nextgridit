@@ -11,7 +11,7 @@ import { siteConfig } from "@/lib/site-data";
 export const metadata: Metadata = createMetadata({
   title: "About",
   description:
-    "NextGridIT: IT security consulting in Upstate South Carolina. MSP transitions, vendor lockout recovery, HIPAA assessments, and vulnerability remediation from 20+ years of hands-on experience.",
+    "IT security consulting in Upstate SC. MSP transitions, vendor lockout recovery, HIPAA assessments, and vulnerability remediation from 20+ years of experience.",
   path: "/about/",
 });
 const expertise = [
@@ -133,6 +133,13 @@ export default function AboutPage() {
             Read the sanitized case studies
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
+          <p className="mt-4">
+            For a plain summary of what NextGridIT is and offers, see the{" "}
+            <Link href="/company-facts/" className="text-link">
+              company facts
+            </Link>
+            .
+          </p>
         </div>
         <ul className="check-list">
           <li>

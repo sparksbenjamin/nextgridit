@@ -149,9 +149,11 @@ export function createArticleSchema(options: {
     datePublished: options.datePublished,
     dateModified: options.dateModified ?? options.datePublished,
     author: {
-      "@type": "Organization",
-      name: siteConfig.name,
-      url: siteConfig.url,
+      "@type": "Person",
+      name: "Benjamin Sparks",
+      jobTitle: "Senior Security Analyst and IT Consultant",
+      url: `${siteConfig.url}/about/`,
+      sameAs: [siteConfig.founderLinkedin, "https://github.com/sparksbenjamin"],
     },
     publisher: {
       "@type": "Organization",

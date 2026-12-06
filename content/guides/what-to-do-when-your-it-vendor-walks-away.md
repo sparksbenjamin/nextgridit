@@ -1,6 +1,6 @@
 ---
 title: What to Do When Your IT Vendor Walks Away
-summary: If your IT provider disappeared and left you locked out of your own systems, this guide covers the immediate steps to take, the legal framework for recovery, and how to prevent it from happening again.
+summary: If your IT provider disappeared and left you locked out, this guide covers the immediate steps, your legal options, and how to prevent it from happening again.
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags: vendor lockout, IT recovery, vendor management, business continuity
@@ -127,4 +127,4 @@ Periodically verify that your organization still controls the accounts you think
 
 ## Next steps
 
-If your business is currently locked out of its systems, [our vendor lockout recovery service](/services/vendor-lockout-recovery/) can help you regain access quickly and safely. If you have recovered access and want to make sure this never happens again, [our MSP transition service](/services/msp-transition/) helps you move to a structured, transparent IT relationship where you always maintain control of your own infrastructure.
+If your business is currently locked out of its systems, [our vendor lockout recovery service](/services/vendor-lockout-recovery/) can help you regain access quickly and safely. If you have recovered access and want to make sure this never happens again, [our MSP transition service](/services/msp-transition/) helps you move to a structured, transparent IT relationship where you always maintain control of your own infrastructure. For a sanitized example of [how a city recovered its systems](/case-studies/#vendor-lockout-recovery) after a provider walked away, read the case study.

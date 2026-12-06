@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import { ContactPageClient } from "@/components/pages/ContactPageClient";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site-data";
 
 export const metadata: Metadata = createMetadata({
   title: "Contact",
@@ -15,10 +16,25 @@ export default function ContactPage() {
     { name: "Home", path: "/" },
     { name: "Contact", path: "/contact/" },
   ]);
+  const contactPageSchema = {
+    "@context": "https://schema.org",
+    "@type": "ContactPage",
+    url: `${siteConfig.url}/contact/`,
+    name: "Contact NextGridIT",
+    mainEntity: {
+      "@id": `${siteConfig.url}/#professionalservice`,
+    },
+    potentialAction: {
+      "@type": "ReserveAction",
+      name: "Book an IT project consultation",
+      target: siteConfig.bookingUrl,
+    },
+  };
 
   return (
     <>
       <JsonLd id="contact-breadcrumb-schema" data={breadcrumbSchema} />
+      <JsonLd id="contact-page-schema" data={contactPageSchema} />
       <ContactPageClient />
     </>
   );

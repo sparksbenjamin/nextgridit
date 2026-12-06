@@ -11,7 +11,7 @@ import {
 import { getService, industries } from "@/lib/site-data";
 
 export const metadata = createMetadata({
-  title: "Industries",
+  title: "Industries We Serve in Upstate SC",
   description:
     "See the types of organizations NextGridIT supports across medical, municipal, business, property, and guest connectivity environments.",
   path: "/industries/",
@@ -40,8 +40,8 @@ export default function IndustriesPage() {
       <JsonLd id="industries-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Who we help"
-        title="Different environments."
-        accent="The same care."
+        title="Industries we serve"
+        accent="across Upstate SC."
         description="Business technology works best when it fits the people and operations it serves. Explore how we approach the needs of your organization."
       />
       <div className="resource-grid">

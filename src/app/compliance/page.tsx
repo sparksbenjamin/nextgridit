@@ -12,7 +12,7 @@ import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 export const metadata: Metadata = createMetadata({
   title: "Compliance and Frameworks",
   description:
-    "Explore the compliance-aware posture, private analysis model, and framework-informed technical services NextGridIT offers across HIPAA, PCI DSS, and NIST-aligned environments.",
+    "Compliance-aware posture, private analysis model, and framework-informed technical services across HIPAA, PCI DSS, and NIST-aligned environments.",
   path: "/compliance/",
 });
 

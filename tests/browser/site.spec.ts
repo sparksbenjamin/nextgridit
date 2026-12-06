@@ -203,10 +203,17 @@ test("consultation links hand off to Bookings and project details remain availab
     expect(await links.count()).toBeGreaterThan(0);
   }
   await page
-    .getByRole("link", { name: "Send project details instead", exact: true })
+    .getByRole("tab", { name: "Send a project brief" })
     .click();
-  await expect(page).toHaveURL(/\/contact\/#project-details$/);
-  await expect(page.locator("#project-details")).toBeInViewport();
+  await expect(page.locator("#brief")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("tab", { name: "Let your agent ask for a time" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page
+    .getByRole("tab", { name: "Book a working session" })
+    .click();
+  await expect(page.locator("#book-panel")).toBeVisible();
   // Test the handoff without creating an appointment or depending on provider uptime.
   await page.route(siteConfig.bookingUrl, (route) =>
     route.fulfill({
@@ -227,6 +234,11 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/contact/");
   await expect(page.locator(".mobile-contact-bar")).toHaveCount(0);
+  await expect(
+    page.getByRole("tab", { name: "Book a working session" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Send a project brief" }).click();
+  await expect(page.locator("#brief-panel")).toBeVisible();
   // Exercise the actual Worker origin/validation path without sending email.
   const invalidResponse = await page.evaluate(
     async () =>
@@ -239,17 +251,21 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
       ).status,
   );
   expect(invalidResponse).toBe(400);
-  await page.getByRole("button", { name: "Send Message" }).click();
+  await page.getByRole("button", { name: "Send the brief" }).click();
   expect(
     await page
       .locator("#email")
       .evaluate((element: HTMLInputElement) => element.validity.valueMissing),
   ).toBe(true);
-  await page.locator("#company").fill("Browser verification");
+  await page.locator("#name").fill("Browser Verification");
   await page.locator("#email").fill("visitor@example.com");
   await page
-    .locator("#details")
+    .locator("#problem")
     .fill("Please help plan a network upgrade in Seneca.");
+  await page.locator(".form-details summary").click();
+  await page.locator("#company").fill("Browser verification");
+  await page.locator("#phone").fill("(864) 555-0100");
+  await page.locator("#consent").check();
   await page.route("**/api/contact", (route) =>
     route.fulfill({
       status: 503,
@@ -257,11 +273,11 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
       body: '{"error":"Unavailable"}',
     }),
   );
-  await page.getByRole("button", { name: "Send Message" }).click();
+  await page.getByRole("button", { name: "Send the brief" }).click();
   await expect(page.locator(".contact-form").getByRole("alert")).toContainText(
     "couldn’t confirm delivery",
   );
-  await expect(page.locator("#details")).toHaveValue(
+  await expect(page.locator("#problem")).toHaveValue(
     "Please help plan a network upgrade in Seneca.",
   );
   await expect(
@@ -275,17 +291,20 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
     await route.fulfill({
       status: 202,
       contentType: "application/json",
-      body: '{"ok":true}',
+      body: '{"ok":true,"reference":"NGI-20261205-ABC123"}',
     });
   });
-  await page.getByRole("button", { name: "Send Message" }).click();
+  await page.getByRole("button", { name: "Send the brief" }).click();
   await expect(
-    page.getByRole("button", { name: "Sending your message…" }),
+    page.getByRole("button", { name: "Sending your brief…" }),
   ).toBeDisabled();
   await expect(page.locator(".contact-form").getByRole("status")).toContainText(
-    "Your message has been sent",
+    "We received your brief",
   );
-  await expect(page.locator("#details")).toHaveValue("");
+  await expect(page.locator(".contact-form").getByRole("status")).toContainText(
+    "NGI-20261205-ABC123",
+  );
+  await expect(page.locator("#problem")).toHaveValue("");
   expect(sends).toBe(1);
 });
 

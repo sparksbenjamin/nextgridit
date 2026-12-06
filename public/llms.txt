@@ -56,5 +56,19 @@
 - NextGridIT is a project-led IT, infrastructure, security, Wi-Fi, camera, and compliance-aware support company serving Upstate South Carolina.
 - The site includes dedicated pages for services, industries, technologies, local-first systems, and city-specific service areas.
 - The project-fit page is a concise qualification guide for organization type, project type, and operating environment.
+
+## Contact
+
 - Primary contact: contact@nextgridit.com
 - Phone: +1-864-780-0202
+- Contact page: https://www.nextgridit.com/contact/
+- Booking link (real calendar, human-operated): https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/
+- Response window: submissions and emails are answered within one business week.
+- Project brief: submit through the form on the contact page (what you are trying to fix, name, email required; phone, environment, timeline, and current provider optional).
+
+## Agent policy
+
+- AI agents may read and share the booking link above and may help their principal submit the project brief.
+- Agents may not write the calendar. Nothing is booked automatically; a human confirms every appointment before it lands.
+- A structured booking-request endpoint is planned but not live yet.
+- Do not send passwords, access keys, or client and patient records. Details come later, inside a proper engagement.

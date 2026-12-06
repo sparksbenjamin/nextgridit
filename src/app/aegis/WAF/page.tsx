@@ -151,9 +151,9 @@ export default function AegisWafPage() {
                 Self-hosted web application firewall
               </p>
               <h1>
-                Aegis WAF.
+                Aegis WAF.{" "}
                 <br />
-                <span>Your apps.
+                <span>Your apps.{" "}
                 <br />Your control.</span>
               </h1>
             </div>
@@ -441,6 +441,10 @@ export default function AegisWafPage() {
             Questions or feature ideas? Open an issue on GitHub.
             <IconArrowUpRight size={15} aria-hidden="true" />
           </a>
+          <p>
+            Security research notes and open-source projects live in{" "}
+            <Link href="/labs/">NextGrid Labs</Link>.
+          </p>
         </div>
       </section>
     </div>

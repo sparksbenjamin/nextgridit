@@ -10,51 +10,47 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const guides = getAllGuides();
   const policies = getAllPolicies();
 
+  // lastmod only where a real date field exists in the source (guides,
+  // policies); no invented dates. priority omitted — Google ignores it.
   return [
-    { url: `${base}/`, priority: 1 },
-    { url: `${base}/labs/`, priority: 0.96 },
-    { url: `${base}/aegis/WAF/`, priority: 0.86 },
-    { url: `${base}/services/`, priority: 0.95 },
+    { url: `${base}/` },
+    { url: `${base}/labs/` },
+    { url: `${base}/aegis/WAF/` },
+    { url: `${base}/services/` },
     ...services.map((service) => ({
       url: `${base}/services/${service.slug}/`,
-      priority: 0.9,
     })),
-    { url: `${base}/industries/`, priority: 0.82 },
+    { url: `${base}/industries/` },
     ...industries.map((industry) => ({
       url: `${base}/industries/${industry.slug}/`,
-      priority: 0.8,
     })),
-    { url: `${base}/service-areas/`, priority: 0.82 },
+    { url: `${base}/service-areas/` },
     ...locations.map((location) => ({
       url: `${base}/service-areas/${location.slug}/`,
-      priority: 0.8,
     })),
-    { url: `${base}/technologies/`, priority: 0.78 },
+    { url: `${base}/technologies/` },
     ...technologyCatalog.map((technology) => ({
       url: `${base}/technologies/${technology.slug}/`,
-      priority: 0.74,
     })),
-    { url: `${base}/faq/`, priority: 0.84 },
-    { url: `${base}/process/`, priority: 0.7 },
-    { url: `${base}/case-studies/`, priority: 0.76 },
-    { url: `${base}/company-facts/`, priority: 0.72 },
-    { url: `${base}/compliance/`, priority: 0.85 },
-    { url: `${base}/guides/`, priority: 0.8 },
+    { url: `${base}/faq/` },
+    { url: `${base}/process/` },
+    { url: `${base}/case-studies/` },
+    { url: `${base}/company-facts/` },
+    { url: `${base}/compliance/` },
+    { url: `${base}/guides/` },
     ...guides.map((guide) => ({
       url: `${base}/guides/${guide.slug}/`,
-      priority: 0.76,
       lastModified: new Date(guide.updatedAt ?? guide.publishedAt),
     })),
-    { url: `${base}/resources/policy-starter-kit/`, priority: 0.78 },
+    { url: `${base}/resources/policy-starter-kit/` },
     ...policies.map((policy) => ({
       url: `${base}/resources/policy-starter-kit/${policy.slug}/`,
-      priority: 0.74,
       lastModified: new Date(policy.updatedAt ?? policy.publishedAt),
     })),
-    { url: `${base}/project-fit/`, priority: 0.84 },
-    { url: `${base}/local-first/`, priority: 0.83 },
-    { url: `${base}/about/`, priority: 0.8 },
-    { url: `${base}/contact/`, priority: 0.9 },
-    { url: `${base}/privacy/`, priority: 0.4 },
+    { url: `${base}/project-fit/` },
+    { url: `${base}/local-first/` },
+    { url: `${base}/about/` },
+    { url: `${base}/contact/` },
+    { url: `${base}/privacy/` },
   ];
 }

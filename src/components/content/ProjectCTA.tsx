@@ -17,7 +17,7 @@ export function ProjectCTA({
       </div>
       <div className="project-cta-actions">
         <BookingLink />
-        <Link href="/contact/#project-details" className="text-link">
+        <Link href="/contact/#brief" className="text-link">
           Send project details
         </Link>
       </div>

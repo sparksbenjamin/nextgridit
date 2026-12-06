@@ -25,9 +25,9 @@ export function HomePage2026() {
           <div className="studio-hero-copy">
             <p className="eyebrow">Independent IT consulting · Seneca, SC</p>
             <h1>
-              Make your IT
+              IT support and security{" "}
               <br />
-              <span>work together.</span>
+              <span>for Seneca and Upstate SC.</span>
             </h1>
             <p className="studio-hero-description">
               From the cable in the wall to the systems in the cloud. Networks,
@@ -37,7 +37,7 @@ export function HomePage2026() {
             <div className="studio-hero-actions">
               <BookingLink />
               <a href="#find-your-fit" className="text-link">
-                Find your next step
+                Find help by problem
                 <IconArrowRight size={18} aria-hidden="true" />
               </a>
             </div>

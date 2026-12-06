@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {
   IconBrandGithub,
+  IconBrandGoogle,
   IconBrandLinkedin,
   IconMail,
   IconPhone,
@@ -92,6 +93,16 @@ export function Footer2026() {
               >
                 <IconBrandGithub size={19} />
               </a>
+              {siteConfig.googleBusinessUrl && (
+                <a
+                  href={siteConfig.googleBusinessUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label="Find us on Google"
+                >
+                  <IconBrandGoogle size={19} />
+                </a>
+              )}
             </div>
           </div>
           {columns.map((column) => (

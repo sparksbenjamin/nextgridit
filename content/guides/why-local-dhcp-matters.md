@@ -107,4 +107,4 @@ The goal does not need to be complexity. The goal is clarity.
 
 If your environment has inherited equipment, mixed vendors, local cameras, or segmented networks, DHCP is worth reviewing before the next change window forces the issue.
 
-For related foundation services, read [Why Local DNS Matters for Small Business Networks](/guides/why-local-dns-matters/) and [Why Local NTP Matters More Than Most Networks Realize](/guides/why-local-ntp-matters/). If the bigger issue is broader network cleanup or Wi-Fi redesign, start with [Network and Wi-Fi Services](/services/network-wifi/).
+For related foundation services, read [Why Local DNS Matters for Small Business Networks](/guides/why-local-dns-matters/) and [Why Local NTP Matters More Than Most Networks Realize](/guides/why-local-ntp-matters/). If the bigger issue is broader network cleanup or Wi-Fi redesign, start with [Network and Wi-Fi Services](/services/network-wifi/). If you are looking for [network services in Seneca](/service-areas/seneca-sc/), NextGridIT works on-site with businesses across Oconee County.

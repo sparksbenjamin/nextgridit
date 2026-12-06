@@ -101,6 +101,10 @@ If you want the app limited to one mailbox instead of broad tenant mail-send rig
 
 The form submits to `/api/contact`. If delivery cannot be confirmed, it preserves the entered details and offers a prefilled `mailto:` link. A success message appears only after the API accepts the message.
 
+### CRM lead sync (optional)
+
+Set `TWENTY_API_URL` and `TWENTY_API_KEY` as Worker secrets to create a matching company, person, and opportunity in Twenty after the email is delivered. The Worker records `leadSource = WEBSITE`, stores the original message in `inquiryDetails`, and copies any UTM and referrer fields. With either variable absent the form behaves exactly as before; a CRM failure is logged and never turns a delivered inquiry into an error.
+
 ## Review checks
 
 Run `npm run check` (or `npm run site:check`) for lint, TypeScript, Worker regression tests, and the production static export. Every build also checks internal links, fragment targets, sitemap destinations, and page headings. These commands do not pull, commit, push, or deploy. `npm run site:sync` retains the existing PowerShell publishing workflow.

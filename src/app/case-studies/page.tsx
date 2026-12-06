@@ -1,8 +1,9 @@
 import { JsonLd } from "@/components/content/JsonLd";
-import { IconCheck } from "@tabler/icons-react";
+import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { BookingLink } from "@/components/content/BookingLink";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { PageIntro } from "@/components/content/PageIntro";
+import Link from "next/link";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { caseStudies } from "@/lib/site-data";
 
@@ -56,6 +57,17 @@ export default function CaseStudiesPage() {
               </ul>
             </aside>
           </div>
+          <nav
+            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
+            aria-label="Related services and areas"
+          >
+            {study.relatedLinks.map((link) => (
+              <Link key={link.path} href={link.path} className="text-link">
+                {link.label}
+                <IconArrowRight size={15} aria-hidden="true" />
+              </Link>
+            ))}
+          </nav>
         </section>
       ))}
       <ProjectCTA title="Have a similar challenge?" />

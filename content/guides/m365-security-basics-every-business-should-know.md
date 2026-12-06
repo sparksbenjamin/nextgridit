@@ -1,6 +1,6 @@
 ---
 title: Microsoft 365 Security Basics Every Business Should Know
-summary: Most small businesses set up Microsoft 365 and never look at the security settings again. This guide covers the essentials that every M365 tenant should have configured — and what happens when they aren't.
+summary: Most small businesses never revisit Microsoft 365 security settings. This guide covers the essentials every tenant should have — and what happens when they aren't.
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags: Microsoft 365, M365 security, Entra ID, identity management, small business
@@ -35,7 +35,7 @@ Understanding that Entra ID exists is important because most of the security con
 
 Entra ID also manages the concept of administrative roles. The most powerful role is Global Administrator, which has unrestricted access to everything in the tenant. Many small businesses give more people Global Administrator access than they need. Entra ID supports least-privilege roles like Exchange Administrator, SharePoint Administrator, and Helpdesk Administrator that limit what a person can do. Using the right role for the right person reduces the blast radius if any single account is compromised.
 
-If your business uses a single Microsoft 365 tenant and you have never reviewed Entra ID, that is a good place to start. The Microsoft Secure Score tool, accessible from the Microsoft 365 Defender portal, gives you a snapshot of your current security posture and specific recommendations for improvement.
+If your business uses a single Microsoft 365 tenant and you have never reviewed Entra ID, that is a good place to start. The Microsoft Secure Score tool, accessible from the Microsoft 365 Defender portal, gives you a snapshot of your current security posture and specific recommendations for improvement. For how we run [Microsoft 365 and Entra ID](/technologies/microsoft-365/) environments day to day, see the platform overview.
 
 ## Email security basics
 

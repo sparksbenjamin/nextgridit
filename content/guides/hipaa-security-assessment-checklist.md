@@ -1,6 +1,6 @@
 ---
 title: HIPAA Security Assessment Checklist for Medical Offices
-summary: A practical checklist for small medical practices preparing for a HIPAA security assessment, including what to gather, what auditors look for, and how to close common gaps.
+summary: "A practical checklist for medical practices preparing for a HIPAA security assessment: what to gather, what auditors look for, and how to close common gaps."
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags: HIPAA, security assessment, medical offices, compliance
@@ -99,6 +99,6 @@ Ongoing compliance is where many practices fall off. The assessment gets done, t
 
 ## Next steps
 
-If your practice is preparing for a HIPAA security assessment or trying to close gaps from a previous review, we can help. Our [HIPAA security assessment service](/services/hipaa-security-assessment/) is built for small medical practices and includes the risk analysis, documentation review, and remediation planning you need to move forward with confidence.
+If your practice is preparing for a HIPAA security assessment or trying to close gaps from a previous review, we can help. Our [HIPAA security assessment service](/services/hipaa-security-assessment/) is built for small medical practices and includes the risk analysis, documentation review, and remediation planning you need to move forward with confidence. For the broader picture of [IT for medical offices](/industries/medical-offices/) — identity, email, backups, and documentation — see the industry overview. For common questions about working with NextGridIT, see the [FAQ](/faq/).
 
 For practices that want to strengthen their underlying network infrastructure before an assessment, start with our guide on [why local DNS matters](/guides/why-local-dns-matters/). Clean DNS, properly segmented networks, and controlled access paths are the technical foundation that makes every other safeguard easier to implement and maintain.
