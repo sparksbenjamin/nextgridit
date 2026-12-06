@@ -809,6 +809,70 @@ export const services: Service[] = [
     ],
   },
   {
+    slug: "ransomware-response-recovery",
+    shortLabel: "Ransomware Response & Recovery",
+    title: "Ransomware response and recovery in Upstate SC",
+    summary:
+      "Ransomware readiness and recovery for Upstate SC businesses: backups that survive, containment steps, and a practiced response path before you need it.",
+    description:
+      "Ransomware is rarely cinematic. It is a Tuesday morning when files will not open, printers spew ransom notes, and someone realizes the backup has not run since spring — the encryption usually happened days earlier, and the note is the invoice. The numbers behind the fear are real but not destiny: the average cost of a data breach in the US reached a record $10.22 million in 2025, with healthcare the most-affected industry for the 14th consecutive year at $7.42 million (IBM Cost of a Data Breach 2025 — market data, not a prediction for any one business). And it happens here: ScanSource, headquartered in Greenville, SC, was hit in May 2023, disclosed it within days, and reported itself fully operational roughly a month later. Local, survivable, and expensive.",
+    audience:
+      "For Upstate businesses that want the readiness work done before an event — backups that survive encryption, identity hardening, segmentation, and a written response plan — and a practiced response path for coordination and judgment if one happens. It is not a 24/7 incident-response capability: if you are mid-incident right now, your first calls are your insurer, your counsel, and a dedicated IR firm.",
+    outcomes: [
+      "Backups that survive — the 3-2-1 pattern with immutability or object-lock, separate credentials, and restore tests that actually happen",
+      "Identity hardened — MFA on email and administrative accounts, conditional access, dormant accounts removed",
+      "Segmentation that turns a total outage into a partial one",
+      "A written response plan — one page, tested once",
+    ],
+    deliverables: [
+      "A readiness review — what you have, what survives encryption today, and the shortest list of changes that moves the odds most",
+      "A prioritized readiness work list — backup architecture, MFA and identity hardening, segmentation of critical systems",
+      "The one-page response plan — who decides, who to call, in what order",
+      "After-action findings — how it happened, and confirmation the door is closed",
+    ],
+    process: [
+      { title: "Isolate, do not power off", description: "Disconnect affected systems from the network — unplugging the cable, disabling the switch port. Powering down can destroy the memory evidence an investigation needs.", duration: "Immediately" },
+      { title: "Preserve what you have", description: "Do not start deleting encrypted files or reformatting. The note, the encrypted files, and the logs are evidence for your insurer and law enforcement.", duration: "First hour" },
+      { title: "Call your insurance and your counsel", description: "Cyber policies have notification requirements and approved-vendor lists; acting outside them can void coverage. If you do not have counsel or a policy, that is a decision to make now, not mid-incident.", duration: "First hours" },
+      { title: "Do not rush the payment decision", description: "Paying funds the next attack, may not return usable data, and in some cases is legally restricted. It is a business decision to be made with counsel, your insurer, and competent technical input — not a reflex at hour two.", duration: "Before deciding" },
+      { title: "Change credentials from a known-clean system", description: "Assume the attacker holds anything that was typed or stored during the intrusion window. Recovery verifies the backup is clean before restoring, restores in priority order — identity first, then the systems the business runs on — and verifies the entry path is closed before reconnecting.", duration: "Before recovery" },
+    ],
+    pricing:
+      "Less than the event — that is the honest general answer, and specific numbers depend on environment. A readiness review scopes it: what you have, what survives encryption today, and the shortest list of changes that moves the odds most.",
+    delivery:
+      "Readiness work — backups, identity, segmentation, planning, testing — is a core engagement, on-site in Seneca, Clemson, Anderson, Easley, and Greenville with remote follow-up. Active incident response at 3 a.m. with a staffed team is a different business; where NextGridIT fits in an event is coordination and judgment: technical containment decisions, clean-restore verification, credential reset, and the after-action that makes the next attempt fail.",
+    buyerPersonas: [
+      "Businesses that want backups verified before an event, not after",
+      "Organizations whose cyber insurer has started asking ransomware questions",
+      "Medical practices and municipalities that cannot afford a total outage",
+      "Owners who want a written, tested response plan on file",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "municipalities", "small-business"],
+    relatedLocations: ["greenville-sc", "seneca-sc"],
+    technologies: ["Backup systems", "Microsoft 365", "Network segmentation"],
+    relatedTechnologies: ["backup-systems"],
+    relatedServices: ["microsoft-365", "infrastructure-hardening", "vulnerability-assessment", "cybersecurity-services", "vciso-security-leadership"],
+    relatedGuides: ["network-segmentation-for-small-businesses"],
+    faq: [
+      {
+        question: "Should we pay?",
+        answer:
+          "That is a business and legal decision made with counsel and your insurer. What is knowable in advance: payment does not guarantee usable decryption, does not remove the attacker's access, and funds the next attack. Organizations that recover without paying generally did so because their backups worked. Prepare for that outcome instead.",
+      },
+      {
+        question: "Are our backups enough?",
+        answer:
+          "Only if they are separated from production credentials, immutable or offline, and actually tested by restoring. A readiness review answers it for your specific setup in days, not after an event.",
+      },
+      {
+        question: "What does preparation actually involve?",
+        answer:
+          "The readiness review, then prioritized work: backup architecture, MFA and identity hardening, segmentation of critical systems, and the one-page response plan. Most environments get the majority of the risk reduction from the first three.",
+      },
+    ],
+  },
+  {
     slug: "camera-systems",
     shortLabel: "Surveillance Systems",
     title: "Camera Systems and Surveillance Infrastructure",
