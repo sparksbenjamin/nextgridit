@@ -6,3 +6,7 @@ CONTACT_FORM_TO_EMAIL=contact@nextgridit.com
 # Optional: create the same lead in Twenty CRM after email delivery.
 TWENTY_API_URL=
 TWENTY_API_KEY=
+# Optional: local Umami proxy target for wrangler dev (nexus loopback; the
+# in-network docker name is http://umami:3000). Production uses the
+# wrangler.toml value, https://analytics.nextgridit.com (Ben's tunnel).
+UMAMI_ORIGIN=http://127.0.0.1:8098

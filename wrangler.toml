@@ -12,6 +12,15 @@ run_worker_first = true
 html_handling = "force-trailing-slash"
 not_found_handling = "404-page"
 
+[vars]
+# First-party analytics proxy target (Umami on nexus). Production activation
+# also needs Ben's Cloudflare tunnel for analytics.nextgridit.com; until it
+# exists this origin is unreachable and the site ships no tag (the script
+# tag renders only when NEXT_PUBLIC_UMAMI_WEBSITE_ID is set at build time).
+# Local dev can override via .dev.vars (nexus loopback: http://127.0.0.1:8098;
+# in-network docker name: http://umami:3000).
+UMAMI_ORIGIN = "https://analytics.nextgridit.com"
+
 [[routes]]
 pattern = "www.nextgridit.com"
 zone_name = "nextgridit.com"
