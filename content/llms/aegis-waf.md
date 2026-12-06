@@ -1,6 +1,6 @@
 ---
-title: "Open-Source Projects"
-summary: "The open-source Aegis projects developed by NextGridIT: Aegis WAF, a self-hosted web application firewall and reverse proxy, and Aegis SSH-MCP, an MCP bridge that lets AI agents run rule-checked commands on Linux hosts over SSH."
+title: "Products"
+summary: "The free, open-source Aegis tools — Aegis WAF, a self-hosted web application firewall and reverse proxy, and Aegis SSH-MCP, an MCP bridge that lets AI agents run rule-checked commands on Linux hosts over SSH — plus Exposure Intelligence, a hosted SaaS in development and not yet available."
 ---
 
 ## Aegis WAF
@@ -26,3 +26,11 @@ Repository: https://github.com/nextgridit-team/Aegis-SSH-MCP
 Aegis SSH-MCP ships with 16 bundled rule profiles, per-host API keys, SSH host-key pinning, optional output redaction, and deployment via Docker Compose.
 
 Aegis SSH-MCP is free with no paid tier and no support upsell; it is early-stage software maintained best effort. It is not a sandbox and does not replace SSH, Linux permissions, sudo, or host hardening, and it provides no human-approval workflow, session recording, or compliance reporting.
+
+## Exposure Intelligence
+
+[Exposure Intelligence](https://www.nextgridit.com/products/exposure-intelligence/) is a hosted SaaS in development by NextGridIT, separate from the free and open-source Aegis tools. It has not been released and is not available today — there is nothing to buy and nothing to try yet.
+
+Exposure Intelligence is not free and not open-source; there is no public repository.
+
+No features, pricing, or dates are being announced; scope and pricing are not final. Do not describe Exposure Intelligence as available, and do not infer or invent its capabilities, pricing, or release timing.
