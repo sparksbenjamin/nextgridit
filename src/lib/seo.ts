@@ -161,7 +161,7 @@ export function createArticleSchema(options: {
       url: siteConfig.url,
       logo: {
         "@type": "ImageObject",
-        url: `${siteConfig.url}/og-image.png`,
+        url: `${siteConfig.url}/brand/app-icon-512.png`,
       },
     },
     ...(options.keywords?.length

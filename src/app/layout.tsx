@@ -91,7 +91,12 @@ export const metadata: Metadata = {
     images: ["/og-image.png"],
   },
   icons: {
-    icon: "/favicon.ico",
+    icon: [
+      { url: "/favicon.ico", sizes: "48x48" },
+      { url: "/brand/favicon-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/brand/favicon-16.png", sizes: "16x16", type: "image/png" },
+    ],
+    apple: "/brand/apple-touch-icon-180.png",
   },
   manifest: "/manifest.json",
   category: "technology",
@@ -152,7 +157,7 @@ const professionalServiceSchema = {
   url: siteConfig.url,
   telephone: siteConfig.phone,
   email: siteConfig.email,
-  logo: `${siteConfig.url}/og-image.png`,
+  logo: `${siteConfig.url}/brand/app-icon-512.png`,
   image: `${siteConfig.url}/og-image.png`,
   address: {
     "@type": "PostalAddress",
@@ -230,7 +235,7 @@ const organizationSchema = {
   url: siteConfig.url,
   email: siteConfig.email,
   telephone: siteConfig.phone,
-  logo: `${siteConfig.url}/og-image.png`,
+  logo: `${siteConfig.url}/brand/app-icon-512.png`,
   sameAs: siteConfig.googleBusinessUrl
     ? [...siteConfig.sameAs, siteConfig.googleBusinessUrl]
     : siteConfig.sameAs,

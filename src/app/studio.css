@@ -32,12 +32,12 @@ h2 {
   letter-spacing: -0.055em;
 }
 .brand-symbol {
-  width: 37px;
-  height: 37px;
-  border-radius: 8px;
-  background: var(--accent);
-  color: var(--selection-text);
-  border-color: var(--accent);
+  width: 35px;
+  height: 40px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 0;
 }
 .button-primary,
 .button-secondary {

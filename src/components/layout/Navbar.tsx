@@ -7,7 +7,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   IconArrowRight,
-  IconArrowUpRight,
   IconChevronDown,
   IconMail,
   IconMenu2,
@@ -204,7 +203,18 @@ export function Navbar() {
       <div className="site-shell header-row">
         <Link href="/" className="wordmark" onClick={close}>
           <span className="brand-symbol" aria-hidden="true">
-            N<IconArrowUpRight size={13} aria-hidden="true" />
+            <img
+              src="/brand/symbol.svg"
+              alt=""
+              aria-hidden="true"
+              className="brand-symbol-default"
+            />
+            <img
+              src="/brand/symbol-reversed.svg"
+              alt=""
+              aria-hidden="true"
+              className="brand-symbol-reversed"
+            />
           </span>
           <span>
             Next<span className="brand-green">Grid</span>IT
