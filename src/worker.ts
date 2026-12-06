@@ -26,10 +26,16 @@ type ContactFormPayload = {
   company?: string;
   details?: string;
   email?: string;
+  environment?: string;
   landingPage?: string;
+  location?: string;
   name?: string;
   phone?: string;
+  problem?: string;
+  provider?: string;
+  providerName?: string;
   referrer?: string;
+  timeline?: string;
   utmCampaign?: string;
   utmContent?: string;
   utmMedium?: string;
@@ -46,16 +52,55 @@ type NormalizedContactForm = {
   company: string;
   details: string;
   email: string;
+  environment: string;
   landingPage: string;
+  location: string;
   name: string;
   phone: string;
+  problem: string;
+  provider: string;
+  providerName: string;
   referrer: string;
+  timeline: string;
   utmCampaign: string;
   utmContent: string;
   utmMedium: string;
   utmSource: string;
   utmTerm: string;
   website: string;
+};
+
+// Brief select values shared with the contact form; anything else is dropped.
+const TIMELINE_OPTIONS = new Set([
+  "no-deadline",
+  "this-quarter",
+  "date-event",
+  "urgent",
+]);
+const PROVIDER_OPTIONS = new Set([
+  "in-house",
+  "msp",
+  "nobody",
+  "complicated",
+]);
+const TIMELINE_LABELS: Record<string, string> = {
+  "no-deadline": "No deadline",
+  "this-quarter": "This quarter",
+  "date-event": "A date or event",
+  urgent: "Urgent - something is broken",
+};
+const PROVIDER_LABELS: Record<string, string> = {
+  "in-house": "In-house staff",
+  msp: "An MSP",
+  nobody: "Nobody in particular",
+  complicated: "It's complicated",
+};
+// Maps brief timeline answers onto the existing Twenty timeline field values.
+const TIMELINE_TO_TWENTY: Record<string, string> = {
+  "no-deadline": "EXPLORING",
+  "this-quarter": "DAYS_90",
+  "date-event": "DAYS_30",
+  urgent: "IMMEDIATE",
 };
 
 type NormalizedSurfaceScan = {
@@ -143,11 +188,21 @@ function parseContactFormPayload(payload: unknown): NormalizedContactForm {
   const candidate = payload as ContactFormPayload;
   const company = normalizeField(candidate.company, 200);
   const email = normalizeField(candidate.email, 320).toLowerCase();
-  const details = normalizeField(candidate.details, 5000);
+  // `details` is the legacy field name; the structured brief sends `problem`.
+  const problem = normalizeField(candidate.problem, 5000) ||
+    normalizeField(candidate.details, 5000);
+  const details = problem;
+  const environment = normalizeField(candidate.environment, 2000);
   const landingPage = normalizeField(candidate.landingPage, 500);
+  const location = normalizeField(candidate.location, 120);
   const name = normalizeField(candidate.name, 120);
   const phone = normalizeField(candidate.phone, 40);
+  const providerCandidate = normalizeField(candidate.provider, 40);
+  const provider = PROVIDER_OPTIONS.has(providerCandidate) ? providerCandidate : "";
+  const providerName = normalizeField(candidate.providerName, 120);
   const referrer = normalizeField(candidate.referrer, 500);
+  const timelineCandidate = normalizeField(candidate.timeline, 40);
+  const timeline = TIMELINE_OPTIONS.has(timelineCandidate) ? timelineCandidate : "";
   const utmCampaign = normalizeField(candidate.utmCampaign, 120);
   const utmContent = normalizeField(candidate.utmContent, 120);
   const utmMedium = normalizeField(candidate.utmMedium, 120);
@@ -159,7 +214,7 @@ function parseContactFormPayload(payload: unknown): NormalizedContactForm {
     throw new ContactValidationError("Enter a valid email address.");
   }
 
-  if (!details || details.length < 10) {
+  if (!problem || problem.length < 10) {
     throw new ContactValidationError("Add a little more project detail before sending.");
   }
 
@@ -167,10 +222,16 @@ function parseContactFormPayload(payload: unknown): NormalizedContactForm {
     company,
     details,
     email,
+    environment,
     landingPage,
+    location,
     name,
     phone,
+    problem,
+    provider,
+    providerName,
     referrer,
+    timeline,
     utmCampaign,
     utmContent,
     utmMedium,
@@ -240,7 +301,38 @@ async function getGraphAccessToken(env: WorkerEnv) {
   return data.access_token;
 }
 
-function buildContactEmailBody(form: NormalizedContactForm, request: Request) {
+// Reference IDs correlate the visitor acknowledgment, the notification email,
+// and the Twenty opportunity (format from the CRM routing design).
+function buildReferenceId(date = new Date()) {
+  const random = crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
+  const yyyy = date.getUTCFullYear();
+  const mm = String(date.getUTCMonth() + 1).padStart(2, "0");
+  const dd = String(date.getUTCDate()).padStart(2, "0");
+  return `NGI-${yyyy}${mm}${dd}-${random}`;
+}
+
+function describeBrief(form: NormalizedContactForm) {
+  const lines = [form.problem];
+
+  if (form.timeline) {
+    lines.push(`Timeline: ${TIMELINE_LABELS[form.timeline]}`);
+  }
+  if (form.provider) {
+    lines.push(
+      `Current provider: ${PROVIDER_LABELS[form.provider]}${form.providerName ? ` - ${form.providerName}` : ""}`,
+    );
+  }
+  if (form.environment) {
+    lines.push(`Environment: ${form.environment}`);
+  }
+  if (form.location) {
+    lines.push(`Location: ${form.location}`);
+  }
+
+  return lines.join("\n\n");
+}
+
+function buildContactEmailBody(form: NormalizedContactForm, request: Request, reference: string) {
   const requestUrl = new URL(request.url);
   const submittedAt = new Date().toISOString();
   const ipAddress = request.headers.get("cf-connecting-ip") ?? "Unavailable";
@@ -249,6 +341,7 @@ function buildContactEmailBody(form: NormalizedContactForm, request: Request) {
   return [
     "New contact form submission from nextgridit.com",
     "",
+    `Reference: ${reference}`,
     `Submitted at (UTC): ${submittedAt}`,
     `Page: ${requestUrl.origin}/contact/`,
     `Name: ${form.name || "Not provided"}`,
@@ -263,17 +356,17 @@ function buildContactEmailBody(form: NormalizedContactForm, request: Request) {
     `IP address: ${ipAddress}`,
     `User agent: ${userAgent}`,
     "",
-    "Project details:",
-    form.details,
+    "Project brief:",
+    describeBrief(form),
   ].join("\n");
 }
 
-async function sendContactEmail(form: NormalizedContactForm, request: Request, env: WorkerEnv) {
+async function sendContactEmail(form: NormalizedContactForm, request: Request, env: WorkerEnv, reference: string) {
   const sender = getRequiredEnvValue(env, "CONTACT_FORM_FROM_EMAIL");
   const recipient = getRequiredEnvValue(env, "CONTACT_FORM_TO_EMAIL");
   const accessToken = await getGraphAccessToken(env);
-  const subject = `NextGridIT inquiry from ${form.company || "Website visitor"}`;
-  const body = buildContactEmailBody(form, request);
+  const subject = `[${reference}] NextGridIT inquiry from ${form.company || form.name || "Website visitor"}`;
+  const body = buildContactEmailBody(form, request, reference);
 
   const graphResponse = await fetch(
     `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(sender)}/sendMail`,
@@ -367,7 +460,7 @@ function normalizeUsPhone(value: string) {
   return national.length === 10 ? national : "";
 }
 
-async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv) {
+async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv, reference: string) {
   if (!env.TWENTY_API_URL?.trim() || !env.TWENTY_API_KEY?.trim()) {
     return;
   }
@@ -414,8 +507,16 @@ async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv) {
     ).slice(0, 200),
     stage: "NEW",
     leadSource: "WEBSITE",
-    inquiryDetails: form.details,
+    inquiryDetails: `[${reference}]\n${describeBrief(form)}`,
   };
+
+  if (form.timeline) {
+    opportunityBody.timeline = TIMELINE_TO_TWENTY[form.timeline];
+  }
+  if (form.provider) {
+    opportunityBody.currentProvider = PROVIDER_LABELS[form.provider] +
+      (form.providerName ? ` - ${form.providerName}` : "");
+  }
 
   if (companyId) opportunityBody.companyId = companyId;
   if (personId) opportunityBody.pointOfContactId = personId;
@@ -482,18 +583,20 @@ async function handleContactRequest(request: Request, env: WorkerEnv) {
     return jsonResponse({ ok: true }, { status: 202 });
   }
 
+  const reference = buildReferenceId();
+
   try {
-    await sendContactEmail(form, request, env);
+    await sendContactEmail(form, request, env, reference);
 
     // Email delivery is the source of truth for the inquiry. CRM sync failures
     // are logged but never turn a delivered inquiry into a visible error.
     try {
-      await createTwentyLead(form, env);
+      await createTwentyLead(form, env, reference);
     } catch (error) {
-      console.error("Contact form CRM sync failed.", error);
+      console.error(`Contact form CRM sync failed for ${reference}.`, error);
     }
 
-    return jsonResponse({ ok: true }, { status: 202 });
+    return jsonResponse({ ok: true, reference }, { status: 202 });
   } catch (error) {
     if (error instanceof ContactConfigError) {
       return jsonResponse(

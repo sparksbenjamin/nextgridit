@@ -28,6 +28,7 @@ test("contact delivers through Graph with a fixed recipient and visitor reply-to
     if (calls.length === 1) return Response.json({ access_token: "token" });
     const body = JSON.parse(String(init?.body));
     assert.equal(body.message.toRecipients[0].emailAddress.address, env.CONTACT_FORM_TO_EMAIL);
+    assert.match(body.message.subject, /^\[NGI-\d{8}-[A-Z0-9]{6}\] NextGridIT inquiry from Example$/);
     assert.equal(body.message.replyTo[0].emailAddress.address, inquiry.email);
     assert.match(body.message.body.content, /Please review our network/);
     assert.equal(new Headers(init?.headers).get("authorization"), "Bearer token");
@@ -35,7 +36,9 @@ test("contact delivers through Graph with a fixed recipient and visitor reply-to
   };
   const response = await worker.fetch(post("/api/contact/", inquiry), env);
   assert.equal(response.status, 202);
-  assert.deepEqual(await response.json(), { ok: true });
+  const payload = (await response.json()) as { ok: boolean; reference?: string };
+  assert.equal(payload.ok, true);
+  assert.match(payload.reference ?? "", /^NGI-\d{8}-[A-Z0-9]{6}$/);
   assert.equal(calls.length, 2);
 });
 
@@ -107,9 +110,65 @@ test("contact form creates a Twenty lead when CRM sync is configured", async () 
   );
 });
 
+test("structured brief fields map onto the Twenty opportunity", async () => {
+  const crmBodies: unknown[] = [];
+  globalThis.fetch = async (input, init) => {
+    const url = String(input);
+    if (url.includes("login.microsoftonline.com")) {
+      return Response.json({ access_token: "token" });
+    }
+    if (url.includes("graph.microsoft.com")) {
+      return new Response(null, { status: 202 });
+    }
+    crmBodies.push(init?.body ? JSON.parse(String(init.body)) : {});
+    if (url.endsWith("/rest/companies")) {
+      return Response.json({ data: { createCompany: { id: "company-1" } } });
+    }
+    if (url.endsWith("/rest/people")) {
+      return Response.json({ data: { createPerson: { id: "person-1" } } });
+    }
+    if (url.endsWith("/rest/opportunities")) {
+      return Response.json({ data: { createOpportunity: { id: "opportunity-1" } } });
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  };
+  const response = await worker.fetch(
+    post("/api/contact/", {
+      email: "visitor@example.com",
+      name: "Dana Smith",
+      company: "Example",
+      problem: "We need help leaving our MSP and owning our systems again.",
+      timeline: "this-quarter",
+      provider: "msp",
+      providerName: "Acme Managed",
+      environment: "25 staff, hybrid M365, one server closet.",
+      location: "Greenville",
+      utmSource: "google",
+    }),
+    { ...env, TWENTY_API_URL: "https://crm.example.com/", TWENTY_API_KEY: "crm-key" },
+  );
+  assert.equal(response.status, 202);
+  const payload = (await response.json()) as { reference?: string };
+  assert.match(payload.reference ?? "", /^NGI-\d{8}-[A-Z0-9]{6}$/);
+  const opportunity = crmBodies[2] as Record<string, unknown>;
+  assert.equal(opportunity.timeline, "DAYS_90");
+  assert.equal(opportunity.currentProvider, "An MSP - Acme Managed");
+  assert.match(
+    String(opportunity.inquiryDetails),
+    /^\[NGI-\d{8}-[A-Z0-9]{6}\]/,
+  );
+  assert.match(String(opportunity.inquiryDetails), /leaving our MSP/);
+  assert.match(String(opportunity.inquiryDetails), /25 staff, hybrid M365/);
+  assert.match(String(opportunity.inquiryDetails), /Location: Greenville/);
+  assert.equal(opportunity.leadSource, "WEBSITE");
+  assert.equal(opportunity.stage, "NEW");
+});
+
 test("honeypot submissions do not send mail", async () => {
   globalThis.fetch = async () => { throw new Error("No external request expected"); };
-  assert.equal((await worker.fetch(post("/api/contact", { ...inquiry, website: "bot" }), env)).status, 202);
+  const response = await worker.fetch(post("/api/contact", { ...inquiry, website: "bot" }), env);
+  assert.equal(response.status, 202);
+  assert.deepEqual(await response.json(), { ok: true });
 });
 
 test("unconfigured delivery returns 503 instead of reporting success", async () => {
