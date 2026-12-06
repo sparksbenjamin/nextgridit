@@ -61,6 +61,8 @@ export type Service = {
   relatedTechnologies?: string[];
   relatedServices?: string[];
   relatedGuides?: string[];
+  relatedPages?: { href: string; label: string }[];
+  metaTitle?: string;
   faq: { question: string; answer: string }[];
 };
 
@@ -183,10 +185,11 @@ export const services: Service[] = [
     slug: "managed-it-co-managed-it",
     shortLabel: "Managed IT & Co-Managed IT",
     title: "Managed IT and co-managed IT in Upstate SC",
+    metaTitle: "Managed IT & Co-Managed IT in Upstate SC",
     summary:
       "Project-led managed and co-managed IT support for Upstate SC businesses, without a forced retainer. You own your systems; we keep them running.",
     description:
-      "Most small businesses know the usual model: a per-user monthly retainer where the provider picks the tools, holds the administrator credentials, and bills you for anything outside the agreement. NextGridIT provides ongoing IT support without a forced retainer. You buy planned work in scoped blocks — a quarterly health review, a patching and maintenance window, a project with a beginning and an end. Between engagements, you own your systems completely: every credential, every license, every document. Co-managed support means NextGridIT works alongside people you already have, with the division of labor written down before work starts so nobody is surprised by who owns what. Many support relationships begin where an MSP transition ends.",
+      "Most small businesses know the usual model: a per-user monthly retainer where the provider picks the tools, holds the administrator credentials, and bills you for anything outside the agreement. NextGridIT provides ongoing IT support without a forced retainer. You buy planned work in scoped blocks — a quarterly health review, a patching and maintenance window, a project with a beginning and an end. Between engagements, you own your systems completely: every credential, every license, every document. Co-managed support means NextGridIT works alongside people you already have, with the division of labor written down before work starts so nobody is surprised by who owns what. Common setups: your internal person handles day-to-day requests while NextGridIT handles security reviews, infrastructure projects, and anything that needs a senior engineer; your existing provider keeps the help desk while NextGridIT provides an independent second opinion, project leadership, or vendor management; or you hired your first IT staff member and want a senior mentor and escalation path behind them — not a replacement. Many support relationships begin where an MSP transition ends.",
     audience:
       "Best fit for businesses in Seneca, Clemson, Anderson, Easley, and Greenville with roughly 10 to 250 seats that want senior-level IT attention without hiring a senior full time or signing a retainer. Medical practices that need compliance-aware support. Manufacturers whose IT needs swing between quiet months and project-heavy quarters. Municipalities and small organizations that need real expertise on call without a full department. It is not for organizations that need 24/7 monitoring, a large help desk, or someone to answer the phone at 2 a.m.",
     outcomes: [
@@ -199,18 +202,18 @@ export const services: Service[] = [
       "Backup verification — confirming backups run, testing that restores actually work",
       "Periodic security review — identity and access hygiene, exposure of public-facing systems, and the findings that matter prioritized by real risk",
       "Documentation upkeep — so the answer to \u201cwhat do we have, and who has access to it\u201d is never a guess",
-      "A named engineer who knows your environment, not a rotating queue",
+      "One senior practitioner with 20+ years of experience — the person who scopes the work is the person who does it",
     ],
     process: [
       { title: "Scoping conversation", description: "What support actually needs to exist — what breaks most, what is aging, who handles what today — and whether a support relationship is the right answer at all.", duration: "Free" },
       { title: "Support plan in writing", description: "Scoped blocks of planned work with the deliverables written down, and for co-managed setups the division of labor documented before work starts.", duration: "First engagement" },
       { title: "Scheduled work", description: "Maintenance windows, backup verification, security reviews, and documentation upkeep on a planned cadence rather than when something breaks.", duration: "Ongoing" },
-      { title: "Review and re-scope", description: "A periodic look at what changed and what the next block should contain — you buy the work you need, never a month you did not use.", duration: "Quarterly" },
+      { title: "Review and re-scope", description: "A periodic look at what changed and what the next engagement should contain.", duration: "Quarterly" },
     ],
     pricing:
-      "Support is purchased as scoped work — blocks of hours or scheduled engagements, agreed up front, with the deliverable written down. You are never paying for a month you did not use.",
+      "Support is purchased as scoped work, agreed in writing up front with the deliverable written down. Engagement shapes and commercial terms — sizing, cadence, term, and cancellation — are confirmed with you in the scoping conversation before anything is signed.",
     delivery:
-      "One senior practitioner with 20+ years of experience — no 24/7 network operations center, no per-user pricing treadmill, no guaranteed response-time SLA in the fine print. On-site across Seneca, Clemson, Anderson, Easley, and Greenville; remote beyond.",
+      "One senior practitioner with 20+ years of experience — no 24/7 network operations center. On-site across Seneca, Clemson, Anderson, Easley, and Greenville; remote beyond.",
     buyerPersonas: [
       "Businesses with roughly 10 to 250 seats that want senior-level IT attention without a full-time hire or a retainer",
       "Medical practices that need compliance-aware support",
@@ -228,7 +231,7 @@ export const services: Service[] = [
       {
         question: "Is this a contract?",
         answer:
-          "Engagements are scoped and agreed in writing; the model is designed to earn the next engagement rather than lock one in.",
+          "Engagements are scoped and agreed in writing, with the terms of each engagement — length, renewal, and cancellation — stated up front before anything is signed.",
       },
       {
         question: "Do you replace our IT person?",
@@ -398,6 +401,7 @@ export const services: Service[] = [
     slug: "cybersecurity-services",
     shortLabel: "Cybersecurity Services",
     title: "Cybersecurity services in Upstate SC",
+    metaTitle: "Cybersecurity Services in Upstate SC",
     summary:
       "HIPAA assessments, vulnerability management, NIST 800-171 readiness, and hardening from a practicing senior security analyst serving Upstate SC.",
     description:
@@ -445,6 +449,10 @@ export const services: Service[] = [
     relatedGuides: [
       "hipaa-security-assessment-checklist",
       "why-your-small-business-needs-a-vulnerability-assessment",
+    ],
+    relatedPages: [
+      { href: "/case-studies/", label: "Case studies" },
+      { href: "/process/", label: "How we work" },
     ],
     faq: [
       {
@@ -519,12 +527,13 @@ export const services: Service[] = [
     slug: "it-consulting",
     shortLabel: "IT Consulting",
     title: "IT consulting in Greenville, SC",
+    metaTitle: "IT Consulting in Greenville, SC",
     summary:
       "Practical IT consulting for Greenville SC small businesses: strategy, vendor decisions, and project leadership from a 20-year practitioner.",
     description:
-      "Not every technology problem needs more support hours. Most of the expensive ones need a decision made correctly the first time: a growth step — new office, new building, more staff — that your current setup will not carry; a vendor decision where the quotes do not compare like for like; the question of whether to hire IT staff, outsource, or some mix; an inherited environment that nobody fully understands, right when it needs to change; or a compliance requirement arriving with a deadline. A consultant's job is to make those decisions cheaper: fewer wrong purchases, fewer dead ends, a plan your people can execute.",
+      "Not every technology problem needs more support hours. Most of the expensive ones need a decision made correctly the first time: a growth step — new office, new building, more staff — that your current setup will not carry; a vendor decision where the quotes do not compare like for like; the question of whether to hire IT staff, outsource, or some mix; an inherited environment that nobody fully understands, right when it needs to change; or a compliance requirement arriving with a deadline. A consultant's job is to make those decisions cheaper: fewer wrong purchases, fewer dead ends, a plan your people can execute. The through-line is vendor independence: a consultant who resells hardware or takes referral fees from the vendors they recommend is not neutral — the recommendation and the commission point the same direction. The standard this practice is built around is advice shaped by what the decision needs, not by what pays for it — so when the right answer is the cheaper option or the one you already own, that is the answer you get.",
     audience:
-      "For Greenville's professional services along Main Street and the West End, medical practices throughout the county, manufacturers in the I-85 corridor, and the steady population of growing 10-to-100-person companies whose IT outgrew whoever set it up originally. Also for any organization facing a decision it needs made correctly the first time: cloud versus on-premises, whether an IT hire makes sense yet, which of three competing quotes is actually quoting the same scope, or what a compliance requirement means in plain language.",
+      "For Greenville's professional services along Main Street and the West End, medical practices throughout the county, manufacturers in the I-85 corridor, and the steady population of growing 10-to-100-person companies whose IT outgrew whoever set it up originally. Also for any organization facing a decision it needs made correctly the first time: cloud versus on-premises for file storage, email, and line-of-business applications; whether an IT hire makes sense yet and what the first 90 days of that role should produce; which of three competing quotes is actually quoting the same scope; what to do about the server, firewall, or phone system that is old enough to be a risk but not yet a failure; or what a compliance requirement means for your specific environment, in plain language.",
     outcomes: [
       "Fewer wrong purchases and fewer dead ends — decisions made correctly the first time, with the reasoning written down",
       "A plan your people can execute, with options priced and trade-offs stated plainly",
@@ -557,11 +566,12 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc"],
     technologies: ["Microsoft 365", "Cloud infrastructure", "Network infrastructure"],
     relatedServices: ["msp-transition", "vendor-lockout-recovery", "managed-it-co-managed-it", "infrastructure-hardening"],
+    relatedPages: [{ href: "/process/", label: "How we work" }],
     faq: [
       {
         question: "Do you sell hardware or software?",
         answer:
-          "Recommendations name products, because a decision without a name is not a decision — and the advice is not shaped by the sale.",
+          "Recommendations name products, because a decision without a name is not a decision. What to buy stays your call — the deliverable is the recommendation, its reasoning, and the trade-offs.",
       },
       {
         question: "Can you review our MSP's proposal or contract?",
@@ -751,17 +761,20 @@ export const services: Service[] = [
     slug: "vciso-security-leadership",
     shortLabel: "vCISO & Security Leadership",
     title: "vCISO and security leadership in Upstate SC",
+    metaTitle: "vCISO & Security Leadership in Upstate SC",
     summary:
       "Fractional security leadership for Upstate SC: risk programs, compliance roadmaps, and executive-ready decisions without a full-time hire.",
     description:
-      "There is a version of this problem all over the Upstate: a business with real security obligations — a medical practice under HIPAA, a manufacturer with DFARS flow-down, a municipality, a financial or legal practice — and no one whose actual job is security. The office manager owns it by default. The IT provider owns the tools but not the risk. Nobody owns the question of what to be doing, in what order, and how to explain it to a board, insurer, or auditor. A full-time CISO is a $250,000-$400,000+ position (market observation, 2026 published estimates) — and a 40-person company does not need one full time. It needs one a few days a month, with real authority behind the recommendations.",
+      "There is a version of this problem all over the Upstate: a business with real security obligations — a medical practice under HIPAA, a manufacturer with DFARS flow-down, a municipality, a financial or legal practice — and no one whose actual job is security. The office manager owns it by default. The IT provider owns the tools but not the risk. Nobody owns the question of what to be doing, in what order, and how to explain it to a board, insurer, or auditor. A full-time CISO is a $250,000-$400,000+ position (market observation, 2026 published estimates) — and a 40-person company does not need one full time. It needs one a few days a month, with real authority behind the recommendations. The standing behind the role is not a certificate wall — it is current, senior, daily security practice: MARS-E and NIST 800-53 compliance environments, POA&M remediation, risk-based vulnerability management, and a Microsoft security acknowledgment (CVE-2025-33051) for finding a real vulnerability in a product millions of companies run.",
     audience:
       "Best fit for Upstate medical practices that need named security leadership for HIPAA without a six-figure hire, manufacturers holding DoD contracts or expecting DFARS flow-down, municipalities that need someone accountable for security decisions and able to explain them in a council meeting, and professional-services firms whose cyber-insurance applications have started asking questions nobody in the building can answer. It is not for organizations that need a staffed security operations center, real-time monitoring, or incident response on retainer.",
     outcomes: [
       "A risk register that exists — your actual risks, written down, ranked, with owners",
       "A security roadmap sequenced by real risk and business impact, not by vendor quarter",
       "Policy decisions made and documented at the standard your industry expects",
+      "Vendor and IT-provider review — the security questions to ask before you sign, and the ones your current providers should already have answered",
       "Executive-ready reporting in plain language for owners, boards, and city councils",
+      "Compliance program ownership for HIPAA and NIST 800-171 environments — the leadership layer above assessments",
     ],
     deliverables: [
       "A risk register draft — your top risks, ranked, with a first pass at owners and exposure",
@@ -812,6 +825,7 @@ export const services: Service[] = [
     slug: "ransomware-response-recovery",
     shortLabel: "Ransomware Response & Recovery",
     title: "Ransomware response and recovery in Upstate SC",
+    metaTitle: "Ransomware Response & Recovery in Upstate SC",
     summary:
       "Ransomware readiness and recovery for Upstate SC businesses: backups that survive, containment steps, and a practiced response path before you need it.",
     description:

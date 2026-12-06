@@ -55,7 +55,7 @@ export async function generateMetadata({
   }
 
   return createMetadata({
-    title: service.title,
+    title: service.metaTitle ?? service.title,
     description: service.summary,
     path: `/services/${service.slug}/`,
   });
@@ -339,6 +339,19 @@ export default async function ServiceDetailPage({
                 )
               );
             })}
+          </nav>
+        ) : null}
+        {service.relatedPages?.length ? (
+          <nav
+            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
+            aria-label="Related pages"
+          >
+            {service.relatedPages.map((page) => (
+              <Link key={page.href} href={page.href} className="text-link">
+                {page.label}
+                <IconArrowRight size={15} aria-hidden="true" />
+              </Link>
+            ))}
           </nav>
         ) : null}
         <p className="mt-6">
