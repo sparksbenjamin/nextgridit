@@ -36,17 +36,25 @@ export default function PrivacyPage() {
             information without explicit written permission.
           </p>
           <p>
-            Inquiry information may be stored in email, notes, or future
-            business systems used to manage communication and project follow-up.
-            Access is limited to what is reasonably necessary to operate the
-            business and deliver services.
+            Inquiry information is kept in the NextGridIT Microsoft 365 mailbox
+            used for business communication. When CRM sync is enabled, a record
+            is also created in NextGridIT&apos;s customer relationship system
+            (Twenty) containing what you submitted — name, organization,
+            email address, phone number if provided, your brief answers, the
+            page and referral source that brought you to the form, and the
+            reference ID issued with your inquiry — so the conversation can be
+            picked up without asking you to repeat it. Access is limited to
+            what is reasonably necessary to operate the business and deliver
+            services.
           </p>
           <p>
-            The website also loads third-party marketing and sales tracking
-            tooling that may collect technical usage data such as page visits,
-            browser details, device information, and referral context. That
-            information is used to understand inbound interest and follow up on
-            legitimate business inquiries.
+            The website loads two analytics tools: Freshsales tracking
+            (fw-cdn.com) and Cloudflare Web Analytics. They collect technical
+            usage data such as page visits, browser and device details, and
+            referral context. That information is used to understand inbound
+            interest and follow up on legitimate business inquiries. It is not
+            used for advertising profiles, and contact details are not stored
+            in analytics tools.
           </p>
           <p>
             When you submit the contact form, the message is processed by

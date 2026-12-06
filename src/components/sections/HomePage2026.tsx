@@ -37,7 +37,7 @@ export function HomePage2026() {
             <div className="studio-hero-actions">
               <BookingLink />
               <a href="#find-your-fit" className="text-link">
-                Find your next step
+                Find help by problem
                 <IconArrowRight size={18} aria-hidden="true" />
               </a>
             </div>

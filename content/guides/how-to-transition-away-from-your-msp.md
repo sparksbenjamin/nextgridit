@@ -148,5 +148,6 @@ Transitioning away from an MSP is a significant project, but it is one that puts
 
 - If you are preparing to leave your MSP and want structured support for the entire process, visit [MSP Transition Services](/services/msp-transition/).
 - If you have already parted ways with your provider and discovered that they still have access to your systems, or you were locked out entirely, visit [Vendor Lockout Recovery](/services/vendor-lockout-recovery/).
+- For common questions about how engagements, pricing, and support work, read the [FAQ](/faq/).
 
 You should not have to fight for access to your own systems. The right transition process makes sure you never have to.

@@ -1,8 +1,10 @@
 import { JsonLd } from "@/components/content/JsonLd";
 import { PageIntro } from "@/components/content/PageIntro";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
-import { siteConfig, technologies } from "@/lib/site-data";
+import { siteConfig, industries, services, technologies } from "@/lib/site-data";
 
+// Derived from the same service and industry records the site navigation
+// uses, so the facts page cannot drift from the live offering.
 const facts = [
   `Business name: ${siteConfig.name}`,
   `Legal name: ${siteConfig.legalName}`,
@@ -11,8 +13,8 @@ const facts = [
   `Contact phone: ${siteConfig.phoneDisplay}`,
   `Primary region: ${siteConfig.region}`,
   `Primary cities served: ${siteConfig.serviceArea.join(", ")}, South Carolina`,
-  "Core service categories: MSP transition and vendor independence, vendor lockout recovery, HIPAA security assessment, vulnerability assessment and remediation, infrastructure hardening, Microsoft 365 and hybrid cloud, network and Wi-Fi, penetration testing, camera systems, private AI consulting",
-  "Primary industries: medical offices, small businesses, municipalities, campgrounds, multi-site properties",
+  `Core service categories: ${services.map((service) => service.shortLabel).join(", ")}`,
+  `Primary industries: ${industries.map((industry) => industry.title).join(", ")}`,
   "Engagement model: project-led, business-first, deployment-model aware across cloud, hybrid, on-prem, and local-first systems, remote and travel available",
 ];
 

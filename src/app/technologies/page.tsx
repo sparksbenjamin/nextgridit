@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { IconArrowRight } from "@tabler/icons-react";
 import { JsonLd } from "@/components/content/JsonLd";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { PageIntro } from "@/components/content/PageIntro";
@@ -44,6 +46,13 @@ export default function TechnologiesPage() {
         description="Explore the platforms and infrastructure we work with. Filter by your industry or the service you need, then see how each technology fits into a practical project."
       />
       <TechnologiesFilterClient />
+      <p className="mt-8">
+        Security research notes and open-source projects live in{" "}
+        <Link href="/labs/" className="text-link">
+          NextGrid Labs
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </p>
       <ProjectCTA title="Let’s find the right fit for your environment." />
     </div>
   );

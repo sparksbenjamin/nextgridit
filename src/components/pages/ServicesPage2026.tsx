@@ -65,6 +65,17 @@ export function ServicesPage2026() {
           </div>
         </section>
       ))}
+      <p className="mt-8 text-sm" style={{ color: "var(--muted)" }}>
+        Not sure where your problem fits? Read the{" "}
+        <Link href="/faq/" className="text-link">
+          frequently asked questions
+        </Link>{" "}
+        or check{" "}
+        <Link href="/project-fit/" className="text-link">
+          what kind of work fits
+        </Link>
+        .
+      </p>
       <ProjectCTA
         title="Not sure which service fits?"
         description="Start with your environment and the problem in front of you. We will help identify a useful next step."
