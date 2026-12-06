@@ -26,6 +26,7 @@ const columns = [
     links: [
       ["About", "/about/"],
       ["Case studies", "/case-studies/"],
+      ["Products", "/products/"],
       ["Who we help", "/industries/"],
       ["Service areas", "/service-areas/"],
       ["Our process", "/process/"],

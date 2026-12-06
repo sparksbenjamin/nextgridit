@@ -20,6 +20,8 @@ const representativePages = [
   "/faq/",
   "/services/network-wifi/",
   "/case-studies/",
+  "/products/",
+  "/products/exposure-intelligence/",
   "/process/",
   "/compliance/",
   "/local-first/",

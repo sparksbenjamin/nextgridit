@@ -244,6 +244,13 @@ export function Navbar() {
           >
             Case studies
           </Link>
+          <Link
+            className={`nav-link ${active(pathname, "/products/") || pathname.startsWith("/aegis") ? "is-active" : ""}`}
+            href="/products/"
+            onClick={close}
+          >
+            Products
+          </Link>
           <button
             type="button"
             className={`nav-link ${groups[2].links.some(([, href]) => active(pathname, href)) || active(pathname, "/resources/") ? "is-active" : ""}`}
@@ -347,6 +354,10 @@ export function Navbar() {
             onClick={close}
           >
             Case studies
+            <IconArrowRight size={18} />
+          </Link>
+          <Link href="/products/" className="mobile-main-link" onClick={close}>
+            Products
             <IconArrowRight size={18} />
           </Link>
           <Link href="/about/" className="mobile-main-link" onClick={close}>
