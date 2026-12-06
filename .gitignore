@@ -49,6 +49,7 @@ next-env.d.ts
 /public/llms.txt
 /public/llms-full.txt
 /public/llms/
+/public/contact.md
 
 # browser verification artifacts
 /test-results/

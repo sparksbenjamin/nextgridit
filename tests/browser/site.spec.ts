@@ -364,11 +364,12 @@ test("article anchors, FAQ disclosures, and PDF downloads are available", async 
     const response = await request.get(file);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("application/pdf");
-    const canonical = /^<([^>]+)>; rel="canonical"$/.exec(
+    const canonical = /^<([^>]+)>; rel="canonical"/.exec(
       response.headers().link ?? "",
     )?.[1];
     expect(canonical).toBeTruthy();
     expect(new URL(canonical!).origin).toBe("https://www.nextgridit.com");
+    expect(response.headers().link).toContain('</llms.txt>; rel="describedby"');
     const html = await request.get(new URL(canonical!).pathname);
     expect(html.status()).toBe(200);
     expect(await html.text()).toContain(`href="${file}"`);

@@ -327,3 +327,22 @@ test("asset normalization is permanent and missing pages keep their 404", async 
     if (status === 307) assert.equal(response.headers.get("location"), "/about/");
   }
 });
+
+test("served pages carry the llms.txt describedby link header", async () => {
+  for (const host of ["www.nextgridit.com", "nextgridit.com"]) {
+    const response = await worker.fetch(new Request(`https://${host}/about/`), env);
+    assert.equal(response.headers.get("link"), '</llms.txt>; rel="describedby"', host);
+  }
+});
+
+test("the describedby link header appends to, never replaces, existing Link rules", async () => {
+  const canonical = '<https://www.nextgridit.com/resources/policy-starter-kit/ai-acceptable-use-policy/>; rel="canonical"';
+  const response = await worker.fetch(
+    new Request("https://www.nextgridit.com/resources/policy-starter-kit/ai-acceptable-use-policy.pdf"),
+    { ASSETS: { fetch: async () => new Response("pdf", { headers: { link: canonical } }) } },
+  );
+  assert.equal(
+    response.headers.get("link"),
+    `${canonical}, </llms.txt>; rel="describedby"`,
+  );
+});

@@ -3,7 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
-import { generateLlms } from "../scripts/generate-llms";
+import { generateLlms, PAGE_ALTERNATES } from "../scripts/generate-llms";
 import { locations, services, siteConfig, technologyCatalog } from "../src/lib/site-data";
 
 const TOPICS = [
@@ -24,7 +24,7 @@ test("llms generation emits the full file tree with site-derived links", () => {
   const target = tempTarget();
   try {
     const written = generateLlms({ target });
-    assert.equal(written.length, TOPICS.length + services.length + 2);
+    assert.equal(written.length, TOPICS.length + services.length + PAGE_ALTERNATES.length + 2);
 
     const index = readFileSync(path.join(target, "llms.txt"), "utf8");
     for (const topic of TOPICS) {
@@ -74,6 +74,11 @@ test("llms generation emits the full file tree with site-derived links", () => {
       assert.ok(full.includes(content), topic);
     }
     assert.match(full, /- Last updated: \d{4}-\d{2}-\d{2}\n$/);
+
+    const contactAlternate = readFileSync(path.join(target, "contact.md"), "utf8");
+    assert.match(contactAlternate, /^# Contact NextGridIT\n/);
+    assert.doesNotMatch(contactAlternate, /^---/, "frontmatter must not leak into the served file");
+    assert.ok(!full.includes(contactAlternate), "page alternates stay out of llms-full.txt");
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

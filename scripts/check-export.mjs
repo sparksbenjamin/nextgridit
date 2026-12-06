@@ -204,9 +204,12 @@ if (exportedKeyFiles.length !== 1) {
   if (exportedContent !== exportedKey)
     errors.push("IndexNow: key file content does not match its name");
 }
+// llmstxt.org v2.1 page markdown alternates: [generated file, source page].
+const pageAlternates = [["contact.md", "/contact/"]];
 const llmsArtifacts = [
   "llms.txt",
   "llms-full.txt",
+  ...pageAlternates.map(([alternate]) => alternate),
   ...(existsSync(path.join(output, "llms"))
     ? filesIn(path.join(output, "llms")).map((file) => path.relative(output, file))
     : []),
@@ -225,6 +228,20 @@ for (const name of llmsArtifacts) {
       errors.push(`${name}: stale page URL ${url}`);
     }
   }
+}
+// llmstxt.org v2.1: every generated page alternate must be linked from its
+// page head (rel="alternate" type="text/markdown") or it is undiscoverable.
+// Next resolves the href against metadataBase, so accept the absolute form.
+for (const [alternate, page] of pageAlternates) {
+  const html = readFileSync(path.join(output, page, "index.html"), "utf8");
+  const linked = [...html.matchAll(/<link\b[^>]*>/g)]
+    .filter(([tag]) => tag.includes('rel="alternate"'))
+    .some(
+      ([tag]) =>
+        tag.includes('type="text/markdown"') &&
+        (tag.includes(`href="/${alternate}"`) || tag.includes(`href="${origin}/${alternate}"`)),
+    );
+  if (!linked) errors.push(`${page}: missing markdown alternate link to /${alternate}`);
 }
 const headerRules = new Map();
 let headerPath;

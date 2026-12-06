@@ -797,12 +797,14 @@ const worker = {
         headers: response.headers,
       });
     }
+    // llmstxt.org v2.1 discovery wiring: served documents are described by
+    // /llms.txt. Appended so the asset layer's PDF canonical Link rules stay.
+    const described = new Response(response.body, response);
+    described.headers.append("Link", '</llms.txt>; rel="describedby"');
     if (!productionHosts.has(url.hostname)) {
-      const preview = new Response(response.body, response);
-      preview.headers.set("X-Robots-Tag", "noindex, nofollow");
-      return preview;
+      described.headers.set("X-Robots-Tag", "noindex, nofollow");
     }
-    return response;
+    return described;
   },
 };
 

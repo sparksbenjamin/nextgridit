@@ -12,6 +12,7 @@ import { locations, services, siteConfig, technologyCatalog } from "../src/lib/s
 //   public/llms.txt          - concise index (1-2 screens)
 //   public/llms-full.txt     - concatenation of the /llms/ tree
 //   public/llms/*.md         - topic files, one per file below
+//   public/<page>.md         - markdown page alternates (llmstxt.org v2.1)
 //
 // To add a service: add it to site-data services AND create
 // content/llms/services/<slug>.md - the build fails until both exist.
@@ -41,6 +42,13 @@ const INDEX_SECTIONS: Array<{ heading: string; topics: string[] }> = [
   { heading: "Reference", topics: ["aegis-waf.md", "technologies.md", "service-areas.md", "process-and-fit.md"] },
   { heading: "Contact", topics: ["contact-and-intake.md"] },
 ];
+
+// Markdown page alternates (llmstxt.org v2.1): a clean .md version of a page,
+// served at the page URL with .md appended and linked from the page head.
+// check-export fails the build if the page does not link its alternate.
+export const PAGE_ALTERNATES = [
+  { source: "pages/contact.md", output: "contact.md" },
+] as const;
 
 const CONTENT_DIR = "content/llms";
 
@@ -192,6 +200,10 @@ export function generateLlms(options: { target?: string; serviceList?: ServiceRe
       `llms/services/${service.slug}.md`,
       serviceContent(service.slug, serviceSources.get(service.slug)!),
     );
+  }
+  for (const alternate of PAGE_ALTERNATES) {
+    const source = readMarkdown(alternate.source);
+    files.set(alternate.output, `# ${source.title}\n\n${source.body}\n`);
   }
   files.set("llms.txt", buildIndex(index, topics, serviceList, serviceSources));
 

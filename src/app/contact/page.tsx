@@ -4,12 +4,24 @@ import { ContactPageClient } from "@/components/pages/ContactPageClient";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 
-export const metadata: Metadata = createMetadata({
+const pageMetadata = createMetadata({
   title: "Contact",
   description:
     "Book an IT project consultation with NextGridIT or send your project details. Discuss IT transitions, security, and infrastructure in Seneca and Upstate SC.",
   path: "/contact/",
 });
+
+// llmstxt.org v2.1: the clean markdown version of this page lives at
+// /contact.md, generated at build from content/llms/pages/contact.md.
+export const metadata: Metadata = {
+  ...pageMetadata,
+  alternates: {
+    ...pageMetadata.alternates,
+    types: {
+      "text/markdown": "/contact.md",
+    },
+  },
+};
 
 export default function ContactPage() {
   const breadcrumbSchema = createBreadcrumbSchema([
