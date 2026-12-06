@@ -98,6 +98,8 @@ test("contact form creates a Twenty lead when CRM sync is configured", async () 
   assert.equal((crmBodies[1] as { companyId: string }).companyId, "company-1");
   assert.equal((crmBodies[2] as { stage: string }).stage, "NEW");
   assert.equal((crmBodies[2] as { leadSource: string }).leadSource, "WEBSITE");
+  assert.equal((crmBodies[2] as { consentOptIn: boolean }).consentOptIn, false);
+  assert.equal("consentAt" in (crmBodies[2] as object), false);
   assert.equal((crmBodies[2] as { companyId: string }).companyId, "company-1");
   assert.equal(
     (crmBodies[2] as { pointOfContactId: string }).pointOfContactId,
@@ -138,11 +140,13 @@ test("structured brief fields map onto the Twenty opportunity", async () => {
       name: "Dana Smith",
       company: "Example",
       problem: "We need help leaving our MSP and owning our systems again.",
+      phone: "864-555-0100",
       timeline: "this-quarter",
       provider: "msp",
       providerName: "Acme Managed",
       environment: "25 staff, hybrid M365, one server closet.",
       location: "Greenville",
+      consent: true,
       utmSource: "google",
     }),
     { ...env, TWENTY_API_URL: "https://crm.example.com/", TWENTY_API_KEY: "crm-key" },
@@ -150,9 +154,18 @@ test("structured brief fields map onto the Twenty opportunity", async () => {
   assert.equal(response.status, 202);
   const payload = (await response.json()) as { reference?: string };
   assert.match(payload.reference ?? "", /^NGI-\d{8}-[A-Z0-9]{6}$/);
+  const person = crmBodies[1] as {
+    phones?: { primaryPhoneNumber?: string };
+  };
+  assert.equal(person.phones?.primaryPhoneNumber, "8645550100");
   const opportunity = crmBodies[2] as Record<string, unknown>;
+  assert.equal(opportunity.referenceId, payload.reference);
+  assert.equal(opportunity.environmentSummary, "25 staff, hybrid M365, one server closet.");
   assert.equal(opportunity.timeline, "DAYS_90");
+  assert.equal(opportunity.urgency, "NORMAL");
   assert.equal(opportunity.currentProvider, "An MSP - Acme Managed");
+  assert.equal(opportunity.consentOptIn, true);
+  assert.match(String(opportunity.consentAt), /^\d{4}-\d{2}-\d{2}T/);
   assert.match(
     String(opportunity.inquiryDetails),
     /^\[NGI-\d{8}-[A-Z0-9]{6}\]/,

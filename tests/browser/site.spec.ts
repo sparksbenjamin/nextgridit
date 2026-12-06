@@ -203,10 +203,17 @@ test("consultation links hand off to Bookings and project details remain availab
     expect(await links.count()).toBeGreaterThan(0);
   }
   await page
-    .getByRole("link", { name: "Start the brief", exact: true })
+    .getByRole("tab", { name: "Send a project brief" })
     .click();
-  await expect(page).toHaveURL(/\/contact\/#brief$/);
-  await expect(page.locator("#brief")).toBeInViewport();
+  await expect(page.locator("#brief")).toBeVisible();
+  await page.keyboard.press("ArrowRight");
+  await expect(
+    page.getByRole("tab", { name: "Let your agent ask for a time" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page
+    .getByRole("tab", { name: "Book a working session" })
+    .click();
+  await expect(page.locator("#book-panel")).toBeVisible();
   // Test the handoff without creating an appointment or depending on provider uptime.
   await page.route(siteConfig.bookingUrl, (route) =>
     route.fulfill({
@@ -227,6 +234,11 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/contact/");
   await expect(page.locator(".mobile-contact-bar")).toHaveCount(0);
+  await expect(
+    page.getByRole("tab", { name: "Book a working session" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Send a project brief" }).click();
+  await expect(page.locator("#brief-panel")).toBeVisible();
   // Exercise the actual Worker origin/validation path without sending email.
   const invalidResponse = await page.evaluate(
     async () =>
@@ -252,6 +264,8 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
     .fill("Please help plan a network upgrade in Seneca.");
   await page.locator(".form-details summary").click();
   await page.locator("#company").fill("Browser verification");
+  await page.locator("#phone").fill("(864) 555-0100");
+  await page.locator("#consent").check();
   await page.route("**/api/contact", (route) =>
     route.fulfill({
       status: 503,

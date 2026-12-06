@@ -1,6 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import {
+  FormEvent,
+  KeyboardEvent as ReactKeyboardEvent,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import {
   IconArrowRight,
@@ -21,11 +26,13 @@ type FormState = {
   name: string;
   email: string;
   company: string;
+  phone: string;
   location: string;
   environment: string;
   timeline: string;
   provider: string;
   providerName: string;
+  consent: boolean;
   website: string;
 };
 const initialFormState: FormState = {
@@ -33,11 +40,13 @@ const initialFormState: FormState = {
   name: "",
   email: "",
   company: "",
+  phone: "",
   location: "",
   environment: "",
   timeline: "",
   provider: "",
   providerName: "",
+  consent: false,
   website: "",
 };
 const timelineOptions = [
@@ -52,6 +61,58 @@ const providerOptions = [
   { value: "nobody", label: "Nobody in particular" },
   { value: "complicated", label: "It’s complicated" },
 ];
+const doors = [
+  {
+    id: "book",
+    heading: "Book a working session",
+    hint: "Ready to talk now",
+    icon: IconCalendarCheck,
+  },
+  {
+    id: "brief",
+    heading: "Send a project brief",
+    hint: "Write instead",
+    icon: IconFileText,
+  },
+  {
+    id: "agent",
+    heading: "Let your agent ask for a time",
+    hint: "For AI assistants",
+    icon: IconRobot,
+  },
+] as const;
+type DoorId = (typeof doors)[number]["id"];
+
+// "Is this the hydrated client?" — server HTML keeps every door visible for
+// no-JS visitors; the hydrated client snapshot switches tab hiding on.
+const emptySubscribe = () => () => {};
+function getClientSnapshot() {
+  return true;
+}
+function getServerSnapshot() {
+  return false;
+}
+
+// The active door lives in the URL hash (#book / #brief / #agent): selecting a
+// tab writes the hash, and the hashchange subscription drives React state.
+function subscribeToHash(callback: () => void) {
+  window.addEventListener("hashchange", callback);
+  return () => window.removeEventListener("hashchange", callback);
+}
+function getHashSnapshot() {
+  return window.location.hash.replace("#", "");
+}
+function getServerHashSnapshot() {
+  return "";
+}
+function setDoorHash(door: DoorId) {
+  // pushState changes the URL without the browser's anchor-jump side effects
+  // (scrolling and moving focus to the target); the dispatched event updates
+  // the React hash snapshot.
+  window.history.pushState(null, "", `#${door}`);
+  window.dispatchEvent(new Event("hashchange"));
+}
+
 export function ContactPageClient() {
   const [form, setForm] = useState<FormState>(initialFormState);
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">(
@@ -59,6 +120,44 @@ export function ContactPageClient() {
   );
   const [reference, setReference] = useState("");
   const [sentAt, setSentAt] = useState("");
+  // Tabs are a progressive enhancement: server HTML keeps every panel
+  // visible for no-JS visitors, then hydration applies tab behavior.
+  const enhanced = useSyncExternalStore(
+    emptySubscribe,
+    getClientSnapshot,
+    getServerSnapshot,
+  );
+  const hashDoor = useSyncExternalStore(
+    subscribeToHash,
+    getHashSnapshot,
+    getServerHashSnapshot,
+  );
+  const activeDoor: DoorId = doors.some((door) => door.id === hashDoor)
+    ? (hashDoor as DoorId)
+    : "book";
+
+  function selectDoor(door: DoorId) {
+    setDoorHash(door);
+  }
+
+  function handleTabKeys(event: ReactKeyboardEvent<HTMLButtonElement>) {
+    const index = doors.findIndex((door) => door.id === activeDoor);
+    let next: number | null = null;
+    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
+      next = (index + 1) % doors.length;
+    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
+      next = (index - 1 + doors.length) % doors.length;
+    } else if (event.key === "Home") {
+      next = 0;
+    } else if (event.key === "End") {
+      next = doors.length - 1;
+    }
+    if (next === null) return;
+    event.preventDefault();
+    const door = doors[next];
+    selectDoor(door.id);
+    document.getElementById(`${door.id}-tab`)?.focus();
+  }
 
   function buildMailtoHref(values: FormState) {
     const subject = `NextGridIT brief from ${values.company || values.name || "Website visitor"}`;
@@ -67,6 +166,7 @@ export function ContactPageClient() {
       `Name: ${values.name}`,
       `Email: ${values.email}`,
       `Organization: ${values.company || "Not provided"}`,
+      `Phone: ${values.phone || "Not provided"}`,
       `Location: ${values.location || "Not provided"}`,
       `Environment: ${values.environment || "Not provided"}`,
       `Timeline: ${values.timeline || "Not provided"}`,
@@ -122,344 +222,442 @@ export function ContactPageClient() {
         eyebrow="Contact"
         title="You talk to Ben."
         accent="Not a call center."
-        description="One page, three ways in: book a working session, send a structured brief, or let your AI agent request a time. Every path reaches the same person, and you’ll hear back within one business day."
+        description="One page, three ways in: book a working session, send a structured brief, or let your AI agent request a time. Every path reaches the same person, and you’ll hear back within one business week."
       />
-      <nav className="contact-console" aria-label="Ways to get in touch">
-        <article className="contact-door">
-          <IconCalendarCheck size={26} stroke={1.5} aria-hidden="true" />
-          <h2>Book a working session</h2>
-          <p>
-            Pick an open time on Ben’s calendar. It’s a real calendar - you
-            choose the slot, you get the invite, the time is yours. An
-            introductory conversation about what you need and whether
-            NextGridIT is the right fit, not a troubleshooting session or a
-            security assessment.
-          </p>
-          <BookingLink>Choose a time</BookingLink>
-          <p className="form-note">Opens Microsoft Bookings in a new tab.</p>
-        </article>
-        <article className="contact-door">
-          <IconFileText size={26} stroke={1.5} aria-hidden="true" />
-          <h2>Send a project brief</h2>
-          <p>
-            If you’d rather write than talk, this is the path. Tell us what
-            you’re trying to fix and a bit about the environment - that’s
-            enough to start. No phone tag; the brief is enough for a real
-            first answer.
-          </p>
-          <a href="#brief" className="button-primary">
-            Start the brief
-            <IconArrowRight size={18} aria-hidden="true" />
-          </a>
-          <p className="form-note">
-            Takes about five minutes. Only three fields are required.
-          </p>
-        </article>
-        <article className="contact-door">
-          <IconRobot size={26} stroke={1.5} aria-hidden="true" />
-          <h2>Let your agent ask for a time</h2>
-          <p>
-            Working with an AI assistant? It can request a meeting on your
-            behalf. Requests arrive in a structured format a human can verify -
-            and a human does: nothing is booked automatically, and you or your
-            team confirm every appointment before it lands on the calendar.
-          </p>
-          <a href="#agent" className="button-primary">
-            How agents request a time
-            <IconArrowRight size={18} aria-hidden="true" />
-          </a>
-          <p className="form-note">
-            For AI assistants, not a chatbot - you’ll never talk to a robot
-            here.
-          </p>
-        </article>
-      </nav>
+      <div className="contact-console" role="tablist" aria-label="Ways to get in touch">
+        {doors.map((door) => {
+          const Icon = door.icon;
+          const selected = activeDoor === door.id;
+          return (
+            <button
+              key={door.id}
+              type="button"
+              role="tab"
+              id={`${door.id}-tab`}
+              aria-selected={selected}
+              aria-controls={`${door.id}-panel`}
+              tabIndex={selected ? 0 : -1}
+              className="contact-tab"
+              onClick={() => selectDoor(door.id)}
+              onKeyDown={handleTabKeys}
+            >
+              <Icon size={22} stroke={1.5} aria-hidden="true" />
+              <span className="contact-tab-text">
+                <span className="contact-tab-heading">{door.heading}</span>
+                <span className="contact-tab-hint">{door.hint}</span>
+              </span>
+            </button>
+          );
+        })}
+      </div>
       <div className="contact-layout">
-        <form
-          id="brief"
-          className="contact-form"
-          onSubmit={handleSubmit}
-          aria-busy={status === "sending"}
-        >
-          <h2>Send a project brief</h2>
-          <p>
-            Tell us what you’re trying to fix and a bit about the environment -
-            that’s enough to start. Required fields are marked below.
-          </p>
-          <fieldset disabled={status === "sending"}>
-            <div hidden aria-hidden="true">
-              <label htmlFor="website">Website</label>
-              <input
-                id="website"
-                name="website"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={form.website}
-                onChange={(event) =>
-                  setForm({ ...form, website: event.target.value })
-                }
-              />
+        <div className="contact-panels">
+          <div
+            role="tabpanel"
+            id="book-panel"
+            aria-labelledby="book-tab"
+            hidden={enhanced && activeDoor !== "book"}
+            className="contact-door"
+          >
+            <h2>Book a working session</h2>
+            <p>
+              Pick an open time on Ben’s calendar. It’s a real calendar - you
+              choose the slot, you get the invite, the time is yours. An
+              introductory conversation about what you need and whether
+              NextGridIT is the right fit, not a troubleshooting session or a
+              security assessment.
+            </p>
+            <div className="project-cta-actions">
+              <BookingLink>Choose a time</BookingLink>
             </div>
-            <div className="form-field">
-              <label htmlFor="problem">
-                What are you trying to fix? <span>Required</span>
-              </label>
-              <textarea
-                id="problem"
-                name="problem"
-                required
-                maxLength={5000}
-                value={form.problem}
-                onChange={(event) =>
-                  setForm({ ...form, problem: event.target.value })
-                }
-                className="theme-input"
-                aria-describedby="problem-help"
-                placeholder="A sentence or two is plenty. Example: &quot;We’re stuck with an MSP that doesn’t answer, and we’re not sure what we even own anymore.&quot;"
-              />
-              <p id="problem-help" className="form-note">
-                The more specific, the better the first answer. If you’re
-                mid-emergency, call instead.
+            <p className="form-note">Opens Microsoft Bookings in a new tab.</p>
+          </div>
+          <div
+            role="tabpanel"
+            id="brief-panel"
+            aria-labelledby="brief-tab"
+            hidden={enhanced && activeDoor !== "brief"}
+          >
+            <p className="contact-door-intro">
+              If you’d rather write than talk, this is the path. Tell us what
+              you’re trying to fix and a bit about the environment - that’s
+              enough to start. No phone tag; the brief is enough for a real
+              first answer.
+            </p>
+            <p className="form-note contact-door-intro">
+              Takes about five minutes. Only three fields are required.
+            </p>
+            <form
+              id="brief"
+              className="contact-form"
+              onSubmit={handleSubmit}
+              aria-busy={status === "sending"}
+            >
+              <p>
+                Tell us what you’re trying to fix and a bit about the
+                environment - that’s enough to start. Required fields are
+                marked below.
               </p>
-            </div>
-            <div className="form-field">
-              <label htmlFor="name">
-                Your name <span>Required</span>
-              </label>
-              <input
-                id="name"
-                name="name"
-                type="text"
-                autoComplete="name"
-                maxLength={120}
-                required
-                value={form.name}
-                onChange={(event) =>
-                  setForm({ ...form, name: event.target.value })
-                }
-                className="theme-input"
-                placeholder="Your name"
-              />
-            </div>
-            <div className="form-field">
-              <label htmlFor="email">
-                Email address <span>Required</span>
-              </label>
-              <input
-                id="email"
-                name="email"
-                type="email"
-                autoComplete="email"
-                maxLength={320}
-                required
-                value={form.email}
-                onChange={(event) =>
-                  setForm({ ...form, email: event.target.value })
-                }
-                className="theme-input"
-                placeholder="you@yourcompany.com"
-              />
-              <p className="form-note">
-                This is where the reply goes. Same address every time - no
-                forms to check.
-              </p>
-            </div>
-            <details className="form-details">
-              <summary>Add context — all optional</summary>
-              <div className="form-details-body">
-                <div className="form-field">
-                  <label htmlFor="company">
-                    Organization <span>Optional</span>
-                  </label>
+              <fieldset disabled={status === "sending"}>
+                <div hidden aria-hidden="true">
+                  <label htmlFor="website">Website</label>
                   <input
-                    id="company"
-                    name="company"
+                    id="website"
+                    name="website"
                     type="text"
-                    autoComplete="organization"
-                    maxLength={200}
-                    value={form.company}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    value={form.website}
                     onChange={(event) =>
-                      setForm({ ...form, company: event.target.value })
+                      setForm({ ...form, website: event.target.value })
                     }
-                    className="theme-input"
-                    placeholder="Your business or organization"
                   />
                 </div>
                 <div className="form-field">
-                  <label htmlFor="location">
-                    Where are you? <span>Optional</span>
-                  </label>
-                  <input
-                    id="location"
-                    name="location"
-                    type="text"
-                    autoComplete="address-level2"
-                    maxLength={120}
-                    value={form.location}
-                    onChange={(event) =>
-                      setForm({ ...form, location: event.target.value })
-                    }
-                    className="theme-input"
-                    placeholder="City - Seneca, Greenville, elsewhere?"
-                  />
-                  <p className="form-note">
-                    On-site work covers Seneca, Clemson, Anderson, Easley, and
-                    Greenville; remote work has no radius.
-                  </p>
-                </div>
-                <div className="form-field">
-                  <label htmlFor="environment">
-                    What does the environment look like? <span>Optional</span>
+                  <label htmlFor="problem">
+                    What are you trying to fix? <span>Required</span>
                   </label>
                   <textarea
-                    id="environment"
-                    name="environment"
-                    maxLength={2000}
-                    value={form.environment}
+                    id="problem"
+                    name="problem"
+                    required
+                    maxLength={5000}
+                    value={form.problem}
                     onChange={(event) =>
-                      setForm({ ...form, environment: event.target.value })
+                      setForm({ ...form, problem: event.target.value })
                     }
                     className="theme-input"
-                    placeholder="Roughly: people, offices, servers or cloud, the line-of-business apps you can’t live without. &quot;I don’t know&quot; is a valid answer."
+                    aria-describedby="problem-help"
+                    placeholder="A sentence or two is plenty. Example: &quot;We’re stuck with an MSP that doesn’t answer, and we’re not sure what we even own anymore.&quot;"
+                  />
+                  <p id="problem-help" className="form-note">
+                    The more specific, the better the first answer. If you’re
+                    mid-emergency, call instead.
+                  </p>
+                </div>
+                <div className="form-field">
+                  <label htmlFor="name">
+                    Your name <span>Required</span>
+                  </label>
+                  <input
+                    id="name"
+                    name="name"
+                    type="text"
+                    autoComplete="name"
+                    maxLength={120}
+                    required
+                    value={form.name}
+                    onChange={(event) =>
+                      setForm({ ...form, name: event.target.value })
+                    }
+                    className="theme-input"
+                    placeholder="Your name"
+                  />
+                </div>
+                <div className="form-field">
+                  <label htmlFor="email">
+                    Email address <span>Required</span>
+                  </label>
+                  <input
+                    id="email"
+                    name="email"
+                    type="email"
+                    autoComplete="email"
+                    maxLength={320}
+                    required
+                    value={form.email}
+                    onChange={(event) =>
+                      setForm({ ...form, email: event.target.value })
+                    }
+                    className="theme-input"
+                    placeholder="you@yourcompany.com"
                   />
                   <p className="form-note">
-                    Whatever you know is useful. Not knowing is normal - that’s
-                    what discovery is for.
+                    This is where the reply goes. Same address every time - no
+                    forms to check.
                   </p>
                 </div>
-                <div className="form-field">
-                  <label htmlFor="timeline">
-                    Is something driving the timing? <span>Optional</span>
-                  </label>
-                  <select
-                    id="timeline"
-                    name="timeline"
-                    value={form.timeline}
-                    onChange={(event) =>
-                      setForm({ ...form, timeline: event.target.value })
-                    }
-                    className="theme-input"
-                  >
-                    <option value="">Select an option (optional)</option>
-                    {timelineOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="form-note">
-                    Urgent means someone is down today. If it’s a security
-                    incident in progress, call - don’t wait on a form.
-                  </p>
-                </div>
-                <div className="form-field">
-                  <label htmlFor="provider">
-                    Who handles IT today? <span>Optional</span>
-                  </label>
-                  <select
-                    id="provider"
-                    name="provider"
-                    value={form.provider}
-                    onChange={(event) =>
-                      setForm({ ...form, provider: event.target.value })
-                    }
-                    className="theme-input"
-                  >
-                    <option value="">Select an option (optional)</option>
-                    {providerOptions.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="form-note">
-                    Names are optional. If the relationship is ending, the{" "}
-                    <Link href="/services/msp-transition/">
-                      MSP transition
-                    </Link>{" "}
-                    page describes how exits work.
-                  </p>
-                </div>
-                {form.provider && (
-                  <div className="form-field">
-                    <label htmlFor="providerName">
-                      Add a name if you want it considered{" "}
-                      <span>Optional</span>
-                    </label>
-                    <input
-                      id="providerName"
-                      name="providerName"
-                      type="text"
-                      maxLength={120}
-                      value={form.providerName}
-                      onChange={(event) =>
-                        setForm({ ...form, providerName: event.target.value })
-                      }
-                      className="theme-input"
-                      placeholder="Current provider or MSP name"
-                    />
+                <details className="form-details">
+                  <summary>Add context — all optional</summary>
+                  <div className="form-details-body">
+                    <div className="form-field">
+                      <label htmlFor="company">
+                        Organization <span>Optional</span>
+                      </label>
+                      <input
+                        id="company"
+                        name="company"
+                        type="text"
+                        autoComplete="organization"
+                        maxLength={200}
+                        value={form.company}
+                        onChange={(event) =>
+                          setForm({ ...form, company: event.target.value })
+                        }
+                        className="theme-input"
+                        placeholder="Your business or organization"
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="phone">
+                        Phone <span>Optional</span>
+                      </label>
+                      <input
+                        id="phone"
+                        name="phone"
+                        type="tel"
+                        autoComplete="tel"
+                        maxLength={40}
+                        value={form.phone}
+                        onChange={(event) =>
+                          setForm({ ...form, phone: event.target.value })
+                        }
+                        className="theme-input"
+                        placeholder="(864) 555-0100"
+                      />
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="location">
+                        Where are you? <span>Optional</span>
+                      </label>
+                      <input
+                        id="location"
+                        name="location"
+                        type="text"
+                        autoComplete="address-level2"
+                        maxLength={120}
+                        value={form.location}
+                        onChange={(event) =>
+                          setForm({ ...form, location: event.target.value })
+                        }
+                        className="theme-input"
+                        placeholder="City - Seneca, Greenville, elsewhere?"
+                      />
+                      <p className="form-note">
+                        On-site work covers Seneca, Clemson, Anderson, Easley,
+                        and Greenville; remote work has no radius.
+                      </p>
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="environment">
+                        What does the environment look like?{" "}
+                        <span>Optional</span>
+                      </label>
+                      <textarea
+                        id="environment"
+                        name="environment"
+                        maxLength={2000}
+                        value={form.environment}
+                        onChange={(event) =>
+                          setForm({ ...form, environment: event.target.value })
+                        }
+                        className="theme-input"
+                        placeholder="Roughly: people, offices, servers or cloud, the line-of-business apps you can’t live without. &quot;I don’t know&quot; is a valid answer."
+                      />
+                      <p className="form-note">
+                        Whatever you know is useful. Not knowing is normal -
+                        that’s what discovery is for.
+                      </p>
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="timeline">
+                        Is something driving the timing? <span>Optional</span>
+                      </label>
+                      <select
+                        id="timeline"
+                        name="timeline"
+                        value={form.timeline}
+                        onChange={(event) =>
+                          setForm({ ...form, timeline: event.target.value })
+                        }
+                        className="theme-input"
+                      >
+                        <option value="">Select an option (optional)</option>
+                        {timelineOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="form-note">
+                        Urgent means someone is down today. If it’s a security
+                        incident in progress, call - don’t wait on a form.
+                      </p>
+                    </div>
+                    <div className="form-field">
+                      <label htmlFor="provider">
+                        Who handles IT today? <span>Optional</span>
+                      </label>
+                      <select
+                        id="provider"
+                        name="provider"
+                        value={form.provider}
+                        onChange={(event) =>
+                          setForm({ ...form, provider: event.target.value })
+                        }
+                        className="theme-input"
+                      >
+                        <option value="">Select an option (optional)</option>
+                        {providerOptions.map((option) => (
+                          <option key={option.value} value={option.value}>
+                            {option.label}
+                          </option>
+                        ))}
+                      </select>
+                      <p className="form-note">
+                        Names are optional. If the relationship is ending, the{" "}
+                        <Link href="/services/msp-transition/">
+                          MSP transition
+                        </Link>{" "}
+                        page describes how exits work.
+                      </p>
+                    </div>
+                    {form.provider && (
+                      <div className="form-field">
+                        <label htmlFor="providerName">
+                          Add a name if you want it considered{" "}
+                          <span>Optional</span>
+                        </label>
+                        <input
+                          id="providerName"
+                          name="providerName"
+                          type="text"
+                          maxLength={120}
+                          value={form.providerName}
+                          onChange={(event) =>
+                            setForm({
+                              ...form,
+                              providerName: event.target.value,
+                            })
+                          }
+                          className="theme-input"
+                          placeholder="Current provider or MSP name"
+                        />
+                      </div>
+                    )}
                   </div>
-                )}
-              </div>
-            </details>
-            <p className="form-note form-warning">
-              <strong>Please don’t send sensitive data in this form.</strong>{" "}
-              No passwords, access keys, or credentials. No Social Security
-              numbers, tax IDs, or bank details. No client or patient records
-              - no matter how relevant they feel. Describe the problem in plain
-              language; the sensitive details come later, inside a proper
-              engagement with the paperwork that protects them. Read the{" "}
-              <Link href="/privacy/">privacy policy</Link>.
+                </details>
+                <p className="form-note form-warning">
+                  <strong>Please don’t send sensitive data in this form.</strong>{" "}
+                  No passwords, access keys, or credentials. No Social Security
+                  numbers, tax IDs, or bank details. No client or patient
+                  records - no matter how relevant they feel. Describe the
+                  problem in plain language; the sensitive details come later,
+                  inside a proper engagement with the paperwork that protects
+                  them. Read the <Link href="/privacy/">privacy policy</Link>.
+                </p>
+                <div className="form-field form-consent">
+                  <label htmlFor="consent" className="form-checkbox">
+                    <input
+                      id="consent"
+                      name="consent"
+                      type="checkbox"
+                      checked={form.consent}
+                      onChange={(event) =>
+                        setForm({ ...form, consent: event.target.checked })
+                      }
+                    />
+                    <span>
+                      Email me occasional updates about NextGridIT services.
+                    </span>
+                  </label>
+                  <p className="form-note">
+                    Optional and unchecked by default - your reply does not
+                    depend on it.
+                  </p>
+                </div>
+                <button type="submit" className="button-primary w-full">
+                  {status === "sending" ? "Sending your brief…" : "Send the brief"}
+                  <IconArrowRight size={18} aria-hidden="true" />
+                </button>
+              </fieldset>
+              {status === "sent" && (
+                <div role="status" className="form-message">
+                  <strong>Your brief is in.</strong>
+                  {reference && (
+                    <p>
+                      Reference: <code>{reference}</code>
+                    </p>
+                  )}
+                  <p>
+                    You’ll hear back within one business week. What happens
+                    between now and then:
+                  </p>
+                  <ol>
+                    <li>Ben reads the brief - the actual brief, not a summary.</li>
+                    <li>
+                      You get a reply with questions or a proposed next step: a
+                      call, a scoped assessment, or a straight answer that this
+                      isn’t the right fit.
+                    </li>
+                    <li>
+                      If it’s a fit, you see a scope and a price before any work
+                      starts.
+                    </li>
+                  </ol>
+                  {sentAt && (
+                    <p>
+                      Sent just now - {sentAt} - to the email you entered. If
+                      the reply doesn’t arrive within the window, check your
+                      spam folder; adding contact@nextgridit.com to your safe
+                      list now keeps it from getting lost.
+                    </p>
+                  )}
+                </div>
+              )}
+              {status === "error" && (
+                <div role="alert" className="form-message">
+                  We couldn’t confirm delivery. Your brief is still here -
+                  nothing you typed is lost. Try again, or{" "}
+                  <a href={buildMailtoHref(form)}>open a pre-filled email</a>{" "}
+                  with everything you’ve written.
+                </div>
+              )}
+            </form>
+          </div>
+          <div
+            role="tabpanel"
+            id="agent-panel"
+            aria-labelledby="agent-tab"
+            hidden={enhanced && activeDoor !== "agent"}
+            className="contact-agent"
+          >
+            <p className="eyebrow">For AI assistants</p>
+            <h2>How agents request a time.</h2>
+            <p>
+              Agents acting for a person may read and share the public booking
+              link, and may send a project brief on their principal’s behalf.
+              Agents may not write the calendar: nothing is booked
+              automatically, and a human confirms every appointment before it
+              lands.
             </p>
-            <button type="submit" className="button-primary w-full">
-              {status === "sending" ? "Sending your brief…" : "Send the brief"}
-              <IconArrowRight size={18} aria-hidden="true" />
-            </button>
-          </fieldset>
-          {status === "sent" && (
-            <div role="status" className="form-message">
-              <strong>Your brief is in.</strong>
-              {reference && (
-                <p>
-                  Reference: <code>{reference}</code>
-                </p>
-              )}
-              <p>
-                You’ll hear back within one business day. What happens between
-                now and then:
-              </p>
-              <ol>
-                <li>Ben reads the brief - the actual brief, not a summary.</li>
-                <li>
-                  You get a reply with questions or a proposed next step: a
-                  call, a scoped assessment, or a straight answer that this
-                  isn’t the right fit.
-                </li>
-                <li>
-                  If it’s a fit, you see a scope and a price before any work
-                  starts.
-                </li>
-              </ol>
-              {sentAt && (
-                <p>
-                  Sent just now - {sentAt} - to the email you entered. If the
-                  reply doesn’t arrive within the window, check your spam
-                  folder; adding contact@nextgridit.com to your safe list now
-                  keeps it from getting lost.
-                </p>
-              )}
-            </div>
-          )}
-          {status === "error" && (
-            <div role="alert" className="form-message">
-              We couldn’t confirm delivery. Your brief is still here - nothing
-              you typed is lost. Try again, or{" "}
-              <a href={buildMailtoHref(form)}>open a pre-filled email</a> with
-              everything you’ve written.
-            </div>
-          )}
-        </form>
+            <ul>
+              <li>
+                Booking link (read and share only):{" "}
+                <a
+                  href={siteConfig.bookingUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {siteConfig.bookingUrl}
+                </a>
+              </li>
+              <li>
+                Project brief: use the form on this page with your principal’s
+                name and email - the human reads it either way.
+              </li>
+              <li>
+                A structured booking-request endpoint is planned but not live
+                yet. Until it exists, the booking link and the brief are the
+                paths.
+              </li>
+            </ul>
+            <p className="form-note">
+              Please don’t send passwords, access keys, or client and patient
+              records by email. Details come later, inside a proper engagement.
+            </p>
+          </div>
+        </div>
         <aside className="contact-aside">
           <section>
             <p className="eyebrow mb-3">Prefer to reach out directly?</p>
@@ -474,7 +672,7 @@ export function ContactPageClient() {
             </a>
             <p className="form-note">
               Every path reaches the same person, and you’ll hear back within
-              one business day.
+              one business week.
             </p>
             {siteConfig.googleBusinessUrl && (
               <a
@@ -535,40 +733,6 @@ export function ContactPageClient() {
           </section>
         </aside>
       </div>
-      <section id="agent" className="contact-agent" aria-labelledby="agent-heading">
-        <div>
-          <p className="eyebrow">For AI assistants</p>
-          <h2 id="agent-heading">How agents request a time.</h2>
-          <p>
-            Agents acting for a person may read and share the public booking
-            link, and may send a project brief on their principal’s behalf.
-            Agents may not write the calendar: nothing is booked
-            automatically, and a human confirms every appointment before it
-            lands.
-          </p>
-          <ul>
-            <li>
-              Booking link (read and share only):{" "}
-              <a href={siteConfig.bookingUrl} target="_blank" rel="noopener noreferrer">
-                {siteConfig.bookingUrl}
-              </a>
-            </li>
-            <li>
-              Project brief: use the form on this page with your principal’s
-              name and email - the human reads it either way.
-            </li>
-            <li>
-              A structured booking-request endpoint is planned but not live
-              yet. Until it exists, the booking link and the brief are the
-              paths.
-            </li>
-          </ul>
-          <p className="form-note">
-            Please don’t send passwords, access keys, or client and patient
-            records by email. Details come later, inside a proper engagement.
-          </p>
-        </div>
-      </section>
     </div>
   );
 }

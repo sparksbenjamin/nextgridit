@@ -24,6 +24,7 @@ type ContactSecretKey =
 
 type ContactFormPayload = {
   company?: string;
+  consent?: boolean;
   details?: string;
   email?: string;
   environment?: string;
@@ -50,6 +51,7 @@ type SurfaceScanPayload = {
 
 type NormalizedContactForm = {
   company: string;
+  consent: boolean;
   details: string;
   email: string;
   environment: string;
@@ -187,6 +189,7 @@ function parseContactFormPayload(payload: unknown): NormalizedContactForm {
 
   const candidate = payload as ContactFormPayload;
   const company = normalizeField(candidate.company, 200);
+  const consent = candidate.consent === true;
   const email = normalizeField(candidate.email, 320).toLowerCase();
   // `details` is the legacy field name; the structured brief sends `problem`.
   const problem = normalizeField(candidate.problem, 5000) ||
@@ -220,6 +223,7 @@ function parseContactFormPayload(payload: unknown): NormalizedContactForm {
 
   return {
     company,
+    consent,
     details,
     email,
     environment,
@@ -508,10 +512,19 @@ async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv, ref
     stage: "NEW",
     leadSource: "WEBSITE",
     inquiryDetails: `[${reference}]\n${describeBrief(form)}`,
+    referenceId: reference,
+    consentOptIn: form.consent,
   };
 
+  if (form.consent) {
+    opportunityBody.consentAt = new Date().toISOString();
+  }
+  if (form.environment) {
+    opportunityBody.environmentSummary = form.environment;
+  }
   if (form.timeline) {
     opportunityBody.timeline = TIMELINE_TO_TWENTY[form.timeline];
+    opportunityBody.urgency = form.timeline === "urgent" ? "EMERGENCY" : "NORMAL";
   }
   if (form.provider) {
     opportunityBody.currentProvider = PROVIDER_LABELS[form.provider] +

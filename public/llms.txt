@@ -63,8 +63,8 @@
 - Phone: +1-864-780-0202
 - Contact page: https://www.nextgridit.com/contact/
 - Booking link (real calendar, human-operated): https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/
-- Response window: submissions and emails are answered within one business day.
-- Project brief: submit through the form on the contact page (what you are trying to fix, name, email required; environment, timeline, and current provider optional).
+- Response window: submissions and emails are answered within one business week.
+- Project brief: submit through the form on the contact page (what you are trying to fix, name, email required; phone, environment, timeline, and current provider optional).
 
 ## Agent policy
 
