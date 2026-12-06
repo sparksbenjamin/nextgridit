@@ -748,6 +748,67 @@ export const services: Service[] = [
     ],
   },
   {
+    slug: "vciso-security-leadership",
+    shortLabel: "vCISO & Security Leadership",
+    title: "vCISO and security leadership in Upstate SC",
+    summary:
+      "Fractional security leadership for Upstate SC: risk programs, compliance roadmaps, and executive-ready decisions without a full-time hire.",
+    description:
+      "There is a version of this problem all over the Upstate: a business with real security obligations — a medical practice under HIPAA, a manufacturer with DFARS flow-down, a municipality, a financial or legal practice — and no one whose actual job is security. The office manager owns it by default. The IT provider owns the tools but not the risk. Nobody owns the question of what to be doing, in what order, and how to explain it to a board, insurer, or auditor. A full-time CISO is a $250,000-$400,000+ position (market observation, 2026 published estimates) — and a 40-person company does not need one full time. It needs one a few days a month, with real authority behind the recommendations.",
+    audience:
+      "Best fit for Upstate medical practices that need named security leadership for HIPAA without a six-figure hire, manufacturers holding DoD contracts or expecting DFARS flow-down, municipalities that need someone accountable for security decisions and able to explain them in a council meeting, and professional-services firms whose cyber-insurance applications have started asking questions nobody in the building can answer. It is not for organizations that need a staffed security operations center, real-time monitoring, or incident response on retainer.",
+    outcomes: [
+      "A risk register that exists — your actual risks, written down, ranked, with owners",
+      "A security roadmap sequenced by real risk and business impact, not by vendor quarter",
+      "Policy decisions made and documented at the standard your industry expects",
+      "Executive-ready reporting in plain language for owners, boards, and city councils",
+    ],
+    deliverables: [
+      "A risk register draft — your top risks, ranked, with a first pass at owners and exposure",
+      "A security roadmap — the first three moves and why those three",
+      "The policy shortlist — which policies your auditors, insurers, and clients actually require, and the order to decide them in",
+      "One executive report — where you stand, what changed this quarter, what it cost, what is next",
+    ],
+    process: [
+      { title: "Fixed monthly scope", description: "Set days, set deliverables, a standing cadence for reviews and escalations — agreed in writing before the engagement begins.", duration: "Agreed up front" },
+      { title: "Risk register draft", description: "Your top risks, ranked, with a first pass at owners and exposure — built from an assessment if one is current, or from a scoped review if it is not.", duration: "First quarter" },
+      { title: "Roadmap and policy shortlist", description: "The first three moves and why those three, plus which policies your auditors, insurers, and clients actually require and the order to decide them in.", duration: "First quarter" },
+      { title: "Standing cadence", description: "Reviews, decisions, reporting, and re-prioritization as your environment and obligations change.", duration: "Ongoing" },
+    ],
+    pricing:
+      "For context only — market observations from 2026 published estimates, not NextGridIT prices: vCISO engagements nationally run roughly $3,000-$25,000 per month depending on scope, with advisory retainers around 1-2 days per month at the low end of that range. The monthly scope and rate here are agreed in writing before the engagement begins.",
+    delivery:
+      "A fixed monthly scope — set days, set deliverables, a standing cadence for reviews and escalations. Within the agreed scope, presenting the security posture in plain language to a board, owner group, or council is a core part of the role, not an extra. It is deliberately not an invented 24/7 presence, a one-person SOC, or a compliance-in-a-box subscription.",
+    buyerPersonas: [
+      "Medical practices that need named security leadership for HIPAA without a six-figure hire",
+      "Manufacturers holding DoD contracts or expecting DFARS flow-down",
+      "Municipalities that need someone accountable for security decisions",
+      "Professional-services firms whose cyber-insurance applications ask questions nobody can answer",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["greenville-sc"],
+    technologies: ["MARS-E", "NIST 800-53", "NIST 800-171", "Tenable.sc"],
+    relatedServices: ["hipaa-security-assessment", "nist-800-171-readiness", "cybersecurity-services", "ransomware-response-recovery"],
+    faq: [
+      {
+        question: "Is vCISO right for us?",
+        answer:
+          "If you have compliance obligations, an insurer asking questions, or a growing pile of security decisions nobody owns — and you are not ready or able to hire a full-time security executive — a fractional arrangement is the standard answer. A first conversation settles it.",
+      },
+      {
+        question: "How is this different from an assessment?",
+        answer:
+          "An assessment is a point-in-time answer: here are your gaps, here is the plan. The vCISO function is the ongoing ownership of that plan — prioritizing, deciding, reporting, and re-prioritizing as things change. Most engagements start with an assessment and keep going.",
+      },
+      {
+        question: "Do you attend board or council meetings?",
+        answer:
+          "Within the agreed scope, yes — presenting the security posture in plain language to a board, owner group, or council is a core part of the role, not an extra.",
+      },
+    ],
+  },
+  {
     slug: "camera-systems",
     shortLabel: "Surveillance Systems",
     title: "Camera Systems and Surveillance Infrastructure",
