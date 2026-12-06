@@ -15,7 +15,7 @@ const sshMcpRepo = "https://github.com/nextgridit-team/Aegis-SSH-MCP";
 export const metadata: Metadata = createMetadata({
   title: "Products from NextGridIT",
   description:
-    "Free, open-source Aegis WAF: self-hosted protection for the apps you run. Exposure Intelligence, a separate SaaS, is in development.",
+    "Free, open-source Aegis tools — the self-hosted WAF and the SSH-MCP bridge for AI agents — plus Exposure Intelligence, a separate SaaS in development.",
   path: "/products/",
 });
 
@@ -50,7 +50,7 @@ export default function ProductsPage() {
   const collectionSchema = createCollectionPageSchema({
     name: "NextGridIT Products",
     description:
-      "NextGridIT products: the free, open-source Aegis WAF, and Exposure Intelligence, a separate hosted SaaS in development.",
+      "NextGridIT products: the free, open-source Aegis WAF and Aegis SSH-MCP, and Exposure Intelligence, a separate hosted SaaS in development.",
     path: "/products/",
     items: [
       {
@@ -84,7 +84,7 @@ export default function ProductsPage() {
         eyebrow="Products"
         title="Products from"
         accent="NextGridIT."
-        description="Free, open-source Aegis WAF: self-hosted protection for the apps you run. Exposure Intelligence, a separate SaaS, is in development."
+        description="Free, open-source Aegis tools — the self-hosted WAF and the SSH-MCP bridge for AI agents — plus Exposure Intelligence, a separate SaaS in development."
       />
       <p className="products-thesis">
         NextGridIT builds the tooling its field work demanded. Offense is

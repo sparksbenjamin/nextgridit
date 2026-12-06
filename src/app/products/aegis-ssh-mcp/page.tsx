@@ -42,7 +42,7 @@ const boundaries = [
 
 const shipped = [
   "MCP over HTTP/SSE and stdio transports",
-  "17 bundled rule profiles (Debian, Ubuntu, RHEL, Proxmox, Docker, Kubernetes, network diagnostics, logs)",
+  "16 bundled rule profiles",
   "Hot reload of configs and rules — rule updates need no restart",
   "SSH key authentication (Ed25519/RSA) and password authentication",
   "Host-key fingerprint pinning",
