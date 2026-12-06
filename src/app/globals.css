@@ -1056,6 +1056,14 @@ svg {
   gap: 1rem;
   margin-top: 0.5rem;
 }
+.plain-list {
+  display: grid;
+  gap: 0.65rem;
+  padding-left: 1.25rem;
+  color: var(--muted);
+  line-height: 1.65;
+  max-width: 72ch;
+}
 .contact-tab {
   display: flex;
   align-items: center;
