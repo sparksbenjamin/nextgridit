@@ -35,7 +35,39 @@ test("llms generation emits the full file tree with site-derived links", () => {
     }
     assert.match(index, new RegExp(`Base URL: ${siteConfig.url}/`));
     assert.match(index, /\/llms-full\.txt/);
+    assert.doesNotMatch(index, /^Base URL: /m, "Base URL is a Reference bullet, not a standalone line");
+    assert.doesNotMatch(index, /^Full version: /m, "Full version is a Reference bullet, not a trailing line");
+    assert.match(
+      index,
+      new RegExp(`\\[Full version\\]\\(${siteConfig.url}/llms-full\\.txt\\)`),
+    );
     assert.ok(index.split("\n").length <= 60, "index stays within 1-2 screens");
+
+    // The security-first service order (index.md service_order) is honored
+    // by the index: offensive and compliance security services lead.
+    const expectedOrder = [
+      "security-audits-pentesting",
+      "vulnerability-assessment",
+      "hipaa-security-assessment",
+      "nist-800-171-readiness",
+      "infrastructure-hardening",
+      "msp-transition",
+      "vendor-lockout-recovery",
+      "microsoft-365",
+      "network-wifi",
+      "camera-systems",
+      "private-ai",
+    ];
+    const indexPositions = expectedOrder.map((slug) =>
+      index.indexOf(`/llms/services/${slug}.md`),
+    );
+    assert.ok(indexPositions.every((position) => position >= 0), "every service is indexed");
+    for (let i = 1; i < indexPositions.length; i++) {
+      assert.ok(
+        indexPositions[i] > indexPositions[i - 1],
+        `index order: ${expectedOrder[i - 1]} before ${expectedOrder[i]}`,
+      );
+    }
 
     for (const service of services) {
       const file = readFileSync(
@@ -74,6 +106,16 @@ test("llms generation emits the full file tree with site-derived links", () => {
       assert.ok(full.includes(content), topic);
     }
     assert.match(full, /- Last updated: \d{4}-\d{2}-\d{2}\n$/);
+    const fullPositions = expectedOrder.map((slug) =>
+      full.indexOf(`- Service page: ${siteConfig.url}/services/${slug}/`),
+    );
+    assert.ok(fullPositions.every((position) => position >= 0), "every service is in llms-full");
+    for (let i = 1; i < fullPositions.length; i++) {
+      assert.ok(
+        fullPositions[i] > fullPositions[i - 1],
+        `llms-full order: ${expectedOrder[i - 1]} before ${expectedOrder[i]}`,
+      );
+    }
 
     const contactAlternate = readFileSync(path.join(target, "contact.md"), "utf8");
     assert.match(contactAlternate, /^# Contact NextGridIT\n/);
