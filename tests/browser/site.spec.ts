@@ -36,7 +36,7 @@ test.beforeEach(async ({ page }) => {
   await page.route("**/fw-cdn.com/**", (route) => route.abort());
 });
 
-for (const width of [320, 390, 768, 1024, 1440]) {
+for (const width of [320, 390, 768, 1024, 1100, 1440]) {
   test(`templates reflow and retain SEO signals at ${width}px`, async ({
     page,
   }) => {
@@ -765,6 +765,19 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   await expect(
     page.getByRole("heading", { name: "What a finding looks like" }),
   ).toBeVisible();
+  // The example label and its lead paragraphs come before the report facts.
+  await expect(card.locator(".finding-example-label")).toHaveText(
+    "Example assessment finding",
+  );
+  const cardText = (await card.innerText()).toLowerCase();
+  const labelIndex = cardText.indexOf("example assessment finding");
+  const meansIndex = cardText.indexOf("what it means.");
+  const fixIndex = cardText.indexOf("the fix.");
+  const metaIndex = cardText.indexOf("ng-sa-2026-014");
+  expect(labelIndex).toBeGreaterThanOrEqual(0);
+  expect(meansIndex).toBeGreaterThan(labelIndex);
+  expect(fixIndex).toBeGreaterThan(meansIndex);
+  expect(metaIndex).toBeGreaterThan(fixIndex);
   await expect(card.getByRole("heading", { level: 3 })).toContainText(
     "Password reset",
   );
@@ -781,19 +794,31 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
     "href",
     "/services/security-audits-pentesting/",
   );
-  // The wall renders only with real acknowledgment entries; Microsoft is
-  // credited in MSRC's own advisory data for CVE-2025-33051.
+  // The credit band renders only with real acknowledgment entries; Microsoft
+  // is credited in MSRC's own advisory data for CVE-2025-33051.
   const wall = page.locator(".studio-ack-band");
   await expect(wall).toBeVisible();
   await expect(
     wall.getByRole("heading", { level: 2 }),
   ).toContainText("acknowledged");
   await expect(wall.getByRole("img", { name: "Microsoft" })).toHaveCount(1);
-  await expect(wall.getByRole("link", { name: "Microsoft" })).toHaveAttribute(
+  await expect(
+    wall.getByRole("link", { name: "Microsoft", exact: true }),
+  ).toHaveAttribute(
+    "href",
+    "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33051",
+  );
+  const creditLink = wall.getByRole("link", {
+    name: "Read Microsoft’s acknowledgment",
+  });
+  await expect(creditLink).toHaveAttribute(
     "href",
     "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2025-33051",
   );
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(wall.getByRole("img", { name: "Microsoft" })).toHaveCount(1);
+  const creditBox = await creditLink.boundingBox();
+  expect(creditBox!.height).toBeGreaterThanOrEqual(44);
   const box = await services.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
 });

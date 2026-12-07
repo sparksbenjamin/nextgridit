@@ -2,29 +2,11 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   acknowledgments,
-  marqueeStripCount,
   type Acknowledgment,
 } from "../src/lib/acknowledgments";
 import { sampleFinding } from "../src/lib/sample-finding";
 
-test("marquee strip count is even, loop-ready, and zero when empty", () => {
-  assert.equal(marqueeStripCount(0), 0);
-  for (const count of [1, 2, 3, 5, 8, 12]) {
-    const strips = marqueeStripCount(count);
-    assert.ok(strips >= 2, `${count} entries need at least two strips`);
-    assert.equal(
-      strips % 2,
-      0,
-      `${count} entries must produce an even strip count for the -50% loop`,
-    );
-    assert.ok(
-      strips * count >= 10,
-      `${count} entries must fill half a wide track`,
-    );
-  }
-});
-
-test("acknowledgment entries stay schema-valid so the wall can render them", () => {
+test("acknowledgment entries stay schema-valid so the credit band can render them", () => {
   assert.ok(Array.isArray(acknowledgments));
   const seen = new Set<string>();
   for (const entry of acknowledgments as Acknowledgment[]) {
