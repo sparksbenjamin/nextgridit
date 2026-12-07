@@ -1,17 +1,18 @@
 /**
- * Acknowledgment wall data.
+ * Acknowledgment credit data.
  *
- * Each entry becomes one logo in the "reported to these companies" band on
- * the homepage. Add an entry ONLY when the acknowledgment is real and
+ * Each entry becomes one static credit in the responsible-disclosure band
+ * on the homepage: the company's wordmark plus a link to its own public
+ * acknowledgment. Add an entry ONLY when the acknowledgment is real and
  * publicly verifiable — for example, the company's own security researcher
  * acknowledgment list, a CVE entry credited to you, or a public hall of fame.
- * Never imply these companies are clients; the wall copy says "reported to
+ * Never imply these companies are clients; the band copy says "reported to
  * and acknowledged by", which is a different claim.
  *
  * Logo files live in `public/acknowledgments/`. Use a monochrome wordmark
  * SVG (single color, `#f4f7ef`-on-transparent is ideal because the band is
  * dark green) and commit the file yourself so the license is clean. Provide
- * explicit width/height attributes so the marquee causes zero layout shift.
+ * explicit width/height attributes so the credit causes zero layout shift.
  *
  * The homepage section renders only when this list is non-empty, so
  * shipping with an empty list is safe: nothing shows until you add entries.
@@ -42,15 +43,3 @@ export const acknowledgments: Acknowledgment[] = [
   },
 ];
 
-/**
- * How many copies of the logo strip the marquee needs so one half of the
- * scrolling track is wide enough to cover a desktop viewport and the loop
- * stays seamless. Even count required: the track translates by -50%.
- */
-export function marqueeStripCount(entryCount: number): number {
-  if (entryCount <= 0) return 0;
-  // Target ~10 logo slots per track so one half covers a wide viewport;
-  // even count required: the track translates by -50%.
-  const target = Math.max(2, Math.ceil(10 / entryCount));
-  return target % 2 === 0 ? target : target + 1;
-}

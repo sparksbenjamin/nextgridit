@@ -1306,6 +1306,29 @@ h2 {
   --finding-severity-bg: #3a2a20;
   --finding-severity-border: #5c4433;
 }
+.finding-example-header {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.finding-example-label {
+  font-family: var(--font-ibm-plex-mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  padding: 0.3rem 0.6rem;
+  align-self: flex-start;
+}
+.finding-example-header h3 {
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+}
+.finding-lead {
+  margin-top: 1.25rem;
+}
 .finding-topline {
   display: flex;
   justify-content: space-between;
@@ -1424,52 +1447,45 @@ h2 {
   max-width: 56ch;
   font-size: 0.95rem;
 }
-.ack-marquee {
+/* One static credit per organization — no marquee, identical in both
+   motion settings (site-polish review 2026-12-06). */
+.ack-credit {
   margin-top: 2.75rem;
-  overflow: hidden;
 }
-.ack-marquee-track {
-  display: flex;
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  width: max-content;
-  animation: ack-marquee-scroll 42s linear infinite;
-}
-.ack-marquee-track > li {
+.ack-credit-entry {
   display: flex;
   align-items: center;
-  gap: 3.5rem;
-  padding-right: 3.5rem;
+  gap: 2rem 3rem;
+  flex-wrap: wrap;
 }
-.ack-marquee a {
+.ack-credit-entry > a {
   display: inline-flex;
 }
-.ack-marquee a:focus-visible {
+.ack-credit-entry > a:focus-visible {
   outline: 3px solid var(--ink-text);
   outline-offset: 4px;
 }
-.ack-marquee img {
+.ack-credit-entry img {
   height: 56px;
   width: auto;
   display: block;
 }
-@keyframes ack-marquee-scroll {
-  to {
-    transform: translateX(-50%);
-  }
+.ack-credit-link {
+  color: var(--ink-text);
+  font-weight: 500;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 5px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
 }
-@media (prefers-reduced-motion: reduce) {
-  .ack-marquee-track {
-    animation: none;
-  }
+.ack-credit-link:hover,
+.ack-credit-link:focus-visible {
+  text-decoration-thickness: 2px;
 }
 @media (max-width: 639px) {
-  .ack-marquee-track > li {
-    gap: 2rem;
-    padding-right: 2rem;
-  }
-  .ack-marquee img {
+  .ack-credit-entry img {
     height: 40px;
   }
 }
