@@ -801,6 +801,20 @@ const worker = {
     // /llms.txt. Appended so the asset layer's PDF canonical Link rules stay.
     const described = new Response(response.body, response);
     described.headers.append("Link", '</llms.txt>; rel="describedby"');
+    // The asset layer types .txt and .md surfaces (llms.txt, llms-full.txt,
+    // /llms/*.md, /contact.md, robots.txt) without a charset parameter, so
+    // readers default to a legacy 8-bit encoding and mojibake the em-dashes.
+    // Declare the actual encoding; other content types pass through as-is.
+    const contentType = described.headers.get("content-type");
+    if (contentType) {
+      const bareType = contentType.split(";")[0].trim().toLowerCase();
+      if (
+        (bareType === "text/plain" || bareType === "text/markdown") &&
+        !/charset\s*=/i.test(contentType)
+      ) {
+        described.headers.set("content-type", `${bareType}; charset=utf-8`);
+      }
+    }
     if (!productionHosts.has(url.hostname)) {
       described.headers.set("X-Robots-Tag", "noindex, nofollow");
     }
