@@ -19,6 +19,7 @@ import {
 } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
 import { BookingLink } from "@/components/content/BookingLink";
+import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/site-data";
 
 type FormState = {
@@ -211,8 +212,10 @@ export function ContactPageClient() {
       );
       setStatus("sent");
       setForm(initialFormState);
+      trackEvent("form_submit", { reference: typeof payload.reference === "string" ? payload.reference : "" });
     } catch {
       setStatus("error");
+      trackEvent("form_error");
     }
   }
 

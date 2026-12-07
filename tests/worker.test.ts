@@ -335,6 +335,63 @@ test("served pages carry the llms.txt describedby link header", async () => {
   }
 });
 
+test("the analytics script proxies first-party from the configured origin", async () => {
+  const calls: string[] = [];
+  globalThis.fetch = async (input: RequestInfo | URL) => {
+    calls.push(String(input));
+    return new Response("/* umami */", { headers: { "content-type": "application/javascript" } });
+  };
+  const response = await worker.fetch(new Request("https://www.nextgridit.com/analytics.js"), {
+    ...env,
+    UMAMI_ORIGIN: "http://umami:3000",
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /javascript/);
+  assert.equal(await response.text(), "/* umami */");
+  assert.deepEqual(calls, ["http://umami:3000/script.js"]);
+});
+
+test("analytics beacons relay through /api/send to the configured origin", async () => {
+  const calls: Array<{ url: string; init?: RequestInit }> = [];
+  globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({ url: String(input), init });
+    return new Response(null, { status: 200 });
+  };
+  const beacon = new Request("https://www.nextgridit.com/api/send", {
+    method: "POST",
+    headers: { "content-type": "application/json", "user-agent": "test-agent" },
+    body: JSON.stringify({ type: "event", payload: { website: "id", name: "phone_click" } }),
+  });
+  const response = await worker.fetch(beacon, {
+    ...env,
+    UMAMI_ORIGIN: "https://analytics.nextgridit.com",
+  });
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://analytics.nextgridit.com/api/send");
+  assert.equal(calls[0].init?.method, "POST");
+  assert.equal(new Headers(calls[0].init?.headers).get("user-agent"), "test-agent");
+  assert.equal(
+    String(calls[0].init?.body),
+    JSON.stringify({ type: "event", payload: { website: "id", name: "phone_click" } }),
+  );
+});
+
+test("analytics paths stay inert when no origin is configured", async () => {
+  const script = await worker.fetch(new Request("https://www.nextgridit.com/analytics.js"), env);
+  assert.equal(await script.text(), "static asset");
+  const beacon = await worker.fetch(
+    new Request("https://www.nextgridit.com/api/send", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }),
+    env,
+  );
+  assert.equal(beacon.status, 404);
+  assert.match(await beacon.text(), /API endpoint not found/);
+});
+
 test("the describedby link header appends to, never replaces, existing Link rules", async () => {
   const canonical = '<https://www.nextgridit.com/resources/policy-starter-kit/ai-acceptable-use-policy/>; rel="canonical"';
   const response = await worker.fetch(

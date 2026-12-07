@@ -54,6 +54,15 @@ export default function PrivacyPage() {
             reviewed; this policy will be updated with the confirmed details.
           </p>
           <p>
+            NextGridIT uses privacy-respecting, cookieless analytics (Umami)
+            hosted on our own infrastructure. It counts page views, traffic
+            sources, and button clicks — without cookies, and without
+            collecting names, email addresses, or other personal data. The
+            analytics script and its measurements are served through
+            nextgridit.com itself; no third-party analytics endpoint is
+            contacted.
+          </p>
+          <p>
             When you submit the contact form, the message is processed by
             NextGridIT&apos;s Cloudflare-hosted website worker and delivered to
             a Microsoft 365 mailbox for business communication and response
