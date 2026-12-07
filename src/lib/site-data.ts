@@ -59,6 +59,10 @@ export type Service = {
   relatedLocations: string[];
   technologies: string[];
   relatedTechnologies?: string[];
+  relatedServices?: string[];
+  relatedGuides?: string[];
+  relatedPages?: { href: string; label: string }[];
+  metaTitle?: string;
   faq: { question: string; answer: string }[];
 };
 
@@ -174,6 +178,65 @@ export const services: Service[] = [
         question: "What kinds of systems can you recover access to?",
         answer:
           "Common targets include network switches, routers, firewalls, wireless controllers, camera systems and NVRs, cloud accounts, and domain registrations. If it's equipment or a service your organization owns, there's usually a path to recovery.",
+      },
+    ],
+  },
+  {
+    slug: "managed-it-co-managed-it",
+    shortLabel: "Managed IT & Co-Managed IT",
+    title: "Managed IT and co-managed IT in Upstate SC",
+    metaTitle: "Managed IT & Co-Managed IT in Upstate SC",
+    summary:
+      "Project-led managed and co-managed IT support for Upstate SC businesses, without a forced retainer. You own your systems; we keep them running.",
+    description:
+      "Most small businesses know the usual model: a per-user monthly retainer where the provider picks the tools, holds the administrator credentials, and bills you for anything outside the agreement. NextGridIT provides ongoing IT support without a forced retainer. You buy planned work in scoped blocks — a quarterly health review, a patching and maintenance window, a project with a beginning and an end. Between engagements, you own your systems completely: every credential, every license, every document. Co-managed support means NextGridIT works alongside people you already have, with the division of labor written down before work starts so nobody is surprised by who owns what. Common setups: your internal person handles day-to-day requests while NextGridIT handles security reviews, infrastructure projects, and anything that needs a senior engineer; your existing provider keeps the help desk while NextGridIT provides an independent second opinion, project leadership, or vendor management; or you hired your first IT staff member and want a senior mentor and escalation path behind them — not a replacement. Many support relationships begin where an MSP transition ends.",
+    audience:
+      "Best fit for businesses in Seneca, Clemson, Anderson, Easley, and Greenville with roughly 10 to 250 seats that want senior-level IT attention without hiring a senior full time or signing a retainer. Medical practices that need compliance-aware support. Manufacturers whose IT needs swing between quiet months and project-heavy quarters. Municipalities and small organizations that need real expertise on call without a full department. It is not for organizations that need 24/7 monitoring, a large help desk, or someone to answer the phone at 2 a.m.",
+    outcomes: [
+      "You own every credential, license, and document between engagements — nothing was ever locked in, so there is nothing to escape from",
+      "Senior attention on your schedule — planned work in scoped blocks, documented well enough that you could hand it to anyone",
+      "A written division of labor for co-managed setups, decided before work starts",
+    ],
+    deliverables: [
+      "Scheduled maintenance windows — updates, patching, and configuration review on a planned cadence rather than when something breaks",
+      "Backup verification — confirming backups run, testing that restores actually work",
+      "Periodic security review — identity and access hygiene, exposure of public-facing systems, and the findings that matter prioritized by real risk",
+      "Documentation upkeep — so the answer to \u201cwhat do we have, and who has access to it\u201d is never a guess",
+      "One senior practitioner with 20+ years of experience — the person who scopes the work is the person who does it",
+    ],
+    process: [
+      { title: "Scoping conversation", description: "What support actually needs to exist — what breaks most, what is aging, who handles what today — and whether a support relationship is the right answer at all.", duration: "Free" },
+      { title: "Support plan in writing", description: "Scoped blocks of planned work with the deliverables written down, and for co-managed setups the division of labor documented before work starts.", duration: "First engagement" },
+      { title: "Scheduled work", description: "Maintenance windows, backup verification, security reviews, and documentation upkeep on a planned cadence rather than when something breaks.", duration: "Ongoing" },
+      { title: "Review and re-scope", description: "A periodic look at what changed and what the next engagement should contain.", duration: "Quarterly" },
+    ],
+    pricing:
+      "Support is purchased as scoped work, agreed in writing up front with the deliverable written down. Engagement shapes and commercial terms — sizing, cadence, term, and cancellation — are confirmed with you in the scoping conversation before anything is signed.",
+    delivery:
+      "One senior practitioner with 20+ years of experience — no 24/7 network operations center. On-site across Seneca, Clemson, Anderson, Easley, and Greenville; remote beyond.",
+    buyerPersonas: [
+      "Businesses with roughly 10 to 250 seats that want senior-level IT attention without a full-time hire or a retainer",
+      "Medical practices that need compliance-aware support",
+      "Manufacturers whose IT needs swing between quiet months and project-heavy quarters",
+      "Municipalities and small organizations that need real expertise on call without a full department",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["small-business", "medical-offices", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["seneca-sc", "greenville-sc"],
+    technologies: ["Microsoft 365", "Backup systems", "Ubiquiti UniFi", "Active Directory"],
+    relatedTechnologies: ["backup-systems", "ubiquiti-unifi"],
+    relatedServices: ["msp-transition", "it-consulting", "infrastructure-hardening", "microsoft-365"],
+    relatedGuides: ["how-to-transition-away-from-your-msp"],
+    faq: [
+      {
+        question: "Is this a contract?",
+        answer:
+          "Engagements are scoped and agreed in writing, with the terms of each engagement — length, renewal, and cancellation — stated up front before anything is signed.",
+      },
+      {
+        question: "Do you replace our IT person?",
+        answer:
+          "No — and often the better fit is the opposite. Co-managed means your person keeps their job and gains a senior escalation path. If you are deciding whether to hire at all, an IT consulting engagement can tell you what the role should own before you post it.",
       },
     ],
   },
@@ -335,6 +398,81 @@ export const services: Service[] = [
     ],
   },
   {
+    slug: "cybersecurity-services",
+    shortLabel: "Cybersecurity Services",
+    title: "Cybersecurity services in Upstate SC",
+    metaTitle: "Cybersecurity Services in Upstate SC",
+    summary:
+      "HIPAA assessments, vulnerability management, NIST 800-171 readiness, and hardening from a practicing senior security analyst serving Upstate SC.",
+    description:
+      "Most cybersecurity options for Upstate businesses sit at two ends of a spectrum: an MSP that sells \u201csecurity\u201d as an add-on — antivirus, a firewall, a monthly patch report — or an enterprise consulting firm whose engagement starts where your annual revenue has too many digits. What is missing in between is the thing a small business actually needs: someone who does security work every day, at enterprise standards, for organizations that do not have a security department. That is the gap NextGridIT occupies. The security work behind this practice is current and daily: senior security analyst work in Medicaid compliance environments (MARS-E and NIST 800-53 controls, POA&M remediation, risk-based vulnerability management with Tenable.sc), more than 100 medical offices assessed for HIPAA security, Microsoft 365 migrations of over 4,000 accounts with zero data loss, and credit in Microsoft's own security advisory for CVE-2025-33051.",
+    audience:
+      "For organizations that do not have a security department. Medical practices face HIPAA Security Rule obligations and audit pressure with small teams. Defense suppliers carry DFARS 252.204-7012 flow-down requirements — 800-171 and a SPRS score, even with CMMC Phase 2 suspended. Municipalities and small businesses mostly need someone to tell them the truth about what is exposed and what to fix first. If you do not know which service you need, that is the normal starting point, not a problem.",
+    outcomes: [
+      "Findings ranked by real exploitability and business impact — what an attacker would actually use, what it would actually cost you — not by CVSS score alone",
+      "An executive summary your owner, board, or practice manager can read in ten minutes",
+      "A prioritized remediation roadmap with effort estimates — the plan your team or your IT provider executes against",
+    ],
+    deliverables: [
+      "An executive summary your owner, board, or practice manager can read in ten minutes — what matters, why, and what to do first",
+      "A technical findings document with evidence for each item, mapped to the relevant requirement where compliance applies (HIPAA Security Rule, NIST 800-171 controls)",
+      "A prioritized remediation roadmap with effort estimates — the plan your team or your IT provider executes against",
+    ],
+    process: [
+      { title: "Scoping conversation", description: "What is driving the question — an audit, a contract requirement, an insurer, or the feeling that nobody has ever actually looked. The scoping call is free and you will leave it knowing what the first engagement should be.", duration: "Free" },
+      { title: "Assessment or scan", description: "The entry point is usually an assessment or a vulnerability scan, and the rest of the roadmap follows from what those find.", duration: "First engagement" },
+      { title: "Findings and roadmap", description: "Evidence-based findings, ranked by real exploitability and business impact, mapped to the relevant requirement where compliance applies.", duration: "Weeks, scoped to the work" },
+      { title: "Optional remediation support", description: "Help executing the roadmap, including confirming that fixes actually closed the gap.", duration: "As needed" },
+    ],
+    pricing:
+      "Scoped per engagement — assessments, testing, readiness, and hardening each carry their own project pricing, agreed before work begins (see the individual service pages). The scoping call is free.",
+    delivery:
+      "Security assessments involve walking your space, interviewing your people, and understanding how work actually happens — not just scanning an IP range. On-site in Seneca, Clemson, Anderson, Easley, and Greenville, with remote work for analysis and follow-up. When the assessment is done, the person who wrote it is the person who answers the phone.",
+    buyerPersonas: [
+      "Medical practices with HIPAA obligations, audit pressure, and small teams",
+      "Defense suppliers carrying DFARS 252.204-7012 flow-down requirements",
+      "Municipalities and small businesses that need the truth about what is exposed and what to fix first",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "manufacturing-defense", "municipalities", "small-business"],
+    relatedLocations: ["greenville-sc"],
+    technologies: ["Tenable.sc", "Microsoft 365", "NIST 800-171", "HIPAA Security Rule"],
+    relatedServices: [
+      "hipaa-security-assessment",
+      "vulnerability-assessment",
+      "security-audits-pentesting",
+      "nist-800-171-readiness",
+      "infrastructure-hardening",
+      "vciso-security-leadership",
+      "ransomware-response-recovery",
+    ],
+    relatedGuides: [
+      "hipaa-security-assessment-checklist",
+      "why-your-small-business-needs-a-vulnerability-assessment",
+    ],
+    relatedPages: [
+      { href: "/case-studies/", label: "Case studies" },
+      { href: "/process/", label: "How we work" },
+    ],
+    faq: [
+      {
+        question: "What is the difference between an assessment and a penetration test?",
+        answer:
+          "An assessment finds and prioritizes weaknesses. A penetration test actively tries to exploit them to prove real-world impact. Many organizations start with the assessment and move to testing for specific high-risk areas. Both are offered — see the vulnerability assessment and penetration testing services.",
+      },
+      {
+        question: "How often should we reassess?",
+        answer:
+          "Environments change. Accounts are added, systems exposed, configurations drifted. An annual assessment is a reasonable baseline for most small businesses; compliance-driven organizations follow their regulatory schedule. The answer is driven by your environment, not a subscription.",
+      },
+      {
+        question: "Do you fix what you find?",
+        answer:
+          "Findings come with a remediation roadmap you can execute yourself, and optional remediation support and validation is available — including confirming that fixes actually closed the gap.",
+      },
+    ],
+  },
+  {
     slug: "infrastructure-hardening",
     shortLabel: "Infrastructure Hardening",
     title: "Infrastructure Hardening and Security Cleanup",
@@ -382,6 +520,68 @@ export const services: Service[] = [
         question: "Is this just break-fix support under a different name?",
         answer:
           "No. The model is designed around reducing exposure, improving control, and creating better defensive conditions rather than waiting for emergencies to stack up.",
+      },
+    ],
+  },
+  {
+    slug: "it-consulting",
+    shortLabel: "IT Consulting",
+    title: "IT consulting in Greenville, SC",
+    metaTitle: "IT Consulting in Greenville, SC",
+    summary:
+      "Practical IT consulting for Greenville SC small businesses: strategy, vendor decisions, and project leadership from a 20-year practitioner.",
+    description:
+      "Not every technology problem needs more support hours. Most of the expensive ones need a decision made correctly the first time: a growth step — new office, new building, more staff — that your current setup will not carry; a vendor decision where the quotes do not compare like for like; the question of whether to hire IT staff, outsource, or some mix; an inherited environment that nobody fully understands, right when it needs to change; or a compliance requirement arriving with a deadline. A consultant's job is to make those decisions cheaper: fewer wrong purchases, fewer dead ends, a plan your people can execute. The through-line is vendor independence: a consultant who resells hardware or takes referral fees from the vendors they recommend is not neutral — the recommendation and the commission point the same direction. The standard this practice is built around is advice shaped by what the decision needs, not by what pays for it — so when the right answer is the cheaper option or the one you already own, that is the answer you get.",
+    audience:
+      "For Greenville's professional services along Main Street and the West End, medical practices throughout the county, manufacturers in the I-85 corridor, and the steady population of growing 10-to-100-person companies whose IT outgrew whoever set it up originally. Also for any organization facing a decision it needs made correctly the first time: cloud versus on-premises for file storage, email, and line-of-business applications; whether an IT hire makes sense yet and what the first 90 days of that role should produce; which of three competing quotes is actually quoting the same scope; what to do about the server, firewall, or phone system that is old enough to be a risk but not yet a failure; or what a compliance requirement means for your specific environment, in plain language.",
+    outcomes: [
+      "Fewer wrong purchases and fewer dead ends — decisions made correctly the first time, with the reasoning written down",
+      "A plan your people can execute, with options priced and trade-offs stated plainly",
+      "The same person who made the recommendation can lead the work, so the plan and the implementation never diverge",
+    ],
+    deliverables: [
+      "The assessment itself — an inventory of what exists, what it costs, and where the risk sits, documented so it stays useful after the engagement ends",
+      "An options analysis with real numbers for each path — cost, effort, trade-offs — including the do-nothing baseline",
+      "A written recommendation with its reasoning, so a future decision can be checked against it instead of re-litigated",
+      "An implementation plan your staff, your IT provider, or NextGridIT can execute against",
+    ],
+    process: [
+      { title: "Assessment", description: "What you have, what it costs, what depends on what, and where the risk sits. Documented, not from memory.", duration: "1-2 weeks" },
+      { title: "Options with real numbers", description: "Two or three paths, each with cost, effort, and trade-offs stated plainly — including the option of doing nothing, if that is the honest answer.", duration: "1 week" },
+      { title: "Decision support", description: "The recommendation, the reasoning, and what would have to be true for a different choice to win. You keep the analysis.", duration: "1 week" },
+      { title: "Project leadership", description: "If the decision needs execution, the same person who made the recommendation can lead the work — vendor coordination, cutover planning, verification — so the plan and the implementation never diverge.", duration: "As needed" },
+    ],
+    pricing:
+      "Consulting engagements are scoped like the engineering work they come from — assessment, options, decision support, and optional project leadership — with the quote agreed before work begins.",
+    delivery:
+      "NextGridIT is based in Seneca, and Greenville is a short drive up the road — close enough for on-site work, scoping visits, and sitting in the meeting where the decision actually gets made. Serving Greenville businesses from Seneca, on-site when the work calls for it.",
+    buyerPersonas: [
+      "Owner-operators weighing a growth step their current setup will not carry",
+      "Organizations deciding whether to hire IT staff — and what the role should own",
+      "Buyers staring at three competing quotes that do not compare like for like",
+      "Organizations with an inherited environment nobody fully understands",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["small-business", "medical-offices", "manufacturing-defense"],
+    relatedLocations: ["greenville-sc"],
+    technologies: ["Microsoft 365", "Cloud infrastructure", "Network infrastructure"],
+    relatedServices: ["msp-transition", "vendor-lockout-recovery", "managed-it-co-managed-it", "infrastructure-hardening"],
+    relatedPages: [{ href: "/process/", label: "How we work" }],
+    faq: [
+      {
+        question: "Do you sell hardware or software?",
+        answer:
+          "Recommendations name products, because a decision without a name is not a decision. What to buy stays your call — the deliverable is the recommendation, its reasoning, and the trade-offs.",
+      },
+      {
+        question: "Can you review our MSP's proposal or contract?",
+        answer:
+          "Yes. Reviewing proposals, contracts, and scopes from other providers is a standard engagement. The deliverable is what the proposal actually commits to, what it leaves out, and what it should cost.",
+      },
+      {
+        question: "How is this different from your other services?",
+        answer:
+          "Assessments and hardening are engagements that do the work. Consulting is the engagement that decides what work to do. They connect: most consulting engagements end by handing into one of the services, and most service work starts from a consulting decision.",
       },
     ],
   },
@@ -554,6 +754,135 @@ export const services: Service[] = [
         question: "Do you only hand over a report?",
         answer:
           "No. The goal is to help the client understand what matters, correct the issues, and validate the fixes rather than disappearing behind a findings spreadsheet.",
+      },
+    ],
+  },
+  {
+    slug: "vciso-security-leadership",
+    shortLabel: "vCISO & Security Leadership",
+    title: "vCISO and security leadership in Upstate SC",
+    metaTitle: "vCISO & Security Leadership in Upstate SC",
+    summary:
+      "Fractional security leadership for Upstate SC: risk programs, compliance roadmaps, and executive-ready decisions without a full-time hire.",
+    description:
+      "There is a version of this problem all over the Upstate: a business with real security obligations — a medical practice under HIPAA, a manufacturer with DFARS flow-down, a municipality, a financial or legal practice — and no one whose actual job is security. The office manager owns it by default. The IT provider owns the tools but not the risk. Nobody owns the question of what to be doing, in what order, and how to explain it to a board, insurer, or auditor. A full-time CISO is a $250,000-$400,000+ position (market observation, 2026 published estimates) — and a 40-person company does not need one full time. It needs one a few days a month, with real authority behind the recommendations. The standing behind the role is not a certificate wall — it is current, senior, daily security practice: MARS-E and NIST 800-53 compliance environments, POA&M remediation, risk-based vulnerability management, and a Microsoft security acknowledgment (CVE-2025-33051) for finding a real vulnerability in a product millions of companies run.",
+    audience:
+      "Best fit for Upstate medical practices that need named security leadership for HIPAA without a six-figure hire, manufacturers holding DoD contracts or expecting DFARS flow-down, municipalities that need someone accountable for security decisions and able to explain them in a council meeting, and professional-services firms whose cyber-insurance applications have started asking questions nobody in the building can answer. It is not for organizations that need a staffed security operations center, real-time monitoring, or incident response on retainer.",
+    outcomes: [
+      "A risk register that exists — your actual risks, written down, ranked, with owners",
+      "A security roadmap sequenced by real risk and business impact, not by vendor quarter",
+      "Policy decisions made and documented at the standard your industry expects",
+      "Vendor and IT-provider review — the security questions to ask before you sign, and the ones your current providers should already have answered",
+      "Executive-ready reporting in plain language for owners, boards, and city councils",
+      "Compliance program ownership for HIPAA and NIST 800-171 environments — the leadership layer above assessments",
+    ],
+    deliverables: [
+      "A risk register draft — your top risks, ranked, with a first pass at owners and exposure",
+      "A security roadmap — the first three moves and why those three",
+      "The policy shortlist — which policies your auditors, insurers, and clients actually require, and the order to decide them in",
+      "One executive report — where you stand, what changed this quarter, what it cost, what is next",
+    ],
+    process: [
+      { title: "Fixed monthly scope", description: "Set days, set deliverables, a standing cadence for reviews and escalations — agreed in writing before the engagement begins.", duration: "Agreed up front" },
+      { title: "Risk register draft", description: "Your top risks, ranked, with a first pass at owners and exposure — built from an assessment if one is current, or from a scoped review if it is not.", duration: "First quarter" },
+      { title: "Roadmap and policy shortlist", description: "The first three moves and why those three, plus which policies your auditors, insurers, and clients actually require and the order to decide them in.", duration: "First quarter" },
+      { title: "Standing cadence", description: "Reviews, decisions, reporting, and re-prioritization as your environment and obligations change.", duration: "Ongoing" },
+    ],
+    pricing:
+      "For context only — market observations from 2026 published estimates, not NextGridIT prices: vCISO engagements nationally run roughly $3,000-$25,000 per month depending on scope, with advisory retainers around 1-2 days per month at the low end of that range. The monthly scope and rate here are agreed in writing before the engagement begins.",
+    delivery:
+      "A fixed monthly scope — set days, set deliverables, a standing cadence for reviews and escalations. Within the agreed scope, presenting the security posture in plain language to a board, owner group, or council is a core part of the role, not an extra. It is deliberately not an invented 24/7 presence, a one-person SOC, or a compliance-in-a-box subscription.",
+    buyerPersonas: [
+      "Medical practices that need named security leadership for HIPAA without a six-figure hire",
+      "Manufacturers holding DoD contracts or expecting DFARS flow-down",
+      "Municipalities that need someone accountable for security decisions",
+      "Professional-services firms whose cyber-insurance applications ask questions nobody can answer",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["greenville-sc"],
+    technologies: ["MARS-E", "NIST 800-53", "NIST 800-171", "Tenable.sc"],
+    relatedServices: ["hipaa-security-assessment", "nist-800-171-readiness", "cybersecurity-services", "ransomware-response-recovery"],
+    faq: [
+      {
+        question: "Is vCISO right for us?",
+        answer:
+          "If you have compliance obligations, an insurer asking questions, or a growing pile of security decisions nobody owns — and you are not ready or able to hire a full-time security executive — a fractional arrangement is the standard answer. A first conversation settles it.",
+      },
+      {
+        question: "How is this different from an assessment?",
+        answer:
+          "An assessment is a point-in-time answer: here are your gaps, here is the plan. The vCISO function is the ongoing ownership of that plan — prioritizing, deciding, reporting, and re-prioritizing as things change. Most engagements start with an assessment and keep going.",
+      },
+      {
+        question: "Do you attend board or council meetings?",
+        answer:
+          "Within the agreed scope, yes — presenting the security posture in plain language to a board, owner group, or council is a core part of the role, not an extra.",
+      },
+    ],
+  },
+  {
+    slug: "ransomware-response-recovery",
+    shortLabel: "Ransomware Response & Recovery",
+    title: "Ransomware response and recovery in Upstate SC",
+    metaTitle: "Ransomware Response & Recovery in Upstate SC",
+    summary:
+      "Ransomware readiness and recovery for Upstate SC businesses: backups that survive, containment steps, and a practiced response path before you need it.",
+    description:
+      "Ransomware is rarely cinematic. It is a Tuesday morning when files will not open, printers spew ransom notes, and someone realizes the backup has not run since spring — the encryption usually happened days earlier, and the note is the invoice. The numbers behind the fear are real but not destiny: the average cost of a data breach in the US reached a record $10.22 million in 2025, with healthcare the most-affected industry for the 14th consecutive year at $7.42 million (IBM Cost of a Data Breach 2025 — market data, not a prediction for any one business). And it happens here: ScanSource, headquartered in Greenville, SC, was hit in May 2023, disclosed it within days, and reported itself fully operational roughly a month later. Local, survivable, and expensive.",
+    audience:
+      "For Upstate businesses that want the readiness work done before an event — backups that survive encryption, identity hardening, segmentation, and a written response plan — and a practiced response path for coordination and judgment if one happens. It is not a 24/7 incident-response capability: if you are mid-incident right now, your first calls are your insurer, your counsel, and a dedicated IR firm.",
+    outcomes: [
+      "Backups that survive — the 3-2-1 pattern with immutability or object-lock, separate credentials, and restore tests that actually happen",
+      "Identity hardened — MFA on email and administrative accounts, conditional access, dormant accounts removed",
+      "Segmentation that turns a total outage into a partial one",
+      "A written response plan — one page, tested once",
+    ],
+    deliverables: [
+      "A readiness review — what you have, what survives encryption today, and the shortest list of changes that moves the odds most",
+      "A prioritized readiness work list — backup architecture, MFA and identity hardening, segmentation of critical systems",
+      "The one-page response plan — who decides, who to call, in what order",
+      "After-action findings — how it happened, and confirmation the door is closed",
+    ],
+    process: [
+      { title: "Isolate, do not power off", description: "Disconnect affected systems from the network — unplugging the cable, disabling the switch port. Powering down can destroy the memory evidence an investigation needs.", duration: "Immediately" },
+      { title: "Preserve what you have", description: "Do not start deleting encrypted files or reformatting. The note, the encrypted files, and the logs are evidence for your insurer and law enforcement.", duration: "First hour" },
+      { title: "Call your insurance and your counsel", description: "Cyber policies have notification requirements and approved-vendor lists; acting outside them can void coverage. If you do not have counsel or a policy, that is a decision to make now, not mid-incident.", duration: "First hours" },
+      { title: "Do not rush the payment decision", description: "Paying funds the next attack, may not return usable data, and in some cases is legally restricted. It is a business decision to be made with counsel, your insurer, and competent technical input — not a reflex at hour two.", duration: "Before deciding" },
+      { title: "Change credentials from a known-clean system", description: "Assume the attacker holds anything that was typed or stored during the intrusion window. Recovery verifies the backup is clean before restoring, restores in priority order — identity first, then the systems the business runs on — and verifies the entry path is closed before reconnecting.", duration: "Before recovery" },
+    ],
+    pricing:
+      "Less than the event — that is the honest general answer, and specific numbers depend on environment. A readiness review scopes it: what you have, what survives encryption today, and the shortest list of changes that moves the odds most.",
+    delivery:
+      "Readiness work — backups, identity, segmentation, planning, testing — is a core engagement, on-site in Seneca, Clemson, Anderson, Easley, and Greenville with remote follow-up. Active incident response at 3 a.m. with a staffed team is a different business; where NextGridIT fits in an event is coordination and judgment: technical containment decisions, clean-restore verification, credential reset, and the after-action that makes the next attempt fail.",
+    buyerPersonas: [
+      "Businesses that want backups verified before an event, not after",
+      "Organizations whose cyber insurer has started asking ransomware questions",
+      "Medical practices and municipalities that cannot afford a total outage",
+      "Owners who want a written, tested response plan on file",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "municipalities", "small-business"],
+    relatedLocations: ["greenville-sc", "seneca-sc"],
+    technologies: ["Backup systems", "Microsoft 365", "Network segmentation"],
+    relatedTechnologies: ["backup-systems"],
+    relatedServices: ["microsoft-365", "infrastructure-hardening", "vulnerability-assessment", "cybersecurity-services", "vciso-security-leadership"],
+    relatedGuides: ["network-segmentation-for-small-businesses"],
+    faq: [
+      {
+        question: "Should we pay?",
+        answer:
+          "That is a business and legal decision made with counsel and your insurer. What is knowable in advance: payment does not guarantee usable decryption, does not remove the attacker's access, and funds the next attack. Organizations that recover without paying generally did so because their backups worked. Prepare for that outcome instead.",
+      },
+      {
+        question: "Are our backups enough?",
+        answer:
+          "Only if they are separated from production credentials, immutable or offline, and actually tested by restoring. A readiness review answers it for your specific setup in days, not after an event.",
+      },
+      {
+        question: "What does preparation actually involve?",
+        answer:
+          "The readiness review, then prioritized work: backup architecture, MFA and identity hardening, segmentation of critical systems, and the one-page response plan. Most environments get the majority of the risk reduction from the first three.",
       },
     ],
   },
