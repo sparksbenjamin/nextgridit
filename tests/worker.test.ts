@@ -346,3 +346,63 @@ test("the describedby link header appends to, never replaces, existing Link rule
     `${canonical}, </llms.txt>; rel="describedby"`,
   );
 });
+
+test("llms text surfaces declare their utf-8 charset", async () => {
+  const assetsEnv = {
+    ...env,
+    ASSETS: {
+      fetch: async (request: Request) => {
+        const path = new URL(request.url).pathname;
+        if (path === "/llms.txt" || path === "/llms-full.txt") {
+          return new Response("llms", { headers: { "content-type": "text/plain" } });
+        }
+        if (path === "/llms/about.md" || path === "/contact.md") {
+          return new Response("# heading", { headers: { "content-type": "text/markdown" } });
+        }
+        if (path === "/already-typed.txt") {
+          return new Response("typed", { headers: { "content-type": "text/plain; charset=UTF-8" } });
+        }
+        if (path === "/policies/example.pdf") {
+          return new Response("pdf", { headers: { "content-type": "application/pdf" } });
+        }
+        return new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+      },
+    },
+  };
+  for (const [path, expected] of [
+    ["/llms.txt", "text/plain; charset=utf-8"],
+    ["/llms-full.txt", "text/plain; charset=utf-8"],
+    ["/llms/about.md", "text/markdown; charset=utf-8"],
+    ["/contact.md", "text/markdown; charset=utf-8"],
+  ] as const) {
+    const response = await worker.fetch(new Request(`https://www.nextgridit.com${path}`), assetsEnv);
+    assert.equal(response.headers.get("content-type"), expected, path);
+    assert.match(response.headers.get("link") ?? "", /describedby/, path);
+  }
+});
+
+test("content types that already declare a charset, and non-text assets, pass through unchanged", async () => {
+  const canonical = '<https://www.nextgridit.com/policies/example/>; rel="canonical"';
+  const assetsEnv = {
+    ...env,
+    ASSETS: {
+      fetch: async (request: Request) => {
+        const path = new URL(request.url).pathname;
+        if (path === "/already-typed.txt") {
+          return new Response("typed", { headers: { "content-type": "text/plain; charset=UTF-8" } });
+        }
+        if (path === "/policies/example.pdf") {
+          return new Response("pdf", { headers: { "content-type": "application/pdf", link: canonical } });
+        }
+        return new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+      },
+    },
+  };
+  const typed = await worker.fetch(new Request("https://www.nextgridit.com/already-typed.txt"), assetsEnv);
+  assert.equal(typed.headers.get("content-type"), "text/plain; charset=UTF-8");
+  const pdf = await worker.fetch(new Request("https://www.nextgridit.com/policies/example.pdf"), assetsEnv);
+  assert.equal(pdf.headers.get("content-type"), "application/pdf");
+  assert.equal(pdf.headers.get("link"), `${canonical}, </llms.txt>; rel="describedby"`);
+  const html = await worker.fetch(new Request("https://www.nextgridit.com/about/"), assetsEnv);
+  assert.equal(html.headers.get("content-type"), "text/html; charset=utf-8");
+});
