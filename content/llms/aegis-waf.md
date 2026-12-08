@@ -79,4 +79,4 @@ It is a research resource — not a software product and not a catalog of shippe
 
 Repository: https://github.com/nextgridit-team/exploit-detections
 
-Each tool is independently adoptable, enforces its own boundary, and keeps its own log; there is no shared control plane. Free and open source (MIT) applies to Aegis WAF, Aegis SSH-MCP, Aegis API-MCP and DNS Blocking — not to Exposure Intelligence.
+Each tool is independently adoptable and enforces its own boundary; there is no shared control plane. DNS Blocking feeds an existing resolver rather than running a boundary of its own. Free and open source (MIT) applies to Aegis WAF, Aegis SSH-MCP, Aegis API-MCP and DNS Blocking — not to Exposure Intelligence.

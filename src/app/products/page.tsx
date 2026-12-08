@@ -127,7 +127,7 @@ const faq = [
   {
     question: "Do the Aegis tools share a control plane?",
     answer:
-      "No. Each tool is separately installable, enforces its own boundary, and keeps its own log. There is no shared control plane — you can adopt one tool or none.",
+      "No. Each tool is separately adoptable and enforces its own boundary — Aegis WAF at the gateway, Aegis SSH-MCP on hosts, Aegis API-MCP toward upstream APIs — and each keeps its own log. DNS Blocking feeds an existing resolver rather than running a boundary of its own. There is no shared control plane — you can adopt one tool or none.",
   },
   {
     question: "What is Exposure Intelligence?",
@@ -240,11 +240,14 @@ export default function ProductsPage() {
       />
       <p className="products-thesis">
         The question that connects these tools is who decides which requests
-        can reach your systems. Protect a web application, subscribe an
-        existing resolver, or give an AI assistant a limited set of SSH
-        commands or HTTP operations — four independent tools, each with its
-        own boundary and its own log. Adopt one or none. A self-hosted DNS
-        firewall is in development as a further independent layer.
+        can reach your systems. A security team can give an AI responder
+        narrowly scoped actions — at the web gateway with Aegis WAF, on a
+        host with Aegis SSH-MCP, or toward upstream APIs with Aegis API-MCP
+        — and respond faster by applying and checking policy close to the
+        event. A self-hosted DNS firewall, with an agent update workflow, is
+        in development to extend the same idea to DNS. DNS Blocking is
+        different: it feeds an existing resolver rather than enforcing a
+        boundary of its own. Adopt one or none.
       </p>
       <section className="detail-section" aria-label="How the tools decide">
         <h2>Independent decision points.</h2>
@@ -287,8 +290,8 @@ export default function ProductsPage() {
           </p>
         </div>
         <p className="form-note">
-          Four independent decision points, each with its own rules and its
-          own log — no shared control plane.
+          Independent decision points, each enforcing policy where the
+          traffic is — no shared control plane.
         </p>
       </section>
       <section className="detail-section">
