@@ -124,6 +124,28 @@
   line-height: 1.45;
   color: var(--muted);
 }
+@media (min-width: 851px) {
+  /* Keep the headline, description, and both AI choices inside the first
+     viewport on common 1366x768 and 1280x800 laptops. */
+  .connected-hero-layout {
+    min-height: 600px;
+  }
+  .connected-hero .studio-hero-copy {
+    padding-block: 2rem;
+  }
+  .connected-hero h1 {
+    font-size: clamp(2.9rem, 4.2vw, 4.5rem);
+    margin-block: 1.1rem 1.3rem;
+  }
+  .connected-hero .studio-hero-description {
+    max-width: 480px;
+    font-size: 1rem;
+    line-height: 1.7;
+  }
+  .connected-hero .hero-ai-choices {
+    margin-top: 1.1rem;
+  }
+}
 .network-globe {
   position: relative;
   width: 128%;
