@@ -34,7 +34,7 @@ export function HomePage2026() {
               Microsoft 365, and security that fit your business—with a clear
               plan and ownership that stays with you.
             </p>
-            <div className="studio-hero-actions">
+            <div className="studio-hero-actions" data-hero-cta>
               <BookingLink />
               <a href="#find-your-fit" className="text-link">
                 Find help by problem

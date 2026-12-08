@@ -13,6 +13,10 @@ export const metadata: Metadata = createMetadata({
   description:
     "Free, open-source Aegis tools — the self-hosted WAF and the SSH-MCP bridge for AI agents — plus Exposure Intelligence, a separate SaaS in development.",
   path: "/products/",
+  socialImage: {
+    url: "/og/products.png",
+    alt: "NextGridIT products — Aegis WAF, Aegis SSH-MCP, and Exposure Intelligence in development",
+  },
 });
 
 const faq = [

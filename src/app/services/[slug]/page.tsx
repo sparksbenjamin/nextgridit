@@ -133,7 +133,7 @@ export default async function ServiceDetailPage({
         >
           <BookingLink className="button-primary" />
           <a href="#scope" className="text-link">
-            What’s included
+            What you receive
             <IconArrowRight size={17} aria-hidden="true" />
           </a>
           <a href="#investment" className="text-link">
@@ -150,7 +150,7 @@ export default async function ServiceDetailPage({
             />
           )}
           <p className="eyebrow mb-3">The goal</p>
-          <h2>Expected outcomes</h2>
+          <h2>What you’ll receive</h2>
           <ul className="check-list text-sm">
             {service.outcomes.map((outcome) => (
               <li key={outcome}>

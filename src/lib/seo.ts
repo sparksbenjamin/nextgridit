@@ -10,6 +10,10 @@ type MetadataOptions = {
     modifiedTime: string;
     tags?: string[];
   };
+  socialImage?: {
+    url: string;
+    alt: string;
+  };
 };
 
 type SchemaListItem = {
@@ -23,9 +27,14 @@ export function createMetadata({
   description,
   path,
   article,
+  socialImage,
 }: MetadataOptions): Metadata {
   const url = `${siteConfig.url}${path}`;
   const brandedTitle = `${title} | ${siteConfig.name}`;
+  const image = socialImage ?? {
+    url: "/og-image.png",
+    alt: siteConfig.name,
+  };
 
   return {
     title: { absolute: brandedTitle },
@@ -50,10 +59,10 @@ export function createMetadata({
         : { type: "website" as const }),
       images: [
         {
-          url: "/og-image.png",
+          url: image.url,
           width: 1200,
           height: 630,
-          alt: siteConfig.name,
+          alt: image.alt,
         },
       ],
     },
@@ -61,7 +70,7 @@ export function createMetadata({
       card: "summary_large_image",
       title: brandedTitle,
       description,
-      images: ["/og-image.png"],
+      images: [image.url],
     },
   };
 }
