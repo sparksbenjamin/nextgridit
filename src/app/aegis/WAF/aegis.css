@@ -588,3 +588,36 @@
 @media (max-width: 767px) {
   .aegis-use-cases { grid-template-columns: 1fr; }
 }
+
+/* Product media (2026-12-07): operating-flow diagram and request-path walkthrough. */
+.aegis-operating-flow {
+  margin-top: 2.5rem;
+}
+.aegis-walkthrough-figure {
+  margin-top: 2rem;
+}
+.aegis-walkthrough-figure video {
+  width: 100%;
+  height: auto;
+  display: block;
+  border-radius: 12px;
+  background: #0b1410;
+}
+.aegis-walkthrough-storyboard {
+  margin-top: 1.5rem;
+}
+.aegis-walkthrough-storyboard summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  cursor: pointer;
+  color: var(--accent);
+  font-size: 0.9rem;
+}
+.aegis-walkthrough-storyboard img {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 1rem;
+  border-radius: 12px;
+}
