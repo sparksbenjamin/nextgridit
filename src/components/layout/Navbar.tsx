@@ -31,12 +31,18 @@ const primaryNav = [
 
 // R-69: /products/ had no visible desktop header path at all. "Products" is the
 // label already public in the footer, drawer, breadcrumbs and hub title.
-const catalogueNav = ["Products", "/products/"] as const;
+// R-94: /resources/ was footer-only on desktop. "Resources" is the label already
+// public as the footer column heading, the hub breadcrumb and its eyebrow.
+const catalogueNav = [
+  ["Products", "/products/"],
+  ["Resources", "/resources/"],
+] as const;
 
 const secondaryNav = [
   ["Case studies", "/case-studies/"],
   ["Products", "/products/"],
   ["Guides & field notes", "/guides/"],
+  ["Resources", "/resources/"],
   ["Service areas", "/service-areas/"],
 ] as const;
 
@@ -173,7 +179,7 @@ export function Navbar() {
           aria-label="Primary"
           style={{ gap: "0.05rem" }}
         >
-          {[...primaryNav, catalogueNav].map(([label, href]) => (
+          {[...primaryNav, ...catalogueNav].map(([label, href]) => (
             <Link
               key={href}
               className={`nav-link ${active(pathname, href) ? "is-active" : ""}`}

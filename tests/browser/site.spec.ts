@@ -2251,11 +2251,11 @@ test("navigation transitions keep short landscape menus usable", async ({
   await expect(panel).toHaveAttribute("inert", "");
   await expect(panel).toBeHidden();
   // Every top-level destination is a real link in the desktop nav. Six, then
-  // eight when R-51 added project fit and the FAQ, then nine when R-69 gave
-  // the product catalogue a visible desktop path.
+  // eight when R-51 added project fit and the FAQ, nine when R-69 gave the
+  // product catalogue a visible desktop path, ten with R-94's resources hub.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(9);
+  await expect(desktopLinks).toHaveCount(10);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
@@ -2619,7 +2619,10 @@ test("unknown routes return a real 404 with a descriptive title", async ({
 test("shared header fits around the compact-laptop breakpoint", async ({
   page,
 }) => {
-  for (const width of [1280, 1319, 1320, 1366, 1440]) {
+  // R-94 added a tenth desktop label (/resources/); the row must keep fitting
+  // from the 1280px compact breakpoint up, and the drawer must take over below
+  // it with the same entry.
+  for (const width of [390, 1280, 1319, 1320, 1366, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/products/aegis-ssh-mcp/");
     expect(
@@ -2637,7 +2640,100 @@ test("shared header fits around the compact-laptop breakpoint", async ({
         width,
       );
     }
+
+    const header = await page.evaluate(() => {
+      const visible = (element: Element | null) =>
+        !!element && element.getBoundingClientRect().width > 1;
+      const links = Array.from(
+        document.querySelectorAll(".desktop-nav a"),
+      ).filter((link) => visible(link));
+      const ctaElement = document.querySelector(".header-cta");
+      const ctaBox = visible(ctaElement)
+        ? ctaElement!.getBoundingClientRect()
+        : null;
+      const trigger = document.querySelector(".menu-trigger");
+      return {
+        links: links.map((link) => ({
+          href: link.getAttribute("href"),
+          right: link.getBoundingClientRect().right,
+          label: link.textContent?.trim() ?? "",
+        })),
+        ctaLeft: ctaBox ? ctaBox.left : null,
+        triggerVisible: visible(trigger),
+      };
+    });
+
+    if (header.links.length > 0) {
+      expect(header.links.length, `desktop nav links at ${width}`).toBe(10);
+      expect(
+        header.links.map((link) => link.href),
+        `desktop nav carries /resources/ at ${width}`,
+      ).toContain("/resources/");
+      expect(header.triggerVisible, `hamburger hidden at ${width}`).toBe(false);
+      if (header.ctaLeft !== null) {
+        const overlapping = header.links
+          .filter((link) => link.right > header.ctaLeft!)
+          .map((link) => link.label);
+        expect(
+          overlapping,
+          `no header link overlaps the CTA at ${width}`,
+        ).toEqual([]);
+      }
+    } else {
+      // Below the container breakpoint the drawer carries the same entry.
+      expect(header.triggerVisible, `hamburger shown at ${width}`).toBe(true);
+      expect(
+        await page.locator('#mobile-navigation a[href="/resources/"]').count(),
+        `drawer carries /resources/ at ${width}`,
+      ).toBe(1);
+    }
   }
+});
+
+test("the resources hub has a visible header and drawer entry", async ({
+  page,
+}) => {
+  // R-94: /resources/ was footer-only on desktop; the header label is the
+  // already-public footer column heading, breadcrumb and hub eyebrow.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/resources/policy-starter-kit/");
+
+  const headerEntries = await page.evaluate(() =>
+    Array.from(document.querySelectorAll('a[href^="/resources/"]'))
+      .filter((link) => !link.closest("footer"))
+      .map((link) => ({
+        href: link.getAttribute("href"),
+        width: link.getBoundingClientRect().width,
+        inHeader: !!link.closest(".site-header"),
+      })),
+  );
+  expect(
+    headerEntries.filter(
+      (entry) => entry.href === "/resources/" && entry.width > 1,
+    ).length,
+    "at least one visible /resources/ link outside the footer at 1440",
+  ).toBeGreaterThanOrEqual(1);
+  expect(
+    headerEntries.some((entry) => entry.inHeader && entry.href === "/resources/"),
+    "/resources/ is in the desktop header row",
+  ).toBe(true);
+
+  const landing = await page.goto("/resources/");
+  expect(landing?.status()).toBe(200);
+
+  // 390: the drawer carries it, and it is reachable by opening the menu.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/resources/");
+  const drawerLink = page.locator('#mobile-navigation a[href="/resources/"]');
+  await expect(drawerLink).toHaveCount(1);
+  await page.getByRole("button", { name: /open navigation menu/i }).click();
+  await expect(page.locator("#mobile-navigation")).toHaveAttribute(
+    "data-open",
+    "true",
+  );
+  await expect(drawerLink).toBeVisible();
+  await drawerLink.click();
+  await expect(page).toHaveURL(/\/resources\/$/);
 });
 
 test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", async ({
