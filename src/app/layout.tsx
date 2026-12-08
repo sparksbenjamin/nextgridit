@@ -46,6 +46,31 @@ const doorInitScript = `
       const hash = (window.location.hash || "").replace("#", "");
       document.documentElement.dataset.door = hash === "book" ? "book" : "brief";
       document.documentElement.dataset.agent = hash === "agent" ? "open" : "closed";
+
+      // R-117: between first paint and hydration the agent disclosure is a
+      // native <details> whose visibility is decided by the attribute above, so
+      // a click toggled details.open while the body stayed display:none and the
+      // click looked inert. Mirroring the native state onto the attribute keeps
+      // the two in step in that window. Nothing is written at load time, so the
+      // first layout — and R-98's CLS — is untouched.
+      // The listener is armed on the first user interaction, not at load: the
+      // parser queues a toggle event for the open="" attribute in the markup,
+      // and mirroring that one would reveal the body on first paint and bring
+      // back R-98's layout shift.
+      const mirror = (event) => {
+        const target = event.target;
+        if (!(target instanceof HTMLDetailsElement) || target.id !== "agent") {
+          return;
+        }
+        document.documentElement.dataset.agent = target.open ? "open" : "closed";
+      };
+      const arm = () => {
+        document.addEventListener("toggle", mirror, true);
+        document.removeEventListener("pointerdown", arm, true);
+        document.removeEventListener("keydown", arm, true);
+      };
+      document.addEventListener("pointerdown", arm, true);
+      document.addEventListener("keydown", arm, true);
     } catch (error) {
       document.documentElement.dataset.door = "brief";
       document.documentElement.dataset.agent = "closed";

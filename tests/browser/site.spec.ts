@@ -1096,6 +1096,69 @@ test("process and project fit carry the in-body journey links", async ({ page })
   }
 });
 
+test("the agent disclosure opens before hydration", async ({ page }) => {
+  // R-117. The disclosure ships open in the markup and its body is hidden by a
+  // pre-paint rule keyed on html[data-agent], which only React updated — so in
+  // the window before hydration a click toggled the native <details> while the
+  // body stayed hidden and the click looked inert. The door-init script now
+  // mirrors the native state, so the body follows the disclosure in that window
+  // too. Client chunks are blocked here to hold the page in exactly that state.
+  test.setTimeout(60_000);
+  await page.route("**/_next/static/chunks/**", (route) => route.abort());
+  await page.route("**/_next/static/*.js", (route) => route.abort());
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contact/", { waitUntil: "domcontentloaded" });
+
+  const read = () =>
+    page.evaluate(() => {
+      const details = document.getElementById("agent") as HTMLDetailsElement;
+      const body = details.querySelector(".contact-agent-body") as HTMLElement;
+      return {
+        open: details.open,
+        attribute: document.documentElement.dataset.agent,
+        bodyVisible: body.getBoundingClientRect().height > 1,
+        hash: location.hash,
+      };
+    });
+
+  expect((await read()).hash, "page is still un-hydrated").toBe("");
+  const initial = await read();
+  expect(initial.open, "markup ships the disclosure open").toBe(true);
+  expect(initial.bodyVisible, "closed state hides the body").toBe(false);
+
+  // First click closes the native disclosure; nothing should become visible.
+  await page.locator("#agent > summary").click();
+  // The browser queues the native toggle event, which is what the door-init
+  // script mirrors, so give it a tick before measuring.
+  await page.waitForTimeout(150);
+  const closed = await read();
+  expect(closed.open, "click closed the native disclosure").toBe(false);
+  expect(closed.attribute, "attribute followed the native state").toBe("closed");
+  expect(closed.bodyVisible, "body stays hidden while closed").toBe(false);
+
+  // Second click opens it, and the body must come with it before hydration.
+  await page.locator("#agent > summary").click();
+  await page.waitForTimeout(150);
+  const opened = await read();
+  expect(opened.open, "click reopened the native disclosure").toBe(true);
+  expect(opened.attribute, "attribute followed the native state").toBe("open");
+  expect(opened.bodyVisible, "body is visible before hydration").toBe(true);
+  expect(opened.hash, "no React handler ran, so the page is still un-hydrated").toBe(
+    "",
+  );
+
+  // The keyboard path takes the same route.
+  await page.locator("#agent > summary").focus();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(150);
+  expect((await read()).bodyVisible, "Enter closed it").toBe(false);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(150);
+  const afterEnter = await read();
+  expect(afterEnter.bodyVisible, "Enter reopened it with the body").toBe(true);
+  expect(afterEnter.attribute).toBe("open");
+});
+
 test("the contact page keeps layout shift below the good boundary", async ({
   page,
   browser,
