@@ -40,8 +40,8 @@ export async function generateMetadata({
   }
 
   return createMetadata({
-    title: guide.title,
-    description: guide.summary,
+    title: guide.metaTitle ?? guide.title,
+    description: guide.metaDescription ?? guide.summary,
     path: `/guides/${guide.slug}/`,
     article: {
       publishedTime: guide.publishedAt,
@@ -71,7 +71,7 @@ export default async function GuideDetailPage({
   ]);
   const articleSchema = createArticleSchema({
     title: guide.title,
-    description: guide.summary,
+    description: guide.metaDescription ?? guide.summary,
     path: `/guides/${guide.slug}/`,
     datePublished: guide.publishedAt,
     dateModified: guide.updatedAt ?? guide.publishedAt,
