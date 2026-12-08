@@ -1,16 +1,20 @@
 WEBVTT
 
 1
-00:00:00.120 --> 00:00:03.035
-Watch the draft stay inside the protected
-composer.
+00:00:00.270 --> 00:00:03.936
+Type in the usual message field. The site
+cannot read your draft.
 
 2
-00:00:04.120 --> 00:00:06.660
-The local check lets this first message
-through.
+00:00:05.270 --> 00:00:09.185
+Send checks the draft locally. The approved
+message appears below.
 
 3
-00:00:07.820 --> 00:00:12.568
-A test credential in the second draft
-triggers a block. The site receives nothing.
+00:00:10.101 --> 00:00:12.592
+The second draft contains a test credential.
+
+4
+00:00:14.220 --> 00:00:17.440
+This time the rule blocks it. Nothing
+reaches the site.

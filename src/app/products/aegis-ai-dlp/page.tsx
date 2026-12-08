@@ -21,7 +21,7 @@ const flow = [
   },
   {
     title: "A protected composer",
-    text: "The draft is typed into Aegis\u2019s own composer. The site\u2019s textarea is intended to stay empty while the text is still a draft.",
+    text: "On a configured site, type in the usual prompt location. An Aegis field holds the draft until you send it for a local policy check.",
   },
   {
     title: "A local decision",
@@ -116,27 +116,31 @@ export default function AegisAiDlpPage() {
           captions="/media/products/aegis-ai-dlp/walkthrough.vtt"
           width={1024}
           height={660}
-          label="14-second narrated demonstration of a local policy decision before a browser submission"
+          label="18-second narrated walkthrough of the inline prompt and its local allow and block decisions"
           description={
             <>
-              Fourteen seconds, recorded against a local mock site and a local
-              policy service with synthetic text. The first draft is allowed; a
-              second draft containing a synthetic credential is blocked. No real
-              site, account, or credential appears.
+              The extension protects the prompt where you already type. Watch a
+              local policy service approve a release note and block a synthetic
+              credential. The receipt below the field shows what the test site
+              actually received.
             </>
           }
           transcript={[
             {
               time: "0:00",
-              text: "Watch the draft stay inside the protected composer.",
+              text: "Type in the usual message field. The site cannot read your draft.",
             },
             {
-              time: "0:04",
-              text: "The local check lets this first message through.",
+              time: "0:05",
+              text: "Send checks the draft locally. The approved message appears below.",
             },
             {
-              time: "0:07",
-              text: "A test credential in the second draft triggers a block. The site receives nothing.",
+              time: "0:10",
+              text: "The second draft contains a test credential.",
+            },
+            {
+              time: "0:14",
+              text: "This time the rule blocks it. Nothing reaches the site.",
             },
           ]}
         />
