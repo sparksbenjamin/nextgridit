@@ -67,6 +67,14 @@ export default function LocalFirstPage() {
               supportability, and cost.
             </p>
             <p>
+              Hosted frontier models are one of the three core options, not an
+              exception. We configure Claude, OpenAI models, and Grok alongside
+              local and hybrid deployments, choosing per workload. Provider
+              names describe integrations NextGridIT can implement; they do not
+              imply a partnership, reseller relationship, or a blanket
+              guarantee that hosted work stays free of external data transfer.
+            </p>
+            <p>
               This is especially relevant for camera systems, local NVR
               deployments, on-site image processing, edge infrastructure, and
               environments where connectivity is inconsistent or operational
@@ -121,6 +129,7 @@ export default function LocalFirstPage() {
             { label: "Network and Wi-Fi", href: "/services/network-wifi/" },
             { label: "Technologies", href: "/technologies/" },
             { label: "Compliance", href: "/compliance/" },
+            { label: "AI Implementation", href: "/services/private-ai/" },
           ].map((item) => (
             <Link
               key={item.href}
