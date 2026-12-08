@@ -78,7 +78,7 @@ const openSource: ProductCard[] = [
 const inDevelopment: ProductCard[] = [
   {
     name: "Aegis DNS",
-    status: "In development · DNS firewall · source in review",
+    status: "In development · DNS firewall · source public",
     href: "/products/aegis-dns/",
     action: "See the development status",
     claim:
@@ -203,7 +203,7 @@ export default function ProductsPage() {
       {
         name: "Aegis DNS",
         description:
-          "A self-hosted DNS firewall in development, built for agent-operated defense in depth; source in review.",
+          "A self-hosted DNS firewall in development, built for agent-operated defense in depth; source public.",
         path: "/products/aegis-dns/",
       },
       {

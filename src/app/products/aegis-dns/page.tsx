@@ -16,9 +16,9 @@ import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 
 const repo = "https://github.com/nextgridit-team/Aegis-DNS";
-const guide = `${repo}/blob/fleet/integration/README.md`;
+const guide = `${repo}/blob/main/README.md`;
 const pullRequest = `${repo}/pull/1`;
-const exampleConfig = `${repo}/blob/fleet/integration/examples/local-demo/config.json`;
+const exampleConfig = `${repo}/blob/main/examples/local-demo/config.json`;
 const restProofRevision = "7cb96f0e1b219ee8ae50b17585d8813cb9e81360";
 const restProof = `${repo}/blob/${restProofRevision}/test/acceptance/authorised_agent_test.go`;
 
@@ -52,7 +52,7 @@ const observed = [
 // cannot drift from each other.
 const pageTitle = "Aegis DNS — Self-Hosted DNS Firewall in Development";
 const pageDescription =
-  "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is in review in a public draft pull request; a public REST acceptance test verifies scoped apply, observe and reverse, while MCP remains in development.";
+  "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is public on the default branch with docs, examples and deploy manifests; a public REST acceptance test verifies scoped apply, observe and reverse, while MCP remains in development.";
 
 export const metadata: Metadata = createMetadata({
   title: pageTitle,
@@ -79,7 +79,7 @@ export default function AegisDnsPage() {
       <JsonLd id="aegis-dns-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-dns-page-schema" data={pageSchema} />
       <PageIntro
-        eyebrow="In development · source in review"
+        eyebrow="In development · source public"
         title="Aegis"
         accent="DNS firewall."
         description="A self-hosted DNS firewall in development, built for a scoped policy change an operator can apply, verify and reverse."
@@ -105,7 +105,7 @@ export default function AegisDnsPage() {
       </PageIntro>
       <section className="detail-section">
         <p className="product-status">
-          Status: In development · source in review. There is no tag, no
+          Status: In development · source public. There is no tag, no
           release, and nothing to install from the default branch.
         </p>
         <h2>Contain a domain, verify it, reverse it.</h2>
@@ -278,8 +278,9 @@ export default function AegisDnsPage() {
         <h2>What is public, and what is not.</h2>
         <ul className="plain-list">
           <li>
-            The source is in review in a public draft pull request, not merged
-            to the default branch.
+            The source is public on the default branch, with documentation,
+            examples and deploy manifests alongside the resolver. There is no
+            release.
           </li>
           <li>
             The reviewed guide documents the intended behaviour and the
@@ -303,7 +304,7 @@ export default function AegisDnsPage() {
             target="_blank"
             rel="noopener noreferrer"
           >
-            Read draft pull request #1
+            Review the merged pull request #1
             <IconArrowUpRight size={17} aria-hidden="true" />
           </a>
           <a
