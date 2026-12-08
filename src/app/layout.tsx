@@ -81,7 +81,7 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "NextGridIT - IT Support and Security for Upstate South Carolina",
+        alt: "NextGridIT — AI implementation and cybersecurity for Upstate South Carolina",
       },
     ],
   },

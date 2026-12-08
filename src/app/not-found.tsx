@@ -1,5 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
+
+export const metadata: Metadata = {
+  title: "Page not found",
+  description:
+    "This page may have moved or the address may be incomplete. Find services, guides and ways to contact NextGridIT.",
+};
 
 export default function NotFound() {
   return (

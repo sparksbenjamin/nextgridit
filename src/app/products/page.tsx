@@ -78,7 +78,7 @@ const openSource: ProductCard[] = [
 const inDevelopment: ProductCard[] = [
   {
     name: "Aegis DNS",
-    status: "In development · source in review",
+    status: "In development · DNS firewall · source in review",
     href: "/products/aegis-dns/",
     action: "See the development status",
     claim:
