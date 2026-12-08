@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/content/JsonLd";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { PageIntro } from "@/components/content/PageIntro";
@@ -93,6 +94,11 @@ export default function ProcessPage() {
           </li>
         ))}
       </ol>
+      <p className="mt-8">
+        <Link href="/project-fit/" className="text-link">
+          Check whether your project fits before you send details.
+        </Link>
+      </p>
       <ProjectCTA title="Let’s work out a clear next step." />
     </div>
   );
