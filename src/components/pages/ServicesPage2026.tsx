@@ -2,9 +2,12 @@ import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { services } from "@/lib/site-data";
+import { services, type Service } from "@/lib/site-data";
 
-const groups = [
+// The hub is generated from site-data.services, never from a hand-counted list.
+// Named groups only decide presentation order; anything not named here still
+// renders in the fallback group, so a future service cannot vanish from /services/.
+const definedGroups = [
   {
     id: "networks",
     label: "Networks & cloud",
@@ -16,19 +19,73 @@ const groups = [
     label: "Security",
     title: "Understand the risk. Make a practical plan.",
     slugs: [
+      "cybersecurity-services",
       "hipaa-security-assessment",
       "vulnerability-assessment",
       "infrastructure-hardening",
       "security-audits-pentesting",
+      "nist-800-171-readiness",
+      "vciso-security-leadership",
+      "ransomware-response-recovery",
     ],
   },
   {
     id: "ownership",
     label: "Ownership",
     title: "Get your environment back under your control.",
-    slugs: ["msp-transition", "vendor-lockout-recovery"],
+    slugs: [
+      "msp-transition",
+      "vendor-lockout-recovery",
+      "managed-it-co-managed-it",
+      "it-consulting",
+    ],
   },
-];
+] as const;
+
+// Existing page wording, used only when site-data grows ahead of this file.
+const fallbackGroup = {
+  id: "more-services",
+  label: "More services",
+  title: "Find the service that fits the problem you need solved.",
+};
+
+export type ServiceGroup = {
+  id: string;
+  label: string;
+  title: string;
+  services: Service[];
+};
+
+export function getServiceGroups(): ServiceGroup[] {
+  const bySlug = new Map(services.map((service) => [service.slug, service]));
+  const named = new Set<string>();
+  const groups: ServiceGroup[] = definedGroups.map((group) => {
+    const resolved: Service[] = [];
+    for (const slug of group.slugs) {
+      const service = bySlug.get(slug);
+      if (!service) continue;
+      named.add(slug);
+      resolved.push(service);
+    }
+    return {
+      id: group.id,
+      label: group.label,
+      title: group.title,
+      services: resolved,
+    };
+  });
+  const remaining = services.filter((service) => !named.has(service.slug));
+  if (remaining.length) {
+    groups.push({ ...fallbackGroup, services: remaining });
+  }
+  return groups.filter((group) => group.services.length > 0);
+}
+
+// Render order == schema order: both read this one list.
+export function getOrderedServices(): Service[] {
+  return getServiceGroups().flatMap((group) => group.services);
+}
+
 export function ServicesPage2026() {
   return (
     <div className="page-shell container">
@@ -38,33 +95,30 @@ export function ServicesPage2026() {
         accent="and Upstate SC."
         description="Recover access, strengthen security, or build more dependable infrastructure. Find the service that fits the problem you need solved."
       />
-      {groups.map((group) => (
-        <section key={group.label} id={group.id} className="service-group">
+      {getServiceGroups().map((group) => (
+        <section key={group.id} id={group.id} className="service-group">
           <div className="service-group-heading">
             <p className="eyebrow">{group.label}</p>
             <h2>{group.title}</h2>
           </div>
           <div className="service-catalog">
-            {group.slugs.map((slug, index) => {
-              const service = services.find((item) => item.slug === slug)!;
-              return (
-                <Link
-                  className="service-card"
-                  href={`/services/${slug}/#scope`}
-                  key={slug}
-                >
-                  <span className="service-number" aria-hidden="true">
-                    {String(index + 1).padStart(2, "0")}
-                  </span>
-                  <h3>{service.title}</h3>
-                  <p>{service.summary}</p>
-                  <span className="text-link">
-                    See what’s included
-                    <IconArrowRight size={17} aria-hidden="true" />
-                  </span>
-                </Link>
-              );
-            })}
+            {group.services.map((service, index) => (
+              <Link
+                className="service-card"
+                href={`/services/${service.slug}/#scope`}
+                key={service.slug}
+              >
+                <span className="service-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
+                </span>
+                <h3>{service.title}</h3>
+                <p>{service.summary}</p>
+                <span className="text-link">
+                  See what’s included
+                  <IconArrowRight size={17} aria-hidden="true" />
+                </span>
+              </Link>
+            ))}
           </div>
         </section>
       ))}

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { siteConfig } from "../../src/lib/site-data";
+import { services, siteConfig } from "../../src/lib/site-data";
 
 const representativePages = [
   "/",
@@ -150,6 +150,33 @@ test("mobile navigation supports Escape, resize, and route changes", async ({
     .getByRole("link", { name: "MSP Transitions", exact: true });
   await desktop.click();
   await expect(page).toHaveURL(/\/services\/msp-transition\/$/);
+});
+
+test("services hub lists every service and the schema count matches the cards", async ({
+  page,
+}) => {
+  await page.goto("/services/");
+  for (const service of services) {
+    const card = page.locator(
+      `main .service-card[href^="/services/${service.slug}/"]`,
+    );
+    await expect(card, `card for ${service.slug}`).toHaveCount(1);
+  }
+  const cards = await page.locator("main .service-card").count();
+  expect(cards).toBe(services.length);
+  const schema = await page
+    .locator("script#services-collection-schema")
+    .textContent();
+  const data = JSON.parse(schema ?? "{}");
+  expect(data.mainEntity.numberOfItems).toBe(cards);
+  expect(data.mainEntity.itemListElement).toHaveLength(cards);
+  // Keyboard journey: the umbrella card is reachable and focusable.
+  const umbrella = page.locator(
+    'main .service-card[href^="/services/cybersecurity-services/"]',
+  );
+  await umbrella.focus();
+  await expect(umbrella).toBeFocused();
+  await expect(umbrella).toBeInViewport();
 });
 
 test("themes apply to all main surfaces, persist, and work without storage", async ({

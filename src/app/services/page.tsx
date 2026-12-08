@@ -1,12 +1,14 @@
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
-import { ServicesPage2026 } from "@/components/pages/ServicesPage2026";
+import {
+  ServicesPage2026,
+  getOrderedServices,
+} from "@/components/pages/ServicesPage2026";
 import {
   createBreadcrumbSchema,
   createCollectionPageSchema,
   createMetadata,
 } from "@/lib/seo";
-import { services } from "@/lib/site-data";
 
 export const metadata: Metadata = createMetadata({
   title: "IT Services in Seneca & Upstate SC",
@@ -24,12 +26,16 @@ export default function ServicesPage() {
     { name: "Home", path: "/" },
     { name: "Services", path: "/services/" },
   ]);
+  // Same list the page renders, so the declared item count can never drift
+  // from the visible cards.
+  const ordered = getOrderedServices();
   const collectionSchema = createCollectionPageSchema({
     name: "NextGridIT Services",
-    description:
-      "NextGridIT services: MSP transitions, vendor lockout recovery, HIPAA security assessments, vulnerability remediation, infrastructure hardening, hybrid cloud, Microsoft 365, network and Wi-Fi, penetration testing, and camera systems.",
+    description: `IT services in Seneca and Upstate SC: ${ordered
+      .map((service) => service.title)
+      .join("; ")}.`,
     path: "/services/",
-    items: services.map((service) => ({
+    items: ordered.map((service) => ({
       name: service.title,
       description: service.summary,
       path: `/services/${service.slug}/`,
