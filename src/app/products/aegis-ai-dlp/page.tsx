@@ -63,7 +63,7 @@ export default function AegisAiDlpPage() {
         eyebrow="In development · private preview"
         title="Aegis"
         accent="AI DLP."
-        description="Data-loss prevention for AI-assisted workflows — keeping sensitive material inside the boundary you control."
+        description="A protected browser composer for AI-assisted workflows, in development: the draft is held and inspected locally, then released only on an allow decision."
       >
         <a
           className="button-primary"
@@ -84,28 +84,32 @@ export default function AegisAiDlpPage() {
           Status: In development · private preview. Not available, with no
           public install, download, or launch date.
         </p>
-        <h2>The intended idea.</h2>
+        <h2>The protected composer, a local decision.</h2>
         <p className="theme-copy max-w-prose">
-          The project is aimed at a narrow, common moment: a person is about to
-          paste sensitive material into an AI-assisted website. The intended
-          design puts a decision in front of that submission. A draft is held in
-          Aegis&apos;s own composer, inspected by a self-hosted policy service
-          you configure, and only then sent to the site — or withheld.
+          The moment is narrow: a person is about to paste sensitive material
+          into an AI-assisted website. The draft is held in Aegis&apos;s own
+          composer while the site&apos;s textarea stays empty. On send, a
+          self-hosted policy service you configure returns one local decision:
+          allow releases the draft to the site; block keeps it with the user and
+          the site receives nothing.
         </p>
-        <p className="theme-copy max-w-prose mt-4">
+        <FlowSteps
+          label="The intended Aegis AI DLP decision flow before a browser submission"
+          steps={flow}
+        />
+        <p className="theme-copy max-w-prose mt-6">
           This page describes an intended design, not a shipped capability. The
           implementation is private, and nothing here is an offer of software.
         </p>
       </section>
       <section className="detail-section">
-        <h2>The intended flow.</h2>
-        <FlowSteps
-          label="The intended Aegis AI DLP decision flow before a browser submission"
-          steps={flow}
-        />
-      </section>
-      <section className="detail-section">
-        <h2>A synthetic demonstration.</h2>
+        <h2>A synthetic scenario.</h2>
+        <p className="theme-copy max-w-prose mb-6">
+          One scenario, both outcomes: a draft with no protected material is
+          allowed, then a second draft containing a synthetic credential is
+          blocked before the site receives anything. The text, site, and
+          credential are synthetic fixtures.
+        </p>
         <ProductVideo
           src="/media/products/aegis-ai-dlp/walkthrough.mp4"
           poster="/media/products/aegis-ai-dlp/poster.png"

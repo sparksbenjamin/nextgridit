@@ -1,5 +1,6 @@
 ---
 title: Why Local Network Monitoring Matters Before the Outage
+metaTitle: Why Local Network Monitoring Matters
 summary: Local monitoring helps you see device health, reachability, and performance trends before users are forced to tell you the network is already down.
 publishedAt: 2026-03-30
 updatedAt: 2026-03-30

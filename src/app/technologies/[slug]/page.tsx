@@ -37,7 +37,9 @@ export async function generateMetadata({
 
   return createMetadata({
     title: `${technology.name} Support`,
-    description: `${technology.name} support from NextGridIT in Upstate SC. ${technology.summary}`,
+    description: `${technology.name} support from NextGridIT in Upstate SC. ${
+      technology.metaDescription ?? technology.summary
+    }`,
     path: `/technologies/${technology.slug}/`,
   });
 }

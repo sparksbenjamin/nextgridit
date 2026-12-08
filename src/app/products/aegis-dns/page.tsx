@@ -22,15 +22,6 @@ const exampleConfig = `${repo}/blob/fleet/integration/examples/local-demo/config
 const restProofRevision = "7cb96f0e1b219ee8ae50b17585d8813cb9e81360";
 const restProof = `${repo}/blob/${restProofRevision}/test/acceptance/authorised_agent_test.go`;
 
-const restTested = [
-  "The test builds the real resolver and management binaries plus a stub upstream, then drives the management API with a scoped client credential — it does not import the product internals to reach a result.",
-  "Apply: it creates and publishes a policy that blocks the synthetic name blocked.synthetic.test.",
-  "Observe: the blocked name answers NXDOMAIN while the control name still resolves to 192.0.2.7 from the fixture, over both UDP and TCP.",
-  "Audit: the policy.create entry is present for the agent, and the audit chain verifies.",
-  "Reverse: it deletes the policy and republishes; the blocked name resolves again, and the policy.delete entry is recorded.",
-  "Refusal: a read-scoped write returns 403 forbidden, a respond-scoped policy write is refused, and an unauthenticated write returns 401 — each leaves the policy state unchanged, and the refused attempt appears in the audit log.",
-];
-
 const flow = [
   {
     title: "A question arrives",
@@ -91,7 +82,7 @@ export default function AegisDnsPage() {
         eyebrow="In development · source in review"
         title="Aegis"
         accent="DNS firewall."
-        description="A self-hosted DNS firewall built for agent-operated defense in depth — working through public review, with no release yet."
+        description="A self-hosted DNS firewall in development, built for a scoped policy change an operator can apply, verify and reverse."
       >
         <a
           className="button-primary"
@@ -117,7 +108,66 @@ export default function AegisDnsPage() {
           Status: In development · source in review. There is no tag, no
           release, and nothing to install from the default branch.
         </p>
-        <h2>What it does.</h2>
+        <h2>Contain a domain, verify it, reverse it.</h2>
+        <p className="theme-copy max-w-prose">
+          The evaluator&apos;s path is a scoped policy change: contain one
+          domain, confirm the answer, and reverse the change if the indicator
+          was wrong. The public REST acceptance test below exercises that loop
+          through the authenticated management API, with the tested result and
+          its limit stated plainly.
+        </p>
+        <FlowSteps
+          label="A scoped DNS policy change: contain, verify, reverse"
+          steps={[
+            {
+              title: "An indicator is identified",
+              text: "An analyst or a feed identifies a domain that should stop resolving.",
+            },
+            {
+              title: "A scoped block is requested",
+              text: "The path is a narrow policy change — one indicator, one scope — through the authenticated management API.",
+            },
+            {
+              title: "The answer is verified",
+              text: "A query for the affected name confirms the block answers locally, and permitted names still resolve.",
+            },
+            {
+              title: "A mistake can be rolled back",
+              text: "The same scoped change is deleted and republished; the affected name resolves again and the change is recorded.",
+            },
+          ]}
+        />
+        <div className="product-actions">
+          <a
+            className="text-link"
+            href={restProof}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the public REST test at revision{" "}
+            {restProofRevision.slice(0, 7)}
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+          <a
+            className="text-link"
+            href={guide}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the operator guide
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+        <div className="product-aside">
+          <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
+          <p>
+            The REST test proves the loop with a programmatic client. It does
+            not prove an agent choosing an indicator and driving the API on its
+            own; MCP remains in development, and this page does not promise a
+            measured response time or a turnkey workflow.
+          </p>
+        </div>
+        <h2 className="mt-10">What it is.</h2>
         <p className="theme-copy max-w-prose">
           Aegis DNS is a self-hosted filtering DNS resolver. It checks each
           question against a local policy snapshot: matching block rules answer
@@ -126,58 +176,16 @@ export default function AegisDnsPage() {
           the policy is read from disk rather than fetched per query.
         </p>
         <p className="theme-copy max-w-prose mt-4">
-          It is being built for agent-operated defense in depth. The product
-          direction is that an authorized AI agent can change policy through a
-          management API or MCP, so a response does not wait on a person
-          opening a console. Automated threats compress response time;
-          programmable controls can shorten the path from decision to
-          enforcement. That is the direction: the REST management surface is
-          exercised by the public acceptance test below, but there is no
-          release, and MCP remains direction rather than a shipped endpoint.
+          It is being built for agent-operated defense in depth. The direction
+          is that an authorized AI agent can change policy through a management
+          API or MCP, so a response does not wait on a person opening a console.
+          The REST management surface is exercised by the public acceptance
+          test above; MCP remains direction rather than a shipped endpoint.
         </p>
       </section>
       <section className="detail-section">
         <h2>How a question travels.</h2>
         <FlowSteps label="How a DNS question is answered by Aegis DNS" steps={flow} />
-      </section>
-      <section className="detail-section">
-        <h2>The operating model we are designing for.</h2>
-        <p className="theme-copy max-w-prose mb-6">
-          A scenario an operator would recognise, drawn from the product
-          direction above:
-        </p>
-        <FlowSteps
-          label="An operator scenario for scoped DNS policy changes"
-          steps={[
-            {
-              title: "An indicator is identified",
-              text: "An analyst or a feed identifies a domain that should stop resolving.",
-            },
-            {
-              title: "A scoped block is requested",
-              text: "The intended path is a narrow policy change — one indicator, one scope — requested through the management API or by an authorized agent over MCP.",
-            },
-            {
-              title: "The answer is verified",
-              text: "A query for the affected name confirms the block answers locally, and permitted names still resolve.",
-            },
-            {
-              title: "A mistake can be rolled back",
-              text: "If the indicator was wrong, the same scoped change is reversed without rebuilding the resolver.",
-            },
-          ]}
-        />
-        <div className="product-aside">
-          <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
-          <p>
-            The REST acceptance test below proves this loop through the
-            management API with a programmatic client: apply, observe and
-            reverse, with the refusals recorded. It does not prove an agent
-            choosing an indicator and driving the API on its own; MCP and live
-            model policy remain in development, and this page still does not
-            promise a measured response time or a turnkey workflow.
-          </p>
-        </div>
       </section>
       <section className="detail-section">
         <h2>The synthetic test, on video.</h2>
@@ -228,32 +236,33 @@ export default function AegisDnsPage() {
         </ul>
       </section>
       <section className="detail-section" id="tested-capabilities">
-        <h2>Tested capabilities: REST policy changes.</h2>
-        <p className="theme-copy max-w-prose mb-4">
-          The acceptance test{" "}
-          <code>TestAuthorisedAgentDrivesResolutionOnBothTransports</code>{" "}
-          passed at public revision <code>{restProofRevision.slice(0, 7)}</code>{" "}
-          on a disposable, network-isolated machine. It is the exact test below,
-          run against the real binaries rather than a mock:
+        <h2>What the isolated REST test demonstrated.</h2>
+        <p className="theme-copy max-w-prose">
+          The public acceptance test applied a scoped block for a synthetic
+          domain, confirmed the blocked answer while a control name still
+          resolved over UDP and TCP, checked the audit record, then reversed the
+          change and confirmed resolution returned. Requests outside the
+          client&apos;s scope were refused without changing policy. It ran on a
+          disposable, network-isolated deployment.
         </p>
-        <ul className="check-list">
-          {restTested.map((item) => (
-            <li key={item}>
-              <IconArrowRight size={18} aria-hidden="true" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
         <div className="product-aside">
           <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
           <p>
-            This is a REST test with a programmatic client. It proves that the
-            management API enforces scope and that a scoped policy change can be
-            applied, observed, audited and reversed. MCP and a live model making
-            policy decisions are separate milestones and remain in development.
+            This proves the scoped REST loop with a programmatic client. It does
+            not prove an agent choosing an indicator on its own, and MCP remains
+            in development. No response time or turnkey outcome is promised.
           </p>
         </div>
         <div className="product-actions">
+          <a
+            className="text-link"
+            href={guide}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the operator guide
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
           <a
             className="text-link"
             href={restProof}

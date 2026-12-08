@@ -76,6 +76,7 @@ export type Service = {
 export type TechnologyEntry = {
   slug: string;
   name: string;
+  metaDescription?: string;
   category:
     | "Cloud and Identity"
     | "Infrastructure"
@@ -1534,6 +1535,7 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Tenable.sc",
     category: "Security and Compliance",
     summary: "Vulnerability scanning, risk-based prioritization, and remediation tracking for enterprise compliance environments.",
+    metaDescription: "Vulnerability scanning, risk-based prioritization, and remediation tracking for compliance environments.",
     relatedServices: ["vulnerability-assessment", "hipaa-security-assessment", "nist-800-171-readiness"],
     relatedIndustries: ["medical-offices", "small-business", "municipalities"],
   },
@@ -1566,6 +1568,7 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "MFA and Access Controls",
     category: "Security and Compliance",
     summary: "Identity hardening and role cleanup tied to practical administration rather than checkbox theater.",
+    metaDescription: "Identity hardening and role cleanup tied to practical administration, not checkbox theater.",
     relatedServices: ["infrastructure-hardening", "microsoft-365"],
     relatedIndustries: ["medical-offices", "small-business", "municipalities"],
   },
@@ -1574,6 +1577,7 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Documentation and Standards",
     category: "Security and Compliance",
     summary: "Operational documentation, ownership clarity, and cleaner handoff materials for future support.",
+    metaDescription: "Operational documentation, ownership clarity, and clean handoff materials for support.",
     relatedServices: ["infrastructure-hardening", "msp-transition"],
     relatedIndustries: ["medical-offices", "municipalities", "multi-site-properties"],
   },

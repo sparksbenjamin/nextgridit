@@ -8,7 +8,9 @@ const supportedExtensions = new Set([".md", ".mdx"]);
 
 type GuideFrontmatter = {
   title?: string;
+  metaTitle?: string;
   summary?: string;
+  metaDescription?: string;
   publishedAt?: string | Date;
   updatedAt?: string | Date;
   tags?: string[];
@@ -25,7 +27,9 @@ export type GuideHeading = {
 export type GuideSummary = {
   slug: string;
   title: string;
+  metaTitle?: string;
   summary: string;
+  metaDescription?: string;
   publishedAt: string;
   updatedAt?: string;
   tags: string[];
@@ -162,7 +166,15 @@ function parseGuideFile(fileName: string): Guide {
   return {
     slug,
     title: frontmatter.title,
+    metaTitle:
+      typeof data.metaTitle === "string" && data.metaTitle.trim()
+        ? data.metaTitle.trim()
+        : undefined,
     summary: frontmatter.summary,
+    metaDescription:
+      typeof data.metaDescription === "string" && data.metaDescription.trim()
+        ? data.metaDescription.trim()
+        : undefined,
     publishedAt: frontmatter.publishedAt,
     updatedAt: data.updatedAt
       ? normalizeDateValue(data.updatedAt, fileName, "updatedAt")
@@ -187,7 +199,9 @@ export const getAllGuides = cache((): GuideSummary[] => {
     .map((guide) => ({
       slug: guide.slug,
       title: guide.title,
+      metaTitle: guide.metaTitle,
       summary: guide.summary,
+      metaDescription: guide.metaDescription,
       publishedAt: guide.publishedAt,
       updatedAt: guide.updatedAt,
       tags: guide.tags,
