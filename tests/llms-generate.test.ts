@@ -3,6 +3,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
+import sitemap from "../src/app/sitemap";
 import { generateLlms, PAGE_ALTERNATES } from "../scripts/generate-llms";
 import { locations, services, siteConfig, technologyCatalog } from "../src/lib/site-data";
 
@@ -11,7 +12,9 @@ const TOPICS = [
   "ai-policy",
   "aegis-waf",
   "technologies",
+  "industries",
   "service-areas",
+  "guides-and-resources",
   "process-and-fit",
   "contact-and-intake",
 ];
@@ -134,6 +137,27 @@ test("llms generation emits the full file tree with site-derived links", () => {
       assert.ok(aiService.includes(option), `AI service prose names ${option}`);
     }
     assert.match(aiService, /do not imply a partnership/);
+
+    // PS-1 / queue 37 drift guard: every sitemap URL must be reachable from
+    // the llms surface - llms.txt, llms-full.txt, or an /llms/*.md twin - so
+    // future pages fail the build instead of silently dropping out.
+    const surface = [
+      index,
+      full,
+      contactAlternate,
+      ...TOPICS.map((topic) =>
+        readFileSync(path.join(target, "llms", `${topic}.md`), "utf8"),
+      ),
+      ...services.map((service) =>
+        readFileSync(path.join(target, "llms", "services", `${service.slug}.md`), "utf8"),
+      ),
+    ].join("\n");
+    for (const entry of sitemap()) {
+      assert.ok(
+        surface.includes(entry.url),
+        `sitemap URL missing from the llms surface: ${entry.url}`,
+      );
+    }
   } finally {
     rmSync(target, { recursive: true, force: true });
   }
