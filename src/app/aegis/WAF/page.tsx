@@ -325,10 +325,9 @@ export default function AegisWafPage() {
             />
             <track
               kind="captions"
-              src="/aegis/waf-request-path-walkthrough.srt"
+              src="/aegis/waf-request-path-walkthrough.vtt"
               srcLang="en"
               label="English"
-              default
             />
             <p>
               This browser cannot play the video.{" "}

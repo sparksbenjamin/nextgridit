@@ -387,9 +387,31 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
     "poster",
     "/aegis/waf-request-path-walkthrough.png",
   );
-  await expect(
-    page.locator('#walkthrough video track[kind="captions"]'),
-  ).toHaveAttribute("src", "/aegis/waf-request-path-walkthrough.srt");
+  const captions = page.locator('#walkthrough video track[kind="captions"]');
+  await expect(captions).toHaveAttribute(
+    "src",
+    "/aegis/waf-request-path-walkthrough.vtt",
+  );
+  await expect(captions).toHaveAttribute("srclang", "en");
+  const captionsResponse = await page.request.get(
+    "/aegis/waf-request-path-walkthrough.vtt",
+  );
+  expect(captionsResponse.status()).toBe(200);
+  expect(captionsResponse.headers()["content-type"]).toContain("text/vtt");
+  await video.evaluate((element) => {
+    const track = (element as HTMLVideoElement).textTracks[0];
+    if (track) track.mode = "showing";
+  });
+  await expect
+    .poll(
+      () =>
+        video.evaluate(
+          (element) =>
+            (element as HTMLVideoElement).textTracks[0]?.cues?.length ?? 0,
+        ),
+      { timeout: 10000 },
+    )
+    .toBeGreaterThan(0);
   const flow = page.locator(".aegis-operating-flow img");
   await flow.scrollIntoViewIfNeeded();
   await expect(flow).toBeVisible();
