@@ -195,6 +195,7 @@ export default function AegisWafPage() {
       >
         <a href="#use-cases">Who it’s for</a>
         <a href="#how-it-works">How it works</a>
+        <a href="#walkthrough">Walkthrough</a>
         <a href="#capabilities">Capabilities</a>
         <a href="#agent-access">Agent access</a>
         <a href="#get-started">Evaluate Aegis WAF</a>
@@ -277,6 +278,81 @@ export default function AegisWafPage() {
             </span>
           </p>
         </div>
+        <figure className="aegis-flow-figure aegis-operating-flow">
+          <img
+            src="/aegis/waf-operating-flow.svg"
+            width="1440"
+            height="1160"
+            loading="lazy"
+            alt="Aegis WAF operating flow. Client traffic enters the protected listener; TLS and route selection come from a cached configuration snapshot; client identity resolves through trusted proxies; a policy is selected by priority; the protection engines decide allow, observe, challenge or block; admitted requests forward to the upstream application, and every decision is recorded without blocking the response."
+          />
+          <figcaption>
+            Operating flow of the shipped deployment: the request decision path
+            on the left, the configuration control plane on the right.
+          </figcaption>
+        </figure>
+      </section>
+      <section className="aegis-section site-shell" id="walkthrough">
+        <div className="aegis-section-heading">
+          <div>
+            <p className="aegis-kicker">A real request path</p>
+            <h2>
+              Four requests.
+              <br />
+              Four recorded outcomes.
+            </h2>
+          </div>
+          <p>
+            Captured against a throwaway local deployment of the shipped
+            release: one forwarded request, one upstream 404 passed through, and
+            two probes the baseline policy blocked. The demonstration is 28
+            seconds, silent, and captioned.
+          </p>
+        </div>
+        <figure className="aegis-flow-figure aegis-walkthrough-figure">
+          <video
+            controls
+            muted
+            playsInline
+            preload="metadata"
+            width="1600"
+            height="900"
+            poster="/aegis/waf-request-path-walkthrough.png"
+          >
+            <source
+              src="/aegis/waf-request-path-walkthrough.mp4"
+              type="video/mp4"
+            />
+            <track
+              kind="captions"
+              src="/aegis/waf-request-path-walkthrough.srt"
+              srcLang="en"
+              label="English"
+              default
+            />
+            <p>
+              This browser cannot play the video.{" "}
+              <a href="/aegis/waf-request-path-walkthrough.mp4">
+                Download the MP4
+              </a>{" "}
+              or use the storyboard below.
+            </p>
+          </video>
+          <figcaption>
+            Real output from a local fixture deployment. Captions are burned in
+            and also supplied as a track.
+          </figcaption>
+        </figure>
+        <details className="aegis-walkthrough-storyboard">
+          <summary>Step-by-step storyboard (no video)</summary>
+          <img
+            src="/aegis/waf-request-path-walkthrough.svg"
+            width="1200"
+            height="1740"
+            loading="lazy"
+            alt="Five captioned steps of the same request path: a forwarded 200 response, an upstream 404 passed through untouched, an XSS probe blocked by the CRS policy, an injection probe blocked, and the resulting access-log row with its status, rule and request ID."
+          />
+        </details>
       </section>
       <section className="aegis-capabilities" id="capabilities">
         <div className="site-shell">

@@ -375,6 +375,47 @@ test("article anchors, FAQ disclosures, and PDF downloads are available", async 
   }
 });
 
+test("Aegis WAF media renders with captions, a poster and a storyboard fallback", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/aegis/WAF/");
+  const video = page.locator("#walkthrough video");
+  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(video).toHaveAttribute("muted", "");
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/aegis/waf-request-path-walkthrough.png",
+  );
+  await expect(
+    page.locator('#walkthrough video track[kind="captions"]'),
+  ).toHaveAttribute("src", "/aegis/waf-request-path-walkthrough.srt");
+  const flow = page.locator(".aegis-operating-flow img");
+  await flow.scrollIntoViewIfNeeded();
+  await expect(flow).toBeVisible();
+  await expect
+    .poll(() =>
+      flow.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  await page.locator(".aegis-walkthrough-storyboard summary").click();
+  const storyboard = page.locator(".aegis-walkthrough-storyboard img");
+  await storyboard.scrollIntoViewIfNeeded();
+  await expect(storyboard).toBeVisible();
+  await expect
+    .poll(() =>
+      storyboard.evaluate(
+        (element) => (element as HTMLImageElement).naturalWidth,
+      ),
+    )
+    .toBeGreaterThan(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});
+
 test("Labs lookup validates domains and shows provider results and retry errors", async ({
   page,
 }) => {
