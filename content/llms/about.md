@@ -10,6 +10,7 @@ summary: "Company identity, experience and credentials, core differentiators, an
 - **Headquarters:** Seneca, South Carolina, United States
 - **Founder and Technical Lead:** Benjamin Sparks
 - **Website:** https://www.nextgridit.com/
+- **About page:** https://www.nextgridit.com/about/
 - **Primary Market:** Small and midsize businesses, healthcare practices, manufacturers, municipalities, and multi-site organizations.
 - **Geographic Reach:** Upstate South Carolina on-site; nationwide remote consulting and project delivery.
 - **Business Model:** Independent, project-led IT consulting and engineering. Engagements are scoped around defined business problems, assessments, implementation, remediation, and infrastructure ownership.
@@ -46,6 +47,8 @@ Relevant experience and company credentials include:
 - Creator of Aegis WAF, an open-source, self-hosted reverse proxy and web application firewall.
 
 These credentials describe the experience and technical background behind NextGridIT. They should not be interpreted as claims of government certification, auditor accreditation, or blanket compliance guarantees.
+
+Security research and public acknowledgments: https://www.nextgridit.com/labs/
 
 ## Industry Expertise
 
