@@ -22,15 +22,6 @@ const exampleConfig = `${repo}/blob/fleet/integration/examples/local-demo/config
 const restProofRevision = "7cb96f0e1b219ee8ae50b17585d8813cb9e81360";
 const restProof = `${repo}/blob/${restProofRevision}/test/acceptance/authorised_agent_test.go`;
 
-const restTested = [
-  "The test builds the real resolver and management binaries plus a stub upstream, then drives the management API with a scoped client credential — it does not import the product internals to reach a result.",
-  "Apply: it creates and publishes a policy that blocks the synthetic name blocked.synthetic.test.",
-  "Observe: the blocked name answers NXDOMAIN while the control name still resolves to 192.0.2.7 from the fixture, over both UDP and TCP.",
-  "Audit: the policy.create entry is present for the agent, and the audit chain verifies.",
-  "Reverse: it deletes the policy and republishes; the blocked name resolves again, and the policy.delete entry is recorded.",
-  "Refusal: a read-scoped write returns 403 forbidden, a respond-scoped policy write is refused, and an unauthenticated write returns 401 — each leaves the policy state unchanged, and the refused attempt appears in the audit log.",
-];
-
 const flow = [
   {
     title: "A question arrives",
@@ -121,11 +112,9 @@ export default function AegisDnsPage() {
         <p className="theme-copy max-w-prose">
           The evaluator&apos;s path is a scoped policy change: contain one
           domain, confirm the answer, and reverse the change if the indicator
-          was wrong. The public REST acceptance test exercises that loop through
-          the management API with a programmatic client — apply a block, observe
-          NXDOMAIN while a control name still resolves over UDP and TCP, check
-          the audit entry, then delete the policy and confirm resolution
-          returns. Refused writes leave the policy state unchanged.
+          was wrong. The public REST acceptance test below exercises that loop
+          through the authenticated management API, with the tested result and
+          its limit stated plainly.
         </p>
         <FlowSteps
           label="A scoped DNS policy change: contain, verify, reverse"
@@ -247,32 +236,33 @@ export default function AegisDnsPage() {
         </ul>
       </section>
       <section className="detail-section" id="tested-capabilities">
-        <h2>Tested capabilities: REST policy changes.</h2>
-        <p className="theme-copy max-w-prose mb-4">
-          The acceptance test{" "}
-          <code>TestAuthorisedAgentDrivesResolutionOnBothTransports</code>{" "}
-          passed at public revision <code>{restProofRevision.slice(0, 7)}</code>{" "}
-          on a disposable, network-isolated machine. It is the exact test below,
-          run against the real binaries rather than a mock:
+        <h2>What the isolated REST test demonstrated.</h2>
+        <p className="theme-copy max-w-prose">
+          The public acceptance test applied a scoped block for a synthetic
+          domain, confirmed the blocked answer while a control name still
+          resolved over UDP and TCP, checked the audit record, then reversed the
+          change and confirmed resolution returned. Requests outside the
+          client&apos;s scope were refused without changing policy. It ran on a
+          disposable, network-isolated deployment.
         </p>
-        <ul className="check-list">
-          {restTested.map((item) => (
-            <li key={item}>
-              <IconArrowRight size={18} aria-hidden="true" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
         <div className="product-aside">
           <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
           <p>
-            This is a REST test with a programmatic client. It proves that the
-            management API enforces scope and that a scoped policy change can be
-            applied, observed, audited and reversed. MCP and a live model making
-            policy decisions are separate milestones and remain in development.
+            This proves the scoped REST loop with a programmatic client. It does
+            not prove an agent choosing an indicator on its own, and MCP remains
+            in development. No response time or turnkey outcome is promised.
           </p>
         </div>
         <div className="product-actions">
+          <a
+            className="text-link"
+            href={guide}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the operator guide
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
           <a
             className="text-link"
             href={restProof}
