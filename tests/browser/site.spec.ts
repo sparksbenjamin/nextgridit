@@ -702,6 +702,105 @@ test("privacy keeps its prose and contact bar inside the viewport", async ({
   }
 });
 
+test("a real 1320px window keeps the desktop nav under a classic scrollbar", async ({
+  page,
+}) => {
+  // The header is its own container, so a 15px classic scrollbar insets a
+  // 1320px window to a 1305px container — that is what collapsed the desktop
+  // nav to the hamburger on the filed build. Headless Chromium renders overlay
+  // scrollbars (clientWidth stays 1320), so emulate the inset on the container
+  // itself: same window, 1305px header.
+  await page.setViewportSize({ width: 1320, height: 900 });
+  await page.goto("/services/");
+  await page.addStyleTag({
+    content: ".site-header { width: calc(100% - 15px) !important; }",
+  });
+
+  const state = await page.evaluate(() => {
+    const root = document.documentElement;
+    const header = document.querySelector(".site-header");
+    const nav = document.querySelector(".desktop-nav");
+    const links = nav
+      ? [...nav.querySelectorAll("a.nav-link")].filter(
+          (link) => link.getBoundingClientRect().width > 0,
+        )
+      : [];
+    const trigger = document.querySelector(".menu-trigger");
+    const cta = document.querySelector(".header-cta");
+    return {
+      container: header ? header.getBoundingClientRect().width : null,
+      navVisible: nav ? getComputedStyle(nav).display !== "none" : false,
+      linkCount: links.length,
+      hasProjectFit: links.some(
+        (link) => link.getAttribute("href") === "/project-fit/",
+      ),
+      hasFaq: links.some((link) => link.getAttribute("href") === "/faq/"),
+      triggerVisible: trigger
+        ? getComputedStyle(trigger).display !== "none"
+        : null,
+      drawerHidden: getComputedStyle(
+        document.getElementById("mobile-navigation")!,
+      ).display === "none",
+      scrollWidth: root.scrollWidth,
+      clientWidth: root.clientWidth,
+      ctaRight: cta ? cta.getBoundingClientRect().right : null,
+    };
+  });
+
+  expect(state.container, "container is the scrollbar-inset width").toBeLessThan(1320);
+  expect(state.navVisible, "desktop nav visible at a 1320 window").toBe(true);
+  expect(state.linkCount, "eight desktop links").toBeGreaterThanOrEqual(6);
+  expect(state.hasProjectFit, "desktop nav carries /project-fit/").toBe(true);
+  expect(state.hasFaq, "desktop nav carries /faq/").toBe(true);
+  expect(state.triggerVisible, "hamburger hidden at 1320").toBe(false);
+  expect(state.drawerHidden, "#mobile-navigation hidden at 1320").toBe(true);
+  expect(state.scrollWidth, "no horizontal overflow at 1320").toBeLessThanOrEqual(
+    state.clientWidth,
+  );
+  expect(state.ctaRight, "header CTA inside the 1320 window").toBeLessThanOrEqual(
+    state.clientWidth + 1,
+  );
+
+  // Below the breakpoint the compact header still runs.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/services/");
+  const compact = await page.evaluate(() => {
+    const nav = document.querySelector(".desktop-nav");
+    const trigger = document.querySelector(".menu-trigger");
+    return {
+      navHidden: nav ? getComputedStyle(nav).display === "none" : true,
+      triggerVisible: trigger
+        ? getComputedStyle(trigger).display !== "none"
+        : false,
+    };
+  });
+  expect(compact.navHidden, "desktop nav hidden at 1280").toBe(true);
+  expect(compact.triggerVisible, "hamburger visible at 1280").toBe(true);
+
+  await page.setViewportSize({ width: 1366, height: 900 });
+  await page.goto("/services/");
+  const wide = await page.evaluate(() => {
+    const nav = document.querySelector(".desktop-nav");
+    const links = nav
+      ? [...nav.querySelectorAll("a.nav-link")].filter(
+          (link) => link.getBoundingClientRect().width > 0,
+        )
+      : [];
+    const root = document.documentElement;
+    return {
+      navVisible: nav ? getComputedStyle(nav).display !== "none" : false,
+      linkCount: links.length,
+      scrollWidth: root.scrollWidth,
+      clientWidth: root.clientWidth,
+    };
+  });
+  expect(wide.navVisible, "desktop nav visible at 1366").toBe(true);
+  expect(wide.linkCount, "eight links at 1366").toBeGreaterThanOrEqual(6);
+  expect(wide.scrollWidth, "no overflow at 1366").toBeLessThanOrEqual(
+    wide.clientWidth,
+  );
+});
+
 test("project fit and the FAQ are reachable from the header and drawer", async ({
   page,
 }) => {

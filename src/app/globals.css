@@ -1815,7 +1815,12 @@ svg {
     display: none;
   }
 }
-@container site-navigation (width < 82.5em) {
+/* 81em (1296px) rather than 82.5em (1320px): the container measures the header
+   itself, which a 15px classic scrollbar insets, so a real 1320px window gave a
+   1305px container and collapsed to the hamburger even though the 1319px media
+   branch above would keep the desktop nav. Below 81em the row genuinely does
+   not fit (the eight-link 6ed21bf class), so the compact header starts there. */
+@container site-navigation (width < 81em) {
   .header-row {
     height: auto;
     min-height: 68px;
