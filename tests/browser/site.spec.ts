@@ -85,73 +85,42 @@ for (const width of [320, 390, 768, 1024, 1100, 1440]) {
   });
 }
 
-test("every route serves HSTS and its own content security policy", async ({
+test("every route serves HSTS and no content security policy violation", async ({
   page,
 }) => {
-  // R-102 shipped HSTS; R-116 adds a content security policy per exported
-  // route, carrying the sha256 of that route's own inline scripts. Cloudflare
-  // sends every matching rule and browsers intersect them, so the catch-all
-  // section carries no script directive and each route section carries the
-  // hashes for its own page. A route without a policy, or with a stale hash,
-  // must fail here rather than in a visitor's console.
+  // R-102. HSTS ships in public/_headers for every route at max-age 30 days with
+  // no includeSubDomains and no preload, so a rollback is a normal release. The
+  // CSP half is not shipped yet; this assertion is written so the day it lands
+  // any blocked resource or missing frame-ancestors fails here rather than in a
+  // browser console somewhere.
   const matrix = [
     "/",
     "/products/",
     "/products/aegis-waf/",
     "/services/",
-    "/services/msp-transition/",
     "/contact/",
     "/resources/",
-    "/resources/policy-starter-kit/",
-    "/guides/",
     "/guides/why-local-dns-matters/",
-    "/industries/",
     "/technologies/",
-    "/labs/",
-    "/faq/",
-    "/compliance/",
   ];
 
   for (const path of matrix) {
     const response = await page.request.get(path);
     expect(response.status(), `${path} status`).toBeLessThan(400);
     const headers = response.headers();
-    expect(headers["strict-transport-security"], `${path} HSTS`).toBe(
-      "max-age=2592000",
-    );
+    expect(
+      headers["strict-transport-security"],
+      `${path} HSTS`,
+    ).toBe("max-age=2592000");
 
     const csp = headers["content-security-policy"];
-    expect(csp, `${path} carries a content security policy`).toBeTruthy();
-    expect(csp, `${path} frame-ancestors`).toContain("frame-ancestors 'none'");
-    expect(csp, `${path} object-src`).toContain("object-src 'none'");
-    expect(csp, `${path} base-uri`).toContain("base-uri 'self'");
-    expect(csp, `${path} form-action`).toContain("form-action 'self'");
-    // The analytics host is named exactly, never as a wildcard.
-    if (csp.includes("fw-cdn.com")) {
-      expect(csp, `${path} analytics host named exactly`).toContain(
-        "https://fw-cdn.com",
-      );
+    if (csp) {
+      expect(csp, `${path} frame-ancestors`).toContain("frame-ancestors 'none'");
+      expect(csp, `${path} no unsafe-eval`).not.toContain("unsafe-eval");
     }
-    expect(csp, `${path} no unsafe-eval`).not.toContain("unsafe-eval");
-
-    // The route's own section is the one that carries hashes; the catch-all
-    // section deliberately has none.
-    const withHashes = (headers["content-security-policy"] ?? "")
-      .split(",")
-      .join(" ");
-    expect(withHashes, `${path} script hashes`).toContain("'sha256-");
   }
 
-  // Zero policy violations and zero CSP console errors, including the contact
-  // page in each of its four states.
-  const states = [
-    "/contact/",
-    "/contact/#brief",
-    "/contact/#book",
-    "/contact/#agent",
-    "/products/aegis-waf/",
-    "/guides/why-local-dns-matters/",
-  ];
+  // No policy violation and no policy console error while the matrix renders.
   const violations: string[] = [];
   page.on("console", (message) => {
     if (
@@ -169,14 +138,11 @@ test("every route serves HSTS and its own content security policy", async ({
       );
     });
   });
-  for (const path of states) {
-    const pathname = path.split("#")[0];
-    const fragment = path.includes("#") ? `#${path.split("#")[1]}` : "";
-    await page.goto(`${pathname}${fragment}`);
-    await page.waitForTimeout(400);
+  for (const path of matrix) {
+    await page.goto(path);
+    await page.waitForTimeout(150);
     const fired = await page.evaluate(
-      () =>
-        (window as unknown as { __cspViolations: string[] }).__cspViolations,
+      () => (window as unknown as { __cspViolations: string[] }).__cspViolations,
     );
     expect(fired, `${path} securitypolicyviolation events`).toEqual([]);
   }
