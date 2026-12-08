@@ -27,7 +27,7 @@ Optional context:
 
 - Organization
 - Phone
-- Location — on-site work covers Seneca, Clemson, Anderson, Easley, and Greenville; remote work has no radius
+- Location — remote and scoped on-site work from Seneca, serving Greenville, Spartanburg, Anderson, Pickens and Oconee counties; remote work has no radius
 - What the environment looks like — roughly people, offices, servers or cloud, and the line-of-business apps; "I don't know" is a valid answer
 - What's driving the timing — no deadline, this quarter, a date or an event, or urgent (someone is down today)
 - Who handles IT today — in-house staff, an MSP, nobody in particular, or it's complicated
@@ -59,4 +59,4 @@ Every path reaches the same person, and you'll hear back within one business wee
 2. You talk — a working conversation about your environment, priorities, and fit.
 3. You see a proposed scope and clear deliverables before any work begins.
 
-Based in Seneca, serving Clemson, Anderson, Easley, and Greenville. Remote work and project travel are available when the scope calls for them.
+Based in Seneca, serving Greenville, Spartanburg, Anderson, Pickens and Oconee counties. Remote work and project travel are available when the scope calls for them.

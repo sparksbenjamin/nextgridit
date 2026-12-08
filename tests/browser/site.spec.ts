@@ -540,6 +540,20 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   ).toBe(true);
 });
 
+test("the contact markdown alternate carries the same coverage", async ({
+  request,
+}) => {
+  // /contact.md is the public alternate AI clients read; it is generated from
+  // content/llms/pages/contact.md and drifted from the page once already.
+  const response = await request.get("/contact.md");
+  expect(response.status()).toBe(200);
+  const markdown = await response.text();
+  expect(markdown).not.toContain("Seneca, Clemson, Anderson, Easley");
+  for (const county of ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"]) {
+    expect(markdown, `contact.md names ${county}`).toContain(county);
+  }
+});
+
 test("service-area copy and schema carry the five operating counties", async ({
   page,
 }) => {
