@@ -2903,7 +2903,9 @@ test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", asyn
   );
   await expect(captions).toHaveAttribute("srclang", "en");
   await expect(captions).toHaveAttribute("label", "English captions");
-  await expect(captions).not.toHaveAttribute("default");
+  // R-104: the walkthrough ships captions on by default, so a visitor who never
+  // touches the track control still sees them.
+  await expect(captions).toHaveAttribute("default", "");
   await video.evaluate((element) => {
     const media = element as HTMLVideoElement;
     media.load();
