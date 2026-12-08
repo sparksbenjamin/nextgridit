@@ -265,8 +265,8 @@ export default function DnsBlockingPage() {
         <h2>Related product.</h2>
         <p className="theme-copy max-w-prose">
           These feeds need a resolver to enforce them. Aegis DNS is our own
-          self-hosted resolver, currently in development with its source in
-          review — a different piece of the same problem.
+          self-hosted resolver, still in development with its source public on
+          the default branch — a different piece of the same problem.
         </p>
         <Link href="/products/aegis-dns/" className="text-link">
           Explore Aegis DNS

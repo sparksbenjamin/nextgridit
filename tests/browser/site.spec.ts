@@ -2501,3 +2501,16 @@ test("technology and industry pages always link the Seneca base city", async ({
     }
   }
 });
+
+
+test("DNS Blocking and Aegis DNS agree that the source is public", async ({
+  page,
+}) => {
+  await page.goto("/products/dns-blocking/");
+  await expect(page.locator("body")).not.toContainText(/source in review/i);
+  await expect(page.locator("body")).toContainText("source public");
+
+  await page.goto("/products/aegis-dns/");
+  await expect(page.locator("body")).toContainText("source public");
+  await expect(page.locator("body")).not.toContainText(/source in review/i);
+});
