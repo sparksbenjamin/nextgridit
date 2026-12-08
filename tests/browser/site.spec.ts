@@ -85,6 +85,70 @@ for (const width of [320, 390, 768, 1024, 1100, 1440]) {
   });
 }
 
+test("every route serves HSTS and no content security policy violation", async ({
+  page,
+}) => {
+  // R-102. HSTS ships in public/_headers for every route at max-age 30 days with
+  // no includeSubDomains and no preload, so a rollback is a normal release. The
+  // CSP half is not shipped yet; this assertion is written so the day it lands
+  // any blocked resource or missing frame-ancestors fails here rather than in a
+  // browser console somewhere.
+  const matrix = [
+    "/",
+    "/products/",
+    "/products/aegis-waf/",
+    "/services/",
+    "/contact/",
+    "/resources/",
+    "/guides/why-local-dns-matters/",
+    "/technologies/",
+  ];
+
+  for (const path of matrix) {
+    const response = await page.request.get(path);
+    expect(response.status(), `${path} status`).toBeLessThan(400);
+    const headers = response.headers();
+    expect(
+      headers["strict-transport-security"],
+      `${path} HSTS`,
+    ).toBe("max-age=2592000");
+
+    const csp = headers["content-security-policy"];
+    if (csp) {
+      expect(csp, `${path} frame-ancestors`).toContain("frame-ancestors 'none'");
+      expect(csp, `${path} no unsafe-eval`).not.toContain("unsafe-eval");
+    }
+  }
+
+  // No policy violation and no policy console error while the matrix renders.
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /content security policy/i.test(message.text())
+    ) {
+      violations.push(message.text().slice(0, 160));
+    }
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { __cspViolations: string[] }).__cspViolations = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      (window as unknown as { __cspViolations: string[] }).__cspViolations.push(
+        `${event.violatedDirective} ${event.blockedURI}`,
+      );
+    });
+  });
+  for (const path of matrix) {
+    await page.goto(path);
+    await page.waitForTimeout(150);
+    const fired = await page.evaluate(
+      () => (window as unknown as { __cspViolations: string[] }).__cspViolations,
+    );
+    expect(fired, `${path} securitypolicyviolation events`).toEqual([]);
+  }
+  expect(violations, "no CSP console errors").toEqual([]);
+});
+
 test("all sitemap destinations are served; missing routes and legacy redirects work", async ({
   request,
 }) => {
