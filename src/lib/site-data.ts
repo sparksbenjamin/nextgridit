@@ -1884,7 +1884,7 @@ export const caseStudies: CaseStudy[] = [
       },
       {
         label: "Aegis DNS operator guide",
-        href: "https://github.com/nextgridit-team/Aegis-DNS/blob/fleet/integration/README.md",
+        href: "https://github.com/nextgridit-team/Aegis-DNS/blob/main/README.md",
       },
     ],
     relatedLinks: [
