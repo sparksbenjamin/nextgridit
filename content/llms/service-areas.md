@@ -1,6 +1,6 @@
 ---
 title: "Service Areas"
-summary: "On-site coverage across Upstate South Carolina, remote nationwide delivery, and the local service pages."
+summary: "On-site coverage across Greenville, Spartanburg, Anderson, Clemson, Easley, and Seneca in Upstate South Carolina, remote nationwide delivery, and the local service pages."
 ---
 
 ### On-Site: Upstate South Carolina

@@ -35,6 +35,5 @@ export const sampleFinding: SampleFinding = {
   confirmed:
     "In a controlled window, several thousand attempts were possible without throttling or a security alert — using the same path an attacker would.",
   fix: "Rate-limit the endpoint, expire codes in 15 minutes, and alert on repeated failures. Retested after the change: no longer reproducible.",
-  caption:
-    "Illustrative finding from a security assessment. Names and hosts redacted.",
+  caption: "Example from a security assessment. Names and hosts redacted.",
 };

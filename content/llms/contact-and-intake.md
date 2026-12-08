@@ -1,6 +1,6 @@
 ---
 title: "Contact and Project Intake"
-summary: "Contact methods, consultation booking, response window, and what to include in a project brief."
+summary: "Phone +1-864-780-0202; email contact@nextgridit.com; headquartered in Seneca, South Carolina. Consultation booking, response window, and what to include in a project brief."
 ---
 
 **Primary Contact:** contact@nextgridit.com

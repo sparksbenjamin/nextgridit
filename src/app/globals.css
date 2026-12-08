@@ -1368,7 +1368,11 @@ svg {
   gap: 1rem;
 }
 
-@media (max-width: 1099px) {
+/* The full header (logo + desktop nav + phone + booking button) needs
+   ~1,128px; at 1,100px it overflowed the viewport by 28px (site-polish
+   review 2026-12-06). Keep the compact header until everything fits with
+   gutters: 1,152px (72em), also covered by the container query below. */
+@media (max-width: 1151px) {
   .header-row {
     height: 68px;
     gap: 1rem;
@@ -1390,13 +1394,13 @@ svg {
     gap: 1.75rem;
   }
 }
-@media (min-width: 1100px) {
+@media (min-width: 1152px) {
   .mobile-navigation {
     display: none;
   }
 }
 /* em units follow this container's text size, including text-only zoom. */
-@container site-navigation (width < 68.75em) {
+@container site-navigation (width < 72em) {
   .header-row {
     height: auto;
     min-height: 68px;

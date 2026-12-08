@@ -1,3 +1,4 @@
+import { AnalyticsClicks } from "@/components/AnalyticsClicks";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata, Viewport } from "next";
 import {
@@ -287,6 +288,24 @@ export default function RootLayout({
           async
           chat="false"
         ></script>
+        {/* First-party Umami analytics: the script is proxied through this
+            site's own worker (/analytics.js), so no third-party analytics
+            endpoint is contacted. Renders only when the website id is set at
+            build time — activation needs the id, the build var, and the
+            worker's UMAMI_ORIGIN (Ben's tunnel for the public Umami host). */}
+        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && (
+          <script
+            src="/analytics.js"
+            data-website-id={process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID}
+            data-domains={
+              process.env.NEXT_PUBLIC_UMAMI_DOMAINS ??
+              "www.nextgridit.com,nextgridit.com"
+            }
+            async
+            defer
+          />
+        )}
+        {process.env.NEXT_PUBLIC_UMAMI_WEBSITE_ID && <AnalyticsClicks />}
         <div className="relative z-10 flex flex-col min-h-screen">
           <Navbar />
           <SiteMotion />

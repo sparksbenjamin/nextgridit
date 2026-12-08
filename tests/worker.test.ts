@@ -335,6 +335,63 @@ test("served pages carry the llms.txt describedby link header", async () => {
   }
 });
 
+test("the analytics script proxies first-party from the configured origin", async () => {
+  const calls: string[] = [];
+  globalThis.fetch = async (input: RequestInfo | URL) => {
+    calls.push(String(input));
+    return new Response("/* umami */", { headers: { "content-type": "application/javascript" } });
+  };
+  const response = await worker.fetch(new Request("https://www.nextgridit.com/analytics.js"), {
+    ...env,
+    UMAMI_ORIGIN: "http://umami:3000",
+  });
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type") ?? "", /javascript/);
+  assert.equal(await response.text(), "/* umami */");
+  assert.deepEqual(calls, ["http://umami:3000/script.js"]);
+});
+
+test("analytics beacons relay through /api/send to the configured origin", async () => {
+  const calls: Array<{ url: string; init?: RequestInit }> = [];
+  globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+    calls.push({ url: String(input), init });
+    return new Response(null, { status: 200 });
+  };
+  const beacon = new Request("https://www.nextgridit.com/api/send", {
+    method: "POST",
+    headers: { "content-type": "application/json", "user-agent": "test-agent" },
+    body: JSON.stringify({ type: "event", payload: { website: "id", name: "phone_click" } }),
+  });
+  const response = await worker.fetch(beacon, {
+    ...env,
+    UMAMI_ORIGIN: "https://analytics.nextgridit.com",
+  });
+  assert.equal(response.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://analytics.nextgridit.com/api/send");
+  assert.equal(calls[0].init?.method, "POST");
+  assert.equal(new Headers(calls[0].init?.headers).get("user-agent"), "test-agent");
+  assert.equal(
+    String(calls[0].init?.body),
+    JSON.stringify({ type: "event", payload: { website: "id", name: "phone_click" } }),
+  );
+});
+
+test("analytics paths stay inert when no origin is configured", async () => {
+  const script = await worker.fetch(new Request("https://www.nextgridit.com/analytics.js"), env);
+  assert.equal(await script.text(), "static asset");
+  const beacon = await worker.fetch(
+    new Request("https://www.nextgridit.com/api/send", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: "{}",
+    }),
+    env,
+  );
+  assert.equal(beacon.status, 404);
+  assert.match(await beacon.text(), /API endpoint not found/);
+});
+
 test("the describedby link header appends to, never replaces, existing Link rules", async () => {
   const canonical = '<https://www.nextgridit.com/resources/policy-starter-kit/ai-acceptable-use-policy/>; rel="canonical"';
   const response = await worker.fetch(
@@ -345,4 +402,64 @@ test("the describedby link header appends to, never replaces, existing Link rule
     response.headers.get("link"),
     `${canonical}, </llms.txt>; rel="describedby"`,
   );
+});
+
+test("llms text surfaces declare their utf-8 charset", async () => {
+  const assetsEnv = {
+    ...env,
+    ASSETS: {
+      fetch: async (request: Request) => {
+        const path = new URL(request.url).pathname;
+        if (path === "/llms.txt" || path === "/llms-full.txt") {
+          return new Response("llms", { headers: { "content-type": "text/plain" } });
+        }
+        if (path === "/llms/about.md" || path === "/contact.md") {
+          return new Response("# heading", { headers: { "content-type": "text/markdown" } });
+        }
+        if (path === "/already-typed.txt") {
+          return new Response("typed", { headers: { "content-type": "text/plain; charset=UTF-8" } });
+        }
+        if (path === "/policies/example.pdf") {
+          return new Response("pdf", { headers: { "content-type": "application/pdf" } });
+        }
+        return new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+      },
+    },
+  };
+  for (const [path, expected] of [
+    ["/llms.txt", "text/plain; charset=utf-8"],
+    ["/llms-full.txt", "text/plain; charset=utf-8"],
+    ["/llms/about.md", "text/markdown; charset=utf-8"],
+    ["/contact.md", "text/markdown; charset=utf-8"],
+  ] as const) {
+    const response = await worker.fetch(new Request(`https://www.nextgridit.com${path}`), assetsEnv);
+    assert.equal(response.headers.get("content-type"), expected, path);
+    assert.match(response.headers.get("link") ?? "", /describedby/, path);
+  }
+});
+
+test("content types that already declare a charset, and non-text assets, pass through unchanged", async () => {
+  const canonical = '<https://www.nextgridit.com/policies/example/>; rel="canonical"';
+  const assetsEnv = {
+    ...env,
+    ASSETS: {
+      fetch: async (request: Request) => {
+        const path = new URL(request.url).pathname;
+        if (path === "/already-typed.txt") {
+          return new Response("typed", { headers: { "content-type": "text/plain; charset=UTF-8" } });
+        }
+        if (path === "/policies/example.pdf") {
+          return new Response("pdf", { headers: { "content-type": "application/pdf", link: canonical } });
+        }
+        return new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } });
+      },
+    },
+  };
+  const typed = await worker.fetch(new Request("https://www.nextgridit.com/already-typed.txt"), assetsEnv);
+  assert.equal(typed.headers.get("content-type"), "text/plain; charset=UTF-8");
+  const pdf = await worker.fetch(new Request("https://www.nextgridit.com/policies/example.pdf"), assetsEnv);
+  assert.equal(pdf.headers.get("content-type"), "application/pdf");
+  assert.equal(pdf.headers.get("link"), `${canonical}, </llms.txt>; rel="describedby"`);
+  const html = await worker.fetch(new Request("https://www.nextgridit.com/about/"), assetsEnv);
+  assert.equal(html.headers.get("content-type"), "text/html; charset=utf-8");
 });

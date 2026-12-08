@@ -24,6 +24,7 @@ type MarkdownSource = {
   title: string;
   summary: string;
   body: string;
+  serviceOrder: string[] | null;
 };
 
 const TOPIC_ORDER = [
@@ -37,9 +38,23 @@ const TOPIC_ORDER = [
 ] as const;
 
 // Index sections; services get their own section between the first and last.
-const INDEX_SECTIONS: Array<{ heading: string; topics: string[] }> = [
+// extraLines appends generator-owned metadata bullets to a section: the
+// Base URL and Full version pointers are standard Reference bullets, not
+// standalone lines outside the section structure.
+const INDEX_SECTIONS: Array<{
+  heading: string;
+  topics: string[];
+  extraLines?: () => string[];
+}> = [
   { heading: "Company and policy", topics: ["about.md", "ai-policy.md"] },
-  { heading: "Reference", topics: ["aegis-waf.md", "technologies.md", "service-areas.md", "process-and-fit.md"] },
+  {
+    heading: "Reference",
+    topics: ["aegis-waf.md", "technologies.md", "service-areas.md", "process-and-fit.md"],
+    extraLines: () => [
+      `- Base URL: ${siteConfig.url}/`,
+      `- [Full version](${siteConfig.url}/llms-full.txt): Every topic file in this index concatenated into a single fetch.`,
+    ],
+  },
   { heading: "Contact", topics: ["contact-and-intake.md"] },
 ];
 
@@ -61,7 +76,14 @@ function readMarkdown(file: string): MarkdownSource {
   if (!title || !summary) {
     throw new Error(`llms: ${file} is missing frontmatter title or summary.`);
   }
-  return { file, title, summary, body: parsed.content.trim() };
+  const order = parsed.data.service_order;
+  return {
+    file,
+    title,
+    summary,
+    body: parsed.content.trim(),
+    serviceOrder: Array.isArray(order) ? order.map(String) : null,
+  };
 }
 
 function readServiceSources(): Map<string, MarkdownSource> {
@@ -93,6 +115,33 @@ function validateServiceCoverage(
       `llms: content/llms/services sources without a matching site service: ${orphans.join(", ")}. Remove the file or add the service to site-data.`,
     );
   }
+}
+
+// The llms index may order services differently from site-data (for example,
+// security-first). The order lives in index.md frontmatter (service_order)
+// and must be a complete permutation of the site services, so the llms files
+// can never drift from the site inventory.
+function orderServices(serviceList: ServiceRef[], order: string[] | null): ServiceRef[] {
+  if (!order) return serviceList;
+  if (new Set(order).size !== order.length) {
+    throw new Error("llms: index.md service_order contains duplicates.");
+  }
+  const known = new Set(serviceList.map((service) => service.slug));
+  const unknown = order.filter((slug) => !known.has(slug));
+  if (unknown.length) {
+    throw new Error(
+      `llms: index.md service_order lists services the site does not have: ${unknown.join(", ")}.`,
+    );
+  }
+  const missing = serviceList
+    .filter((service) => !order.includes(service.slug))
+    .map((service) => service.slug);
+  if (missing.length) {
+    throw new Error(
+      `llms: index.md service_order is missing site services: ${missing.join(", ")}. Every service must be listed exactly once.`,
+    );
+  }
+  return order.map((slug) => serviceList.find((service) => service.slug === slug)!);
 }
 
 // Real ship date only: the last commit that touched the llms sources, falling
@@ -163,33 +212,31 @@ function buildIndex(
     }),
   ].join("\n");
   for (const section of rest) {
-    sections.push(`## ${section.heading}\n\n${section.topics.map(link).join("\n")}`);
+    const lines = [...section.topics.map(link), ...(section.extraLines?.() ?? [])];
+    sections.push(`## ${section.heading}\n\n${lines.join("\n")}`);
   }
   return [
     `# ${index.title}`,
     "",
     `> ${index.summary}`,
     "",
-    `Base URL: ${siteConfig.url}/`,
-    "",
     sections[0],
     "",
     servicesSection,
     "",
     ...sections.slice(1).flatMap((section) => [section, ""]),
-    `Full version: ${siteConfig.url}/llms-full.txt`,
-    "",
   ].join("\n");
 }
 
 export function generateLlms(options: { target?: string; serviceList?: ServiceRef[] } = {}): string[] {
   const target = options.target ?? "public";
-  const serviceList = options.serviceList ?? services;
+  const requested = options.serviceList ?? services;
 
   const index = readMarkdown("index.md");
   const topics = new Map(TOPIC_ORDER.map((file) => [file as string, readMarkdown(file)]));
   const serviceSources = readServiceSources();
-  validateServiceCoverage(serviceList, serviceSources);
+  validateServiceCoverage(requested, serviceSources);
+  const serviceList = orderServices(requested, index.serviceOrder);
 
   const files = new Map<string, string>();
   for (const file of TOPIC_ORDER) {

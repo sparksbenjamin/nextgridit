@@ -6,6 +6,7 @@ type AssetBinding = {
 
 type WorkerEnv = {
   ASSETS: AssetBinding;
+  UMAMI_ORIGIN?: string;
   CONTACT_FORM_FROM_EMAIL?: string;
   CONTACT_FORM_TO_EMAIL?: string;
   M365_CLIENT_ID?: string;
@@ -743,6 +744,36 @@ async function handleSurfaceScanRequest(request: Request) {
   }
 }
 
+// First-party analytics proxy (Umami): the tracker script is served from
+// /analytics.js and its beacons relay through /api/send, both on this site's
+// own origin, so nothing on the page contacts a third-party analytics
+// endpoint. The origin is parameterized — production points at the public
+// Umami host (activation waits on Ben's Cloudflare tunnel), local dev at the
+// nexus stack via .dev.vars.
+async function proxyUmami(request: Request, env: WorkerEnv, path: string): Promise<Response> {
+  const origin = env.UMAMI_ORIGIN?.trim().replace(/\/+$/, "");
+  if (!origin) {
+    return jsonResponse({ error: "Analytics proxy is not configured." }, { status: 404 });
+  }
+  const incoming = new URL(request.url);
+  const target = new URL(path + incoming.search, origin);
+  // Forward only the headers Umami reads (user-agent and language feed its
+  // stats); the beacon body is small JSON, so it is read rather than streamed.
+  const headers = new Headers();
+  for (const key of ["accept", "accept-language", "content-type", "user-agent"]) {
+    const value = request.headers.get(key);
+    if (value) headers.set(key, value);
+  }
+  const hasBody = request.method !== "GET" && request.method !== "HEAD";
+  const response = await fetch(target, {
+    method: request.method,
+    headers,
+    body: hasBody ? await request.text() : undefined,
+    signal: AbortSignal.timeout(5000),
+  });
+  return new Response(response.body, response);
+}
+
 const worker = {
   async fetch(request: Request, env: WorkerEnv) {
     const url = new URL(request.url);
@@ -774,7 +805,15 @@ const worker = {
       return Response.redirect(url.toString(), 308);
     }
 
+    if (env.UMAMI_ORIGIN && url.pathname === "/analytics.js" &&
+        ["GET", "HEAD"].includes(request.method)) {
+      return proxyUmami(request, env, "/script.js");
+    }
+
     if (url.pathname.startsWith("/api/")) {
+      if (env.UMAMI_ORIGIN && url.pathname === "/api/send") {
+        return proxyUmami(request, env, "/api/send");
+      }
       const origin = request.headers.get("origin");
       if (origin && origin !== url.origin) {
         return jsonResponse({ error: "Cross-origin requests are not allowed." }, { status: 403 });
@@ -801,6 +840,20 @@ const worker = {
     // /llms.txt. Appended so the asset layer's PDF canonical Link rules stay.
     const described = new Response(response.body, response);
     described.headers.append("Link", '</llms.txt>; rel="describedby"');
+    // The asset layer types .txt and .md surfaces (llms.txt, llms-full.txt,
+    // /llms/*.md, /contact.md, robots.txt) without a charset parameter, so
+    // readers default to a legacy 8-bit encoding and mojibake the em-dashes.
+    // Declare the actual encoding; other content types pass through as-is.
+    const contentType = described.headers.get("content-type");
+    if (contentType) {
+      const bareType = contentType.split(";")[0].trim().toLowerCase();
+      if (
+        (bareType === "text/plain" || bareType === "text/markdown") &&
+        !/charset\s*=/i.test(contentType)
+      ) {
+        described.headers.set("content-type", `${bareType}; charset=utf-8`);
+      }
+    }
     if (!productionHosts.has(url.hostname)) {
       described.headers.set("X-Robots-Tag", "noindex, nofollow");
     }

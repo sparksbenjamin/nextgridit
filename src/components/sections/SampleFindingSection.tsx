@@ -27,6 +27,18 @@ export function SampleFindingSection() {
         </p>
       </div>
       <div className="finding-card" data-reveal>
+        <div className="finding-example-header">
+          <p className="finding-example-label">Example assessment finding</p>
+          <h3>{finding.title}</h3>
+        </div>
+        <div className="finding-body finding-lead">
+          <p>
+            <strong>What it means.</strong> {finding.impact}
+          </p>
+          <p>
+            <strong>The fix.</strong> {finding.fix}
+          </p>
+        </div>
         <div className="finding-topline">
           <span className="finding-id">{finding.id}</span>
           <span className="finding-status">
@@ -36,7 +48,6 @@ export function SampleFindingSection() {
         </div>
         <div className="finding-title-row">
           <span className="finding-severity">{finding.severity}</span>
-          <h3>{finding.title}</h3>
         </div>
         <dl className="finding-meta">
           {finding.meta.map((item) => (
@@ -48,13 +59,7 @@ export function SampleFindingSection() {
         </dl>
         <div className="finding-body">
           <p>
-            <strong>What it means.</strong> {finding.impact}
-          </p>
-          <p>
             <strong>How it was confirmed.</strong> {finding.confirmed}
-          </p>
-          <p>
-            <strong>The fix.</strong> {finding.fix}
           </p>
         </div>
         <p className="finding-caption">{finding.caption}</p>
