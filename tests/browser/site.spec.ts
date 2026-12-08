@@ -161,6 +161,16 @@ test("services hub lists every service and the schema count matches the cards", 
       `main .service-card[href^="/services/${service.slug}/"]`,
     );
     await expect(card, `card for ${service.slug}`).toHaveCount(1);
+    // New commercial service links land on the canonical intro; existing
+    // services keep their established #scope deep links.
+    const expectedHref =
+      service.slug === "ai-security"
+        ? `/services/${service.slug}/`
+        : `/services/${service.slug}/#scope`;
+    await expect(card, `href for ${service.slug}`).toHaveAttribute(
+      "href",
+      expectedHref,
+    );
   }
   const cards = await page.locator("main .service-card").count();
   expect(cards).toBe(services.length);
@@ -524,6 +534,47 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("technology finder keyboard focus keeps the 3px ring", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/technologies/");
+
+  const controls = [
+    "#technology-filter",
+    "#technology-service-filter",
+    "#technology-industry-filter",
+  ];
+
+  for (const selector of controls) {
+    // Reach the control with the keyboard so :focus-visible applies, exactly
+    // like the Tab walk Review measured (stops 10-12 on this page).
+    await page.locator("body").click({ position: { x: 4, y: 4 } });
+    let reached = false;
+    for (let press = 0; press < 25 && !reached; press += 1) {
+      await page.keyboard.press("Tab");
+      reached = await page.evaluate(
+        (id) => document.activeElement?.id === id,
+        selector.slice(1),
+      );
+    }
+    expect(reached, `${selector} reachable by Tab`).toBe(true);
+
+    const ring = await page.evaluate((id) => {
+      const element = document.getElementById(id);
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      return {
+        active: document.activeElement === element,
+        width: parseFloat(style.outlineWidth),
+        style: style.outlineStyle,
+      };
+    }, selector.slice(1));
+    expect(ring, `${selector} exists`).not.toBeNull();
+    expect(ring!.active, `${selector} keeps focus`).toBe(true);
+    expect(ring!.style, `${selector} outline style`).not.toBe("none");
+    expect(ring!.width, `${selector} outline width`).toBeGreaterThanOrEqual(3);
+  }
 });
 
 test("home reaches the resources index and then the policy kit", async ({
@@ -1358,4 +1409,129 @@ test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", asyn
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("AI security service is discoverable from core routes and exposes guardrail scope", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const response = await page.goto("/services/ai-security/");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "AI Security & Agent Guardrails in Upstate South Carolina",
+  );
+  await expect(page.locator("main")).toContainText(
+    "AI Governance & Guardrails",
+  );
+  const serviceSchema = JSON.parse(
+    (await page
+      .locator("script#service-schema-ai-security")
+      .textContent()) ?? "{}",
+  );
+  expect(serviceSchema["@type"]).toBe("Service");
+  expect(serviceSchema["@id"]).toBe(
+    "https://www.nextgridit.com/services/ai-security/#service",
+  );
+  expect(serviceSchema.provider["@id"]).toBe(
+    "https://www.nextgridit.com/#professionalservice",
+  );
+  expect(serviceSchema.provider["@type"]).toBe("ProfessionalService");
+  expect(serviceSchema.areaServed).toHaveLength(5);
+  expect(
+    serviceSchema.areaServed.map(
+      (area: { "@type": string; name: string }) => area["@type"],
+    ),
+  ).toEqual(Array(5).fill("AdministrativeArea"));
+  expect(
+    serviceSchema.areaServed.map((area: { name: string }) => area.name),
+  ).toEqual([
+    "Greenville County",
+    "Spartanburg County",
+    "Anderson County",
+    "Pickens County",
+    "Oconee County",
+  ]);
+  for (const area of serviceSchema.areaServed) {
+    expect(area.containedInPlace).toEqual({
+      "@type": "State",
+      name: "South Carolina",
+    });
+  }
+  const main = page.locator("main");
+  const faqSchema = JSON.parse(
+    (await page.locator("script#faq-schema-ai-security").textContent()) ?? "{}",
+  );
+  const visibleFaqs = await main.locator(".faq-list details").count();
+  expect(faqSchema.mainEntity).toHaveLength(visibleFaqs);
+  const visibleQuestions = await main.locator(".faq-list summary").allTextContents();
+  expect(faqSchema.mainEntity.map((item: { name: string }) => item.name)).toEqual(
+    visibleQuestions,
+  );
+  for (const deliverable of [
+    "Data-flow and model-routing map",
+    "Agent permissions and tool inventory",
+    "Scoped control validation",
+    "Policy handoff",
+  ]) {
+    await expect(main).toContainText(deliverable);
+  }
+  await expect(
+    main.locator('a[href="/case-studies/#aegis-dns-policy-enforcement"]'),
+  ).toHaveCount(1);
+  for (const product of [
+    "/products/aegis-waf/",
+    "/products/aegis-ssh-mcp/",
+    "/products/aegis-api-mcp/",
+  ]) {
+    await expect(main.locator(`a[href="${product}"]`).first()).toBeVisible();
+  }
+  const booking = main.getByRole("link", { name: "Book a consultation" });
+  expect(await booking.count()).toBeGreaterThan(0);
+  for (const link of await booking.all()) {
+    await expect(link).toHaveAttribute("href", siteConfig.bookingUrl);
+  }
+
+  for (const path of [
+    "/",
+    "/services/",
+    "/services/private-ai/",
+    "/services/cybersecurity-services/",
+    "/labs/",
+  ]) {
+    await page.goto(path);
+    expect(
+      await page.locator('main a[href="/services/ai-security/"]').count(),
+      `${path} links AI security`,
+    ).toBeGreaterThan(0);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/services/ai-security/");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "ai-security overflow at 390",
+  ).toBe(true);
+
+  // 200% text at 320px must wrap the FAQ question without horizontal scroll,
+  // while keeping the disclosure readable and keyboard focusable.
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/services/ai-security/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "ai-security overflow at 320 with 200% text",
+  ).toBe(true);
+  const firstQuestion = page.locator(".faq-list summary").first();
+  await expect(firstQuestion).toContainText(
+    "What is AI security, and how is it different from AI implementation?",
+  );
+  await firstQuestion.focus();
+  await expect(firstQuestion).toBeFocused();
 });

@@ -268,8 +268,14 @@ svg {
 }
 .theme-input:focus {
   border-color: var(--accent);
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+}
+/* The 2px :focus outline used to win over the site's 3px :focus-visible ring by
+   specificity, so the technology finder's search input and both selects (Tab
+   stops 10-12) rendered thinner than every other control. Match the site ring
+   and keep it keyboard-only. */
+.theme-input:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
 }
 .button-primary,
 .button-secondary {
@@ -897,6 +903,11 @@ svg {
   gap: 1rem;
   color: var(--foreground);
   font-weight: 500;
+}
+.detail-section .faq-list summary {
+  /* At 320px with 200% text, the question must wrap instead of widening the
+     details element (the flex item's min-content would otherwise win). */
+  overflow-wrap: anywhere;
 }
 .faq-list summary::-webkit-details-marker {
   display: none;

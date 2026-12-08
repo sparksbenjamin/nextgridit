@@ -6,7 +6,7 @@ export const metadata = createMetadata({
   title:
     "NextGridIT | Hosted & Local AI Implementation and Cybersecurity in Upstate SC",
   description:
-    "Hosted, local, and hybrid AI implementation with Claude, OpenAI and Grok, plus cybersecurity assessments, HIPAA/NIST readiness, and MSP transitions in Upstate SC.",
+    "Hosted and local AI implementation, AI security and agent guardrails, cybersecurity assessments, HIPAA/NIST readiness, and MSP transitions in Upstate SC.",
   path: "/",
   absoluteTitle: true,
   socialImage: {

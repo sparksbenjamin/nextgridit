@@ -10,6 +10,7 @@ export const siteConfig = {
     "https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/",
   region: "Upstate South Carolina",
   serviceArea: ["Seneca", "Clemson", "Anderson", "Easley", "Greenville"],
+  operatingCounties: ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"],
   founded: "2026",
   tagline:
     "Helping Upstate South Carolina businesses take back control of cloud, hybrid, and on-prem IT — with hosted and local AI implementation, MSP transitions, vendor lockout recovery, HIPAA security assessments, and vulnerability remediation.",
@@ -63,12 +64,15 @@ export type Service = {
   relatedGuides?: string[];
   relatedPages?: { href: string; label: string }[];
   metaTitle?: string;
+  kicker?: string;
+  serviceAreaSchema?: { type: "City" | "AdministrativeArea"; name: string }[];
   aiSecurity?: {
     title: string;
     intro: string;
     areas: { title: string; copy: string }[];
     deployment: string[];
     providerNote: string;
+    link?: { href: string; label: string };
   };
   faq: { question: string; answer: string }[];
 };
@@ -447,6 +451,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc"],
     technologies: ["Tenable.sc", "Microsoft 365", "NIST 800-171", "HIPAA Security Rule"],
     relatedServices: [
+      "ai-security",
       "hipaa-security-assessment",
       "vulnerability-assessment",
       "security-audits-pentesting",
@@ -493,6 +498,10 @@ export const services: Service[] = [
       ],
       providerNote:
         "Anthropic, OpenAI, and xAI are named as model providers we can work with. Naming them does not imply a partnership, reseller relationship, or endorsement.",
+      link: {
+        href: "/services/ai-security/",
+        label: "Scope AI security and agent guardrails",
+      },
     },
     faq: [
       {
@@ -1031,6 +1040,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc", "clemson-sc", "anderson-sc"],
     technologies: ["Anthropic Claude", "OpenAI models", "xAI Grok", "Local LLM deployment", "Hybrid inference workflows"],
     relatedTechnologies: ["backup-systems"],
+    relatedServices: ["ai-security"],
     relatedPages: [{ href: "/local-first/", label: "Local-first systems" }],
     faq: [
       {
@@ -1047,6 +1057,100 @@ export const services: Service[] = [
         question: "Do we need expensive GPU hardware?",
         answer:
           "Not necessarily. Many useful local models run on modest hardware, and a hosted model may remove the need for local compute entirely. The right approach depends on your use case, data volume, and performance requirements — which is exactly what the assessment covers.",
+      },
+    ],
+  },
+  {
+    slug: "ai-security",
+    shortLabel: "AI Security & Guardrails",
+    title: "AI Security & Agent Guardrails in Upstate South Carolina",
+    metaTitle: "AI Security & Agent Guardrails in Upstate SC",
+    kicker: "AI Governance & Guardrails",
+    summary:
+      "Scoped AI governance and agent guardrails consulting for data flows, model routing, agent permissions, and control validation — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments.",
+    description:
+      "NextGridIT treats AI security as a governance and engineering problem, not a product purchase. The engagement starts with a written model of how AI actually reaches the business: which hosted, private, or hybrid models are in use; what data each workflow sends; which accounts, tools, and systems an agent can reach; and where a human approval or rollback belongs. We then validate the controls that matter on a scoped basis — prompt injection and untrusted input handling, tool-permission boundaries, retrieval sources, logging, and failure behavior — and hand over a policy your team can operate. Recommendations are informed by public Aegis engineering: the WAF's request handling, SSH-MCP's rule-checked command scope, API-MCP's declared endpoint tools, and DNS policy enforcement. This is scoped consulting. There is no Aegis managed service SKU, and no guarantee that a tool or a policy eliminates AI risk.",
+    audience:
+      "For organizations already using AI, or about to give an agent access to real systems — Microsoft 365, line-of-business APIs, servers, or network devices. It also fits leaders who need a defensible acceptable-use and agent-permission policy before adoption expands, and security teams that need evidence rather than a vendor slide.",
+    outcomes: [
+      "A data-flow and model-routing map covering hosted, private, and hybrid AI",
+      "A tested agent permission boundary with logging, approval, and rollback defined",
+      "A scoped control validation record and a policy your team can own",
+    ],
+    deliverables: [
+      "Data-flow and model-routing map: what leaves the environment, to which provider, under which terms",
+      "Agent permissions and tool inventory: scope, credentials, retrieval sources, approval points, and failure behavior",
+      "Scoped control validation: prompt-injection and untrusted-input handling, tool boundaries, logging, and rollback evidence",
+      "Policy handoff: a written acceptable-use and guardrail policy with owners, review cadence, and rollback steps",
+    ],
+    process: [
+      { title: "Scope and buyer goals", description: "We agree what decision the engagement has to support — a new agent rollout, an AI policy for the business, a customer or insurer question, or a specific workflow that already has access. The scoping call is free, and you leave it knowing whether this is a focused review or a broader guardrail program.", duration: "Free" },
+      { title: "Map data and agent reach", description: "We document the models in use and the path each workflow takes: hosted provider or local runtime, what data is sent, which accounts and tools an agent can reach, and where approval or rollback is missing. The output is a plain account of exposure, not a product recommendation.", duration: "1-2 weeks" },
+      { title: "Validate scoped controls", description: "On the agreed scope, we test prompt injection and untrusted input handling, tool-permission boundaries, retrieval sources, logging, and failure behavior. Findings are ranked by business impact, with evidence you can follow and the first fixes named.", duration: "1-2 weeks" },
+      { title: "Policy handoff and rollback", description: "We deliver the guardrail policy, an owner for each control, a review cadence, and a tested rollback path for an agent or workflow that misbehaves. The plan is written for your team to operate after the engagement.", duration: "2-3 days" },
+    ],
+    pricing:
+      "Scoped per engagement — a focused review, a full guardrail program, and validation-only work each carry their own project pricing, agreed before work begins. There is no Aegis managed service SKU; Aegis products remain free and self-hosted. The scoping call is free.",
+    delivery:
+      "Remote and scoped on-site work from Seneca across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote-first for mapping, policy, and evidence review; project travel when the engagement requires it.",
+    buyerPersonas: [
+      "Organizations giving AI agents access to Microsoft 365, APIs, servers, or network devices",
+      "Leaders who need an acceptable-use and agent-permission policy before adoption expands",
+      "Security teams that need scoped control evidence, logging, and a rollback plan",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "manufacturing-defense", "small-business", "municipalities"],
+    relatedLocations: ["greenville-sc", "clemson-sc", "anderson-sc", "seneca-sc"],
+    serviceAreaSchema: [
+      { type: "AdministrativeArea", name: "Greenville County" },
+      { type: "AdministrativeArea", name: "Spartanburg County" },
+      { type: "AdministrativeArea", name: "Anderson County" },
+      { type: "AdministrativeArea", name: "Pickens County" },
+      { type: "AdministrativeArea", name: "Oconee County" },
+    ],
+    technologies: [
+      "Anthropic Claude",
+      "OpenAI models",
+      "xAI Grok",
+      "Private and hybrid models",
+      "Aegis WAF",
+      "Aegis SSH-MCP",
+      "Aegis API-MCP",
+      "MCP",
+    ],
+    relatedServices: ["private-ai", "cybersecurity-services", "security-audits-pentesting", "vciso-security-leadership"],
+    relatedPages: [
+      { href: "/case-studies/#aegis-dns-policy-enforcement", label: "Aegis DNS policy enforcement engineering case" },
+      { href: "/labs/", label: "NextGrid Labs" },
+      { href: "/products/aegis-waf/", label: "Aegis WAF" },
+      { href: "/products/aegis-ssh-mcp/", label: "Aegis SSH-MCP" },
+      { href: "/products/aegis-api-mcp/", label: "Aegis API-MCP" },
+    ],
+    faq: [
+      {
+        question: "What is AI security, and how is it different from AI implementation?",
+        answer:
+          "AI implementation chooses and configures the models and workflow. AI security governs how that work is allowed to operate: which data can leave the environment, what an agent can reach, where a human approves, what is logged, and how a bad action is rolled back. They are separate buyer intents. NextGridIT can implement hosted, local, or hybrid AI, review the guardrails around an existing deployment, or do both in sequence.",
+      },
+      {
+        question: "Do you sell a managed Aegis WAF or another AI security product?",
+        answer:
+          "No. Aegis tools are free and self-hosted, and each page states its own release status: Aegis WAF is a release candidate, Aegis SSH-MCP and Aegis API-MCP are released, and Aegis DNS and Aegis AI DLP are development previews. NextGridIT can be hired to plan, configure, and validate a deployment as a scoped consulting engagement. There is no managed-service SKU and no reseller relationship.",
+      },
+      {
+        question: "How do you handle hosted models versus private and hybrid deployment?",
+        answer:
+          "Hosted models send prompts and data to the provider under that provider's terms. Local models keep the workload on infrastructure you control. A hybrid design can keep originals on-premises and send only an approved excerpt to a hosted model. We map the egress path and name which workloads can stay local rather than claiming a blanket no-egress design. Claude, OpenAI, and Grok are named as providers we can work with; naming them does not imply a partnership or endorsement.",
+      },
+      {
+        question: "What does scoped control validation actually test?",
+        answer:
+          "On the agreed scope: how the application handles untrusted input and prompt injection, whether tool permissions and credentials are limited to the task, which retrieval sources feed the model, what is logged, where a human approval sits, and whether a rollback works. It is evidence for the controls tested, not a certification, penetration test of every system, or guarantee that AI risk has been eliminated.",
+      },
+      {
+        question: "Where do you provide AI security consulting?",
+        answer:
+          "NextGridIT is based in Seneca, South Carolina, and provides remote and scoped on-site work across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote work is available for mapping, policy, and evidence review, with project travel when the engagement requires it. There are no branch offices.",
       },
     ],
   },
@@ -1656,13 +1760,30 @@ export const faqs = [
       "Both. NextGridIT implements hosted models including Anthropic's Claude, OpenAI's models, and xAI's Grok, alongside models you can run locally, plus hybrid workflows that keep originals on-premises and send only an approved excerpt to a hosted model. The recommendation follows the workflow's quality needs, data-handling rules, latency, and operating budget. Provider names describe integrations we can implement; they do not imply a partnership or reseller relationship.",
   },
   {
+    question: "What is AI security, and how is it different from AI implementation?",
+    answer:
+      "AI implementation chooses and configures the models and workflow. AI security governs how that work is allowed to operate: which data can leave the environment, what an agent can reach, where a human approves, what is logged, and how a bad action is rolled back. NextGridIT provides both as separate scoped engagements — implement hosted, local, or hybrid AI, review the guardrails around an existing deployment, or do both in sequence.",
+  },
+  {
     question: "What kinds of technology platforms does NextGridIT work with?",
     answer:
       "Common environments include Microsoft 365, Entra ID, Azure, AWS, Google Workspace, Active Directory, Ubiquiti UniFi, IP cameras and NVR systems, Tenable.sc, hosted AI models such as Claude, OpenAI, and Grok, local AI workflows, and various firewall platforms. The focus is on practical cloud, hybrid, and on-prem technology choices — not trendy solutions that create vendor dependency.",
   },
 ];
 
-export const caseStudies = [
+export type CaseStudy = {
+  slug: string;
+  title: string;
+  kind?: "customer" | "engineering";
+  challenge: string;
+  approach: string;
+  outcomes: string[];
+  limits?: string[];
+  sources?: { label: string; href: string }[];
+  relatedLinks: { label: string; path: string }[];
+};
+
+export const caseStudies: CaseStudy[] = [
   {
     slug: "msp-transition",
     title: "MSP Transition for a Growing Business",
@@ -1712,6 +1833,43 @@ export const caseStudies = [
     relatedLinks: [
       { label: "Microsoft 365 support", path: "/services/microsoft-365/" },
       { label: "Infrastructure hardening", path: "/services/infrastructure-hardening/" },
+    ],
+  },
+  {
+    slug: "aegis-dns-policy-enforcement",
+    kind: "engineering",
+    title: "A scoped DNS policy change, proven end to end",
+    challenge:
+      "An operator wants an AI-assisted workflow to contain a domain quickly without handing the agent broad resolver control. The open question is whether a narrowly scoped policy change can be applied, observed and reversed — and whether a refused request leaves policy untouched.",
+    approach:
+      "The Aegis DNS public acceptance test drove the management API with an authenticated, scoped client against a disposable, network-isolated deployment. It applied a block for a synthetic domain, confirmed the blocked answer while a control name still resolved over UDP and TCP, checked the audit record, then deleted the policy and confirmed resolution returned. Requests outside the client's scope were refused without changing policy.",
+    outcomes: [
+      "Scoped block applied and observed over both UDP and TCP",
+      "Audit record present and verified",
+      "Change reversed; the blocked name resolved again",
+      "Out-of-scope writes refused with policy unchanged",
+    ],
+    limits: [
+      "This is a REST acceptance test with a programmatic client, not an AI agent choosing an indicator on its own; MCP remains in development.",
+      "Synthetic names and a loopback-only fixture. No production traffic or customer environment is represented.",
+      "No performance, detection-coverage, or compliance result is claimed.",
+    ],
+    sources: [
+      {
+        label: "The exact acceptance test at revision 7cb96f0e",
+        href: "https://github.com/nextgridit-team/Aegis-DNS/blob/7cb96f0e1b219ee8ae50b17585d8813cb9e81360/test/acceptance/authorised_agent_test.go",
+      },
+      {
+        label: "Aegis DNS operator guide",
+        href: "https://github.com/nextgridit-team/Aegis-DNS/blob/fleet/integration/README.md",
+      },
+    ],
+    relatedLinks: [
+      {
+        label: "AI security and agent guardrails",
+        path: "/services/ai-security/",
+      },
+      { label: "Aegis DNS development preview", path: "/products/aegis-dns/" },
     ],
   },
 ];

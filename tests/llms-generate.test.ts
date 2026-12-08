@@ -60,6 +60,7 @@ test("llms generation emits the full file tree with site-derived links", () => {
       "network-wifi",
       "camera-systems",
       "private-ai",
+      "ai-security",
     ];
     const indexPositions = expectedOrder.map((slug) =>
       index.indexOf(`/llms/services/${slug}.md`),

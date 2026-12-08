@@ -13,7 +13,7 @@ import { getService, locations } from "@/lib/site-data";
 export const metadata = createMetadata({
   title: "Service Areas in Upstate SC",
   description:
-    "Explore the primary NextGridIT service areas across Seneca, Clemson, Anderson, Easley, and Greenville, South Carolina.",
+    "Explore NextGridIT service areas across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties in South Carolina through remote and scoped on-site work from Seneca.",
   path: "/service-areas/",
 });
 
@@ -25,7 +25,7 @@ export default function ServiceAreasPage() {
   const collectionSchema = createCollectionPageSchema({
     name: "NextGridIT Service Areas",
     description:
-      "Primary local service coverage across Seneca, Clemson, Anderson, Easley, and Greenville, South Carolina.",
+      "Primary local service coverage across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties, South Carolina, through remote and scoped on-site work from Seneca.",
     path: "/service-areas/",
     items: locations.map((location) => ({
       name: `${location.city}, South Carolina`,
@@ -42,7 +42,7 @@ export default function ServiceAreasPage() {
         eyebrow="Local knowledge. Practical support."
         title="Service areas"
         accent="in Upstate SC."
-        description="Based in Seneca, with on-site project work across the Upstate. Remote support and travel are available when the project calls for them."
+        description="Based in Seneca, with remote and scoped on-site work across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote support and travel are available when the project calls for them."
       />
       <div className="resource-grid">
         {locations.map((location) => (

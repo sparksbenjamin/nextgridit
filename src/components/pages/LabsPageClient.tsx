@@ -228,6 +228,9 @@ export function LabsPageClient() {
                 services — it&apos;s what makes them better than a generic
                 scan-and-report.
               </p>
+              <Link href="/services/ai-security/" className="text-link mt-4">
+                Scope AI security and agent guardrails
+              </Link>
             </section>
 
             <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">

@@ -11,6 +11,7 @@ NextGridIT works across cloud, hybrid, on-premises, and self-hosted environments
 - Local and private model inference.
 - Hybrid workflows that keep originals on-premises and send an approved excerpt to a hosted model.
 - Model selection based on workload quality, data handling, latency, and operating budget.
+- AI security and agent guardrails: data-flow mapping, agent permissions, scoped control validation, logging, and rollback.
 - Provider names describe integrations NextGridIT can implement; they do not imply a partnership or reseller relationship.
 
 ### Cloud and Identity

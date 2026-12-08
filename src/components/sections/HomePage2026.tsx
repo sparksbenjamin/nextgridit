@@ -54,7 +54,12 @@ const pillars = [
         model can carry a complex analysis when the organization permits that
         data to be sent, a local model can classify sensitive records close to
         the source, and a hybrid workflow can keep originals on-premises while
-        sending only an approved excerpt.
+        sending only an approved excerpt. Before an agent gets access to real
+        systems, review{" "}
+        <Link href="/services/ai-security/" className="inline-link">
+          AI security and agent guardrails
+        </Link>
+        .
       </>
     ),
     action: "Explore hosted and local AI",

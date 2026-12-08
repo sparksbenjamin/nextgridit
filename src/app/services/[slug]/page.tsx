@@ -73,6 +73,8 @@ export default async function ServiceDetailPage({
     notFound();
   }
 
+  const aiSecurityLink = service?.aiSecurity?.link;
+
   const breadcrumbSchema = createBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Services", path: "/services/" },
@@ -84,7 +86,14 @@ export default async function ServiceDetailPage({
     name: service.title,
     description: service.description,
     path: `/services/${service.slug}/`,
-    areaServed: ["Seneca", "Clemson", "Anderson", "Easley", "Greenville"],
+    areaServed:
+      service.serviceAreaSchema ?? [
+        "Seneca",
+        "Clemson",
+        "Anderson",
+        "Easley",
+        "Greenville",
+      ],
     serviceType: service.shortLabel,
   });
 
@@ -127,7 +136,7 @@ export default async function ServiceDetailPage({
       </nav>
       <div className="detail-hero">
         <PageIntro
-          eyebrow="Our expertise"
+          eyebrow={service.kicker ?? "Our expertise"}
           title={service.title}
           description={service.summary}
         >
@@ -249,6 +258,12 @@ export default async function ServiceDetailPage({
           <p className="theme-soft mt-4 text-xs">
             {service.aiSecurity.providerNote}
           </p>
+          {aiSecurityLink && (
+            <Link className="text-link mt-5" href={aiSecurityLink.href}>
+              {aiSecurityLink.label}
+              <IconArrowRight size={17} aria-hidden="true" />
+            </Link>
+          )}
         </section>
       )}
       {service.relatedCaseStudies.map((slug) => {
