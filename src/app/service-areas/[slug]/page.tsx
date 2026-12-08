@@ -43,7 +43,7 @@ export async function generateMetadata({
 
   return createMetadata({
     title: `IT Support & Security in ${location.city}, SC`,
-    description: location.summary,
+    description: location.metaDescription ?? location.summary,
     path: `/service-areas/${location.slug}/`,
   });
 }

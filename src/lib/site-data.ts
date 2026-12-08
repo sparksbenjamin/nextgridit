@@ -1174,6 +1174,7 @@ export type LocationPage = {
   city: string;
   title: string;
   summary: string;
+  metaDescription?: string;
   description: string;
   county: string;
   coordinates: [number, number];
@@ -1365,6 +1366,8 @@ export const locations: LocationPage[] = [
     title: "Business IT, Security Assessments, and Network Services in Greenville, SC",
     summary:
       "Small business IT support and security assessments in Greenville, South Carolina — HIPAA, Microsoft 365, vulnerability assessments, and network design for Greenville County organizations.",
+    metaDescription:
+      "Small business IT support in Greenville, SC: HIPAA, Microsoft 365, vulnerability assessments, and network design for Greenville County organizations.",
     description:
       "Greenville businesses do not all look alike. The city center and West End carry professional-services firms; medical practices are spread across Greenville County; and the I-85 corridor carries manufacturers and distributors with different uptime and access needs. NextGridIT scopes work around that reality — HIPAA security assessments for practices, Microsoft 365 migration and cleanup for growing teams, vulnerability assessments and penetration testing for organizations that need a clear picture, and network design for sites that are expanding or consolidating. The engagement is project-led, with the person who wrote the findings available for the follow-up.",
     county: "Greenville County",
