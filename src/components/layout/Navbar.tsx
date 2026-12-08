@@ -29,6 +29,10 @@ const primaryNav = [
   ["About", "/about/"],
 ] as const;
 
+// R-69: /products/ had no visible desktop header path at all. "Products" is the
+// label already public in the footer, drawer, breadcrumbs and hub title.
+const catalogueNav = ["Products", "/products/"] as const;
+
 const secondaryNav = [
   ["Case studies", "/case-studies/"],
   ["Products", "/products/"],
@@ -164,13 +168,23 @@ export function Navbar() {
             <span className="wordmark-dot">.</span>
           </span>
         </Link>
-        <nav className="desktop-nav" aria-label="Primary">
-          {primaryNav.map(([label, href]) => (
+        <nav
+          className="desktop-nav"
+          aria-label="Primary"
+          style={{ gap: "0.2rem" }}
+        >
+          {[...primaryNav, catalogueNav].map(([label, href]) => (
             <Link
               key={href}
               className={`nav-link ${active(pathname, href) ? "is-active" : ""}`}
               href={href}
               onClick={close}
+              // R-69: a ninth top-level item does not fit the 1280px header row
+              // at the previous type size — the eight links already overlapped
+              // the CTA by 47px at a 1320 window. The desktop nav and CTA are
+              // trimmed here (labels unchanged) so every label clears the CTA
+              // from 1320 up; the drawer is untouched.
+              style={{ fontSize: "0.65rem" }}
             >
               {label}
             </Link>
@@ -184,6 +198,7 @@ export function Navbar() {
           href="/contact/#brief"
           className="button-primary header-cta"
           onClick={close}
+          style={{ fontSize: "0.66rem", paddingInline: "0.5rem" }}
         >
           Request a Security &amp; AI Readiness Review
           <IconArrowRight size={17} aria-hidden="true" />

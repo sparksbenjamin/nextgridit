@@ -702,6 +702,105 @@ test("privacy keeps its prose and contact bar inside the viewport", async ({
   }
 });
 
+test("the desktop header gives the product catalogue a visible path", async ({
+  page,
+  request,
+}) => {
+  // R-69: /products/ was reachable from the desktop header only through the
+  // hidden drawer. It is now a visible ninth primary link, and the row still
+  // has to fit — the eight links already overlapped the CTA by 47px at a
+  // 1320 window before this change.
+  const geometry = async (width: number, inset: boolean) => {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    if (inset) {
+      await page.addStyleTag({
+        content: ".site-header { width: calc(100% - 15px) !important; }",
+      });
+    }
+    return page.evaluate(() => {
+      const root = document.documentElement;
+      const nav = document.querySelector(".desktop-nav");
+      const cta = document.querySelector(".header-cta");
+      const ctaBox = cta?.getBoundingClientRect();
+      const links = nav
+        ? [...nav.querySelectorAll("a.nav-link")].filter(
+            (link) => link.getBoundingClientRect().width > 0,
+          )
+        : [];
+      const trigger = document.querySelector(".menu-trigger");
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        navVisible: nav ? getComputedStyle(nav).display !== "none" : false,
+        triggerVisible: trigger
+          ? getComputedStyle(trigger).display !== "none"
+          : null,
+        hrefs: links.map((link) => link.getAttribute("href")),
+        overlapsCta: ctaBox
+          ? links
+              .filter((link) => link.getBoundingClientRect().right > ctaBox.left + 0.5)
+              .map((link) => (link.textContent ?? "").trim())
+          : [],
+        ctaRight: ctaBox ? ctaBox.right : null,
+        ctaVisible: cta ? getComputedStyle(cta).display !== "none" : false,
+      };
+    });
+  };
+
+  const wide = await geometry(1440, false);
+  expect(wide.navVisible, "desktop nav visible at 1440").toBe(true);
+  expect(
+    wide.hrefs.filter((href) => href === "/products/").length,
+    "1440 header carries /products/",
+  ).toBeGreaterThanOrEqual(1);
+  expect(wide.overlapsCta, "no header link overlaps the CTA at 1440").toEqual([]);
+  const products = await request.get("/products/");
+  expect(products.status(), "/products/ answers 200").toBe(200);
+
+  const narrow = await geometry(1320, true);
+  expect(narrow.navVisible, "desktop nav visible at a 1320 window").toBe(true);
+  for (const href of ["/products/", "/project-fit/", "/faq/"]) {
+    expect(
+      narrow.hrefs.filter((value) => value === href).length,
+      `1320 header carries ${href}`,
+    ).toBeGreaterThanOrEqual(1);
+  }
+  expect(narrow.overlapsCta, "no header link overlaps the CTA at 1320").toEqual([]);
+
+  for (const [width, inset] of [
+    [1280, false],
+    [1319, false],
+    [1320, true],
+    [1335, false],
+    [1366, false],
+    [1440, false],
+    [390, false],
+  ] as const) {
+    const state = await geometry(width, inset);
+    expect(
+      state.scrollWidth,
+      `no horizontal overflow at ${width}${inset ? " with inset" : ""}`,
+    ).toBeLessThanOrEqual(state.clientWidth);
+    if (state.ctaVisible && state.ctaRight !== null) {
+      expect(
+        state.ctaRight,
+        `header CTA inside ${width}${inset ? " with inset" : ""}`,
+      ).toBeLessThanOrEqual(state.clientWidth + 1);
+    }
+    if (state.navVisible) {
+      expect(
+        state.overlapsCta,
+        `no nav overlap with the CTA at ${width}${inset ? " with inset" : ""}`,
+      ).toEqual([]);
+    }
+    if (width === 1280) {
+      expect(state.navVisible, "1280 collapses to the hamburger").toBe(false);
+      expect(state.triggerVisible, "hamburger visible at 1280").toBe(true);
+    }
+  }
+});
+
 test("a real 1320px window keeps the desktop nav under a classic scrollbar", async ({
   page,
 }) => {
@@ -1652,11 +1751,12 @@ test("navigation transitions keep short landscape menus usable", async ({
   await page.keyboard.press("Escape");
   await expect(panel).toHaveAttribute("inert", "");
   await expect(panel).toBeHidden();
-  // Every top-level destination is a real link in the desktop nav. The count
-  // moved from six to eight when R-51 added project fit and the FAQ.
+  // Every top-level destination is a real link in the desktop nav. Six, then
+  // eight when R-51 added project fit and the FAQ, then nine when R-69 gave
+  // the product catalogue a visible desktop path.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(8);
+  await expect(desktopLinks).toHaveCount(9);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
