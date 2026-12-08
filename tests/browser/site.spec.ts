@@ -287,13 +287,13 @@ test("contact deep links land below the sticky header at every viewport", async 
         },
         { timeout: 10000 },
       )
-      .toBeGreaterThanOrEqual(8);
+      .toBeGreaterThanOrEqual(15.5);
     const geometry = await measure();
     expect(geometry, `${testCase.target} exists`).not.toBeNull();
     expect(
       geometry!.targetTop,
       `${testCase.hash} at ${testCase.width}x${testCase.height} clears the header`,
-    ).toBeGreaterThanOrEqual(geometry!.headerBottom + 8);
+    ).toBeGreaterThanOrEqual(geometry!.headerBottom + 15.5);
   }
 
   // The brief's first required field must also be fully visible, not just the
