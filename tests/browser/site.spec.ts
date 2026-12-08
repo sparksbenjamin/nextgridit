@@ -774,7 +774,7 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   await expect(card.getByText("CWE-307")).toBeVisible();
   await expect(card).toContainText("Names and hosts redacted");
   const services = page.getByRole("link", {
-    name: "Security assessment services",
+    name: "Penetration testing",
   });
   await expect(services).toHaveAttribute(
     "href",

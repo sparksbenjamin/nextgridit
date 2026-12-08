@@ -68,7 +68,7 @@ export function SampleFindingSection() {
         className="text-link studio-all-services"
         href="/services/security-audits-pentesting/"
       >
-        Security assessment services
+        Penetration testing
         <IconArrowRight />
       </Link>
     </section>
