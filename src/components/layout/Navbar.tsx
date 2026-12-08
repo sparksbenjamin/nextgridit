@@ -181,7 +181,7 @@ export function Navbar() {
           className="button-primary header-cta"
           onClick={close}
         >
-          Request a review
+          Request a Security &amp; AI Readiness Review
           <IconArrowRight size={17} aria-hidden="true" />
         </Link>
         <button
@@ -233,7 +233,7 @@ export function Navbar() {
             className="button-primary"
             onClick={close}
           >
-            Request a review
+            Request a Security &amp; AI Readiness Review
           </Link>
           <div className="mobile-nav-contact">
             <a className="mobile-nav-phone" href={`tel:${siteConfig.phone}`}>

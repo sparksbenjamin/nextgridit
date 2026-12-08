@@ -415,14 +415,14 @@ svg {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.9rem;
 }
 .nav-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.75rem 0;
-  font-size: 0.83rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--muted);
   background: transparent;
@@ -435,8 +435,9 @@ svg {
 }
 .header-cta {
   min-height: 44px;
-  padding: 0.7rem 1rem;
-  font-size: 0.8rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .header-phone {
@@ -1445,12 +1446,12 @@ svg {
 /* C-HOME (2026-12-07) adds three long nav labels, so the header needs more
    room than the 2026-12-06 layout: the phone appears only at >=1400px and the
    desktop nav collapses below 1240px, mirrored by the container queries. */
-@media (max-width: 1399px) {
+@media (max-width: 1599px) {
   .header-phone {
     display: none;
   }
 }
-@media (max-width: 1239px) {
+@media (max-width: 1279px) {
   .header-row {
     height: 68px;
     gap: 1rem;
@@ -1472,7 +1473,7 @@ svg {
     gap: 1.75rem;
   }
 }
-@media (min-width: 1240px) {
+@media (min-width: 1280px) {
   .mobile-navigation {
     display: none;
   }
@@ -1483,7 +1484,7 @@ svg {
     display: none;
   }
 }
-@container site-navigation (width < 77.5em) {
+@container site-navigation (width < 80em) {
   .header-row {
     height: auto;
     min-height: 68px;

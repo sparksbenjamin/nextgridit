@@ -538,7 +538,9 @@ test("navigation transitions keep short landscape menus usable", async ({
   await page.goto("/");
   const panel = page.locator("#mobile-navigation");
   await page.getByRole("button", { name: "Open navigation menu" }).click();
-  const review = panel.getByRole("link", { name: "Request a review" });
+  const review = panel.getByRole("link", {
+    name: "Request a Security & AI Readiness Review",
+  });
   await review.focus();
   await expect(review).toBeInViewport();
   await page.keyboard.press("Escape");
