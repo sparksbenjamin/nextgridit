@@ -24,7 +24,7 @@ export const metadata: Metadata = createMetadata({
 const boundaries = [
   {
     title: "Client to gateway",
-    text: "Each host is its own endpoint with its own Bearer API key — a key for one host cannot run commands on another.",
+    text: "Fixed-host endpoints are isolated: each has its own Bearer API key, and a key for one fixed host cannot run commands on another. Dynamic profiles are different — the aegis_ssh_<alias> tool takes a host argument, so one dynamic key can reach any host that profile's SSH user can reach.",
   },
   {
     title: "Gateway to host",
@@ -107,7 +107,7 @@ export default function AegisSshMcpPage() {
       <section className="detail-section">
         <h2>How it works.</h2>
         <ol className="plain-list">
-          <li>The gateway checks the Bearer token for that host endpoint.</li>
+          <li>The gateway checks the Bearer token for the requested endpoint.</li>
           <li>
             The command is parsed, and unsafe shell behavior — chaining,
             redirects, command substitution — is rejected before anything runs.
@@ -203,6 +203,15 @@ export default function AegisSshMcpPage() {
         <p className="theme-copy max-w-prose mt-4">
           Host permissions, sudoers and auditd stay the final boundary.
         </p>
+        <a
+          href={`${repo}#quick-start`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-link"
+        >
+          Getting started with Aegis SSH-MCP
+          <IconArrowUpRight size={17} aria-hidden="true" />
+        </a>
       </section>
       <section className="detail-section">
         <h2>Honest limitations.</h2>
@@ -222,6 +231,15 @@ export default function AegisSshMcpPage() {
             All NextGridIT products
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
+          <a
+            href={`${repo}/issues`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link"
+          >
+            Report an issue
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
         </div>
       </section>
     </div>
