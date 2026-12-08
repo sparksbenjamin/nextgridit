@@ -49,13 +49,13 @@ Repository: https://github.com/nextgridit-team/DNS_Blocking
 
 ## Aegis DNS
 
-[Aegis DNS](https://www.nextgridit.com/products/aegis-dns/) is a self-hosted DNS firewall in development, built for agent-operated defense in depth; the source is in review and it is not released.
+[Aegis DNS](https://www.nextgridit.com/products/aegis-dns/) is a self-hosted DNS firewall built for agent-operated defense in depth. Status: in development · source public. There is no tag, no release, and nothing to install from the default branch.
 
 Product direction: an authorized AI agent changes policy through the management API or MCP. The intended operator scenario: an indicator is identified, a scoped block is requested, the DNS answer is verified, and a mistaken indicator can be rolled back. Automated threats compress response time; programmable controls can shorten the path from decision to enforcement.
 
 The public resolver demo verifies DNS blocking and allowing — not an end-to-end agent integration. No measured speed, turnkey closed-loop response, or released MCP endpoint is claimed.
 
-Reviewed public guide: https://github.com/nextgridit-team/Aegis-DNS/blob/fleet/integration/README.md
+Reviewed public guide: https://github.com/nextgridit-team/Aegis-DNS/blob/main/README.md
 
 Aegis DNS is an independent layer alongside the Aegis WAF, Aegis SSH-MCP and Aegis API-MCP boundaries; each is separately adoptable.
 
