@@ -117,7 +117,7 @@ function getServerHashSnapshot() {
 // alignment pass ignores the hashchange it causes.
 let switchingDoor = false;
 
-function setDoorHash(door: DoorId) {
+function setDoorHash(door: DoorId | "agent") {
   // pushState changes the URL without the browser's anchor-jump side effects
   // (scrolling and moving focus to the target); the dispatched event updates
   // the React hash snapshot.
@@ -186,7 +186,13 @@ export function ContactPageClient() {
   // The agent path is guidance, not a conversation door: #agent still deep
   // links to it, but it renders as a disclosure below the console so it does
   // not carry the same weight as the two paths a person actually chooses.
-  const agentOpen = hashDoor === "agent";
+  const agentFromHash = hashDoor === "agent";
+  // R-98: the summary toggles the disclosure itself. Toggling it used to be a
+  // native open/close; with the body rendered by CSS the state has to be ours,
+  // and it must not move the door — switching doors here collapsed a panel
+  // above the summary and scrolled the page (887 px at 390).
+  const [agentExpanded, setAgentExpanded] = useState(false);
+  const agentOpen = agentFromHash || agentExpanded;
 
   // A direct load of /contact/#brief (bookmark, shared link, new tab) is
   // positioned by the browser before hydration. Once the tab shell hides the
@@ -218,6 +224,19 @@ export function ContactPageClient() {
       window.removeEventListener("hashchange", align);
     };
   }, [enhanced, hashDoor]);
+
+  // R-98: the panel visibility is a CSS decision keyed on the door resolved
+  // before first paint (see the door-init script in the root layout). Keep that
+  // attribute in step with the live door so hydration and tab switching change
+  // nothing that was not already painted.
+  useEffect(() => {
+    // Only after the client snapshot is live: during hydration hashDoor is the
+    // server value ("") and writing it would briefly close the agent panel the
+    // pre-paint script had already opened (that was the 0.52 CLS at 390).
+    if (!enhanced) return;
+    document.documentElement.dataset.door = activeDoor;
+    document.documentElement.dataset.agent = agentOpen ? "open" : "closed";
+  }, [activeDoor, agentOpen, enhanced]);
 
   function selectDoor(door: DoorId) {
     // Flag the switch so the alignment effect leaves the scroll position alone.
@@ -374,7 +393,6 @@ export function ContactPageClient() {
             role="tabpanel"
             id="book-panel"
             aria-labelledby="book-tab"
-            hidden={activeDoor !== "book"}
             className="contact-door"
           >
             <h2>Book a working session</h2>
@@ -394,7 +412,6 @@ export function ContactPageClient() {
             role="tabpanel"
             id="brief-panel"
             aria-labelledby="brief-tab"
-            hidden={activeDoor !== "brief"}
           >
             <p className="contact-door-intro">
               If you’d rather write than talk, this is the path. Tell us what
@@ -842,13 +859,31 @@ export function ContactPageClient() {
           </section>
         </aside>
       </div>
+      {/* R-98: rendered open in the server HTML so a direct #agent load does
+          not grow the document after hydration (it cost 0.52 CLS at 390). The
+          body is hidden by CSS for the brief and book doors, which reproduces
+          the closed disclosure exactly; the summary still toggles it, and
+          doing so updates the door flag. */}
+      {/* R-98: open in the markup so a direct #agent load has the guidance in
+          the first layout; the door flag hides the body for the two
+          conversation doors, which is what the closed disclosure looked like.
+          The summary toggles the same flag, so it never touches the doors. */}
       <details
-        key={agentOpen ? "agent-open" : "agent-closed"}
         id="agent"
-        open={agentOpen}
+        open
         className="contact-agent contact-agent-note"
       >
-        <summary>
+        <summary
+          onClick={(event) => {
+            // Keep the disclosure independent of the doors: the body is shown
+            // by CSS keyed on the agent flag, which the pre-paint script also
+            // sets for a direct #agent load, so opening it never moves the
+            // panels (and never scrolls). Without scripting the click is not
+            // prevented and the native disclosure works as before.
+            event.preventDefault();
+            setAgentExpanded((value) => !value);
+          }}
+        >
           <IconRobot size={18} stroke={1.5} aria-hidden="true" />
           <span>Using an AI assistant? How agents can reach us</span>
         </summary>

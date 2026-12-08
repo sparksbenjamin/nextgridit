@@ -1587,7 +1587,9 @@ svg {
   outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
-.contact-agent-note[open] > summary {
+/* R-98: the disclosure is always in the markup so the agent guidance is in the
+   first layout; this spacing belongs to the expanded body, not the element. */
+html[data-agent="open"] .contact-agent-note > summary {
   margin-bottom: 1rem;
 }
 .contact-agent-body {

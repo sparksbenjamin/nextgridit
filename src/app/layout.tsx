@@ -35,6 +35,35 @@ const themeInitScript = `
   })();
 `;
 
+// R-98: the contact door is chosen by the URL hash, which the server cannot
+// read. Resolving it before first paint keeps the door panels from being
+// shown and then collapsed after hydration — that cost /contact/ 0.11 CLS at
+// 390 and 0.399 on a direct #book load. Without JavaScript the attribute is
+// never set and both panels stay visible, as they always were.
+const doorInitScript = `
+  (() => {
+    try {
+      const hash = (window.location.hash || "").replace("#", "");
+      document.documentElement.dataset.door = hash === "book" ? "book" : "brief";
+      document.documentElement.dataset.agent = hash === "agent" ? "open" : "closed";
+    } catch (error) {
+      document.documentElement.dataset.door = "brief";
+      document.documentElement.dataset.agent = "closed";
+    }
+  })();
+`;
+
+// R-98: the two rules the door flags depend on are inline in the head on
+// purpose. Waiting for the external stylesheet let the agent guidance appear
+// (and push the footer down) at ~2 s on a cold load, which measured 0.52 CLS at
+// 390. Inline, they apply before the first paint of any content.
+const doorInitStyle = `
+  html[data-door="brief"] #book-panel,
+  html[data-door="book"] #brief-panel { display: none; }
+  html[data-agent="closed"] .contact-agent-note > .contact-agent-body { display: none; }
+  html[data-agent="open"] .contact-agent-note > .contact-agent-body { display: grid; }
+`;
+
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",
   subsets: ["latin"],
@@ -279,6 +308,14 @@ export default function RootLayout({
         <script
           id="theme-init"
           dangerouslySetInnerHTML={{ __html: themeInitScript }}
+        />
+        <script
+          id="door-init"
+          dangerouslySetInnerHTML={{ __html: doorInitScript }}
+        />
+        <style
+          id="door-style"
+          dangerouslySetInnerHTML={{ __html: doorInitStyle }}
         />
       </head>
       <body

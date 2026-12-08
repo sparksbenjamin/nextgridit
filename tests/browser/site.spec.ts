@@ -1034,15 +1034,16 @@ test("process and project fit carry the in-body journey links", async ({ page })
 
 test("the contact page keeps layout shift below the good boundary", async ({
   page,
-  browserName,
 }, testInfo) => {
-  // R-98: the inactive door panel used to render in flow on the server and get
-  // hidden after hydration, moving every following section 368px at 390 and
-  // costing 0.11 CLS on the primary conversion page. The panels are now hidden
-  // in the server render, so the first paint is already the final layout.
-  testInfo.setTimeout(180_000);
+  // R-98: /contact/ moved 0.11 CLS at 390 and 0.399 on a direct #book load.
+  // Both came from the tab shell deciding the door after hydration: the
+  // inactive panel was painted in flow and then collapsed, and the agent
+  // disclosure grew when a #agent link opened it. The door is now resolved by
+  // an inline script before first paint and the panels are hidden by CSS, so
+  // first paint is the final layout for every entry, hash or not.
+  testInfo.setTimeout(240_000);
 
-  const measure = async (width: number, height: number) => {
+  const measure = async (url: string, width: number, height: number) => {
     await page.setViewportSize({ width, height });
     const session = await page.context().newCDPSession(page);
     await session.send("Network.enable");
@@ -1054,26 +1055,31 @@ test("the contact page keeps layout shift below the good boundary", async ({
       uploadThroughput: (750 * 1024) / 8,
     });
     await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
-    await page.goto("/contact/");
+    await page.goto(url);
     await page.evaluate(() => {
       (window as unknown as { __cls: number }).__cls = 0;
       new PerformanceObserver((list) => {
-        for (const entry of list.getEntries() as PerformanceEntry[]) {
+        for (const entry of list.getEntries()) {
           const shift = entry as PerformanceEntry & {
             hadRecentInput?: boolean;
             value?: number;
           };
           if (shift.hadRecentInput) continue;
-          (window as unknown as { __cls: number }).__cls += Number(shift.value ?? 0);
+          (window as unknown as { __cls: number }).__cls += Number(
+            shift.value ?? 0,
+          );
         }
       }).observe({ type: "layout-shift", buffered: true });
     });
+    const loadHeight = await page.evaluate(
+      () => document.documentElement.scrollHeight,
+    );
     await page.waitForTimeout(4000);
+    const settledHeight = await page.evaluate(
+      () => document.documentElement.scrollHeight,
+    );
     const cls = await page.evaluate(
       () => (window as unknown as { __cls: number }).__cls,
-    );
-    const doc = await page.evaluate(
-      () => document.documentElement.scrollHeight,
     );
     await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
     await session.send("Network.emulateNetworkConditions", {
@@ -1083,34 +1089,37 @@ test("the contact page keeps layout shift below the good boundary", async ({
       uploadThroughput: -1,
     });
     await session.detach();
-    return { cls, doc };
+    return { cls, loadHeight, settledHeight };
   };
 
-  // Two cold runs at 390 keeps the gate honest without tripling its runtime;
-  // the defected build read 0.11 on all three of Review's runs.
-  for (const run of [1, 2] as const) {
-    const { cls } = await measure(390, 844);
+  const cases: Array<[string, number, number]> = [
+    ["/contact/", 390, 844],
+    ["/contact/#brief", 390, 844],
+    ["/contact/#book", 390, 844],
+    ["/contact/#agent", 390, 844],
+    ["/contact/", 1440, 900],
+    ["/contact/#book", 1440, 900],
+    ["/contact/#agent", 1440, 900],
+  ];
+  for (const [url, width, height] of cases) {
+    const { cls, loadHeight, settledHeight } = await measure(url, width, height);
+    expect(cls, `CLS at ${url} ${width}x${height}`).toBeLessThan(0.1);
     expect(
-      cls,
-      `CLS at 390x844 run ${run} (throttled, cold cache)`,
-    ).toBeLessThan(0.1);
+      settledHeight,
+      `${url} ${width}px: document height unchanged after load (${loadHeight})`,
+    ).toBe(loadHeight);
   }
-  const wide = await measure(1440, 900);
-  expect(wide.cls, "CLS at 1440x900 (throttled, cold cache)").toBeLessThanOrEqual(
-    0.1,
-  );
 
-  // Guard the cause, not just the symptom: the inactive door must already be
-  // hidden in the served HTML, otherwise hydration reintroduces the shift.
+  // Guard the cause: the door is resolved before first paint, so the panels are
+  // not switched by an attribute React adds after hydration.
   const served = await page.request.get("/contact/");
   const html = await served.text();
-  expect(html, "#book-panel hidden in the server render").toContain(
-    'id="book-panel" aria-labelledby="book-tab" hidden=""',
+  expect(html, "door is resolved by the pre-paint script").toContain(
+    'id="door-init"',
   );
   expect(
-    /id="brief-panel" aria-labelledby="brief-tab"[^>]*hidden/
-      .test(html),
-    "#brief-panel visible in the server render",
+    /id="book-panel"[^>]*hidden/.test(html),
+    "#book-panel is not hidden by an attribute the client removes",
   ).toBe(false);
 });
 
