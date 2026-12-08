@@ -139,6 +139,24 @@ test("llms generation emits the full file tree with site-derived links", () => {
     }
     assert.match(aiService, /do not imply a partnership/);
 
+    // R-90 drift guard: every service twin's frontmatter title must equal the
+    // current site-data service title (the field that renders the live H1),
+    // so a site retitle fails the build instead of leaving a stale name in
+    // the llms surface.
+    for (const service of services) {
+      const source = readFileSync(
+        path.join("content", "llms", "services", `${service.slug}.md`),
+        "utf8",
+      );
+      const match = source.match(/^title: "(.*)"$/m);
+      assert.ok(match, `${service.slug} has a frontmatter title`);
+      assert.equal(
+        match[1],
+        service.title,
+        `${service.slug}: llms title must match the site-data title (live H1)`,
+      );
+    }
+
     // PS-1 / queue 37 drift guard: every sitemap URL must be reachable from
     // the llms surface - llms.txt, llms-full.txt, or an /llms/*.md twin - so
     // future pages fail the build instead of silently dropping out.

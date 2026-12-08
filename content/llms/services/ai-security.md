@@ -1,5 +1,5 @@
 ---
-title: "AI Security and Agent Guardrails"
+title: "AI Security & Agent Guardrails in Upstate South Carolina"
 summary: "Scoped AI security consulting for data flows, model routing, agent permissions, and guardrails — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments, based in Seneca, South Carolina."
 ---
 
