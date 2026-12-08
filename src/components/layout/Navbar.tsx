@@ -22,6 +22,10 @@ const primaryNav = [
   ["Compliance (HIPAA / NIST)", "/compliance/"],
   ["MSP Transitions", "/services/msp-transition/"],
   ["Research & Labs", "/labs/"],
+  // R-51: /project-fit/ and /faq/ were reachable only from the footer. Both
+  // labels are the ones already public in the footer, no new copy.
+  ["Project fit", "/project-fit/"],
+  ["Common questions", "/faq/"],
   ["About", "/about/"],
 ] as const;
 

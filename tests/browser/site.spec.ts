@@ -603,6 +603,347 @@ test("service-area copy and schema carry the five operating counties", async ({
   }
 });
 
+test("project fit and the FAQ are reachable from the header and drawer", async ({
+  page,
+}) => {
+  // R-51: both pages used to live only in the footer. Adding two links to a
+  // header that already sat close to the 1280px row width is what produced the
+  // 6ed21bf CTA overflow, so the row is measured, not just the links.
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = await page.evaluate(() => {
+      const root = document.documentElement;
+      const nav = document.querySelector(".desktop-nav");
+      const visible = nav ? getComputedStyle(nav).display !== "none" : false;
+      const hrefs = nav
+        ? [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+        : [];
+      const cta = document.querySelector(".header-cta")?.getBoundingClientRect();
+      return {
+        scrollWidth: root.scrollWidth,
+        innerWidth,
+        visible,
+        projectFit: hrefs.filter((href) => href === "/project-fit/").length,
+        faq: hrefs.filter((href) => href === "/faq/").length,
+        ctaRight: cta ? cta.right : null,
+      };
+    });
+    expect(header.scrollWidth, `header row fits at ${width}px`).toBeLessThanOrEqual(
+      header.innerWidth,
+    );
+    expect(header.ctaRight, `header CTA inside ${width}px`).toBeLessThanOrEqual(
+      header.innerWidth,
+    );
+
+    if (header.visible) {
+      expect(header.projectFit, `header links /project-fit/ at ${width}px`).toBeGreaterThanOrEqual(1);
+      expect(header.faq, `header links /faq/ at ${width}px`).toBeGreaterThanOrEqual(1);
+      continue;
+    }
+
+    // Below the desktop-nav breakpoint the same links live in the drawer.
+    await page.locator(".menu-trigger").click();
+    const drawerAt = await page.evaluate(() => {
+      const panel = document.getElementById("mobile-navigation");
+      const hrefs = panel
+        ? [...panel.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+        : [];
+      return {
+        projectFit: hrefs.filter((href) => href === "/project-fit/").length,
+        faq: hrefs.filter((href) => href === "/faq/").length,
+      };
+    });
+    expect(drawerAt.projectFit, `drawer links /project-fit/ at ${width}px`).toBeGreaterThanOrEqual(1);
+    expect(drawerAt.faq, `drawer links /faq/ at ${width}px`).toBeGreaterThanOrEqual(1);
+    await page.keyboard.press("Escape");
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator(".menu-trigger").click();
+  const drawer = await page.evaluate(() => {
+    const panel = document.getElementById("mobile-navigation");
+    const hrefs = panel
+      ? [...panel.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+      : [];
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth,
+      projectFit: hrefs.filter((href) => href === "/project-fit/").length,
+      faq: hrefs.filter((href) => href === "/faq/").length,
+    };
+  });
+  expect(drawer.scrollWidth, "mobile drawer fits 390px").toBeLessThanOrEqual(drawer.innerWidth);
+  expect(drawer.projectFit, "drawer links /project-fit/").toBeGreaterThanOrEqual(1);
+  expect(drawer.faq, "drawer links /faq/").toBeGreaterThanOrEqual(1);
+});
+
+test("process and project fit carry the in-body journey links", async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+
+    for (const [path, href] of [
+      ["/process/", "/project-fit/"],
+      ["/project-fit/", "/faq/"],
+    ]) {
+      await page.goto(path);
+      const inBody = await page.evaluate((target) => {
+        return [...document.querySelectorAll(`a[href="${target}"]`)].filter(
+          (link) =>
+            !link.closest("header") &&
+            !link.closest(".footer-links") &&
+            link.getBoundingClientRect().width > 0,
+        ).length;
+      }, href);
+      expect(inBody, `${path} links ${href} in the body at ${width}px`).toBeGreaterThanOrEqual(1);
+    }
+  }
+});
+
+test("contact booking panel holds at 320px with 200% text", async ({
+  page,
+}) => {
+  // The booking panel is hidden until its tab is active, and a hidden panel
+  // cannot overflow — so activate the tab before measuring. clientWidth, not
+  // innerWidth (the R-54 false pass).
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/contact/#book");
+    await page.evaluate(() => document.fonts.ready);
+    const tab = page.locator("#book-tab");
+    if (await tab.count()) await tab.click();
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      const panel = document.getElementById("book-panel");
+      if (!panel) return null;
+      const box = panel.getBoundingClientRect();
+      const inside = [
+        ...panel.querySelectorAll(
+          "input, select, textarea, .glass-panel, a.button-primary, button",
+        ),
+        ...document.querySelectorAll(".mobile-contact-bar"),
+      ].map((element) => {
+        const rect = element.getBoundingClientRect();
+        return { left: rect.left, right: rect.right };
+      });
+      const offenders = [...document.querySelectorAll("body *")].filter(
+        (element) => {
+          const rect = element.getBoundingClientRect();
+          return rect.width > 0 && rect.right > root.clientWidth + 1;
+        },
+      );
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        hidden: panel.hidden,
+        panel: { left: box.left, right: box.right },
+        inside,
+        offenders: offenders.slice(0, 5).map((element) => element.tagName),
+      };
+    });
+
+    expect(state, "booking panel exists").not.toBeNull();
+    expect(state!.hidden, `booking panel visible at ${width}px`).toBe(false);
+    expect(state!.scrollWidth, `contact at ${width}px with 200% text`).toBeLessThanOrEqual(
+      state!.clientWidth,
+    );
+    expect(state!.panel.right, `#book-panel ends inside ${width}px`).toBeLessThanOrEqual(
+      state!.clientWidth + 1,
+    );
+    expect(state!.offenders, `nothing past ${width}px`).toEqual([]);
+    for (const box of state!.inside) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(state!.clientWidth + 1);
+    }
+  }
+});
+
+test("contact console and agent disclosure keep the 3px focus ring", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/contact/");
+
+  const stops = [
+    { id: "brief-tab", label: "project-brief tab" },
+    { id: "agent-summary", label: "agent guidance summary" },
+  ];
+
+  for (const stop of stops) {
+    await page.locator("body").click({ position: { x: 4, y: 4 } });
+    let reached = false;
+    for (let press = 0; press < 40 && !reached; press += 1) {
+      await page.keyboard.press("Tab");
+      reached = await page.evaluate((id) => {
+        const active = document.activeElement;
+        if (!active) return false;
+        return id === "agent-summary"
+          ? active.tagName === "SUMMARY" &&
+              active.parentElement?.id === "agent"
+          : active.id === id;
+      }, stop.id);
+    }
+    expect(reached, `${stop.label} reachable by Tab`).toBe(true);
+
+    const ring = await page.evaluate(() => {
+      const active = document.activeElement as HTMLElement;
+      const style = getComputedStyle(active);
+      return {
+        width: parseFloat(style.outlineWidth),
+        style: style.outlineStyle,
+      };
+    });
+    expect(ring.style, `${stop.label} keeps a ring`).not.toBe("none");
+    expect(ring.width, `${stop.label} ring width`).toBeGreaterThanOrEqual(3);
+  }
+});
+
+test("process and faq hold at 320px with 200% text", async ({ page }) => {
+  for (const path of ["/process/", "/faq/"]) {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      const targets = [
+        ...document.querySelectorAll(".project-roadmap, .roadmap-note"),
+        ...document.querySelectorAll(".faq-list details, .faq-list summary"),
+      ].map((element) => {
+        const box = element.getBoundingClientRect();
+        return { left: box.left, right: box.right };
+      });
+      const offenders = [...document.querySelectorAll("body *")].filter(
+        (element) => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.right > root.clientWidth + 1;
+        },
+      );
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        targets,
+        offenders: offenders.slice(0, 5).map((element) => element.tagName),
+      };
+    });
+
+    expect(state.targets.length, `${path} renders the reflowed blocks`).toBeGreaterThan(0);
+    expect(state.scrollWidth, `${path} at 320px with 200% text`).toBeLessThanOrEqual(
+      state.clientWidth,
+    );
+    expect(state.offenders, `${path} has nothing past 320px`).toEqual([]);
+    for (const box of state.targets) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(state.clientWidth + 1);
+    }
+  }
+});
+
+test("labs research sections are not clipped at 200% text", async ({ page }) => {
+  // scrollWidth == clientWidth on this page even while the sections are cut
+  // off, so measure the element right edges themselves.
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/labs/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      return {
+        clientWidth: root.clientWidth,
+        sections: [
+          ...document.querySelectorAll("section.rounded-xl"),
+        ].map((element) => {
+          const box = element.getBoundingClientRect();
+          return { left: box.left, right: box.right };
+        }),
+      };
+    });
+
+    expect(state.sections.length, "labs research sections render").toBeGreaterThanOrEqual(4);
+    for (const box of state.sections) {
+      expect(box.left, `section starts on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(
+        box.right,
+        `research section ends inside ${width}px with 200% text`,
+      ).toBeLessThanOrEqual(state.clientWidth + 1);
+    }
+  }
+});
+
+test("resource-card hubs hold at 200% text on small viewports", async ({
+  page,
+}) => {
+  // clientWidth, not innerWidth: R-54 showed this page family can report
+  // scrollWidth == innerWidth while the content still overflows.
+  for (const path of ["/resources/", "/technologies/", "/guides/"]) {
+    for (const [width, height] of [
+      [390, 844],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      const state = await page.evaluate(() => {
+        const root = document.documentElement;
+        const cards = [...document.querySelectorAll(".resource-card")].map(
+          (card) => {
+            const box = card.getBoundingClientRect();
+            return { left: box.left, right: box.right };
+          },
+        );
+        const offenders = [...document.querySelectorAll("body *")].filter(
+          (element) => {
+            const box = element.getBoundingClientRect();
+            return box.width > 0 && box.right > root.clientWidth + 1;
+          },
+        );
+        return {
+          scrollWidth: root.scrollWidth,
+          clientWidth: root.clientWidth,
+          cards,
+          offenders: offenders.slice(0, 5).map((element) => element.tagName),
+        };
+      });
+
+      expect(state.cards.length, `${path} renders resource cards`).toBeGreaterThan(0);
+      expect(
+        state.scrollWidth,
+        `${path} at ${width}px with 200% text`,
+      ).toBeLessThanOrEqual(state.clientWidth);
+      expect(state.offenders, `${path} has nothing past ${width}px`).toEqual([]);
+      for (const card of state.cards) {
+        expect(card.left, `${path} card starts on screen`).toBeGreaterThanOrEqual(0);
+        expect(
+          card.right,
+          `${path} card ends inside ${width}px`,
+        ).toBeLessThanOrEqual(state.clientWidth + 1);
+      }
+    }
+  }
+});
+
 test("local-first holds at 200% text and names the hosted tier", async ({
   page,
 }) => {
@@ -1113,10 +1454,11 @@ test("navigation transitions keep short landscape menus usable", async ({
   await page.keyboard.press("Escape");
   await expect(panel).toHaveAttribute("inert", "");
   await expect(panel).toBeHidden();
-  // Every top-level destination is a real link in the desktop nav.
+  // Every top-level destination is a real link in the desktop nav. The count
+  // moved from six to eight when R-51 added project fit and the FAQ.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(6);
+  await expect(desktopLinks).toHaveCount(8);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",

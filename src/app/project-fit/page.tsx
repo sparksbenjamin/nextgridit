@@ -190,6 +190,11 @@ export default function ProjectFitPage() {
               </Link>
             ))}
           </div>
+          <p className="mt-6">
+            <Link href="/faq/" className="text-link">
+              Common questions before a readiness review.
+            </Link>
+          </p>
         </div>
       </section>
     </div>

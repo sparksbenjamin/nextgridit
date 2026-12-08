@@ -160,8 +160,8 @@ export function LabsPageClient() {
             </p>
           </div>
 
-          <div className="mt-12 grid gap-6 xl:grid-cols-[1.15fr_0.85fr]">
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
+          <div className="mt-12 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+            <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
               <div className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent">
                 <IconTargetArrow className="h-5 w-5" />
                 Current Research Focus
@@ -189,7 +189,7 @@ export function LabsPageClient() {
               </div>
             </section>
 
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
+            <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
               <div className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent">
                 <IconBug className="h-5 w-5" />
                 Research Methodology
@@ -213,7 +213,7 @@ export function LabsPageClient() {
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
+            <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
               <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent-strong">
                 <IconShieldLock className="h-5 w-5" />
                 From Research to Remediation
@@ -233,7 +233,7 @@ export function LabsPageClient() {
               </Link>
             </section>
 
-            <section className="rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
+            <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
               <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent-strong">
                 <IconCpu2 className="h-5 w-5" />
                 Local AI for Research

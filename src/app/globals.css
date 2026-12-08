@@ -443,14 +443,18 @@ svg {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  /* Eight primary links plus the wordmark, phone and CTA have to fit the
+     1280px header row; the gap and size are trimmed so they do, instead of
+     letting the CTA run past the viewport (the 6ed21bf 1280px failure). */
+  gap: 0.45rem;
+  min-width: 0;
 }
 .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   padding: 0.75rem 0;
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   font-weight: 500;
   color: var(--muted);
   background: transparent;
@@ -463,8 +467,8 @@ svg {
 }
 .header-cta {
   min-height: 44px;
-  padding: 0.6rem 0.85rem;
-  font-size: 0.75rem;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.7rem;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -744,6 +748,16 @@ svg {
   align-items: flex-start;
   gap: 1rem;
   flex-shrink: 0;
+  min-width: 0;
+  max-width: 100%;
+}
+/* The booking CTA rides inside a padded panel; at 200% text its label and icon
+   must wrap rather than set the panel's minimum width. */
+.contact-door .button-primary {
+  max-width: 100%;
+  white-space: normal;
+  text-align: center;
+  flex-wrap: wrap;
 }
 
 /* Shared detail pages and editorial content. */
@@ -908,6 +922,11 @@ svg {
   gap: 1rem;
   color: var(--foreground);
   font-weight: 500;
+  /* The question must wrap rather than widen the details element at 200% text;
+     the flex item's min-content would otherwise win on every page, not just
+     inside .detail-section. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .detail-section .faq-list summary {
   /* At 320px with 200% text, the question must wrap instead of widening the
@@ -1021,6 +1040,8 @@ svg {
 .resource-card {
   border-top: 1px solid var(--border-strong);
   padding-block: 1.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .resource-card h2,
 .resource-card h3 {
@@ -1042,7 +1063,7 @@ svg {
 }
 .featured-guide {
   display: grid;
-  grid-template-columns: 0.55fr 1.45fr;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
   gap: 3rem;
   padding: 2rem;
   margin-bottom: 3rem;
@@ -1378,7 +1399,7 @@ svg {
   min-height: 44px;
 }
 .contact-tab:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .contact-tab[aria-selected="true"] {
@@ -1400,6 +1421,10 @@ svg {
 }
 .contact-panels {
   display: grid;
+  /* An implicit auto track takes the widest child's min-content, which at root
+     200% text is the booking CTA's label + icon + padding; pin the track so the
+     panel shrinks and the CTA wraps instead. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.5rem;
   min-width: 0;
 }
@@ -1429,6 +1454,7 @@ svg {
   flex-direction: column;
   align-items: flex-start;
   gap: 0.75rem;
+  min-width: 0;
   padding: clamp(1.25rem, 3vw, 1.75rem);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -1520,7 +1546,7 @@ svg {
   font-size: 0.88rem;
 }
 .contact-agent-note > summary:focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .contact-agent-note[open] > summary {
@@ -1754,7 +1780,9 @@ svg {
   }
 }
 /* em units follow this container's text size, including text-only zoom. */
-@container site-navigation (width < 87.5em) {
+@container site-navigation (width < 100em) {
+  /* Eight primary links + CTA need the full row; the phone number stays in the
+     footer and on /contact/ rather than forcing the header to overflow. */
   .header-phone {
     display: none;
   }
@@ -1884,12 +1912,15 @@ svg {
   .related-grid,
   .resource-grid,
   .service-catalog {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr) rather than 1fr: a bare fr track keeps an auto
+       minimum, so a long unbreakable token inside a card sets the track
+       wider than the viewport at root 200% text (R-50/R-54 pattern). */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
   .service-group-heading,
   .featured-guide {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
   .service-group-heading h2 {
