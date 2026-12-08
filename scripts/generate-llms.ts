@@ -3,7 +3,9 @@ import { mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
-import { locations, services, siteConfig, technologyCatalog } from "../src/lib/site-data";
+import { getAllGuides } from "../src/lib/guides";
+import { getAllPolicies } from "../src/lib/policies";
+import { industries, locations, services, siteConfig, technologyCatalog } from "../src/lib/site-data";
 
 // Generates the llms.txt surface from two sources so it can never drift from
 // the site: prose lives in content/llms/**.md (Ben's v2 draft, split by topic)
@@ -32,7 +34,9 @@ const TOPIC_ORDER = [
   "ai-policy.md",
   "aegis-waf.md",
   "technologies.md",
+  "industries.md",
   "service-areas.md",
+  "guides-and-resources.md",
   "process-and-fit.md",
   "contact-and-intake.md",
 ] as const;
@@ -49,7 +53,14 @@ const INDEX_SECTIONS: Array<{
   { heading: "Company and policy", topics: ["about.md", "ai-policy.md"] },
   {
     heading: "Reference",
-    topics: ["aegis-waf.md", "technologies.md", "service-areas.md", "process-and-fit.md"],
+    topics: [
+      "aegis-waf.md",
+      "technologies.md",
+      "industries.md",
+      "service-areas.md",
+      "guides-and-resources.md",
+      "process-and-fit.md",
+    ],
     extraLines: () => [
       `- Base URL: ${siteConfig.url}/`,
       `- [Full version](${siteConfig.url}/llms-full.txt): Every topic file in this index concatenated into a single fetch.`,
@@ -172,13 +183,45 @@ function localServicePages() {
     .join("\n");
 }
 
+// PS-1 / queue 37: industry, guide and policy-starter-kit URLs are derived
+// from the same site-data and content inventories the routes and sitemap use,
+// so every sitemap URL stays reachable from the llms surface.
+function industryPages() {
+  return [
+    `- Industries overview: ${siteConfig.url}/industries/`,
+    ...industries.map(
+      (industry) => `- ${industry.title}: ${siteConfig.url}/industries/${industry.slug}/`,
+    ),
+  ].join("\n");
+}
+
+function guidePages() {
+  return getAllGuides()
+    .map((guide) => `- ${guide.title}: ${siteConfig.url}/guides/${guide.slug}/`)
+    .join("\n");
+}
+
+function policyKitPages() {
+  return getAllPolicies()
+    .map(
+      (policy) => `- ${policy.title}: ${siteConfig.url}/resources/policy-starter-kit/${policy.slug}/`,
+    )
+    .join("\n");
+}
+
 function topicContent(topic: MarkdownSource) {
   let content = `# ${topic.title}\n\n${topic.body}\n`;
   if (topic.file === "technologies.md") {
     content += `\n## Technology Reference Pages\n\n${technologyReferencePages()}\n`;
   }
+  if (topic.file === "industries.md") {
+    content += `\n## Industry Pages\n\n${industryPages()}\n`;
+  }
   if (topic.file === "service-areas.md") {
     content += `\n## Local Service Pages\n\n${localServicePages()}\n`;
+  }
+  if (topic.file === "guides-and-resources.md") {
+    content += `\n## Guides\n\n${guidePages()}\n\n## Policy Starter Kit\n\n${policyKitPages()}\n`;
   }
   return content;
 }
@@ -260,7 +303,9 @@ export function generateLlms(options: { target?: string; serviceList?: ServiceRe
     ...serviceList.map((service) => `llms/services/${service.slug}.md`),
     "llms/aegis-waf.md",
     "llms/technologies.md",
+    "llms/industries.md",
     "llms/service-areas.md",
+    "llms/guides-and-resources.md",
     "llms/process-and-fit.md",
     "llms/contact-and-intake.md",
   ];

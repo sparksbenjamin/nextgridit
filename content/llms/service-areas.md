@@ -30,3 +30,5 @@ Primary cities and communities:
 Remote consulting and project delivery are available nationwide for appropriately scoped services, including vulnerability assessments, security reviews, Microsoft 365 and Entra ID hardening, infrastructure advisory, and technical consulting.
 
 On-site travel outside the primary service area may be available depending on project requirements.
+
+Service areas overview: https://www.nextgridit.com/service-areas/
