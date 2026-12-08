@@ -104,6 +104,12 @@ export default function GuidesPage() {
           </article>
         ))}
       </section>
+      <p className="mt-8">
+        Looking for the full library?{" "}
+        <Link href="/resources/" className="text-link">
+          All resources
+        </Link>
+      </p>
       <ProjectCTA title="Ready to put the ideas into practice?" />
     </div>
   );
