@@ -27,7 +27,6 @@ type ProductCard = {
   href: string;
   action: string;
   claim: string;
-  firstTask?: string;
   primary?: boolean;
 };
 
@@ -39,8 +38,6 @@ const openSource: ProductCard[] = [
     action: "Explore Aegis WAF",
     claim:
       "A self-hosted web application firewall and reverse proxy: Coraza and the OWASP Core Rule Set check requests before they reach your application, with per-application policies and ACME certificates in one dashboard.",
-    firstTask:
-      "Start here: put one application behind Aegis with the public Docker Compose quick start and read the request disposition for a synthetic request in the dashboard.",
     primary: true,
   },
   {
@@ -50,8 +47,6 @@ const openSource: ProductCard[] = [
     action: "Explore Aegis SSH-MCP",
     claim:
       "Gives an MCP client a fixed set of commands over SSH: each request is checked against the host's rule profile, run in a fresh session and logged, without handing the agent a shell or your keys.",
-    firstTask:
-      "Start here: allow one read-only operator command and watch the attempt and its validation result land in the structured audit log.",
   },
   {
     name: "Aegis API-MCP",
@@ -60,8 +55,6 @@ const openSource: ProductCard[] = [
     action: "Explore Aegis API-MCP",
     claim:
       "Exposes a hand-picked list of HTTP endpoints as MCP tools: one JSON file per upstream API, its own bearer token, and the API credentials kept on the server.",
-    firstTask:
-      "Start here: expose one read-only endpoint as an MCP tool and verify the call against the upstream API.",
   },
   {
     name: "DNS Blocking",
@@ -70,8 +63,6 @@ const openSource: ProductCard[] = [
     action: "Explore DNS Blocking",
     claim:
       "Generated hosts, exact-host security and RPZ feeds you point an existing resolver at — Pi-hole, AdGuard Home, Unbound or NextDNS.",
-    firstTask:
-      "Start here: pick one compatible profile, check the raw format, and point your resolver at it — removing the subscription undoes it.",
   },
 ];
 
@@ -82,7 +73,7 @@ const inDevelopment: ProductCard[] = [
     href: "/products/aegis-dns/",
     action: "See the development status",
     claim:
-      "A self-hosted DNS firewall in development, built for agent-operated defense in depth. Product direction: an authorized AI agent changes policy via the management API or MCP — the public demo today verifies DNS blocking and allowing, not an end-to-end agent integration.",
+      "A self-hosted DNS firewall in development for agent-operated defense in depth, whose public demo verifies DNS blocking and allowing rather than an end-to-end agent integration.",
   },
   {
     name: "Aegis AI DLP",
@@ -90,7 +81,7 @@ const inDevelopment: ProductCard[] = [
     href: "/products/aegis-ai-dlp/",
     action: "Inquire about the roadmap",
     claim:
-      "A self-hosted service in development. No public install and no launch date — inquire for the roadmap.",
+      "A self-hosted service in development with no public install and no launch date, so the roadmap is available on inquiry.",
   },
   {
     name: "Exposure Intelligence",
@@ -109,7 +100,7 @@ const research: ProductCard[] = [
     href: "/products/exploit-detections/",
     action: "Read the research",
     claim:
-      "Detection and mitigation research for defenders: published methodology, gaps and mitigations, with limitations stated. Documentation, not a packaged product.",
+      "Detection and mitigation research for defenders — published methodology, gaps and mitigations with limitations stated, as documentation rather than a packaged product.",
   },
 ];
 
@@ -152,7 +143,6 @@ function ProductCards({ cards }: { cards: ProductCard[] }) {
           <p className="eyebrow">{card.status}</p>
           <h2>{card.name}</h2>
           <p>{card.claim}</p>
-          {card.firstTask ? <p>{card.firstTask}</p> : null}
           <div className="product-actions">
             <Link href={card.href} className={card.primary ? "button-primary" : "text-link"}>
               {card.action}
