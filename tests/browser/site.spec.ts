@@ -161,6 +161,16 @@ test("services hub lists every service and the schema count matches the cards", 
       `main .service-card[href^="/services/${service.slug}/"]`,
     );
     await expect(card, `card for ${service.slug}`).toHaveCount(1);
+    // New commercial service links land on the canonical intro; existing
+    // services keep their established #scope deep links.
+    const expectedHref =
+      service.slug === "ai-security"
+        ? `/services/${service.slug}/`
+        : `/services/${service.slug}/#scope`;
+    await expect(card, `href for ${service.slug}`).toHaveAttribute(
+      "href",
+      expectedHref,
+    );
   }
   const cards = await page.locator("main .service-card").count();
   expect(cards).toBe(services.length);
@@ -1503,4 +1513,25 @@ test("AI security service is discoverable from core routes and exposes guardrail
     ),
     "ai-security overflow at 390",
   ).toBe(true);
+
+  // 200% text at 320px must wrap the FAQ question without horizontal scroll,
+  // while keeping the disclosure readable and keyboard focusable.
+  await page.setViewportSize({ width: 320, height: 844 });
+  await page.goto("/services/ai-security/");
+  await page.evaluate(() => document.fonts.ready);
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "ai-security overflow at 320 with 200% text",
+  ).toBe(true);
+  const firstQuestion = page.locator(".faq-list summary").first();
+  await expect(firstQuestion).toContainText(
+    "What is AI security, and how is it different from AI implementation?",
+  );
+  await firstQuestion.focus();
+  await expect(firstQuestion).toBeFocused();
 });

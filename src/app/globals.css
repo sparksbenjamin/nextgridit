@@ -904,6 +904,11 @@ svg {
   color: var(--foreground);
   font-weight: 500;
 }
+.detail-section .faq-list summary {
+  /* At 320px with 200% text, the question must wrap instead of widening the
+     details element (the flex item's min-content would otherwise win). */
+  overflow-wrap: anywhere;
+}
 .faq-list summary::-webkit-details-marker {
   display: none;
 }

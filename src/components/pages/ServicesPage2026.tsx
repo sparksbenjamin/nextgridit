@@ -111,7 +111,11 @@ export function ServicesPage2026() {
             {group.services.map((service, index) => (
               <Link
                 className="service-card"
-                href={`/services/${service.slug}/#scope`}
+                href={
+                  service.slug === "ai-security"
+                    ? `/services/${service.slug}/`
+                    : `/services/${service.slug}/#scope`
+                }
                 key={service.slug}
               >
                 <span className="service-number" aria-hidden="true">
@@ -120,7 +124,9 @@ export function ServicesPage2026() {
                 <h3>{service.title}</h3>
                 <p>{service.summary}</p>
                 <span className="text-link">
-                  See what’s included
+                  {service.slug === "ai-security"
+                    ? "Explore the service"
+                    : "See what’s included"}
                   <IconArrowRight size={17} aria-hidden="true" />
                 </span>
               </Link>
