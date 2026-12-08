@@ -526,6 +526,47 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   ).toBe(true);
 });
 
+test("technology finder keyboard focus keeps the 3px ring", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/technologies/");
+
+  const controls = [
+    "#technology-filter",
+    "#technology-service-filter",
+    "#technology-industry-filter",
+  ];
+
+  for (const selector of controls) {
+    // Reach the control with the keyboard so :focus-visible applies, exactly
+    // like the Tab walk Review measured (stops 10-12 on this page).
+    await page.locator("body").click({ position: { x: 4, y: 4 } });
+    let reached = false;
+    for (let press = 0; press < 25 && !reached; press += 1) {
+      await page.keyboard.press("Tab");
+      reached = await page.evaluate(
+        (id) => document.activeElement?.id === id,
+        selector.slice(1),
+      );
+    }
+    expect(reached, `${selector} reachable by Tab`).toBe(true);
+
+    const ring = await page.evaluate((id) => {
+      const element = document.getElementById(id);
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      return {
+        active: document.activeElement === element,
+        width: parseFloat(style.outlineWidth),
+        style: style.outlineStyle,
+      };
+    }, selector.slice(1));
+    expect(ring, `${selector} exists`).not.toBeNull();
+    expect(ring!.active, `${selector} keeps focus`).toBe(true);
+    expect(ring!.style, `${selector} outline style`).not.toBe("none");
+    expect(ring!.width, `${selector} outline width`).toBeGreaterThanOrEqual(3);
+  }
+});
+
 test("home reaches the resources index and then the policy kit", async ({
   page,
 }) => {
