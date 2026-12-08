@@ -1032,6 +1032,153 @@ test("process and project fit carry the in-body journey links", async ({ page })
   }
 });
 
+test("contact muted text and placeholders meet AA in both themes", async ({
+  page,
+}) => {
+  // R-87: the muted token was 4.43:1 on the tinted surface in light, and
+  // colour transitions frozen inside the closed "Add context" disclosure made
+  // optional-field placeholders and the provider note measure at the light
+  // theme's values inside a dark page.
+  const ratioChecks = async (theme: "light" | "dark", width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    await page.goto("/contact/");
+    await page.evaluate((value) => {
+      document.documentElement.setAttribute("data-theme", value);
+    }, theme);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(250);
+
+    const read = () =>
+      page.evaluate(() => {
+        const toHex = (value: string) => {
+          const parts = value.match(/\d+/g) ?? [];
+          if (parts.length < 3) return null;
+          return (
+            "#" +
+            parts
+              .slice(0, 3)
+              .map((part) => Number(part).toString(16).padStart(2, "0"))
+              .join("")
+          );
+        };
+        const luminance = (hex: string) => {
+          const channels = [1, 3, 5].map((offset) => {
+            const value = parseInt(hex.slice(offset, offset + 2), 16) / 255;
+            return value <= 0.03928
+              ? value / 12.92
+              : ((value + 0.055) / 1.055) ** 2.4;
+          });
+          return (
+            0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2]
+          );
+        };
+        const ratio = (foreground: string, background: string) => {
+          const [high, low] = [luminance(foreground), luminance(background)].sort(
+            (left, right) => right - left,
+          );
+          return (high + 0.05) / (low + 0.05);
+        };
+        const backgroundOf = (element: Element | null) => {
+          let node: Element | null = element;
+          while (node) {
+            const colour = getComputedStyle(node).backgroundColor;
+            if (colour && !/rgba\(0, 0, 0, 0\)/.test(colour)) return toHex(colour);
+            node = node.parentElement;
+          }
+          return toHex(getComputedStyle(document.body).backgroundColor);
+        };
+        const sample = (selector: string, pseudo?: string) => {
+          const element = document.querySelector(selector);
+          if (!element) return null;
+          const colour = toHex(getComputedStyle(element, pseudo).color);
+          const background = backgroundOf(element);
+          if (!colour || !background) return null;
+          return { colour, background, ratio: ratio(colour, background) };
+        };
+
+        return {
+          tabHint: sample("#brief-tab .contact-tab-hint"),
+          agentNote: sample("#agent .contact-agent-body .form-note"),
+          // The provider note lives in the closed "Add context" disclosure.
+          providerNote: sample(".form-details .form-note a"),
+          placeholders: ["#company", "#phone", "#location", "#environment"].map(
+            (id) => sample(id, "::placeholder"),
+          ),
+        };
+      });
+
+    const closed = await read();
+    await page.evaluate(() => {
+      const details = document.querySelector(".form-details");
+      if (details) (details as HTMLDetailsElement).open = true;
+    });
+    await page.waitForTimeout(250);
+    const open = await read();
+
+    for (const [state, data] of [
+      ["closed", closed],
+      ["open", open],
+    ] as const) {
+      for (const [label, entry] of [
+        ["tab hint", data.tabHint],
+        ["agent note", data.agentNote],
+        ["provider note link", data.providerNote],
+        ...data.placeholders.map(
+          (entry, index) =>
+            [`placeholder ${index + 1}`, entry] as [string, typeof entry],
+        ),
+      ] as const) {
+        expect(entry, `${theme} ${width}px ${state}: ${label} rendered`).not.toBeNull();
+        expect(
+          entry!.ratio,
+          `${theme} ${width}px ${state}: ${label} ${entry!.colour} on ${entry!.background}`,
+        ).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  };
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await ratioChecks("light", width, height);
+    await ratioChecks("dark", width, height);
+  }
+
+  // The focus ring and the R-42 fragment contract are unchanged by this fix.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/contact/");
+  await page.locator("body").click({ position: { x: 4, y: 4 } });
+  let reached = false;
+  for (let press = 0; press < 25 && !reached; press += 1) {
+    await page.keyboard.press("Tab");
+    reached = await page.evaluate(() => document.activeElement?.id === "brief-tab");
+  }
+  expect(reached, "#brief-tab reachable by Tab").toBe(true);
+  const ring = await page.evaluate(() => {
+    const style = getComputedStyle(document.activeElement as Element);
+    return { width: parseFloat(style.outlineWidth), style: style.outlineStyle };
+  });
+  expect(ring.style).not.toBe("none");
+  expect(ring.width).toBeGreaterThanOrEqual(3);
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/contact/#brief");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(700);
+    const gap = await page.evaluate(() => {
+      const header = document.querySelector(".site-header")!.getBoundingClientRect();
+      const target = document.getElementById("brief")!.getBoundingClientRect();
+      return target.top - header.bottom;
+    });
+    expect(gap, `#brief clearance at ${width}px`).toBeGreaterThanOrEqual(15);
+  }
+});
+
 test("contact door tabs do not scroll the activated control offscreen", async ({
   page,
 }) => {

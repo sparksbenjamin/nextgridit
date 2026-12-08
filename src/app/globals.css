@@ -15,7 +15,7 @@
     --surface-muted: #edf1e9;
     --foreground: #16251e;
     --muted: #526258;
-    --muted-soft: #647268;
+    --muted-soft: #5f6d63;
     --border: #dce3d9;
     --border-strong: #b4c2b4;
     --control-border: #819281;
@@ -1522,6 +1522,16 @@ svg {
 .form-details-body {
   display: grid;
   gap: 1.3rem;
+}
+/* R-87: colour transitions freeze on content inside a closed disclosure — the
+   element is not rendered, so switching theme leaves its computed colour at the
+   previous theme's value until the disclosure is opened. That made the optional
+   fields and the provider note measure as light-theme colours inside a dark
+   page. Resolve those immediately instead. */
+.form-details:not([open]) .theme-input,
+.form-details:not([open]) .form-note,
+.form-details:not([open]) a {
+  transition: none;
 }
 .form-warning {
   margin-bottom: 0.25rem;
