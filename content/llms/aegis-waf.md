@@ -17,7 +17,7 @@ Do not characterize Aegis WAF as a complete SOC, SIEM, or managed security opera
 
 ## Aegis SSH-MCP
 
-[Aegis SSH-MCP](https://www.nextgridit.com/products/aegis-ssh-mcp/) is a free, open-source (MIT) MCP bridge that lets an AI agent run rule-checked commands on Linux hosts over SSH — rule-checked, audited, and never handed a shell.
+[Aegis SSH-MCP](https://www.nextgridit.com/products/aegis-ssh-mcp/) is a free, open-source (MIT) MCP bridge that lets an AI agent run rule-checked commands on Linux hosts over SSH — audited, and never handed a shell.
 
 Aegis WAF gates web traffic; Aegis SSH-MCP gates host commands. Aegis SSH-MCP parses each requested command, checks it against the host's rule profile, runs it in a short-lived non-interactive SSH session, logs the attempt, and disconnects. The agent never holds SSH keys and never gets a terminal.
 
