@@ -195,7 +195,7 @@ export default function AegisDnsPage() {
           captions="/media/products/aegis-dns/walkthrough.vtt"
           width={1280}
           height={720}
-          label="20-second silent walkthrough of a synthetic Aegis DNS deployment test"
+          label="20-second narrated walkthrough of a synthetic Aegis DNS deployment test"
           description={
             <>
               Twenty seconds of terminal output from the synthetic deployment
@@ -208,20 +208,20 @@ export default function AegisDnsPage() {
           }
           transcript={[
             {
-              time: "0–5 s",
-              text: "UDP: ok.test receives the synthetic upstream answer 192.0.2.7.",
+              time: "0:00",
+              text: "Over UDP, the first name resolves to the test address.",
             },
             {
-              time: "5–10 s",
-              text: "UDP: the local rule blocks blocked.test with NXDOMAIN.",
+              time: "0:05",
+              text: "A local rule blocks the second name.",
             },
             {
-              time: "10–15 s",
-              text: "TCP: ok.test receives the same upstream answer.",
+              time: "0:10",
+              text: "Switch to TCP. The allowed name still resolves.",
             },
             {
-              time: "15–20 s",
-              text: "TCP: blocked.test receives NXDOMAIN again.",
+              time: "0:15",
+              text: "The same rule blocks the second name on both transports.",
             },
           ]}
         />

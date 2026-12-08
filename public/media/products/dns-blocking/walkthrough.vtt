@@ -1,5 +1,23 @@
 WEBVTT
 
-00:00:00.000 --> 00:00:21.000
-Silent terminal walkthrough. Choose a published DNS feed, check its build information,
-verify a sample name, and remove the subscription to roll back. Instructions appear on screen.
+1
+00:00:00.120 --> 00:00:01.840
+Start with the feed’s build date.
+
+2
+00:00:03.120 --> 00:00:05.150
+Add its address to your DNS filter.
+
+3
+00:00:06.620 --> 00:00:09.787
+Check the downloaded list for the hostname
+you want to block.
+
+4
+00:00:11.620 --> 00:00:14.054
+Pin a revision to keep an exact copy.
+
+5
+00:00:16.120 --> 00:00:19.569
+To roll back, remove the subscription and
+refresh your filter.

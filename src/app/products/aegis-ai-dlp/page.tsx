@@ -116,7 +116,7 @@ export default function AegisAiDlpPage() {
           captions="/media/products/aegis-ai-dlp/walkthrough.vtt"
           width={1024}
           height={660}
-          label="14-second synthetic demonstration of a local policy decision before a browser submission"
+          label="14-second narrated demonstration of a local policy decision before a browser submission"
           description={
             <>
               Fourteen seconds, recorded against a local mock site and a local
@@ -127,32 +127,16 @@ export default function AegisAiDlpPage() {
           }
           transcript={[
             {
-              time: "0–1 s",
-              text: "A synthetic imitation LLM site opens locally.",
+              time: "0:00",
+              text: "Watch the draft stay inside the protected composer.",
             },
             {
-              time: "1–3 s",
-              text: "A prompt is typed into Aegis\u2019s own protected composer.",
+              time: "0:04",
+              text: "The local check lets this first message through.",
             },
             {
-              time: "3–4 s",
-              text: "The draft stays in the composer; the site textarea stays empty.",
-            },
-            {
-              time: "4–7 s",
-              text: "Send is pressed, and the policy service inspects the draft first. Decision: ALLOW — the approved text is sent to the site.",
-            },
-            {
-              time: "7–9 s",
-              text: "A second draft containing a synthetic credential is typed.",
-            },
-            {
-              time: "9–12 s",
-              text: "Inspection runs before anything is released. Decision: BLOCK — nothing is sent to the site.",
-            },
-            {
-              time: "12–14 s",
-              text: "The recording ends on a note that every value shown is synthetic.",
+              time: "0:07",
+              text: "A test credential in the second draft triggers a block. The site receives nothing.",
             },
           ]}
         />
