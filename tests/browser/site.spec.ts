@@ -571,6 +571,58 @@ test("Labs lookup validates domains and shows provider results and retry errors"
   await expect(input).toHaveValue("example.com");
 });
 
+test("service pages hold at 200% text on small viewports", async ({
+  page,
+  request,
+}) => {
+  // The sitemap is the authoritative list of the service pages; deriving the
+  // list here keeps the assertion covering every page the hub can add later.
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const hrefs = [
+    ...new Set(
+      [...sitemap.matchAll(/<loc>https:\/\/www\.nextgridit\.com(\/services\/[^<]+)<\/loc>/g)].map(
+        (match) => match[1],
+      ),
+    ),
+  ].sort();
+  expect(hrefs.length).toBeGreaterThanOrEqual(16);
+
+  for (const href of hrefs) {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(href);
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      const state = await page.evaluate(() => {
+        const inside = (selector: string) => {
+          const element = document.querySelector(selector);
+          if (!element) return true;
+          const box = element.getBoundingClientRect();
+          return box.left >= -0.5 && box.right <= innerWidth + 0.5;
+        };
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth,
+          intro: inside(".page-intro"),
+          heading: inside(".page-intro h1"),
+          actions: inside(".intro-actions"),
+          button: inside(".button-primary"),
+        };
+      });
+      expect(
+        state.scrollWidth,
+        `${href} at ${width}px with 200% text`,
+      ).toBeLessThanOrEqual(state.innerWidth);
+      expect(state.intro, `${href} intro at ${width}`).toBe(true);
+      expect(state.heading, `${href} heading at ${width}`).toBe(true);
+      expect(state.actions, `${href} actions at ${width}`).toBe(true);
+      expect(state.button, `${href} primary button at ${width}`).toBe(true);
+    }
+  }
+});
+
 test("text resizing and reduced motion preserve usable navigation and content", async ({
   page,
 }) => {
