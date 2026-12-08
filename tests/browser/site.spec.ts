@@ -526,6 +526,69 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   ).toBe(true);
 });
 
+test("labs open-source cards open the product pages that own the quick start", async ({
+  page,
+  request,
+}) => {
+  await page.goto("/labs/");
+
+  const cards = [
+    {
+      heading: "Aegis SSH MCP",
+      href: "/products/aegis-ssh-mcp/",
+      quickStart: "https://github.com/nextgridit-team/Aegis-SSH-MCP#quick-start",
+      issues: "https://github.com/nextgridit-team/Aegis-SSH-MCP/issues",
+    },
+    {
+      heading: "Aegis API MCP",
+      href: "/products/aegis-api-mcp/",
+      quickStart: "https://github.com/nextgridit-team/Aegis-API-MCP#quick-start",
+      issues: null,
+    },
+    {
+      heading: "DNS Blocking",
+      href: "/products/dns-blocking/",
+      quickStart: null,
+      issues: null,
+    },
+  ];
+
+  for (const card of cards) {
+    // The card is the link for a simple entry and wraps one for the expanded
+    // entry, so assert on the anchor that carries the product route.
+    const action = page.locator(`a[href="${card.href}"]`).first();
+    await expect(
+      action,
+      `${card.heading} card opens its product page`,
+    ).toBeVisible();
+    await expect(
+      action,
+      `${card.heading} card label describes its destination`,
+    ).toContainText(/product page/i);
+    // The label must not promise GitHub when the card is an internal route.
+    await expect(
+      page
+        .locator("article, a")
+        .filter({ has: page.getByRole("heading", { name: card.heading }) })
+        .first(),
+    ).not.toContainText("View on GitHub");
+
+    const destination = await request.get(card.href, { maxRedirects: 0 });
+    expect(destination.status(), `${card.href} resolves`).toBe(200);
+    const body = await destination.text();
+    if (card.quickStart) {
+      expect(body, `${card.href} exposes its quick start`).toContain(
+        card.quickStart.replace("&", "&amp;"),
+      );
+    }
+    if (card.issues) {
+      expect(body, `${card.href} exposes the repo issue link`).toContain(
+        card.issues,
+      );
+    }
+  }
+});
+
 test("Labs lookup validates domains and shows provider results and retry errors", async ({
   page,
 }) => {
