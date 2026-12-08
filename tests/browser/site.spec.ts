@@ -757,7 +757,7 @@ test("the desktop header gives the product catalogue a visible path", async ({
                 .filter((link) => link.getBoundingClientRect().right > ctaBox.left + 0.5)
                 .map((link) => (link.textContent ?? "").trim())
             : [],
-        ctaRight: ctaVisible ? ctaBox.right : null,
+        ctaRight: ctaVisible && ctaBox ? ctaBox.right : null,
         ctaVisible,
       };
     });
