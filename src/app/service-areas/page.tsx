@@ -79,6 +79,13 @@ export default function ServiceAreasPage() {
           </article>
         ))}
       </div>
+      <p className="mt-8 text-sm" style={{ color: "var(--muted)" }}>
+        Planning work in Greenville County?{" "}
+        <Link href="/service-areas/greenville-sc/" className="text-link">
+          See the Greenville service area
+        </Link>{" "}
+        for county context, local project types, and common questions.
+      </p>
       <ProjectCTA
         title="Planning work in the Upstate—or beyond?"
         description="Share your location, timeline, and the systems involved. We will help you determine the right approach for the project."

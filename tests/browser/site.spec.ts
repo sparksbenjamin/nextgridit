@@ -571,6 +571,65 @@ test("Labs lookup validates domains and shows provider results and retry errors"
   await expect(input).toHaveValue("example.com");
 });
 
+test("product pages hold at 200% text and keep wide code scrollable", async ({
+  page,
+  request,
+}) => {
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  const paths = [
+    ...new Set(
+      [
+        ...sitemap.matchAll(
+          /<loc>https:\/\/www\.nextgridit\.com(\/products\/[^<]*)<\/loc>/g,
+        ),
+      ].map((match) => match[1]),
+    ),
+  ].sort();
+  expect(paths.length).toBeGreaterThanOrEqual(9);
+  expect(paths).toContain("/products/aegis-waf/");
+  expect(paths).toContain("/products/aegis-api-mcp/");
+
+  for (const path of paths) {
+    for (const width of [320, 390]) {
+      await page.setViewportSize({ width, height: 844 });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      const state = await page.evaluate(() => {
+        const wide = [...document.querySelectorAll("pre, code")].filter(
+          (element) => element.getBoundingClientRect().width > innerWidth,
+        );
+        const contained = wide.every((element) => {
+          let node = element.parentElement;
+          while (node) {
+            if (["auto", "scroll"].includes(getComputedStyle(node).overflowX)) {
+              return true;
+            }
+            node = node.parentElement;
+          }
+          return false;
+        });
+        return {
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth,
+          wideCode: wide.length,
+          contained,
+        };
+      });
+      expect(
+        state.scrollWidth,
+        `${path} at ${width}px with 200% text`,
+      ).toBeLessThanOrEqual(state.innerWidth);
+      // A wide snippet must scroll inside its own container, never the page.
+      if (state.wideCode > 0) {
+        expect(state.contained, `${path} code contained at ${width}`).toBe(true);
+      }
+    }
+  }
+});
+
 test("service pages hold at 200% text on small viewports", async ({
   page,
   request,

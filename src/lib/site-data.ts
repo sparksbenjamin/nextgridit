@@ -1365,9 +1365,9 @@ export const locations: LocationPage[] = [
     city: "Greenville",
     title: "Business IT, Security Assessments, and Network Services in Greenville, SC",
     summary:
-      "Business IT support, HIPAA assessments, Microsoft 365, vulnerability assessments, and network services for Greenville, South Carolina.",
+      "Small business IT support and security assessments in Greenville, South Carolina — HIPAA, Microsoft 365, vulnerability assessments, and network design for Greenville County organizations.",
     description:
-      "Greenville is the economic center of Upstate South Carolina, and its businesses need technically strong IT partners who understand compliance, security, and infrastructure — not just helpdesk ticketing. NextGridIT works with Greenville-area businesses on HIPAA security assessments, Microsoft 365 migrations and cleanup, vulnerability assessments, and network design. Greenville also serves as a hub for organizations across the region that need a security assessment or MSP transition but don't have local expertise in-house.",
+      "Greenville businesses do not all look alike. The city center and West End carry professional-services firms; medical practices are spread across Greenville County; and the I-85 corridor carries manufacturers and distributors with different uptime and access needs. NextGridIT scopes work around that reality — HIPAA security assessments for practices, Microsoft 365 migration and cleanup for growing teams, vulnerability assessments and penetration testing for organizations that need a clear picture, and network design for sites that are expanding or consolidating. The engagement is project-led, with the person who wrote the findings available for the follow-up.",
     county: "Greenville County",
     coordinates: [-82.3940104, 34.8526176],
     nearbyCities: ["Easley", "Anderson", "Clemson"],
@@ -1396,12 +1396,27 @@ export const locations: LocationPage[] = [
       {
         question: "Do you offer penetration testing in Greenville, SC?",
         answer:
-          "Yes. We provide penetration testing and vulnerability assessments for Greenville businesses. Our lead consultant has 100+ certifications and active bug bounty experience with Microsoft MSRC and HackerOne, bringing real-world security research depth to every engagement.",
+          "Yes. We provide penetration testing and vulnerability assessments for Greenville businesses. Our lead consultant has active bug bounty experience with Microsoft MSRC and HackerOne, bringing real-world security research depth to every engagement.",
       },
       {
         question: "Can you help my Greenville business transition away from an MSP?",
         answer:
           "Yes. MSP transition is one of our core services. We help Greenville businesses evaluate their current MSP relationship, plan the transition, manage the credential and access handoff, and establish independent IT operations.",
+      },
+      {
+        question: "What parts of Greenville County does the work cover?",
+        answer:
+          "Project work covers Greenville County organizations — the city center and West End, medical practices across the county, and manufacturers and distributors along the I-85 corridor. On-site work is scoped to the project, with analysis and follow-up handled remotely where that fits.",
+      },
+      {
+        question: "Can you assess an AI workflow that uses a hosted model?",
+        answer:
+          "Yes. The assessment covers where the data goes, what the model can reach, who can change it, and whether hosted, local, or hybrid deployment fits the workflow. Provider names describe model options; they do not imply a partnership or endorsement.",
+      },
+      {
+        question: "What does a Greenville security assessment include?",
+        answer:
+          "An assessment covers how work actually happens — walking the space, interviewing your people, and reviewing identity, email, access, backups, and network exposure. Findings are ranked by business impact, with a remediation roadmap your team or IT provider can execute.",
       },
     ],
   },
