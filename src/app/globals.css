@@ -962,9 +962,18 @@ svg {
 }
 .service-group-heading {
   display: grid;
-  grid-template-columns: 180px 1fr;
+  grid-template-columns: 180px minmax(0, 1fr);
   gap: 2rem;
   margin-bottom: 1.75rem;
+}
+/* The group eyebrow and heading are long single words at root 200% text and
+   must break inside the 240px shell column instead of widening the document. */
+.service-group-heading > * {
+  min-width: 0;
+}
+.service-group-heading .eyebrow,
+.service-group-heading h2 {
+  overflow-wrap: anywhere;
 }
 .service-group-heading h2 {
   max-width: 700px;
@@ -979,6 +988,7 @@ svg {
   display: flex;
   flex-direction: column;
   align-items: start;
+  min-width: 0;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -995,6 +1005,18 @@ svg {
 }
 .service-card .text-link {
   margin-top: auto;
+  /* The label and its icon are flex items and the card is a column flex box
+     with align-items: start, so the row sized to max-content and ran past the
+     240px card at root 200% text. Constrain it and let it wrap. */
+  display: flex;
+  flex-wrap: wrap;
+  max-width: 100%;
+  min-width: 0;
+}
+.service-card h3,
+.service-card > p {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 .service-card:hover {
   border-color: var(--accent);

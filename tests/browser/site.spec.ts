@@ -603,6 +603,59 @@ test("service-area copy and schema carry the five operating counties", async ({
   }
 });
 
+test("services hub cards hold at 200% text on small viewports", async ({
+  page,
+}) => {
+  // clientWidth, not innerWidth: this family of pages has twice reported
+  // innerWidth agreeing with an overflow it could not see (R-54, R-65).
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/services/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      const inside = [
+        ...document.querySelectorAll(
+          ".service-card, .service-card h3, .service-card p, .service-number, .service-card .text-link",
+        ),
+      ].map((element) => {
+        const box = element.getBoundingClientRect();
+        return { right: box.right, tag: element.tagName };
+      });
+      const bar = document.querySelector(".mobile-contact-bar");
+      const barBox = bar?.getBoundingClientRect();
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        cards: document.querySelectorAll(".service-card").length,
+        inside,
+        barRight: barBox ? barBox.right : null,
+      };
+    });
+
+    expect(state.cards, `services hub renders its cards at ${width}px`).toBe(17);
+    expect(state.scrollWidth, `services hub at ${width}px with 200% text`).toBeLessThanOrEqual(
+      state.clientWidth,
+    );
+    for (const box of state.inside) {
+      expect(box.right, `${box.tag} right edge inside ${width}px`).toBeLessThanOrEqual(
+        state.clientWidth + 1,
+      );
+    }
+    if (state.barRight !== null) {
+      expect(state.barRight, `contact bar inside ${width}px`).toBeLessThanOrEqual(
+        state.clientWidth + 1,
+      );
+    }
+  }
+});
+
 test("privacy keeps its prose and contact bar inside the viewport", async ({
   page,
 }) => {

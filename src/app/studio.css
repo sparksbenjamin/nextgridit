@@ -774,7 +774,9 @@ h2 {
 }
 .service-card {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1.1fr) auto;
+  /* The CTA track was 'auto', so its nowrap label set the row's minimum width
+     and the row ran past a 240px column at root 200% text. */
+  grid-template-columns: 42px minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, auto);
   align-items: center;
   gap: 1.5rem;
   border: 0;
@@ -800,7 +802,10 @@ h2 {
 .service-card .text-link {
   margin: 0;
   font-size: 0.75rem;
-  white-space: nowrap;
+  /* Let the label wrap inside the card instead of forcing it wider. */
+  white-space: normal;
+  overflow-wrap: anywhere;
+  max-width: 100%;
 }
 .service-card:hover {
   background: var(--surface-muted);
