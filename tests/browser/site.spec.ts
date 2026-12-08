@@ -718,6 +718,9 @@ test("the desktop header gives the product catalogue a visible path", async ({
         content: ".site-header { width: calc(100% - 15px) !important; }",
       });
     }
+    // Measure the settled layout: the fallback font is markedly wider, and the
+    // header is tuned against the shipped webfont.
+    await page.evaluate(() => document.fonts.ready);
     return page.evaluate(() => {
       const root = document.documentElement;
       const nav = document.querySelector(".desktop-nav");
