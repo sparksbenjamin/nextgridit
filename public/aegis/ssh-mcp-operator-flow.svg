@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 1080" width="1440" height="1080" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="t">Aegis-SSH-MCP operating flow: one approved command, from agent to host</title>
+<desc id="d">An MCP client calls a per-host tool endpoint with a bearer token. The bridge parses the command into arguments, rejects shell chaining, redirects and substitution, checks it against the host rule profile (blacklist first, whitelist second), then opens a fresh non-interactive SSH session to a least-privileged account, runs the command, records an audit line and disconnects. Configuration and rule files hot-reload; every host has its own endpoint, token and rule profile.</desc>
+<rect width="1440" height="1080" fill="#0d1117"/>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#9aa7b4"/></marker><marker id="arrowB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#58a6ff"/></marker><marker id="arrowG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3fb950"/></marker></defs>
+<text x="48" y="56" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="27" font-weight="700" fill="#e6edf3" text-anchor="start">Aegis-SSH-MCP — one approved command, end to end</text>
+<text x="48" y="84" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="15" font-weight="400" fill="#9aa7b4" text-anchor="start">An AI agent gets a narrow tool, not a shell. Every request is parsed, checked against a rule profile, run in a fresh SSH session and logged.</text>
+<text x="48" y="108" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.5" font-weight="400" fill="#6e7b8a" text-anchor="start">Drawn from the shipped quick start, security model and rules docs · source: github.com/nextgridit-team/Aegis-SSH-MCP</text>
+<rect x="48" y="176" width="236" height="132" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="66" y="206" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="600" fill="#9aa7b4" text-anchor="start" letter-spacing="0.06em">MCP client</text>
+<text x="66" y="234" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#e6edf3" text-anchor="start">Claude · LibreChat ·</text>
+<text x="66" y="256" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#e6edf3" text-anchor="start">any SSE client</text>
+<text x="66" y="284" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#6e7b8a" text-anchor="start">tool: aegis_ssh_demo</text>
+<line x1="288" y1="242" x2="336" y2="242" stroke="#9aa7b4" stroke-width="2" marker-end="url(#arrow)"/>
+<rect x="340" y="206" width="212" height="72" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="356" y="232" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="600" fill="#9aa7b4" text-anchor="start" letter-spacing="0.06em">Host endpoint</text>
+<text x="356" y="254" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.5" font-weight="400" fill="#e6edf3" text-anchor="start">/mcp/demo/sse</text>
+<text x="356" y="270" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6e7b8a" text-anchor="start">Bearer token per host</text>
+<line x1="556" y1="242" x2="596" y2="242" stroke="#58a6ff" stroke-width="2" marker-end="url(#arrowB)"/>
+<rect x="560" y="128" width="620" height="640" rx="14" fill="#1c232c" stroke="#30363d" stroke-width="1"/>
+<text x="584" y="158" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17" font-weight="700" fill="#e6edf3" text-anchor="start">Aegis-SSH-MCP bridge</text>
+<text x="792" y="158" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.3" font-weight="400" fill="#6e7b8a" text-anchor="start">one Go binary · distroless</text>
+<text x="584" y="180" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.3" font-weight="400" fill="#9aa7b4" text-anchor="start">One endpoint, token and rule profile per host.</text>
+<rect x="584" y="198" width="572" height="54" rx="9" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<circle cx="604" cy="215" r="11" fill="#0d1117" stroke="#30363d"/>
+<text x="604" y="220" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#58a6ff" text-anchor="middle">1</text>
+<text x="624" y="219" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="600" text-anchor="start">Token check for this endpoint</text>
+<text x="624" y="237" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400" fill="#9aa7b4" text-anchor="start">an unauthorised call never reaches parsing; the response is a bearer challenge</text>
+<rect x="584" y="260" width="572" height="54" rx="9" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<circle cx="604" cy="277" r="11" fill="#0d1117" stroke="#30363d"/>
+<text x="604" y="282" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#58a6ff" text-anchor="middle">2</text>
+<text x="624" y="281" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="600" text-anchor="start">Parse the command into arguments</text>
+<text x="624" y="299" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400" fill="#9aa7b4" text-anchor="start">the request is normalised before anything else looks at it</text>
+<rect x="584" y="322" width="572" height="54" rx="9" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<circle cx="604" cy="339" r="11" fill="#0d1117" stroke="#30363d"/>
+<text x="604" y="344" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#58a6ff" text-anchor="middle">3</text>
+<text x="624" y="343" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="600" text-anchor="start">Reject shell behaviour</text>
+<text x="624" y="361" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400" fill="#9aa7b4" text-anchor="start">chaining, redirects and command substitution are refused, not sandboxed</text>
+<rect x="584" y="384" width="572" height="54" rx="9" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<circle cx="604" cy="401" r="11" fill="#0d1117" stroke="#30363d"/>
+<text x="604" y="406" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#58a6ff" text-anchor="middle">4</text>
+<text x="624" y="405" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="600" text-anchor="start">Rule profile: blacklist, then whitelist</text>
+<text x="624" y="423" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400" fill="#9aa7b4" text-anchor="start">16 shipped profiles; a command must match a whitelist pattern to run</text>
+<rect x="584" y="446" width="572" height="54" rx="9" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<circle cx="604" cy="463" r="11" fill="#0d1117" stroke="#30363d"/>
+<text x="604" y="468" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#58a6ff" text-anchor="middle">5</text>
+<text x="624" y="467" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="600" text-anchor="start">Fresh non-interactive SSH session</text>
+<text x="624" y="485" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400" fill="#9aa7b4" text-anchor="start">per request, host-key fingerprint pinned, no PTY and no agent forwarding</text>
+<rect x="584" y="508" width="572" height="54" rx="9" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<circle cx="604" cy="525" r="11" fill="#0d1117" stroke="#30363d"/>
+<text x="604" y="530" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#58a6ff" text-anchor="middle">6</text>
+<text x="624" y="529" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="600" text-anchor="start">Run, capture, redact, disconnect</text>
+<text x="624" y="547" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400" fill="#9aa7b4" text-anchor="start">optional regex redaction masks secrets before the result reaches the agent</text>
+<rect x="584" y="570" width="572" height="54" rx="9" fill="#21262d" stroke="#30363d" stroke-width="1"/>
+<circle cx="604" cy="587" r="11" fill="#0d1117" stroke="#30363d"/>
+<text x="604" y="592" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#58a6ff" text-anchor="middle">7</text>
+<text x="624" y="591" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14" font-weight="400" fill="600" text-anchor="start">Audit line written</text>
+<text x="624" y="609" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.8" font-weight="400" fill="#9aa7b4" text-anchor="start">allowed and refused attempts both record: host, command, result, reason, duration</text>
+<rect x="584" y="632" width="572" height="40" rx="9" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="604" y="657" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="700" fill="#f85149" text-anchor="start">refused</text>
+<text x="680" y="657" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="400" fill="#9aa7b4" text-anchor="start">denials return the exact rule that refused them — never a silent empty result</text>
+<rect x="1200" y="400" width="140" height="150" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="1270" y="428" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="600" text-anchor="middle">Linux host</text>
+<text x="1270" y="452" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="middle">aegis user</text>
+<text x="1270" y="472" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="middle">no sudo</text>
+<text x="1270" y="492" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="12.5" font-weight="400" fill="#9aa7b4" text-anchor="middle">key auth only</text>
+<text x="1270" y="516" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6e7b8a" text-anchor="middle">18 Δ permissions</text>
+<text x="1270" y="534" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.5" font-weight="400" fill="#6e7b8a" text-anchor="middle">still yours</text>
+<line x1="1182" y1="475" x2="1200" y2="475" stroke="#3fb950" stroke-width="2" marker-end="url(#arrowG)"/>
+<rect x="48" y="596" width="452" height="132" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="66" y="624" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="600" text-anchor="start">configs/ — one JSON per host</text>
+<text x="66" y="648" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.6" font-weight="400" fill="#9aa7b4" text-anchor="start">alias · host_ip · ssh_port · ssh_user</text>
+<text x="66" y="665" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.6" font-weight="400" fill="#9aa7b4" text-anchor="start">auth_method: key · key_path</text>
+<text x="66" y="682" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.6" font-weight="400" fill="#9aa7b4" text-anchor="start">rule_profile: readonly-safe</text>
+<text x="66" y="699" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.6" font-weight="400" fill="#9aa7b4" text-anchor="start">host_key_fingerprint (pinned)</text>
+<text x="66" y="716" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.6" font-weight="400" fill="#9aa7b4" text-anchor="start">api_keys: [ per-host bearer tokens ]</text>
+<line x1="502" y1="660" x2="560" y2="660" stroke="#d29922" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 4"/>
+<rect x="48" y="748" width="452" height="118" rx="10" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="66" y="776" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="600" text-anchor="start">rules/ — profiles hot-reload</text>
+<text x="66" y="800" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="400" fill="#9aa7b4" text-anchor="start">blacklist first, whitelist second</text>
+<text x="66" y="820" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.4" font-weight="400" fill="#9aa7b4" text-anchor="start">readonly-safe: 28 whitelist / 48 blacklist</text>
+<text x="66" y="840" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="400" fill="#6e7b8a" text-anchor="start">global blacklist wins over any whitelist (e.g. chaining)</text>
+<text x="66" y="858" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.2" font-weight="400" fill="#6e7b8a" text-anchor="start">edits apply without a restart (fsnotify)</text>
+<line x1="502" y1="800" x2="560" y2="700" stroke="#d29922" stroke-width="2" marker-end="url(#arrow)" stroke-dasharray="5 4"/>
+<rect x="536" y="800" width="644" height="110" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<text x="560" y="828" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13.5" font-weight="400" fill="600" text-anchor="start">Audit — one JSON line per attempt</text>
+<text x="560" y="852" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.4" font-weight="400" fill="#9aa7b4" text-anchor="start">{"agent_alias":"demo","target_host":"…","command_requested":"cat /etc/shadow",</text>
+<text x="560" y="870" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.4" font-weight="400" fill="#9aa7b4" text-anchor="start"> "validation_result":"FAIL","validation_reason":"command does not match any whitelist</text>
+<text x="560" y="888" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.4" font-weight="400" fill="#9aa7b4" text-anchor="start"> pattern in profile readonly-safe","duration_ms":0}</text>
+<text x="48" y="1046" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="400" fill="#6e7b8a" text-anchor="start">What it is not: a shell, a session manager, sudo, or a human approval step. Linux permissions, sudo policy and host hardening stay in charge.</text>
+<text x="48" y="1064" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.2" font-weight="400" fill="#6e7b8a" text-anchor="start">Refused commands are the point of the design: the agent's reach is the whitelist, and every attempt is legible afterwards.</text>
+</svg>
