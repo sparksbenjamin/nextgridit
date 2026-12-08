@@ -1200,7 +1200,9 @@ h2 {
 }
 .project-roadmap > li {
   display: grid;
-  grid-template-columns: 90px 1fr;
+  /* minmax on both tracks: a bare fr track keeps an auto minimum, so a long
+     word inside the step body widened the row past the viewport at 200% text. */
+  grid-template-columns: 90px minmax(0, 1fr);
   gap: 2rem;
   padding-block: 2.5rem;
   border-top: 1px solid var(--border);
@@ -1217,13 +1219,21 @@ h2 {
   font-weight: 500;
   margin-bottom: 1rem;
 }
+.project-roadmap li > div {
+  min-width: 0;
+}
 .project-roadmap li > div > p {
   max-width: 790px;
   color: var(--muted);
 }
+.project-roadmap li > div > p,
+.roadmap-note p,
+.roadmap-note .eyebrow {
+  overflow-wrap: anywhere;
+}
 .roadmap-note {
   display: grid;
-  grid-template-columns: 180px 1fr;
+  grid-template-columns: 180px minmax(0, 1fr);
   gap: 1.5rem;
   background: var(--surface-muted);
   border-left: 2px solid var(--accent);
@@ -1266,7 +1276,7 @@ h2 {
     font-size: 2.5rem;
   }
   .roadmap-note {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 0.5rem;
     padding: 1rem;
   }

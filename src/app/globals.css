@@ -908,6 +908,11 @@ svg {
   gap: 1rem;
   color: var(--foreground);
   font-weight: 500;
+  /* The question must wrap rather than widen the details element at 200% text;
+     the flex item's min-content would otherwise win on every page, not just
+     inside .detail-section. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .detail-section .faq-list summary {
   /* At 320px with 200% text, the question must wrap instead of widening the

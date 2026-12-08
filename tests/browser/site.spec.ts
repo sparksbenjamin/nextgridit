@@ -603,6 +603,86 @@ test("service-area copy and schema carry the five operating counties", async ({
   }
 });
 
+test("process and faq hold at 320px with 200% text", async ({ page }) => {
+  for (const path of ["/process/", "/faq/"]) {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      const targets = [
+        ...document.querySelectorAll(".project-roadmap, .roadmap-note"),
+        ...document.querySelectorAll(".faq-list details, .faq-list summary"),
+      ].map((element) => {
+        const box = element.getBoundingClientRect();
+        return { left: box.left, right: box.right };
+      });
+      const offenders = [...document.querySelectorAll("body *")].filter(
+        (element) => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.right > root.clientWidth + 1;
+        },
+      );
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        targets,
+        offenders: offenders.slice(0, 5).map((element) => element.tagName),
+      };
+    });
+
+    expect(state.targets.length, `${path} renders the reflowed blocks`).toBeGreaterThan(0);
+    expect(state.scrollWidth, `${path} at 320px with 200% text`).toBeLessThanOrEqual(
+      state.clientWidth,
+    );
+    expect(state.offenders, `${path} has nothing past 320px`).toEqual([]);
+    for (const box of state.targets) {
+      expect(box.left).toBeGreaterThanOrEqual(0);
+      expect(box.right).toBeLessThanOrEqual(state.clientWidth + 1);
+    }
+  }
+});
+
+test("labs research sections are not clipped at 200% text", async ({ page }) => {
+  // scrollWidth == clientWidth on this page even while the sections are cut
+  // off, so measure the element right edges themselves.
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/labs/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      return {
+        clientWidth: root.clientWidth,
+        sections: [
+          ...document.querySelectorAll("section.rounded-xl"),
+        ].map((element) => {
+          const box = element.getBoundingClientRect();
+          return { left: box.left, right: box.right };
+        }),
+      };
+    });
+
+    expect(state.sections.length, "labs research sections render").toBeGreaterThanOrEqual(4);
+    for (const box of state.sections) {
+      expect(box.left, `section starts on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(
+        box.right,
+        `research section ends inside ${width}px with 200% text`,
+      ).toBeLessThanOrEqual(state.clientWidth + 1);
+    }
+  }
+});
+
 test("resource-card hubs hold at 200% text on small viewports", async ({
   page,
 }) => {
