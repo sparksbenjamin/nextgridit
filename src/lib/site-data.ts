@@ -1054,6 +1054,7 @@ export const services: Service[] = [
 export type Industry = {
   slug: string;
   title: string;
+  metaTitle?: string;
   summary: string;
   description: string;
   needs: string[];
@@ -1064,6 +1065,7 @@ export const industries: Industry[] = [
   {
     slug: "medical-offices",
     title: "Medical Offices and Healthcare Practices",
+    metaTitle: "HIPAA for Medical Offices in Upstate SC",
     summary:
       "HIPAA security assessments, Microsoft 365 cleanup, and compliance-aware support for independent medical practices.",
     description:
@@ -1232,7 +1234,7 @@ export const locations: LocationPage[] = [
     city: "Clemson",
     title: "HIPAA Assessments, Microsoft 365, and IT Security in Clemson, SC",
     summary:
-      "Microsoft 365 administration, HIPAA security assessments, and compliance-aware IT support for organizations in Clemson, South Carolina.",
+      "Local small business IT support in Clemson, South Carolina: Microsoft 365 administration, HIPAA security assessments, and compliance-aware IT guidance.",
     description:
       "Clemson's mix of university-affiliated organizations, healthcare practices, and growing small businesses creates specific IT needs — especially around Microsoft 365 administration and HIPAA compliance for practices that aren't served by the hospital system. NextGridIT helps Clemson organizations improve Microsoft 365 administration, navigate HIPAA security requirements, and build a stronger security posture with practical, project-led support.",
     county: "Pickens and Anderson Counties",

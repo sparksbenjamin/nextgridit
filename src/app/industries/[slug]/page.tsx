@@ -35,7 +35,7 @@ export async function generateMetadata({
   }
 
   return createMetadata({
-    title: industry.title,
+    title: industry.metaTitle ?? industry.title,
     description: industry.summary,
     path: `/industries/${industry.slug}/`,
   });
