@@ -46,10 +46,15 @@ const observed = [
   "The names, addresses and upstream are synthetic fixtures; the resolver was bound to a loopback test port.",
 ];
 
+// One pair of constants for metadata and JSON-LD so the discovery surfaces
+// cannot drift from each other.
+const pageTitle = "Aegis DNS — Self-Hosted DNS Firewall in Development";
+const pageDescription =
+  "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is in review in a public draft pull request; there is no release, and the public demo verifies DNS blocking and allowing, not an agent integration.";
+
 export const metadata: Metadata = createMetadata({
-  title: "Aegis DNS — Self-Hosted DNS Firewall in Development",
-  description:
-    "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. A local policy snapshot blocks names with NXDOMAIN; the public demo verifies blocking and allowing, not an agent integration.",
+  title: pageTitle,
+  description: pageDescription,
   path: "/products/aegis-dns/",
 });
 
@@ -62,9 +67,8 @@ export default function AegisDnsPage() {
   const pageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
-    name: "Aegis DNS — Self-Hosted Filtering Resolver in Development",
-    description:
-      "A self-hosted filtering DNS resolver in development. The source is in review in a public draft pull request; there is no release.",
+    name: pageTitle,
+    description: pageDescription,
     url: `${siteConfig.url}/products/aegis-dns/`,
   };
 
