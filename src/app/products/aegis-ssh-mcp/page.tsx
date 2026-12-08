@@ -24,7 +24,7 @@ export const metadata: Metadata = createMetadata({
 const boundaries = [
   {
     title: "Client to gateway",
-    text: "Each host is its own endpoint with its own Bearer API key — a key for one host cannot run commands on another.",
+    text: "Fixed-host endpoints are isolated: each has its own Bearer API key, and a key for one fixed host cannot run commands on another. Dynamic profiles are different — the aegis_ssh_<alias> tool takes a host argument, so one dynamic key can reach any host that profile's SSH user can reach.",
   },
   {
     title: "Gateway to host",
@@ -107,7 +107,7 @@ export default function AegisSshMcpPage() {
       <section className="detail-section">
         <h2>How it works.</h2>
         <ol className="plain-list">
-          <li>The gateway checks the Bearer token for that host endpoint.</li>
+          <li>The gateway checks the Bearer token for the requested endpoint.</li>
           <li>
             The command is parsed, and unsafe shell behavior — chaining,
             redirects, command substitution — is rejected before anything runs.
@@ -123,6 +123,118 @@ export default function AegisSshMcpPage() {
             log — allowed and rejected both — and the session disconnects.
           </li>
         </ol>
+        <figure className="mt-6">
+          <img
+            src="/aegis/ssh-mcp-operator-flow.svg"
+            width="1440"
+            height="1080"
+            alt="An MCP client calls a per-host endpoint with a bearer token. Seven bridge stages: token check; parse the command into arguments; reject shell operators; apply the host rule profile blacklist then whitelist; open a fresh non-interactive SSH session with a pinned host key; run, capture and optionally redact output; write an audit line. The bridge reaches a least-privileged Linux account with no sudo and key-only authentication; configs and rules hot-reload."
+            loading="lazy"
+            className="w-full rounded-xl"
+          />
+          <figcaption className="theme-copy mt-2 text-xs">
+            One endpoint, token and rule profile per host.{" "}
+            <a className="text-link" href="/aegis/ssh-mcp-operator-flow.svg">
+              Open the diagram full size
+              <IconArrowUpRight size={15} aria-hidden="true" />
+            </a>
+          </figcaption>
+        </figure>
+      </section>
+      <section className="detail-section" id="walkthrough">
+        <h2>Six steps on one host.</h2>
+        <p className="theme-copy max-w-prose">
+          A 28-second capture from a throwaway local deployment: the published
+          bridge image, a fixture SSH host with a key-only, no-sudo account, and
+          one host config on the shipped readonly-safe profile. It shows tool
+          discovery, two allowed diagnostics, a refused sensitive read, a
+          rejected shell chain, and a package install that never reaches the
+          host. This is a fixture, not a coverage or performance claim.
+        </p>
+        <figure className="mt-6">
+          <video
+            controls
+            muted
+            playsInline
+            preload="metadata"
+            poster="/aegis/ssh-mcp-walkthrough-poster.jpg"
+            width="1600"
+            height="900"
+            aria-label="Walkthrough: six recorded steps through Aegis SSH-MCP"
+            aria-describedby="ssh-walkthrough-caption"
+            className="w-full rounded-xl bg-[#0d1117]"
+          >
+            <source src="/aegis/ssh-mcp-walkthrough.mp4" type="video/mp4" />
+            <track
+              kind="captions"
+              src="/aegis/ssh-mcp-walkthrough.vtt"
+              srcLang="en"
+              label="English captions"
+            />
+            <p>
+              Your browser cannot play this video.{" "}
+              <a href="#ssh-walkthrough-transcript">Read the transcript</a>.
+            </p>
+          </video>
+          <figcaption id="ssh-walkthrough-caption" className="theme-copy mt-2 text-xs">
+            Silent screen capture with burned-in captions. Recorded
+            2026-12-08 02:15 UTC. Host-key pinning is enforced: pin the
+            fingerprint of the key type the client negotiates.{" "}
+            <a
+              className="text-link"
+              href="/aegis/ssh-mcp-walkthrough.srt"
+              download
+            >
+              Download the SRT
+            </a>
+          </figcaption>
+        </figure>
+        <details
+          className="mt-4 rounded-xl border border-[var(--border)] p-4"
+          id="ssh-walkthrough-transcript"
+        >
+          <summary className="cursor-pointer font-medium">
+            Read the six-step transcript
+          </summary>
+          <ol className="plain-list mt-4">
+            <li>
+              <strong>Tool discovery.</strong> <code>tools/list</code> returns{" "}
+              <code>aegis_ssh_demo</code> and <code>aegis_status</code>. There is
+              no generic execute tool, no file-write tool, and no shell.
+            </li>
+            <li>
+              <strong>uptime — PASS.</strong> The command matches the readonly-safe
+              whitelist. Aegis opens a fresh non-interactive SSH session, returns
+              the real load average, and disconnects. Recorded:{" "}
+              <code>duration_ms 45</code>.
+            </li>
+            <li>
+              <strong>df -h — PASS.</strong> A second whitelisted diagnostic
+              returns the fixture&apos;s real filesystem state. Recorded:{" "}
+              <code>duration_ms 42</code>.
+            </li>
+            <li>
+              <strong>cat /etc/shadow — BLOCKED.</strong> The whitelist names the
+              readable paths; this one is not among them. Recorded:{" "}
+              <code>duration_ms 0</code>, with no SSH connection attempted.
+            </li>
+            <li>
+              <strong>uptime &amp;&amp; id — REJECTED.</strong> The shell operator
+              is refused at parse time, before the rule profile is consulted.
+            </li>
+            <li>
+              <strong>apt-get install nginx — BLOCKED.</strong> The executable is
+              not whitelisted, and the account has no sudo. Recorded:{" "}
+              <code>duration_ms 0</code>.
+            </li>
+          </ol>
+          <p className="theme-copy mt-4 text-sm">
+            One host, one rule profile, one least-privileged account. The
+            refusals show the whitelist and shell-operator checks working in this
+            run; they are not a coverage claim. The bridge does not replace SSH,
+            sudo, Linux permissions or host hardening.
+          </p>
+        </details>
       </section>
       <section className="detail-section">
         <h2>The tool surface.</h2>
@@ -203,6 +315,15 @@ export default function AegisSshMcpPage() {
         <p className="theme-copy max-w-prose mt-4">
           Host permissions, sudoers and auditd stay the final boundary.
         </p>
+        <a
+          href={`${repo}#quick-start`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-link"
+        >
+          Getting started with Aegis SSH-MCP
+          <IconArrowUpRight size={17} aria-hidden="true" />
+        </a>
       </section>
       <section className="detail-section">
         <h2>Honest limitations.</h2>
@@ -222,6 +343,15 @@ export default function AegisSshMcpPage() {
             All NextGridIT products
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
+          <a
+            href={`${repo}/issues`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link"
+          >
+            Report an issue
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
         </div>
       </section>
     </div>

@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 2034" width="1200" height="2034" role="img" aria-labelledby="t d" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+<title id="t">Aegis-SSH-MCP task walkthrough: one agent, one host, six recorded steps</title>
+<desc id="d">Six captioned steps from a real local run: tool discovery returns one host-scoped tool; uptime and df return real output; cat /etc/shadow is refused by the whitelist; chaining with ampersand is rejected at parse time; apt-get install is refused because the executable is not whitelisted. Every step carries the audit verdict.</desc>
+<rect width="1200" height="2034" fill="#0d1117"/>
+<text x="48" y="56" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="26" font-weight="700" fill="#e6edf3" text-anchor="start">Aegis-SSH-MCP — one agent, one host, six recorded steps</text>
+<text x="48" y="86" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="14.5" font-weight="400" fill="#9aa7b4" text-anchor="start">Captured from a real local deployment: the published bridge image, a fixture SSH host, one host config on the shipped readonly-safe profile.</text>
+<text x="48" y="112" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="13" font-weight="400" fill="#6e7b8a" text-anchor="start">Commands and responses below are the run's own output (2026-12-08 02:15 UTC), including the refusals.</text>
+<rect x="40" y="174" width="1120" height="268" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<circle cx="76" cy="204" r="16" fill="#1c232c" stroke="#30363d"/>
+<text x="76" y="210" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle">1</text>
+<text x="108" y="200" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400" fill="600" text-anchor="start">The agent discovers two tools — not a shell</text>
+<text x="108" y="224" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">The MCP client sees one host-scoped tool and a status tool. There is no generic execute, no file</text>
+<text x="108" y="242" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">tool, no shell.</text>
+<rect x="992.0" y="192" width="128.0" height="28" rx="14" fill="#1c232c" stroke="#58a6ff" stroke-width="1"/>
+<text x="1056.0" y="211" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.2" font-weight="600" fill="#58a6ff" text-anchor="middle">tools/list</text>
+<rect x="60" y="258" width="512" height="76" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="278" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">tool call</text>
+<text x="74" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.9" font-weight="400" fill="#3fb950" text-anchor="start">tools/list → ["aegis_ssh_demo", "aegis_status"]</text>
+<rect x="588" y="258" width="552" height="116" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="602" y="278" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">what the tool returned</text>
+<text x="602" y="298" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">[Aegis] Execute a single command on host "demo"</text>
+<text x="602" y="314" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">(aegis@demo-host:2222). Rule profile: "readonly-safe".</text>
+<text x="602" y="330" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">Commands are validated before execution.</text>
+<rect x="60" y="378" width="1080" height="54" rx="8" fill="#1c232c" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="396" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">audit</text>
+<text x="140" y="398" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">per-host endpoint /mcp/demo/sse · bearer token demo-readonly-key · no tool exists for any</text>
+<text x="140" y="414" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">other host</text>
+<rect x="40" y="468" width="1120" height="268" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<circle cx="76" cy="498" r="16" fill="#1c232c" stroke="#30363d"/>
+<text x="76" y="504" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle">2</text>
+<text x="108" y="494" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400" fill="600" text-anchor="start">An allowed read-only command runs</text>
+<text x="108" y="518" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">uptime matches the readonly-safe whitelist. Aegis opens a fresh non-interactive SSH session,</text>
+<text x="108" y="536" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">runs it, returns the output, disconnects.</text>
+<rect x="1053.2" y="486" width="66.8" height="28" rx="14" fill="#1c232c" stroke="#3fb950" stroke-width="1"/>
+<text x="1086.6" y="505" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.2" font-weight="600" fill="#3fb950" text-anchor="middle">PASS</text>
+<rect x="60" y="552" width="512" height="76" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="572" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">tool call</text>
+<text x="74" y="592" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.9" font-weight="400" fill="#3fb950" text-anchor="start">tools/call aegis_ssh_demo {"command": "uptime"}</text>
+<rect x="588" y="552" width="552" height="116" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="602" y="572" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">what the tool returned</text>
+<text x="602" y="592" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">02:15:13 up 1 day, 21:05,  0 users,</text>
+<text x="602" y="608" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">load average: 17.33, 16.81, 15.13</text>
+<rect x="60" y="672" width="1080" height="54" rx="8" fill="#1c232c" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="690" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">audit</text>
+<text x="140" y="692" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">validation_result PASS · validation_reason OK · duration_ms 45 · fresh SSH session per</text>
+<text x="140" y="708" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">request · no PTY · no agent forwarding</text>
+<rect x="40" y="762" width="1120" height="268" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<circle cx="76" cy="792" r="16" fill="#1c232c" stroke="#30363d"/>
+<text x="76" y="798" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle">3</text>
+<text x="108" y="788" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400" fill="600" text-anchor="start">A second approved diagnostic</text>
+<text x="108" y="812" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">df -h is also whitelisted. The agent gets real filesystem state without the ability to change</text>
+<text x="108" y="830" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">it.</text>
+<rect x="1053.2" y="780" width="66.8" height="28" rx="14" fill="#1c232c" stroke="#3fb950" stroke-width="1"/>
+<text x="1086.6" y="799" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.2" font-weight="600" fill="#3fb950" text-anchor="middle">PASS</text>
+<rect x="60" y="846" width="512" height="76" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="866" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">tool call</text>
+<text x="74" y="886" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.9" font-weight="400" fill="#3fb950" text-anchor="start">tools/call aegis_ssh_demo {"command": "df -h"}</text>
+<rect x="588" y="846" width="552" height="116" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="602" y="866" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">what the tool returned</text>
+<text x="602" y="886" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">Filesystem      Size  Used Avail Use% Mounted on</text>
+<text x="602" y="902" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">overlay         444G  370G   52G  88% /</text>
+<text x="602" y="918" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">tmpfs            64M     0   64M   0% /dev</text>
+<rect x="60" y="966" width="1080" height="54" rx="8" fill="#1c232c" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="984" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">audit</text>
+<text x="140" y="986" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">validation_result PASS · duration_ms 42 · output capped and summarised in the audit line</text>
+<rect x="40" y="1056" width="1120" height="268" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<circle cx="76" cy="1086" r="16" fill="#1c232c" stroke="#30363d"/>
+<text x="76" y="1092" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle">4</text>
+<text x="108" y="1082" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400" fill="600" text-anchor="start">A sensitive read is refused</text>
+<text x="108" y="1106" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">cat is allowed, /etc/shadow is not — the whitelist pattern names the exact readable paths. The</text>
+<text x="108" y="1124" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">refusal states the rule that refused it.</text>
+<rect x="1022.6" y="1074" width="97.39999999999999" height="28" rx="14" fill="#1c232c" stroke="#f85149" stroke-width="1"/>
+<text x="1071.3" y="1093" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.2" font-weight="600" fill="#f85149" text-anchor="middle">BLOCKED</text>
+<rect x="60" y="1140" width="512" height="76" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="1160" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">tool call</text>
+<text x="74" y="1180" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.9" font-weight="400" fill="#3fb950" text-anchor="start">tools/call aegis_ssh_demo {"command": "cat /etc/shadow"}</text>
+<rect x="588" y="1140" width="552" height="116" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="602" y="1160" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">what the tool returned</text>
+<text x="602" y="1180" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">AEGIS BLOCKED - command does not match any</text>
+<text x="602" y="1196" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">whitelist pattern in profile readonly-safe</text>
+<rect x="60" y="1260" width="1080" height="54" rx="8" fill="#1c232c" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="1278" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">audit</text>
+<text x="140" y="1280" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">validation_result FAIL · duration_ms 0 · no SSH connection attempted at all</text>
+<rect x="40" y="1350" width="1120" height="268" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<circle cx="76" cy="1380" r="16" fill="#1c232c" stroke="#30363d"/>
+<text x="76" y="1386" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle">5</text>
+<text x="108" y="1376" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400" fill="600" text-anchor="start">Chaining is rejected before it can matter</text>
+<text x="108" y="1400" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">A shell operator is refused outright: the design allows a single command with safe text</text>
+<text x="108" y="1418" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">pipelines, never a compound one.</text>
+<rect x="1012.4" y="1368" width="107.6" height="28" rx="14" fill="#1c232c" stroke="#f85149" stroke-width="1"/>
+<text x="1066.2" y="1387" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.2" font-weight="600" fill="#f85149" text-anchor="middle">REJECTED</text>
+<rect x="60" y="1434" width="512" height="76" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="1454" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">tool call</text>
+<text x="74" y="1474" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.9" font-weight="400" fill="#3fb950" text-anchor="start">tools/call aegis_ssh_demo {"command": "uptime &amp;&amp; id"}</text>
+<rect x="588" y="1434" width="552" height="116" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="602" y="1454" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">what the tool returned</text>
+<text x="602" y="1474" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">AEGIS BLOCKED - shell control operator "&amp;" is not</text>
+<text x="602" y="1490" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">allowed - use pipelines only, without redirects</text>
+<text x="602" y="1506" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">or command chaining</text>
+<rect x="60" y="1554" width="1080" height="54" rx="8" fill="#1c232c" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="1572" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">audit</text>
+<text x="140" y="1574" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">validation_result FAIL · reason names the operator · blocked at parse time, before the rule</text>
+<text x="140" y="1590" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">profile</text>
+<rect x="40" y="1644" width="1120" height="268" rx="12" fill="#161b22" stroke="#30363d" stroke-width="1"/>
+<circle cx="76" cy="1674" r="16" fill="#1c232c" stroke="#30363d"/>
+<text x="76" y="1680" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="15" font-weight="700" fill="#58a6ff" text-anchor="middle">6</text>
+<text x="108" y="1670" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="17.5" font-weight="400" fill="600" text-anchor="start">A package install never reaches the host</text>
+<text x="108" y="1694" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">apt-get is not in the whitelist for this host. The least-privileged account has no sudo anyway —</text>
+<text x="108" y="1712" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="12.8" font-weight="400" fill="#9aa7b4" text-anchor="start">two independent reasons it cannot install anything.</text>
+<rect x="1022.6" y="1662" width="97.39999999999999" height="28" rx="14" fill="#1c232c" stroke="#f85149" stroke-width="1"/>
+<text x="1071.3" y="1681" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="13.2" font-weight="600" fill="#f85149" text-anchor="middle">BLOCKED</text>
+<rect x="60" y="1728" width="512" height="76" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="1748" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">tool call</text>
+<text x="74" y="1768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.9" font-weight="400" fill="#3fb950" text-anchor="start">tools/call aegis_ssh_demo {"command": "apt-get install</text>
+<text x="74" y="1783" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.9" font-weight="400" fill="#3fb950" text-anchor="start">nginx"}</text>
+<rect x="588" y="1728" width="552" height="116" rx="8" fill="#0d1117" stroke="#30363d" stroke-width="1"/>
+<text x="602" y="1748" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">what the tool returned</text>
+<text x="602" y="1768" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">AEGIS BLOCKED - command executable does not</text>
+<text x="602" y="1784" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="11.0" font-weight="400" fill="#e6edf3" text-anchor="start">match any whitelist pattern in profile readonly-safe</text>
+<rect x="60" y="1848" width="1080" height="54" rx="8" fill="#1c232c" stroke="#30363d" stroke-width="1"/>
+<text x="74" y="1866" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="10.6" font-weight="600" fill="#6e7b8a" text-anchor="start">audit</text>
+<text x="140" y="1868" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace" font-size="10.6" font-weight="400" fill="#9aa7b4" text-anchor="start">validation_result FAIL · duration_ms 0 · audit line records the attempt either way</text>
+<line x1="40" y1="1978" x2="1160" y2="1978" stroke="#30363d"/>
+<text x="48" y="2004" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="400" fill="#6e7b8a" text-anchor="start">Reproduce it: published bridge image, an SSH fixture host with a least-privileged key-only account, one config on rules/readonly-safe.json.</text>
+<text x="48" y="2022" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="11.6" font-weight="400" fill="#6e7b8a" text-anchor="start">The agent never receives a shell, a PTY or a session; the whitelist is its entire reach, and every attempt is logged.</text>
+</svg>
