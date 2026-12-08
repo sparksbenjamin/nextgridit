@@ -714,8 +714,16 @@ test("the desktop header gives the product catalogue a visible path", async ({
     await page.setViewportSize({ width, height: 900 });
     await page.goto("/");
     if (inset) {
-      await page.addStyleTag({
-        content: ".site-header { width: calc(100% - 15px) !important; }",
+      // Only emulate the classic scrollbar when this browser renders overlay
+      // scrollbars; where the platform already insets the layout viewport,
+      // subtracting again would double-count it (the first gate run did).
+      await page.evaluate(() => {
+        const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+        if (scrollbar > 0) return;
+        const style = document.createElement("style");
+        style.textContent =
+          ".site-header { width: calc(100% - 15px) !important; }";
+        document.head.appendChild(style);
       });
     }
     // Measure the settled layout: the fallback font is markedly wider, and the
@@ -769,7 +777,10 @@ test("the desktop header gives the product catalogue a visible path", async ({
       `1320 header carries ${href}`,
     ).toBeGreaterThanOrEqual(1);
   }
-  expect(narrow.overlapsCta, "no header link overlaps the CTA at 1320").toEqual([]);
+  expect(
+    narrow.overlapsCta,
+    `no header link overlaps the CTA at 1320 (clientWidth ${narrow.clientWidth}, ${narrow.hrefs.length} links)`,
+  ).toEqual([]);
 
   for (const [width, inset] of [
     [1280, false],
