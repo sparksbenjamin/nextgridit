@@ -985,6 +985,21 @@ test("hosted and local AI choices stay fully visible in the first laptop viewpor
   }
 });
 
+test("unknown routes return a real 404 with a descriptive title", async ({
+  page,
+}) => {
+  const response = await page.goto("/definitely-not-a-page-xyz/");
+  expect(response?.status()).toBe(404);
+  await expect(page).toHaveTitle(/Page not found \| NextGridIT/);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(
+    page.locator('main a[href="/services/"]'),
+  ).toBeVisible();
+  await expect(
+    page.locator('main a[href="/contact/"]'),
+  ).toBeVisible();
+});
+
 test("shared header fits around the compact-laptop breakpoint", async ({
   page,
 }) => {
