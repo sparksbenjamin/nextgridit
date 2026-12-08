@@ -7,6 +7,7 @@ import {
   IconShieldLock,
   IconTargetArrow,
 } from "@tabler/icons-react";
+import Link from "next/link";
 import { PageIntro } from "@/components/content/PageIntro";
 import { SurfaceScanModule } from "@/components/scan/SurfaceScanModule";
 
@@ -19,6 +20,11 @@ type DnsProfile = {
 type OpenSourceProject = {
   name: string;
   slug: string;
+  // Where the card action goes. The product page owns the quick start, the
+  // demo media and the issue link, so a card linking straight to the repo
+  // would bypass all three.
+  productHref?: string;
+  actionLabel?: string;
   description: string;
   tags: string[];
   details?: {
@@ -31,6 +37,8 @@ const openSourceProjects: OpenSourceProject[] = [
   {
     name: "DNS Blocking",
     slug: "DNS_Blocking",
+    productHref: "/products/dns-blocking/",
+    actionLabel: "Read the product page →",
     description:
       "Public DNS blocklists for Pi-hole, AdGuard Home, and Unbound RPZ: hosts-style profiles, exact-host security feeds, and resolver-native policy zones, generated from a public source graph.",
     tags: ["DNS", "Network Security", "Self-Hosted"],
@@ -84,6 +92,8 @@ const openSourceProjects: OpenSourceProject[] = [
   {
     name: "Aegis SSH MCP",
     slug: "Aegis-SSH-MCP",
+    productHref: "/products/aegis-ssh-mcp/",
+    actionLabel: "Read the product page →",
     description:
       "MCP bridge that gives AI agents a host-scoped, rule-checked tool for single SSH commands — no shell and no file transfer.",
     tags: ["MCP", "SSH", "AI Automation"],
@@ -91,6 +101,8 @@ const openSourceProjects: OpenSourceProject[] = [
   {
     name: "Aegis API MCP",
     slug: "Aegis-API-MCP",
+    productHref: "/products/aegis-api-mcp/",
+    actionLabel: "Read the product page →",
     description:
       "MCP bridge that exposes a declared set of REST endpoints as agent tools, with structured request handling and response parsing.",
     tags: ["MCP", "API", "AI Automation"],
@@ -319,15 +331,39 @@ export function LabsPageClient() {
                         </div>
                       </div>
                     </details>
-                    <a
-                      href={`https://github.com/nextgridit-team/${project.slug}`}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="mt-4 inline-flex font-mono text-xs uppercase tracking-[0.2em] theme-accent hover:underline"
-                    >
-                      View on GitHub →
-                    </a>
+                    {project.productHref ? (
+                      <Link
+                        href={project.productHref}
+                        className="mt-4 inline-flex font-mono text-xs uppercase tracking-[0.2em] theme-accent hover:underline"
+                      >
+                        {project.actionLabel ?? "Read the product page →"}
+                      </Link>
+                    ) : (
+                      <a
+                        href={`https://github.com/nextgridit-team/${project.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-4 inline-flex font-mono text-xs uppercase tracking-[0.2em] theme-accent hover:underline"
+                      >
+                        View on GitHub →
+                      </a>
+                    )}
                   </article>
+                );
+              }
+
+              if (project.productHref) {
+                return (
+                  <Link
+                    key={project.slug}
+                    href={project.productHref}
+                    className={cardClass}
+                  >
+                    {cardBody}
+                    <div className="mt-4 font-mono text-xs uppercase tracking-[0.2em] theme-accent group-hover:underline">
+                      {project.actionLabel ?? "Read the product page →"}
+                    </div>
+                  </Link>
                 );
               }
 
