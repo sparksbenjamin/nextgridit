@@ -8,6 +8,7 @@ summary: "The project process, engagement boundaries and fit, practical resource
 ### Practical Resources
 
 - [Resources and Field Notes](https://www.nextgridit.com/guides/): Technical guidance, practical IT recommendations, and security resources.
+- [Compliance and Frameworks](https://www.nextgridit.com/compliance/): Compliance-aware posture and framework-informed services across HIPAA, PCI DSS, and NIST-aligned environments.
 - [HIPAA Security Assessment Checklist](https://www.nextgridit.com/guides/hipaa-security-assessment-checklist/): A practical starting point for evaluating medical office security.
 - [MSP Transition Guide](https://www.nextgridit.com/guides/how-to-transition-away-from-your-msp/): Guidance for leaving a managed service provider and taking control of business IT.
 - [IT Policy Starter Kit](https://www.nextgridit.com/resources/policy-starter-kit/): Foundational IT policy resources for organizations.

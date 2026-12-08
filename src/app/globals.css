@@ -415,14 +415,14 @@ svg {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 1.25rem;
+  gap: 0.9rem;
 }
 .nav-link {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
   padding: 0.75rem 0;
-  font-size: 0.83rem;
+  font-size: 0.78rem;
   font-weight: 500;
   color: var(--muted);
   background: transparent;
@@ -435,8 +435,9 @@ svg {
 }
 .header-cta {
   min-height: 44px;
-  padding: 0.7rem 1rem;
-  font-size: 0.8rem;
+  padding: 0.6rem 0.85rem;
+  font-size: 0.75rem;
+  letter-spacing: -0.01em;
   white-space: nowrap;
 }
 .header-phone {
@@ -532,6 +533,7 @@ svg {
   width: 100%;
   max-height: calc(100dvh - 68px);
   overflow-y: auto;
+  overflow-x: hidden;
   overscroll-behavior: contain;
   background: var(--background-elevated);
   border-bottom: 1px solid var(--border-strong);
@@ -542,6 +544,7 @@ svg {
 }
 .mobile-main-link,
 .mobile-navigation summary {
+  overflow-wrap: anywhere;
   min-height: 52px;
   display: flex;
   align-items: center;
@@ -571,6 +574,26 @@ svg {
   width: 100%;
   margin-top: 1.5rem;
 }
+.mobile-nav-secondary {
+  display: grid;
+  gap: 0.15rem;
+  margin-top: 1.1rem;
+  padding-top: 1rem;
+  border-top: 1px solid var(--border);
+}
+.mobile-nav-secondary > span {
+  padding: 0.35rem 0;
+  color: var(--muted-soft);
+  font-size: 0.7rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.mobile-nav-secondary a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--muted);
+}
 .mobile-nav-contact {
   display: flex;
   flex-wrap: wrap;
@@ -578,6 +601,7 @@ svg {
   margin-top: 1.25rem;
 }
 .mobile-nav-phone {
+  overflow-wrap: anywhere;
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
@@ -1419,11 +1443,15 @@ svg {
   gap: 1rem;
 }
 
-/* The full header (logo + desktop nav + phone + booking button) needs
-   ~1,128px; at 1,100px it overflowed the viewport by 28px (site-polish
-   review 2026-12-06). Keep the compact header until everything fits with
-   gutters: 1,152px (72em), also covered by the container query below. */
-@media (max-width: 1151px) {
+/* C-HOME (2026-12-07) adds three long nav labels, so the header needs more
+   room than the 2026-12-06 layout: the phone appears only at >=1400px and the
+   desktop nav collapses below 1240px, mirrored by the container queries. */
+@media (max-width: 1599px) {
+  .header-phone {
+    display: none;
+  }
+}
+@media (max-width: 1279px) {
   .header-row {
     height: 68px;
     gap: 1rem;
@@ -1445,13 +1473,18 @@ svg {
     gap: 1.75rem;
   }
 }
-@media (min-width: 1152px) {
+@media (min-width: 1280px) {
   .mobile-navigation {
     display: none;
   }
 }
 /* em units follow this container's text size, including text-only zoom. */
-@container site-navigation (width < 72em) {
+@container site-navigation (width < 87.5em) {
+  .header-phone {
+    display: none;
+  }
+}
+@container site-navigation (width < 80em) {
   .header-row {
     height: auto;
     min-height: 68px;

@@ -5,7 +5,6 @@ import {
   IconCheck,
   IconMapPin,
 } from "@tabler/icons-react";
-import { BookingLink } from "@/components/content/BookingLink";
 import { NetworkGlobe } from "@/components/sections/NetworkGlobe";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { ServiceFinder } from "@/components/sections/ServiceFinder";
@@ -15,6 +14,69 @@ import { AcknowledgmentWall } from "@/components/sections/AcknowledgmentWall";
 import { getAllGuides } from "@/lib/guides";
 import { caseStudies } from "@/lib/site-data";
 
+// Copy package: assignments/homepage-ai-security-2026-12-07.md (C-HOME).
+// Only the verified-safe column of the trust strip ships; the gated variants
+// (C-VERIFY 1-3) land as one-line edits once Ben confirms them.
+export const readinessCta = "Request a Security & AI Readiness Review";
+
+const trust = [
+  { value: "20+", label: "years of professional IT experience" },
+  { value: "100+", label: "medical offices assessed for HIPAA security" },
+  { label: "MIT-licensed Aegis WAF and SSH-MCP", href: "/products/" },
+  { label: "MSRC advisory credit for CVE-2025-33051", href: "/about/" },
+];
+
+const pillars = [
+  {
+    eyebrow: "Assess",
+    title: "Cybersecurity & Penetration Assessments",
+    body: (
+      <>
+        Find what is exposed before someone else does. Scoped vulnerability
+        assessments and penetration tests, ranked by real exploitability and
+        business impact, with a remediation plan your team can execute. HIPAA
+        and NIST 800-171 findings map to the requirements auditors and customers
+        ask about.
+      </>
+    ),
+    action: "Explore security assessments",
+    href: "/services/cybersecurity-services/",
+  },
+  {
+    eyebrow: "Deploy",
+    title: "Private & On-Premise AI Deployment",
+    body: (
+      <>
+        Put AI to work without sending your data to someone else&rsquo;s cloud. We
+        assess the use case, design the inference environment, and deploy models
+        on infrastructure you control — with identity, access, and data-handling
+        rules that fit how your team works. We also review how AI is already
+        being used in the business, so adoption does not outrun the controls.
+      </>
+    ),
+    action: "Explore private AI consulting",
+    href: "/services/private-ai/",
+  },
+  {
+    eyebrow: "Own",
+    title: "Compliance & Independent MSP Transitions",
+    body: (
+      <>
+        Prepare for{" "}
+        <Link href="/compliance/" className="inline-link">
+          HIPAA, NIST 800-171
+        </Link>
+        , and insurer or customer reviews with evidence that matches how your
+        environment actually runs. Moving off an MSP? We audit what the provider
+        controls, plan the cutover, and verify their access is removed — so you
+        own the systems, credentials, and documentation at the end.
+      </>
+    ),
+    action: "Plan an independent MSP transition",
+    href: "/services/msp-transition/",
+  },
+];
+
 export function HomePage2026() {
   const study = caseStudies[0];
   const guides = getAllGuides().slice(0, 2);
@@ -23,62 +85,118 @@ export function HomePage2026() {
       <section className="connected-hero">
         <div className="site-shell connected-hero-layout">
           <div className="studio-hero-copy">
-            <p className="eyebrow">Independent IT consulting · Seneca, SC</p>
+            <p className="eyebrow">
+              Independent cybersecurity &amp; private AI consulting — Upstate
+              South Carolina
+            </p>
             <h1>
-              IT support and security{" "}
+              Enterprise-Grade Cybersecurity and Private AI—
               <br />
-              <span>for Seneca and Upstate SC.</span>
+              <span>Built Without Vendor Lock-In.</span>
             </h1>
             <p className="studio-hero-description">
-              From the cable in the wall to the systems in the cloud. Networks,
-              Microsoft 365, and security that fit your business—with a clear
-              plan and ownership that stays with you.
+              Security assessments, private AI deployment, and audit-ready
+              infrastructure for regulated practices, manufacturers,
+              municipalities, and growing businesses in Seneca, Clemson,
+              Greenville, and Spartanburg. Direct senior work — no retainer, no
+              vendor agenda.
             </p>
             <div className="studio-hero-actions" data-hero-cta>
-              <BookingLink />
-              <a href="#find-your-fit" className="text-link">
-                Find help by problem
+              <Link href="/contact/#brief" className="button-primary">
+                {readinessCta}
                 <IconArrowRight size={18} aria-hidden="true" />
-              </a>
+              </Link>
+              <Link
+                href="/services/cybersecurity-services/"
+                className="text-link"
+              >
+                See what we assess
+                <IconArrowRight size={18} aria-hidden="true" />
+              </Link>
             </div>
             <p className="studio-location">
               <IconMapPin size={15} aria-hidden="true" />
               Based in Seneca. Working across the Upstate and beyond.
             </p>
             <ul className="hero-trust-row" aria-label="Practice highlights">
-              <li>
-                <strong>20+</strong> years of IT experience
-              </li>
-              <li>
-                <strong>100+</strong> medical offices assessed
-              </li>
-              <li>
-                <Link href="/services/hipaa-security-assessment/">
-                  HIPAA security assessments
-                </Link>
-              </li>
-              <li>
-                <Link href="/services/nist-800-171-readiness/">
-                  NIST 800-171 readiness
-                </Link>
-              </li>
+              {trust.map((item) => (
+                <li key={item.label}>
+                  {item.value ? (
+                    <>
+                      <strong>{item.value}</strong> {item.label}
+                    </>
+                  ) : (
+                    <Link href={item.href!}>{item.label}</Link>
+                  )}
+                </li>
+              ))}
             </ul>
           </div>
           <NetworkGlobe />
         </div>
         <div className="connected-service-strip site-shell">
-          <Link href="/services/network-wifi/">
-            <span>01</span> Networks & cabling{" "}
+          <Link href="/services/cybersecurity-services/">
+            <span>01</span> Assess &amp; test{" "}
             <IconArrowUpRight size={20} aria-hidden="true" />
           </Link>
-          <Link href="/services/microsoft-365/">
-            <span>02</span> Microsoft 365 & cloud{" "}
+          <Link href="/services/private-ai/">
+            <span>02</span> Private AI{" "}
             <IconArrowUpRight size={20} aria-hidden="true" />
           </Link>
-          <Link href="/services/#security">
-            <span>03</span> Security & risk{" "}
+          <Link href="/compliance/">
+            <span>03</span> Compliance &amp; ownership{" "}
             <IconArrowUpRight size={20} aria-hidden="true" />
           </Link>
+        </div>
+      </section>
+
+      <section
+        className="studio-section site-shell home-pillars"
+        aria-labelledby="home-pillars-title"
+      >
+        <div className="studio-section-heading" data-reveal>
+          <div>
+            <p className="eyebrow">Where to start</p>
+            <h2 id="home-pillars-title">
+              Security, AI, and independent ownership.
+            </h2>
+          </div>
+          <p>
+            Three ways in, each scoped as project work with a defined finish and
+            documentation you keep.
+          </p>
+        </div>
+        <div className="pillar-grid">
+          {pillars.map((pillar) => (
+            <article className="pillar-card" key={pillar.title} data-reveal>
+              <p className="eyebrow">{pillar.eyebrow}</p>
+              <h3>{pillar.title}</h3>
+              <p>{pillar.body}</p>
+              <Link className="text-link" href={pillar.href}>
+                {pillar.action}
+                <IconArrowRight size={17} aria-hidden="true" />
+              </Link>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section
+        className="studio-section site-shell home-differentiator"
+        data-reveal
+      >
+        <div className="differentiator-panel">
+          <p className="eyebrow">The working model</p>
+          <h2>Direct Senior Engineering. Zero Retainer Bloat.</h2>
+          <p>
+            You work with the person who does the work. No account managers, no
+            junior bench, no per-user retainer that bills you whether anything
+            improves. Engagements are scoped project work — assessments,
+            deployments, transitions, and readiness programs with a defined
+            finish and documentation you keep. Where ongoing support makes
+            sense, it is planned in blocks, not locked into a contract that is
+            hard to leave.
+          </p>
         </div>
       </section>
 
@@ -87,8 +205,7 @@ export function HomePage2026() {
         aria-label="Professional experience"
       >
         <p>
-          Independent advice.{" "}
-          <br />
+          Independent advice. <br />
           <strong>Hands-on delivery.</strong>
         </p>
         <Link href="/about/" className="text-link">
@@ -104,8 +221,7 @@ export function HomePage2026() {
           <div>
             <p className="eyebrow">Start with what is getting in your way</p>
             <h2>
-              What needs to{" "}
-              <br />
+              What needs to <br />
               work better?
             </h2>
           </div>
@@ -131,8 +247,7 @@ export function HomePage2026() {
           <div className="studio-case-grid">
             <div>
               <h2>
-                A fresh start.{" "}
-                <br />
+                A fresh start. <br />
                 <span className="connected-highlight">
                   With the keys included.
                 </span>
@@ -188,8 +303,7 @@ export function HomePage2026() {
         <div className="studio-person-intro">
           <p className="eyebrow">Experienced. Independent. Accountable.</p>
           <h2>
-            The whole environment.{" "}
-            <br />
+            The whole environment. <br />
             One technical partner.
           </h2>
           <p>
@@ -208,8 +322,7 @@ export function HomePage2026() {
               bs.
             </span>
             <span>
-              Independent expertise.{" "}
-              <br />
+              Independent expertise. <br />
               Local understanding.
             </span>
           </div>
@@ -233,8 +346,7 @@ export function HomePage2026() {
           <div>
             <p className="eyebrow">A clear finish line</p>
             <h2>
-              Built properly.{" "}
-              <br />
+              Built properly. <br />
               Handed over completely.
             </h2>
             <Link href="/process/" className="text-link">
@@ -306,10 +418,31 @@ export function HomePage2026() {
         </div>
       </section>
       <div className="site-shell">
-        <section className="aegis-home-feature" aria-labelledby="aegis-home-title">
-          <div><p className="eyebrow">Open source from NextGridIT</p><h2 id="aegis-home-title">Meet Aegis WAF.</h2><p>A self-hosted web application firewall and reverse proxy. Manage application protection, TLS certificates, and traffic visibility on infrastructure you control.</p><Link href="/aegis/WAF/">Explore Aegis WAF<IconArrowUpRight size={18} aria-hidden="true" /></Link></div>
+        <section
+          className="aegis-home-feature"
+          aria-labelledby="aegis-home-title"
+        >
+          <div>
+            <p className="eyebrow">Open source from NextGridIT</p>
+            <h2 id="aegis-home-title">Meet Aegis WAF.</h2>
+            <p>
+              A self-hosted web application firewall and reverse proxy. Manage
+              application protection, TLS certificates, and traffic visibility
+              on infrastructure you control.
+            </p>
+            <Link href="/aegis/WAF/">
+              Explore Aegis WAF
+              <IconArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
           {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/aegis/overview-small.webp" width="720" height="450" alt="Aegis WAF dashboard with example application traffic from an isolated test deployment" loading="lazy" />
+          <img
+            src="/aegis/overview-small.webp"
+            width="720"
+            height="450"
+            alt="Aegis WAF dashboard with example application traffic from an isolated test deployment"
+            loading="lazy"
+          />
         </section>
         <ProjectCTA
           title="What is getting in your way?"

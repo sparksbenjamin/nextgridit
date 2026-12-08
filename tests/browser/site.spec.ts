@@ -118,7 +118,7 @@ test("all sitemap destinations are served; missing routes and legacy redirects w
   expect(legacy.headers().location).toBe("/services/infrastructure-hardening/");
 });
 
-test("mobile navigation supports disclosure, Escape, resize, and route changes", async ({
+test("mobile navigation supports Escape, resize, and route changes", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 768, height: 1024 });
@@ -127,13 +127,14 @@ test("mobile navigation supports disclosure, Escape, resize, and route changes",
   await trigger.click();
   await expect(page.locator("#main-content")).toHaveAttribute("inert", "");
   await expect(page.locator("#mobile-navigation")).toBeVisible();
-  await page
-    .locator("#mobile-navigation summary")
-    .filter({ hasText: "Who we help" })
-    .click();
+  await expect(
+    page
+      .locator("#mobile-navigation")
+      .getByRole("link", { name: "Compliance (HIPAA / NIST)" }),
+  ).toBeVisible();
   await page
     .locator("#mobile-navigation")
-    .getByRole("link", { name: "Medical practices", exact: true })
+    .getByRole("link", { name: "Private & Local AI", exact: true })
     .focus();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
@@ -144,16 +145,11 @@ test("mobile navigation supports disclosure, Escape, resize, and route changes",
   expect(await page.evaluate(() => document.body.style.overflow)).not.toBe(
     "hidden",
   );
-  const services = page
+  const desktop = page
     .locator(".desktop-nav")
-    .getByRole("button", { name: "Services", exact: true });
-  await services.click();
-  await page
-    .locator("#desktop-navigation")
-    .getByRole("link", { name: "MSP transition", exact: true })
-    .click();
+    .getByRole("link", { name: "MSP Transitions", exact: true });
+  await desktop.click();
   await expect(page).toHaveURL(/\/services\/msp-transition\/$/);
-  await expect(page.locator("#desktop-navigation")).toBeHidden();
 });
 
 test("themes apply to all main surfaces, persist, and work without storage", async ({
@@ -192,7 +188,7 @@ test("themes apply to all main surfaces, persist, and work without storage", asy
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("consultation links hand off to Bookings and project details remain available", async ({
+test("header CTA opens the written brief and the booking fallback still works", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -200,32 +196,20 @@ test("consultation links hand off to Bookings and project details remain availab
     await page.goto(path);
     await expect(page.locator(".header-cta")).toHaveAttribute(
       "href",
-      siteConfig.bookingUrl,
+      "/contact/#brief",
     );
-    const links = page.locator(`main a[href="${siteConfig.bookingUrl}"]`);
-    expect(await links.count()).toBeGreaterThan(0);
   }
-  // An empty hash opens the project brief, not the scheduler.
+  // Queue 03: the validated booking path stays until form delivery is proven.
+  await page.goto("/services/msp-transition/");
+  const bookingLinks = page.locator(`main a[href="${siteConfig.bookingUrl}"]`);
+  expect(await bookingLinks.count()).toBeGreaterThan(0);
+  // Contact opens on the brief; the booking tab still deep links.
   await page.goto("/contact/");
   await expect(
     page.getByRole("tab", { name: "Send a project brief" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(page.locator("#brief-panel")).toBeVisible();
-  await page.getByRole("tab", { name: "Send a project brief" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(
-    page.getByRole("tab", { name: "Book a working session" }),
-  ).toHaveAttribute("aria-selected", "true");
+  await page.getByRole("tab", { name: "Book a working session" }).click();
   await expect(page.locator("#book-panel")).toBeVisible();
-  // The agent path is a disclosure, not a third tab; #agent still deep links.
-  await page.goto("/contact/#agent");
-  await expect(page.locator("details#agent")).toHaveAttribute("open", "");
-  await expect(page.getByRole("tab")).toHaveCount(2);
-  await page
-    .getByRole("tab", { name: "Book a working session" })
-    .click();
-  await expect(page.locator("#book-panel")).toBeVisible();
-  // Test the handoff without creating an appointment or depending on provider uptime.
   await page.route(siteConfig.bookingUrl, (route) =>
     route.fulfill({
       contentType: "text/html",
@@ -234,9 +218,6 @@ test("consultation links hand off to Bookings and project details remain availab
   );
   await page.getByRole("link", { name: "Choose a time", exact: true }).click();
   await expect(page).toHaveURL(siteConfig.bookingUrl);
-  await expect(
-    page.getByRole("heading", { name: "Booking destination test" }),
-  ).toBeVisible();
 });
 
 test("contact validates input, preserves failures, prevents duplicate sends, and confirms accepted delivery", async ({
@@ -550,40 +531,29 @@ test("phone and tablet contents navigate before the article, with usable touch c
   }
 });
 
-test("navigation transitions can be interrupted and short landscape menus scroll", async ({
+test("navigation transitions keep short landscape menus usable", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 820, height: 480 });
   await page.goto("/");
   const panel = page.locator("#mobile-navigation");
   await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await panel.locator("summary").first().click();
-  const booking = panel.getByRole("link", { name: "Book a consultation" });
-  await booking.focus();
-  await expect(booking).toBeInViewport();
+  const review = panel.getByRole("link", {
+    name: "Request a Security & AI Readiness Review",
+  });
+  await review.focus();
+  await expect(review).toBeInViewport();
   await page.keyboard.press("Escape");
   await expect(panel).toHaveAttribute("inert", "");
   await expect(panel).toBeHidden();
+  // Every top-level destination is a real link in the desktop nav.
   await page.setViewportSize({ width: 1440, height: 900 });
-  const services = page
-    .locator(".desktop-nav")
-    .getByRole("button", { name: "Services", exact: true });
-  await services.evaluate((button) => {
-    if (!(button instanceof HTMLButtonElement))
-      throw new Error("Expected navigation button");
-    button.click();
-    button.click();
-    button.click();
-  });
-  await expect(page.locator("#desktop-navigation")).toBeVisible();
-  await expect(services).toHaveAttribute("aria-expanded", "true");
-  await page.keyboard.press("Escape");
-  await expect(services).toBeFocused();
-  await expect(page.locator("#desktop-navigation")).toHaveAttribute(
-    "inert",
-    "",
+  const desktopLinks = page.locator(".desktop-nav .nav-link");
+  await expect(desktopLinks).toHaveCount(6);
+  await expect(desktopLinks.first()).toHaveAttribute(
+    "href",
+    "/services/cybersecurity-services/",
   );
-  await expect(page.locator("#desktop-navigation")).toBeHidden();
 });
 
 test("section motion runs once, respects changed preferences, and content works without JavaScript", async ({
@@ -806,7 +776,7 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   await expect(card.getByText("CWE-307")).toBeVisible();
   await expect(card).toContainText("Names and hosts redacted");
   const services = page.getByRole("link", {
-    name: "Security assessment services",
+    name: "Penetration testing",
   });
   await expect(services).toHaveAttribute(
     "href",

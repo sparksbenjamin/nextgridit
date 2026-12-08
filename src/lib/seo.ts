@@ -14,6 +14,9 @@ type MetadataOptions = {
     url: string;
     alt: string;
   };
+  // Renders the title exactly as given instead of appending " | NextGridIT".
+  // Used only where Ben has specified the full title string.
+  absoluteTitle?: boolean;
 };
 
 type SchemaListItem = {
@@ -28,9 +31,12 @@ export function createMetadata({
   path,
   article,
   socialImage,
+  absoluteTitle,
 }: MetadataOptions): Metadata {
   const url = `${siteConfig.url}${path}`;
-  const brandedTitle = `${title} | ${siteConfig.name}`;
+  const brandedTitle = absoluteTitle
+    ? title
+    : `${title} | ${siteConfig.name}`;
   const image = socialImage ?? {
     url: "/og-image.png",
     alt: siteConfig.name,
