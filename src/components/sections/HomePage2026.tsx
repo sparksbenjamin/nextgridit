@@ -120,6 +120,10 @@ export function HomePage2026() {
                 <small>Sensitive records stay close to the source.</small>
               </li>
             </ul>
+            <p className="mt-3 max-w-[560px] text-xs leading-relaxed text-[var(--muted)]">
+              Claude, OpenAI, and Grok are named as providers we can work with;
+              naming them does not imply a partnership or endorsement.
+            </p>
             <div className="studio-hero-actions" data-hero-cta>
               <Link href="/contact/#brief" className="button-primary">
                 {readinessCta}
