@@ -536,6 +536,44 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   ).toBe(true);
 });
 
+test("compliance panels hold at 200% text on small viewports", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/compliance/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const panels = [...document.querySelectorAll(".glass-panel")].map(
+        (panel) => {
+          const box = panel.getBoundingClientRect();
+          return { left: box.left, right: box.right };
+        },
+      );
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth,
+        panels,
+        panelsInside: panels.every(
+          (box) => box.left >= -0.5 && box.right <= innerWidth + 0.5,
+        ),
+      };
+    });
+    expect(
+      state.scrollWidth,
+      `compliance at ${width}px with 200% text`,
+    ).toBeLessThanOrEqual(state.innerWidth);
+    expect(state.panels.length).toBeGreaterThanOrEqual(3);
+    expect(state.panelsInside, `panels inside at ${width}`).toBe(true);
+  }
+});
+
 test("technology finder keyboard focus keeps the 3px ring", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/technologies/");

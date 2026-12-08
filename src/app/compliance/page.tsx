@@ -103,7 +103,7 @@ export default function CompliancePage() {
         </p>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
         {frameworks.map((framework) => (
           <section
             key={framework.title}
@@ -147,7 +147,7 @@ export default function CompliancePage() {
         ))}
       </div>
 
-      <section className="mt-16 grid gap-8 lg:grid-cols-[1.3fr_0.9fr]">
+      <section className="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_0.9fr]">
         <div className="glass-panel border border-[var(--border)] p-8">
           <div className="theme-accent-strong mb-4 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.2em]">
             <IconChecklist className="w-5 h-5" />
