@@ -46,7 +46,7 @@ export default function LocalFirstPage() {
         description="NextGridIT supports cloud, hybrid, and on-prem environments, favoring local visibility and on-site control whenever that creates a better operating outcome than defaulting everything into the cloud."
       />
 
-      <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="glass-panel border border-[var(--border)] p-8">
           <h2 className="theme-heading mb-4  text-2xl font-bold">
             What local-first means here
@@ -95,7 +95,7 @@ export default function LocalFirstPage() {
         </aside>
       </section>
 
-      <section className="mt-16 grid gap-8 md:grid-cols-3">
+      <section className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
         {principles.map((principle) => (
           <section
             key={principle.title}
@@ -115,7 +115,7 @@ export default function LocalFirstPage() {
         <h2 className="theme-heading mb-4  text-2xl font-bold">
           Related pages
         </h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[
             { label: "Camera Systems", href: "/services/camera-systems/" },
             { label: "Network and Wi-Fi", href: "/services/network-wifi/" },
