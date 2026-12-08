@@ -328,6 +328,7 @@ export const services: Service[] = [
     relatedLocations: ["seneca-sc", "anderson-sc", "greenville-sc"],
     technologies: ["Tenable.sc", "NIST 800-53", "Risk-based prioritization", "Remediation tracking"],
     relatedTechnologies: ["tenable-sc"],
+    relatedServices: ["security-audits-pentesting"],
     faq: [
       {
         question: "What's the difference between a vulnerability assessment and a penetration test?",
@@ -705,9 +706,9 @@ export const services: Service[] = [
   {
     slug: "security-audits-pentesting",
     shortLabel: "Penetration Testing",
-    title: "Vulnerability Assessment and Penetration Testing",
+    title: "Penetration Testing in Upstate SC",
     summary:
-      "Black box and trusted-access security testing with remediation help and real-world risk review for each finding.",
+      "Black box and trusted-access penetration testing with remediation help and real-world risk review for each finding.",
     description:
       "NextGridIT provides scoped security audits and penetration testing for organizations that need more than a vulnerability dump. Engagements can include black box testing, trusted-access pentests, targeted exposure review, and follow-up remediation support. Each finding is written with practical business context so the client understands what is actually risky, what is mostly noise, and what to fix first. As an active bug bounty researcher on Microsoft and HackerOne platforms, the testing methodology reflects real-world attack techniques — not just scanner output.",
     audience:
@@ -744,6 +745,7 @@ export const services: Service[] = [
       "Identity and access review",
       "Remediation validation",
     ],
+    relatedServices: ["vulnerability-assessment"],
     faq: [
       {
         question: "What is the difference between a black box and a trusted-access pentest?",
