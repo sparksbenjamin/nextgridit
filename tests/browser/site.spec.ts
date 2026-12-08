@@ -603,6 +603,107 @@ test("service-area copy and schema carry the five operating counties", async ({
   }
 });
 
+test("project fit and the FAQ are reachable from the header and drawer", async ({
+  page,
+}) => {
+  // R-51: both pages used to live only in the footer. Adding two links to a
+  // header that already sat close to the 1280px row width is what produced the
+  // 6ed21bf CTA overflow, so the row is measured, not just the links.
+  for (const width of [1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const header = await page.evaluate(() => {
+      const root = document.documentElement;
+      const nav = document.querySelector(".desktop-nav");
+      const visible = nav ? getComputedStyle(nav).display !== "none" : false;
+      const hrefs = nav
+        ? [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+        : [];
+      const cta = document.querySelector(".header-cta")?.getBoundingClientRect();
+      return {
+        scrollWidth: root.scrollWidth,
+        innerWidth,
+        visible,
+        projectFit: hrefs.filter((href) => href === "/project-fit/").length,
+        faq: hrefs.filter((href) => href === "/faq/").length,
+        ctaRight: cta ? cta.right : null,
+      };
+    });
+    expect(header.scrollWidth, `header row fits at ${width}px`).toBeLessThanOrEqual(
+      header.innerWidth,
+    );
+    expect(header.ctaRight, `header CTA inside ${width}px`).toBeLessThanOrEqual(
+      header.innerWidth,
+    );
+
+    if (header.visible) {
+      expect(header.projectFit, `header links /project-fit/ at ${width}px`).toBeGreaterThanOrEqual(1);
+      expect(header.faq, `header links /faq/ at ${width}px`).toBeGreaterThanOrEqual(1);
+      continue;
+    }
+
+    // Below the desktop-nav breakpoint the same links live in the drawer.
+    await page.locator(".menu-trigger").click();
+    const drawerAt = await page.evaluate(() => {
+      const panel = document.getElementById("mobile-navigation");
+      const hrefs = panel
+        ? [...panel.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+        : [];
+      return {
+        projectFit: hrefs.filter((href) => href === "/project-fit/").length,
+        faq: hrefs.filter((href) => href === "/faq/").length,
+      };
+    });
+    expect(drawerAt.projectFit, `drawer links /project-fit/ at ${width}px`).toBeGreaterThanOrEqual(1);
+    expect(drawerAt.faq, `drawer links /faq/ at ${width}px`).toBeGreaterThanOrEqual(1);
+    await page.keyboard.press("Escape");
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.locator(".menu-trigger").click();
+  const drawer = await page.evaluate(() => {
+    const panel = document.getElementById("mobile-navigation");
+    const hrefs = panel
+      ? [...panel.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+      : [];
+    return {
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth,
+      projectFit: hrefs.filter((href) => href === "/project-fit/").length,
+      faq: hrefs.filter((href) => href === "/faq/").length,
+    };
+  });
+  expect(drawer.scrollWidth, "mobile drawer fits 390px").toBeLessThanOrEqual(drawer.innerWidth);
+  expect(drawer.projectFit, "drawer links /project-fit/").toBeGreaterThanOrEqual(1);
+  expect(drawer.faq, "drawer links /faq/").toBeGreaterThanOrEqual(1);
+});
+
+test("process and project fit carry the in-body journey links", async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+
+    for (const [path, href] of [
+      ["/process/", "/project-fit/"],
+      ["/project-fit/", "/faq/"],
+    ]) {
+      await page.goto(path);
+      const inBody = await page.evaluate((target) => {
+        return [...document.querySelectorAll(`a[href="${target}"]`)].filter(
+          (link) =>
+            !link.closest("header") &&
+            !link.closest(".footer-links") &&
+            link.getBoundingClientRect().width > 0,
+        ).length;
+      }, href);
+      expect(inBody, `${path} links ${href} in the body at ${width}px`).toBeGreaterThanOrEqual(1);
+    }
+  }
+});
+
 test("contact booking panel holds at 320px with 200% text", async ({
   page,
 }) => {
@@ -1353,10 +1454,11 @@ test("navigation transitions keep short landscape menus usable", async ({
   await page.keyboard.press("Escape");
   await expect(panel).toHaveAttribute("inert", "");
   await expect(panel).toBeHidden();
-  // Every top-level destination is a real link in the desktop nav.
+  // Every top-level destination is a real link in the desktop nav. The count
+  // moved from six to eight when R-51 added project fit and the FAQ.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(6);
+  await expect(desktopLinks).toHaveCount(8);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
