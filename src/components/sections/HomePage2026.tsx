@@ -135,7 +135,8 @@ export function HomePage2026() {
             </div>
             <p className="studio-location">
               <IconMapPin size={15} aria-hidden="true" />
-              Based in Seneca. Working across the Upstate and beyond.
+              Based in Seneca. Remote and scoped on-site work across Greenville,
+              Spartanburg, Anderson, Pickens and Oconee counties.
             </p>
             <ul className="hero-trust-row" aria-label="Practice highlights">
               {trust.map((item) => (

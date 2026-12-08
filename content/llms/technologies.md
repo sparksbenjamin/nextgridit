@@ -78,3 +78,5 @@ Relevant use cases include:
 Local-first does not mean cloud-free in every situation. Architecture recommendations depend on the organization's security, availability, operational, and business requirements.
 
 [Learn about Local-First Systems](https://www.nextgridit.com/local-first/)
+
+Technology expertise overview: https://www.nextgridit.com/technologies/

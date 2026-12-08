@@ -167,20 +167,32 @@ const professionalServiceSchema = {
     addressRegion: "SC",
     addressCountry: "US",
   },
-  areaServed: locations.map((location) => ({
-    "@type": "City",
-    name: location.city,
-    url: `${siteConfig.url}/service-areas/${location.slug}/`,
-    containedInPlace: {
-      "@type": "State",
-      name: "South Carolina",
-    },
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: location.coordinates[1],
-      longitude: location.coordinates[0],
-    },
-  })),
+  // Owner-confirmed operating area: the five Upstate counties, with Seneca as
+  // the base. The city nodes follow so the city landing pages stay linked.
+  areaServed: [
+    ...siteConfig.operatingCounties.map((county) => ({
+      "@type": "AdministrativeArea",
+      name: `${county} County`,
+      containedInPlace: {
+        "@type": "State",
+        name: "South Carolina",
+      },
+    })),
+    ...locations.map((location) => ({
+      "@type": "City",
+      name: location.city,
+      url: `${siteConfig.url}/service-areas/${location.slug}/`,
+      containedInPlace: {
+        "@type": "State",
+        name: "South Carolina",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: location.coordinates[1],
+        longitude: location.coordinates[0],
+      },
+    })),
+  ],
   description: siteConfig.tagline,
   sameAs: siteConfig.googleBusinessUrl
     ? [...siteConfig.sameAs, siteConfig.googleBusinessUrl]

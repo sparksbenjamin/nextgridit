@@ -486,8 +486,7 @@ export function ContactPageClient() {
                         placeholder="City - Seneca, Greenville, elsewhere?"
                       />
                       <p className="form-note">
-                        On-site work covers Seneca, Clemson, Anderson, Easley,
-                        and Greenville; remote work has no radius.
+                        Remote and scoped on-site work from Seneca, serving Greenville, Spartanburg, Anderson, Pickens and Oconee counties; remote work has no radius.
                       </p>
                     </div>
                     <div className="form-field">
@@ -731,9 +730,7 @@ export function ContactPageClient() {
               Flexible about the work.
             </h2>
             <p>
-              Based in Seneca, serving Clemson, Anderson, Easley, and
-              Greenville. Remote work and project travel are available when the
-              scope calls for them.
+              Based in Seneca, serving Greenville, Spartanburg, Anderson, Pickens and Oconee counties. Remote work and project travel are available when the scope calls for them.
             </p>
             <Link className="text-link" href="/service-areas/">
               Explore our service areas

@@ -12,7 +12,7 @@ const facts = [
   `Contact email: ${siteConfig.email}`,
   `Contact phone: ${siteConfig.phoneDisplay}`,
   `Primary region: ${siteConfig.region}`,
-  `Primary cities served: ${siteConfig.serviceArea.join(", ")}, South Carolina`,
+  `City service-area pages: ${[...siteConfig.serviceArea].sort().join(", ")}, South Carolina`,
   `Operating counties: ${siteConfig.operatingCounties.join(", ")}, South Carolina; remote and scoped on-site work from Seneca`,
   `Core service categories: ${services.map((service) => service.shortLabel).join(", ")}`,
   `Primary industries: ${industries.map((industry) => industry.title).join(", ")}`,

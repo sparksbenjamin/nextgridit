@@ -40,6 +40,10 @@ for (const width of [320, 390, 768, 1024, 1100, 1440]) {
   test(`templates reflow and retain SEO signals at ${width}px`, async ({
     page,
   }) => {
+    // This case walks every representative page; on a loaded machine the
+    // walk outgrew the default 45s budget and reported a timeout instead of
+    // a layout failure. Give it room without weakening any assertion.
+    test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 900 });
     const exceptions: string[] = [];
     page.on("pageerror", (error) => exceptions.push(error.message));
@@ -534,6 +538,165 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
+});
+
+test("the contact markdown alternate carries the same coverage", async ({
+  request,
+}) => {
+  // /contact.md is the public alternate AI clients read; it is generated from
+  // content/llms/pages/contact.md and drifted from the page once already.
+  const response = await request.get("/contact.md");
+  expect(response.status()).toBe(200);
+  const markdown = await response.text();
+  expect(markdown).not.toContain("Seneca, Clemson, Anderson, Easley");
+  for (const county of ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"]) {
+    expect(markdown, `contact.md names ${county}`).toContain(county);
+  }
+});
+
+test("service-area copy and schema carry the five operating counties", async ({
+  page,
+}) => {
+  const counties = ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"];
+
+  for (const path of ["/contact/", "/service-areas/", "/company-facts/"]) {
+    await page.goto(path);
+    const state = await page.evaluate(() => {
+      const body = document.body.innerText;
+      const nodes: { type: string; names: string[] }[] = [];
+      for (const script of document.querySelectorAll(
+        'script[type="application/ld+json"]',
+      )) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(script.textContent ?? "{}");
+        } catch {
+          continue;
+        }
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        for (const node of list as Record<string, unknown>[]) {
+          const type = node["@type"];
+          if (type !== "ProfessionalService" && type !== "Service") continue;
+          const areas = (node.areaServed ?? []) as Record<string, string>[];
+          nodes.push({
+            type: String(type),
+            names: areas.map((area) => String(area.name ?? "")),
+          });
+        }
+      }
+      return { body, nodes, hasOld: body.includes("Seneca, Clemson, Anderson, Easley") };
+    });
+
+    expect(state.hasOld, `${path} has no old five-city sentence`).toBe(false);
+    for (const county of counties) {
+      expect(state.body, `${path} names ${county} County`).toContain(county);
+    }
+    expect(state.nodes.length, `${path} emits a location-aware node`).toBeGreaterThan(0);
+    for (const node of state.nodes) {
+      for (const county of counties) {
+        expect(
+          node.names.some((name) => name === `${county} County`),
+          `${path} ${node.type} areaServed includes ${county} County`,
+        ).toBe(true);
+      }
+    }
+  }
+});
+
+test("local-first holds at 200% text and names the hosted tier", async ({
+  page,
+}) => {
+  // This page measured scrollWidth == innerWidth while still overflowing, so
+  // assert against clientWidth (the layout viewport) instead.
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/local-first/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      const offenders = [...document.querySelectorAll("body *")].filter(
+        (element) => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.right > root.clientWidth + 1;
+        },
+      );
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        offenders: offenders.slice(0, 5).map((element) => element.tagName),
+      };
+    });
+    expect(
+      state.scrollWidth,
+      `local-first at ${width}px with 200% text`,
+    ).toBeLessThanOrEqual(state.clientWidth);
+    expect(state.offenders, `no element past the viewport at ${width}`).toEqual(
+      [],
+    );
+  }
+
+  // R-55 half: the hosted frontier tier is named with its caveat, and the
+  // related-pages list links the AI implementation service.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/local-first/");
+  const body = await page.locator("main").innerText();
+  for (const name of ["Claude", "OpenAI", "Grok", "hosted"]) {
+    expect(body.toLowerCase(), `local-first names ${name}`).toContain(
+      name.toLowerCase(),
+    );
+  }
+  expect(body).toContain("imply a partnership");
+  expect(body).toContain("free of external data transfer");
+  // Scope to the page body: the primary nav also carries this label.
+  await expect(
+    page
+      .locator("#main-content")
+      .getByRole("link", { name: "AI Implementation", exact: true }),
+  ).toHaveAttribute("href", "/services/private-ai/");
+});
+
+test("compliance panels hold at 200% text on small viewports", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/compliance/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const panels = [...document.querySelectorAll(".glass-panel")].map(
+        (panel) => {
+          const box = panel.getBoundingClientRect();
+          return { left: box.left, right: box.right };
+        },
+      );
+      return {
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth,
+        panels,
+        panelsInside: panels.every(
+          (box) => box.left >= -0.5 && box.right <= innerWidth + 0.5,
+        ),
+      };
+    });
+    expect(
+      state.scrollWidth,
+      `compliance at ${width}px with 200% text`,
+    ).toBeLessThanOrEqual(state.innerWidth);
+    expect(state.panels.length).toBeGreaterThanOrEqual(3);
+    expect(state.panelsInside, `panels inside at ${width}`).toBe(true);
+  }
 });
 
 test("technology finder keyboard focus keeps the 3px ring", async ({ page }) => {

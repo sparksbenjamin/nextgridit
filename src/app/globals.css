@@ -245,6 +245,11 @@ svg {
 }
 .glass-panel {
   padding: clamp(1.25rem, 2.8vw, 2rem);
+  /* A padded panel inside an auto-sized track takes its longest word as
+     min-content; at 200% text that pushed /compliance/ 17px past a 390px
+     viewport. Let the panel shrink and break inside a word. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .glass-panel .glass-panel {
   background: transparent;

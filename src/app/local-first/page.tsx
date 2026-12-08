@@ -46,7 +46,7 @@ export default function LocalFirstPage() {
         description="NextGridIT supports cloud, hybrid, and on-prem environments, favoring local visibility and on-site control whenever that creates a better operating outcome than defaulting everything into the cloud."
       />
 
-      <section className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
+      <section className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="glass-panel border border-[var(--border)] p-8">
           <h2 className="theme-heading mb-4  text-2xl font-bold">
             What local-first means here
@@ -65,6 +65,14 @@ export default function LocalFirstPage() {
               pattern, and some should stay fully local or isolated. The goal is
               to place each workload where it best serves security, reliability,
               supportability, and cost.
+            </p>
+            <p>
+              Hosted frontier models are one of the three core options, not an
+              exception. We configure Claude, OpenAI models, and Grok alongside
+              local and hybrid deployments, choosing per workload. Provider
+              names describe integrations NextGridIT can implement; they do not
+              imply a partnership, reseller relationship, or a blanket
+              guarantee that hosted work stays free of external data transfer.
             </p>
             <p>
               This is especially relevant for camera systems, local NVR
@@ -95,7 +103,7 @@ export default function LocalFirstPage() {
         </aside>
       </section>
 
-      <section className="mt-16 grid gap-8 md:grid-cols-3">
+      <section className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-3">
         {principles.map((principle) => (
           <section
             key={principle.title}
@@ -115,12 +123,13 @@ export default function LocalFirstPage() {
         <h2 className="theme-heading mb-4  text-2xl font-bold">
           Related pages
         </h2>
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
           {[
             { label: "Camera Systems", href: "/services/camera-systems/" },
             { label: "Network and Wi-Fi", href: "/services/network-wifi/" },
             { label: "Technologies", href: "/technologies/" },
             { label: "Compliance", href: "/compliance/" },
+            { label: "AI Implementation", href: "/services/private-ai/" },
           ].map((item) => (
             <Link
               key={item.href}
