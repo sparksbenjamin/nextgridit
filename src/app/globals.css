@@ -443,14 +443,18 @@ svg {
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 0.9rem;
+  /* Eight primary links plus the wordmark, phone and CTA have to fit the
+     1280px header row; the gap and size are trimmed so they do, instead of
+     letting the CTA run past the viewport (the 6ed21bf 1280px failure). */
+  gap: 0.45rem;
+  min-width: 0;
 }
 .nav-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.35rem;
+  gap: 0.3rem;
   padding: 0.75rem 0;
-  font-size: 0.78rem;
+  font-size: 0.73rem;
   font-weight: 500;
   color: var(--muted);
   background: transparent;
@@ -463,8 +467,8 @@ svg {
 }
 .header-cta {
   min-height: 44px;
-  padding: 0.6rem 0.85rem;
-  font-size: 0.75rem;
+  padding: 0.6rem 0.7rem;
+  font-size: 0.7rem;
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
@@ -1776,7 +1780,9 @@ svg {
   }
 }
 /* em units follow this container's text size, including text-only zoom. */
-@container site-navigation (width < 87.5em) {
+@container site-navigation (width < 100em) {
+  /* Eight primary links + CTA need the full row; the phone number stays in the
+     footer and on /contact/ rather than forcing the header to overflow. */
   .header-phone {
     display: none;
   }
