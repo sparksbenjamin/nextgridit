@@ -165,6 +165,7 @@ export default function AegisSshMcpPage() {
           >
             <source src="/aegis/ssh-mcp-walkthrough.mp4" type="video/mp4" />
             <track
+              default
               kind="captions"
               src="/aegis/ssh-mcp-walkthrough.vtt"
               srcLang="en"

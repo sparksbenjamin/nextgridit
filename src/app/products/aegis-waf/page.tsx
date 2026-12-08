@@ -317,12 +317,14 @@ export default function AegisWafPage() {
             width="1600"
             height="900"
             poster="/aegis/waf-request-path-walkthrough.png"
+            aria-label="28-second narrated walkthrough of one decision path and four outcomes"
           >
             <source
               src="/aegis/waf-request-path-walkthrough.mp4"
               type="video/mp4"
             />
             <track
+              default
               kind="captions"
               src="/aegis/waf-request-path-walkthrough.vtt"
               srcLang="en"
@@ -337,7 +339,7 @@ export default function AegisWafPage() {
             </p>
           </video>
           <figcaption>
-            Lenore narrates the recorded decisions. Turn on English captions to follow along.
+            Lenore narrates the recorded decisions. English captions are on by default.
           </figcaption>
         </figure>
         <details className="aegis-walkthrough-storyboard">
