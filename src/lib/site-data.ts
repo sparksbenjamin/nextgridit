@@ -409,7 +409,7 @@ export const services: Service[] = [
     slug: "cybersecurity-services",
     shortLabel: "Cybersecurity Services",
     title: "Cybersecurity services in Upstate SC",
-    metaTitle: "Cybersecurity Services in Upstate SC",
+    metaTitle: "AI & Security Assessments in Upstate SC",
     summary:
       "HIPAA assessments, vulnerability management, NIST 800-171 readiness, and hardening from a practicing senior security analyst serving Upstate SC.",
     description:
