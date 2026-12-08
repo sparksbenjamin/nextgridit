@@ -1529,6 +1529,29 @@ export const locations: LocationPage[] = [
   },
 ];
 
+export function relatedLocationsFor(serviceSlugs: string[]): LocationPage[] {
+  const derived = locations.filter((location) =>
+    location.relatedServices.some((serviceSlug) =>
+      serviceSlugs.includes(serviceSlug),
+    ),
+  );
+  const base = locations.find((location) => location.slug === "seneca-sc");
+  const ordered = base
+    ? [base, ...derived.filter((location) => location.slug !== base.slug)]
+    : [...derived];
+
+  // The aside is a local-support list, not a service-overlap report. Keep at
+  // least four city links so sparse service sets do not reduce it to two.
+  for (const location of locations) {
+    if (ordered.length >= 4) break;
+    if (!ordered.some((item) => item.slug === location.slug)) {
+      ordered.push(location);
+    }
+  }
+
+  return ordered;
+}
+
 export const technologyCatalog: TechnologyEntry[] = [
   {
     slug: "microsoft-365",

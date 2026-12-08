@@ -2369,3 +2369,50 @@ test("AI security service is discoverable from core routes and exposes guardrail
   await firstQuestion.focus();
   await expect(firstQuestion).toBeFocused();
 });
+
+test("technology and industry pages always link the Seneca base city", async ({
+  page,
+}) => {
+  const families = [
+    {
+      hub: "/technologies/",
+      prefix: "/technologies/",
+      heading: "Local project support",
+    },
+    { hub: "/industries/", prefix: "/industries/", heading: "Service areas" },
+  ];
+
+  for (const family of families) {
+    await page.goto(family.hub);
+    const pages = await page
+      .locator(`a[href^="${family.prefix}"]`)
+      .evaluateAll(
+        (anchors, hub) => [
+          ...new Set(
+            anchors.flatMap((anchor) => {
+              const href = anchor.getAttribute("href");
+              return href && href !== hub && href.startsWith(hub) ? [href] : [];
+            }),
+          ),
+        ],
+        family.hub,
+      );
+    expect(pages.length).toBeGreaterThan(0);
+
+    for (const path of pages) {
+      await page.goto(path);
+      const section = page
+        .locator("section")
+        .filter({ has: page.getByRole("heading", { name: family.heading }) })
+        .first();
+      await expect(section).toBeVisible();
+      await expect(
+        section.locator('a[href="/service-areas/seneca-sc/"]'),
+      ).toHaveCount(1);
+      expect(
+        await section.locator('a[href^="/service-areas/"]').count(),
+        `${path}: expected at least four city links`,
+      ).toBeGreaterThanOrEqual(4);
+    }
+  }
+});

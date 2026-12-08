@@ -11,7 +11,7 @@ import {
   getIndustry,
   getService,
   getTechnology,
-  locations,
+  relatedLocationsFor,
   technologyCatalog,
 } from "@/lib/site-data";
 
@@ -70,10 +70,8 @@ export default async function TechnologyDetailPage({
     .map((industrySlug) => getIndustry(industrySlug))
     .filter((item) => item !== undefined);
 
-  const relatedLocations = locations.filter((location) =>
-    location.relatedServices.some((serviceSlug) =>
-      technology.relatedServices.includes(serviceSlug),
-    ),
+  const relatedLocations = relatedLocationsFor(
+    technology.relatedServices,
   );
 
   return (
