@@ -6,7 +6,6 @@ updatedAt: 2026-06-07
 tags: vendor lockout, IT recovery, vendor management, business continuity
 eyebrow: Recovery Guide
 description: "It happens more often than most business owners expect. An IT provider stops responding, a contract ends badly, or a one-person shop simply vanishes, and suddenly you cannot access your own servers, email, domain registrar, or cloud accounts. The systems your business runs on are still there, but you are locked out."
-last_updated: 2026-06-07
 ---
 It happens more often than most business owners expect. An IT provider stops responding, a contract ends badly, or a one-person shop simply vanishes, and suddenly you cannot access your own servers, email, domain registrar, or cloud accounts. The systems your business runs on are still there, but you are locked out.
 

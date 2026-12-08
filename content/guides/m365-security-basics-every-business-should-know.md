@@ -8,7 +8,6 @@ updatedAt: 2026-06-07
 tags: Microsoft 365, M365 security, Entra ID, identity management, small business
 eyebrow: Cloud Security Guide
 description: Most small businesses set up Microsoft 365 and never look at the security settings again. This guide covers the essentials that every M365 tenant should have configured — and what happens when they aren't.
-last_updated: 2026-06-07
 ---
 
 Most small businesses set up Microsoft 365 with good intentions. You buy the licenses, create the accounts, and start sending email. Then you move on to the next thing on your list. The problem is that the default security settings in Microsoft 365 are designed to be permissive enough that nothing breaks during setup. That convenience comes at a cost. A tenant left in its default state is a soft target, and the businesses that find out the hard way usually discover it after something has already gone wrong.

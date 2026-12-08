@@ -7,7 +7,6 @@ updatedAt: 2026-03-30
 tags: None
 eyebrow: Visibility Guide
 description: Many small environments do not really know what the network is doing until something stops working. That means the first alert is usually a frustrated user, a guest complaint, or a device that has ...
-last_updated: 2026-06-07
 ---
 Many small environments do not really know what the network is doing until something stops working. That means the first alert is usually a frustrated user, a guest complaint, or a device that has already been down for too long.
 

@@ -7,7 +7,6 @@ updatedAt: 2026-03-30
 tags: None
 eyebrow: Infrastructure Guide
 description: "NTP is one of those services people usually only notice after something breaks. When clocks drift, the symptoms can look random: login problems, bad timestamps, certificate errors, camera footage that is hard to trust, or logs that no longer line up across systems."
-last_updated: 2026-06-07
 ---
 NTP is one of those services people usually only notice after something breaks. When clocks drift, the symptoms can look random: login problems, bad timestamps, certificate errors, camera footage that is hard to trust, or logs that no longer line up across systems.
 

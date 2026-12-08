@@ -7,7 +7,6 @@ updatedAt: 2026-03-30
 tags: None
 eyebrow: Networking Guide
 description: DHCP is one of those services that disappears into the background when it is working well. Devices get an address, pick up their network settings, and move on.
-last_updated: 2026-06-07
 ---
 DHCP is one of those services that disappears into the background when it is working well. Devices get an address, pick up their network settings, and move on. But when DHCP is poorly planned, hidden inside the wrong device, or spread across too many places, the whole environment starts to feel inconsistent.
 

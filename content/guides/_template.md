@@ -6,7 +6,6 @@ updatedAt: 2026-03-30
 tags: None
 eyebrow: Field Guide
 description: Start with a short introduction.
-last_updated: 2026-06-07
 ---
 Start with a short introduction.
 

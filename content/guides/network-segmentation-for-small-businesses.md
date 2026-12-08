@@ -12,7 +12,6 @@ tags:
   - Wi-Fi
 eyebrow: Networking Guide
 description: Most small businesses run everything on a single flat network because that is how the equipment came out of the box. This guide explains what network segmentation is, why the default is a problem, and how to plan segments that actually protect your business without needing enterprise budgets or complexity.
-last_updated: 2026-06-07
 ---
 Most small businesses run everything on a single flat network because that is how the equipment came out of the box. The ISP router gets plugged in, everything connects to the same Wi-Fi, and it works well enough. Until it does not.
 

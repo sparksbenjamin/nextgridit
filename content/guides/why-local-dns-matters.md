@@ -7,7 +7,6 @@ updatedAt: 2026-03-30
 tags: None
 eyebrow: Networking Guide
 description: DNS is easy to ignore because it usually works in the background. But when DNS is poorly planned, unmanaged, or scattered across devices and vendors, it creates a long list of problems that look un...
-last_updated: 2026-06-07
 ---
 DNS is easy to ignore because it usually works in the background. But when DNS is poorly planned, unmanaged, or scattered across devices and vendors, it creates a long list of problems that look unrelated on the surface. Slow browsing, inconsistent filtering, hard-to-trace outages, unreliable local services, and weak visibility often start here.
 

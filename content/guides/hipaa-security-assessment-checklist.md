@@ -7,7 +7,6 @@ updatedAt: 2026-06-07
 tags: HIPAA, security assessment, medical offices, compliance
 eyebrow: Compliance Guide
 description: Preparing for a HIPAA security assessment can feel overwhelming, especially for small medical practices without a dedicated compliance team. This guide breaks down what the assessment actually covers, what documentation you need, and how to close the gaps that auditors find most often in independent practices.
-last_updated: 2026-06-22
 related:
   - [[000 Index]]
   - [[Hermes Skill Index]]
