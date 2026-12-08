@@ -19,6 +19,17 @@ const repo = "https://github.com/nextgridit-team/Aegis-DNS";
 const guide = `${repo}/blob/fleet/integration/README.md`;
 const pullRequest = `${repo}/pull/1`;
 const exampleConfig = `${repo}/blob/fleet/integration/examples/local-demo/config.json`;
+const restProofRevision = "7cb96f0e1b219ee8ae50b17585d8813cb9e81360";
+const restProof = `${repo}/blob/${restProofRevision}/test/acceptance/authorised_agent_test.go`;
+
+const restTested = [
+  "The test builds the real resolver and management binaries plus a stub upstream, then drives the management API with a scoped client credential — it does not import the product internals to reach a result.",
+  "Apply: it creates and publishes a policy that blocks the synthetic name blocked.synthetic.test.",
+  "Observe: the blocked name answers NXDOMAIN while the control name still resolves to 192.0.2.7 from the fixture, over both UDP and TCP.",
+  "Audit: the policy.create entry is present for the agent, and the audit chain verifies.",
+  "Reverse: it deletes the policy and republishes; the blocked name resolves again, and the policy.delete entry is recorded.",
+  "Refusal: a read-scoped write returns 403 forbidden, a respond-scoped policy write is refused, and an unauthenticated write returns 401 — each leaves the policy state unchanged, and the refused attempt appears in the audit log.",
+];
 
 const flow = [
   {
@@ -50,7 +61,7 @@ const observed = [
 // cannot drift from each other.
 const pageTitle = "Aegis DNS — Self-Hosted DNS Firewall in Development";
 const pageDescription =
-  "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is in review in a public draft pull request; there is no release, and the public demo verifies DNS blocking and allowing, not an agent integration.";
+  "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is in review in a public draft pull request; a public REST acceptance test verifies scoped apply, observe and reverse, while MCP remains in development.";
 
 export const metadata: Metadata = createMetadata({
   title: pageTitle,
@@ -120,8 +131,9 @@ export default function AegisDnsPage() {
           management API or MCP, so a response does not wait on a person
           opening a console. Automated threats compress response time;
           programmable controls can shorten the path from decision to
-          enforcement. That is the direction, not a shipped integration — the
-          management API and MCP endpoint are not released interfaces.
+          enforcement. That is the direction: the REST management surface is
+          exercised by the public acceptance test below, but there is no
+          release, and MCP remains direction rather than a shipped endpoint.
         </p>
       </section>
       <section className="detail-section">
@@ -158,10 +170,12 @@ export default function AegisDnsPage() {
         <div className="product-aside">
           <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
           <p>
-            This page does not claim that loop is wired end to end today, and it
-            does not promise a measured response time or a turnkey workflow. The
-            recorded demonstration below verifies DNS blocking and allowing. It
-            does not verify an agent making a policy change.
+            The REST acceptance test below proves this loop through the
+            management API with a programmatic client: apply, observe and
+            reverse, with the refusals recorded. It does not prove an agent
+            choosing an indicator and driving the API on its own; MCP and live
+            model policy remain in development, and this page still does not
+            promise a measured response time or a turnkey workflow.
           </p>
         </div>
       </section>
@@ -213,6 +227,44 @@ export default function AegisDnsPage() {
           ))}
         </ul>
       </section>
+      <section className="detail-section" id="tested-capabilities">
+        <h2>Tested capabilities: REST policy changes.</h2>
+        <p className="theme-copy max-w-prose mb-4">
+          The acceptance test{" "}
+          <code>TestAuthorisedAgentDrivesResolutionOnBothTransports</code>{" "}
+          passed at public revision <code>{restProofRevision.slice(0, 7)}</code>{" "}
+          on a disposable, network-isolated machine. It is the exact test below,
+          run against the real binaries rather than a mock:
+        </p>
+        <ul className="check-list">
+          {restTested.map((item) => (
+            <li key={item}>
+              <IconArrowRight size={18} aria-hidden="true" />
+              <span>{item}</span>
+            </li>
+          ))}
+        </ul>
+        <div className="product-aside">
+          <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
+          <p>
+            This is a REST test with a programmatic client. It proves that the
+            management API enforces scope and that a scoped policy change can be
+            applied, observed, audited and reversed. MCP and a live model making
+            policy decisions are separate milestones and remain in development.
+          </p>
+        </div>
+        <div className="product-actions">
+          <a
+            className="text-link"
+            href={restProof}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the exact test at revision {restProofRevision.slice(0, 7)}
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
       <section className="detail-section">
         <h2>What is public, and what is not.</h2>
         <ul className="plain-list">
@@ -229,9 +281,10 @@ export default function AegisDnsPage() {
             one.
           </li>
           <li>
-            The management API and MCP endpoint are product direction, not
-            released interfaces; this page does not promise a management
-            console or live monitoring either.
+            The management API is exercised by the public acceptance test at
+            revision 7cb96f0e; it is not a released interface. MCP remains in
+            development, and this page does not promise a management console or
+            live monitoring.
           </li>
         </ul>
         <div className="product-actions">

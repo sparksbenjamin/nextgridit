@@ -205,6 +205,9 @@ svg {
 .theme-copy {
   color: var(--muted);
 }
+.theme-copy code {
+  overflow-wrap: anywhere;
+}
 .theme-soft {
   color: var(--muted-soft);
 }
