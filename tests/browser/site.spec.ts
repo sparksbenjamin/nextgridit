@@ -40,6 +40,10 @@ for (const width of [320, 390, 768, 1024, 1100, 1440]) {
   test(`templates reflow and retain SEO signals at ${width}px`, async ({
     page,
   }) => {
+    // This case walks every representative page; on a loaded machine the
+    // walk outgrew the default 45s budget and reported a timeout instead of
+    // a layout failure. Give it room without weakening any assertion.
+    test.setTimeout(120_000);
     await page.setViewportSize({ width, height: 900 });
     const exceptions: string[] = [];
     page.on("pageerror", (error) => exceptions.push(error.message));
