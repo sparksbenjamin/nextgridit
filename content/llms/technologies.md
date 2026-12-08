@@ -5,6 +5,14 @@ summary: "Cloud, identity, networking, and security coverage plus frameworks, th
 
 NextGridIT works across cloud, hybrid, on-premises, and self-hosted environments.
 
+### AI Models and Deployment
+
+- Hosted models including Anthropic's Claude, OpenAI's models, and xAI's Grok.
+- Local and private model inference.
+- Hybrid workflows that keep originals on-premises and send an approved excerpt to a hosted model.
+- Model selection based on workload quality, data handling, latency, and operating budget.
+- Provider names describe integrations NextGridIT can implement; they do not imply a partnership or reseller relationship.
+
 ### Cloud and Identity
 
 - Microsoft 365

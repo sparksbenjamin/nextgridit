@@ -14,6 +14,7 @@ const columns = [
     title: "Expertise",
     links: [
       ["All services", "/services/"],
+      ["AI implementation", "/services/private-ai/"],
       ["MSP transition", "/services/msp-transition/"],
       ["Security assessments", "/services/vulnerability-assessment/"],
       ["Microsoft 365", "/services/microsoft-365/"],

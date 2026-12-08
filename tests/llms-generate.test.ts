@@ -121,6 +121,19 @@ test("llms generation emits the full file tree with site-derived links", () => {
     assert.match(contactAlternate, /^# Contact NextGridIT\n/);
     assert.doesNotMatch(contactAlternate, /^---/, "frontmatter must not leak into the served file");
     assert.ok(!full.includes(contactAlternate), "page alternates stay out of llms-full.txt");
+
+    // Hosted, local, and hybrid positioning reaches the machine-readable surface.
+    for (const provider of ["Claude", "OpenAI", "Grok"]) {
+      assert.match(index, new RegExp(provider), `llms index names ${provider}`);
+    }
+    const aiService = readFileSync(
+      path.join(target, "llms", "services", "private-ai.md"),
+      "utf8",
+    );
+    for (const option of ["Hosted:", "Local:", "Hybrid:"]) {
+      assert.ok(aiService.includes(option), `AI service prose names ${option}`);
+    }
+    assert.match(aiService, /do not imply a partnership/);
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

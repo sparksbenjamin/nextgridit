@@ -43,18 +43,21 @@ const pillars = [
     href: "/services/cybersecurity-services/",
   },
   {
-    eyebrow: "Deploy",
-    title: "Private & On-Premise AI Deployment",
+    eyebrow: "Implement",
+    title: "Hosted and Local AI Implementation",
     body: (
       <>
-        Put AI to work without sending your data to someone else&rsquo;s cloud. We
-        assess the use case, design the inference environment, and deploy models
-        on infrastructure you control — with identity, access, and data-handling
-        rules that fit how your team works. We also review how AI is already
-        being used in the business, so adoption does not outrun the controls.
+        Start with a workflow, try representative tasks, and choose the
+        combination that fits quality, data-handling needs, latency, and
+        operating budget. NextGridIT configures Anthropic&rsquo;s Claude, OpenAI
+        models, and xAI&rsquo;s Grok alongside models you run locally. A hosted
+        model can carry a complex analysis when the organization permits that
+        data to be sent, a local model can classify sensitive records close to
+        the source, and a hybrid workflow can keep originals on-premises while
+        sending only an approved excerpt.
       </>
     ),
-    action: "Explore private AI consulting",
+    action: "Explore hosted and local AI",
     href: "/services/private-ai/",
   },
   {
@@ -86,31 +89,43 @@ export function HomePage2026() {
         <div className="site-shell connected-hero-layout">
           <div className="studio-hero-copy">
             <p className="eyebrow">
-              Independent cybersecurity &amp; private AI consulting — Upstate
-              South Carolina
+              Independent cybersecurity &amp; AI implementation — Upstate South
+              Carolina
             </p>
             <h1>
-              Enterprise-Grade Cybersecurity and Private AI—
+              Cybersecurity and AI—
               <br />
-              <span>Built Without Vendor Lock-In.</span>
+              <span>Deployed where the job works best.</span>
             </h1>
             <p className="studio-hero-description">
-              Security assessments, private AI deployment, and audit-ready
-              infrastructure for regulated practices, manufacturers,
+              Security assessments, hosted and local AI implementation, and
+              audit-ready infrastructure for regulated practices, manufacturers,
               municipalities, and growing businesses in Seneca, Clemson,
               Greenville, and Spartanburg. Direct senior work — no retainer, no
               vendor agenda.
             </p>
+            <ul className="hero-ai-choices" aria-label="Hosted and local AI options">
+              <li>
+                <span>Hosted</span>
+                <strong>Claude, OpenAI, Grok</strong>
+                <small>Frontier capability when your data policy permits it.</small>
+              </li>
+              <li>
+                <span>Local &amp; hybrid</span>
+                <strong>Models you run yourself</strong>
+                <small>Sensitive records stay close to the source.</small>
+              </li>
+            </ul>
             <div className="studio-hero-actions" data-hero-cta>
               <Link href="/contact/#brief" className="button-primary">
                 {readinessCta}
                 <IconArrowRight size={18} aria-hidden="true" />
               </Link>
               <Link
-                href="/services/cybersecurity-services/"
+                href="/services/private-ai/"
                 className="text-link"
               >
-                See what we assess
+                Compare hosted and local AI
                 <IconArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
@@ -140,7 +155,7 @@ export function HomePage2026() {
             <IconArrowUpRight size={20} aria-hidden="true" />
           </Link>
           <Link href="/services/private-ai/">
-            <span>02</span> Private AI{" "}
+            <span>02</span> AI implementation{" "}
             <IconArrowUpRight size={20} aria-hidden="true" />
           </Link>
           <Link href="/compliance/">

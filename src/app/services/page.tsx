@@ -13,7 +13,7 @@ import {
 export const metadata: Metadata = createMetadata({
   title: "IT Services in Seneca & Upstate SC",
   description:
-    "IT services for Upstate SC businesses: MSP transitions, security assessments, Microsoft 365, network infrastructure, camera systems, and private AI consulting.",
+    "IT services for Upstate SC businesses: hosted and local AI implementation, MSP transitions, security assessments, Microsoft 365, network infrastructure, and camera systems.",
   path: "/services/",
   socialImage: {
     url: "/og/services.png",

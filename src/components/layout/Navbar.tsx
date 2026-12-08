@@ -18,7 +18,7 @@ import { siteConfig } from "@/lib/site-data";
 // service areas stay one click away in the drawer and the footer.
 const primaryNav = [
   ["AI & Security Assessments", "/services/cybersecurity-services/"],
-  ["Private & Local AI", "/services/private-ai/"],
+  ["AI Implementation", "/services/private-ai/"],
   ["Compliance (HIPAA / NIST)", "/compliance/"],
   ["MSP Transitions", "/services/msp-transition/"],
   ["Research & Labs", "/labs/"],

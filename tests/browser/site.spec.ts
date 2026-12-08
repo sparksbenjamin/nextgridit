@@ -134,7 +134,7 @@ test("mobile navigation supports Escape, resize, and route changes", async ({
   ).toBeVisible();
   await page
     .locator("#mobile-navigation")
-    .getByRole("link", { name: "Private & Local AI", exact: true })
+    .getByRole("link", { name: "AI Implementation", exact: true })
     .focus();
   await page.keyboard.press("Escape");
   await expect(trigger).toBeFocused();
@@ -836,4 +836,58 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   expect(creditBox!.height).toBeGreaterThanOrEqual(44);
   const box = await services.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
+});
+
+test("home page shows hosted and local AI choices and the service page names the providers", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/");
+  const choices = page.getByRole("list", {
+    name: "Hosted and local AI options",
+  });
+  await expect(choices).toBeVisible();
+  await expect(choices).toContainText("Hosted");
+  await expect(choices).toContainText("Claude, OpenAI, Grok");
+  await expect(choices).toContainText("Local");
+  await expect(choices).toContainText("Models you run yourself");
+  await page
+    .getByRole("link", { name: "Compare hosted and local AI" })
+    .click();
+  await expect(page).toHaveURL(/\/services\/private-ai\/$/);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Hosted and Local AI Implementation",
+  );
+  for (const provider of ["Anthropic", "Claude", "OpenAI", "Grok"]) {
+    await expect(page.locator("main")).toContainText(provider);
+  }
+  await expect(
+    page
+      .locator('nav[aria-label="Related pages"]')
+      .getByRole("link", { name: "Local-first systems", exact: true }),
+  ).toHaveAttribute("href", "/local-first/");
+  const bookingLinks = page
+    .locator("main")
+    .getByRole("link", { name: "Book a consultation" });
+  expect(await bookingLinks.count()).toBeGreaterThan(0);
+  for (const link of await bookingLinks.all()) {
+    await expect(link).toHaveAttribute("href", siteConfig.bookingUrl);
+  }
+  // The hosted/local choice stays readable in the first mobile viewport.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await expect(choices).toBeVisible();
+  await expect(choices).toBeInViewport();
+  // The longer service copy reflows without horizontal overflow.
+  for (const width of [320, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/services/private-ai/");
+    await expect(page.locator("h1")).toHaveCount(1);
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `private-ai overflow at ${width}`,
+    ).toBe(true);
+  }
 });

@@ -12,7 +12,7 @@ export const siteConfig = {
   serviceArea: ["Seneca", "Clemson", "Anderson", "Easley", "Greenville"],
   founded: "2026",
   tagline:
-    "Helping Upstate South Carolina businesses take back control of cloud, hybrid, and on-prem IT — from MSP transitions and vendor lockout recovery to HIPAA security assessments and vulnerability remediation.",
+    "Helping Upstate South Carolina businesses take back control of cloud, hybrid, and on-prem IT — with hosted and local AI implementation, MSP transitions, vendor lockout recovery, HIPAA security assessments, and vulnerability remediation.",
   sameAs: [
     "https://github.com/nextgridit-team",
     "https://www.linkedin.com/company/next-grid-it",
@@ -940,52 +940,59 @@ export const services: Service[] = [
   },
   {
     slug: "private-ai",
-    shortLabel: "Private AI",
-    title: "Private and On-Premise AI Consulting",
+    shortLabel: "AI Implementation",
+    title: "Hosted and Local AI Implementation",
     summary:
-      "Guidance on deploying local AI solutions that keep your data inside your environment — from model selection to hardware and workflow design.",
+      "Hosted, local, and hybrid AI workflows — Claude, OpenAI, Grok, and models you run yourself — matched to the job, its data, and its budget.",
     description:
-      "NextGridIT consults on private AI deployments for organizations that want the leverage of modern language models without sending sensitive data to third-party platforms. Services include model selection guidance, hardware and infrastructure planning, inference workflow design, and operational controls for environments where data privacy matters. This is a consulting engagement — we help you design and plan the right approach for your environment, whether that's a single GPU workstation or a multi-node cluster.",
+      "NextGridIT implements AI where the work actually runs best. We configure hosted frontier models — Anthropic's Claude, OpenAI's models, and xAI's Grok — alongside models you can run locally on your own infrastructure. Engagements begin with a workflow: try representative tasks, compare quality, data-handling requirements, latency, and operating budget, then choose a combination that fits. A high-capability hosted model can help with a complex analysis when the organization permits that data to be sent. A local model can classify or extract information from sensitive records close to the source. A hybrid workflow can keep originals on-premises and send only an approved excerpt to a hosted model where appropriate. Provider names describe integrations NextGridIT can implement; they do not imply a partnership, reseller relationship, or a blanket guarantee that hosted work stays free of external data transfer.",
     audience:
-      "Best fit for organizations exploring AI adoption but concerned about data privacy, security teams evaluating private inference options, and businesses that want a realistic assessment of what local AI can and cannot do for them today.",
+      "Best fit for organizations that want to put AI to work on a real workflow and need a clear answer on hosted versus local deployment. That includes teams with sensitive data that should not leave the environment by default, and teams whose priority is capability, latency, or operating cost.",
     outcomes: [
-      "A realistic assessment of whether local AI fits your use case and budget",
-      "Infrastructure and hardware planning for on-premise model serving",
-      "A practical deployment roadmap instead of vaporware promises",
+      "A tested recommendation for hosted, local, or hybrid deployment on a real workflow",
+      "Model and infrastructure configuration matched to data handling, latency, and budget",
+      "A practical deployment roadmap with governance and handoff",
     ],
     deliverables: [
-      "AI readiness assessment — what local AI can realistically do for your environment",
-      "Hardware, model, and infrastructure recommendations",
-      "Deployment roadmap with governance and workflow considerations",
+      "Workflow assessment with representative tasks and a hosted-versus-local comparison",
+      "Model selection and configuration — Anthropic Claude, OpenAI, xAI Grok, and local models",
+      "Infrastructure planning for on-premise, private, or hybrid inference",
+      "Deployment roadmap with data-handling and governance notes",
     ],
     process: [
-      { title: "Use case assessment", description: "We evaluate whether local AI fits your specific use case and budget. This is an honest assessment — some workflows work well today, others still need cloud-scale models. You get a clear answer, not vaporware.", duration: "3-5 days" },
-      { title: "Infrastructure planning", description: "For viable use cases, we plan the hardware, model selection, and infrastructure requirements. Many useful models run on consumer-grade hardware — you don't always need expensive GPU clusters.", duration: "3-5 days" },
-      { title: "Deployment design", description: "We design the inference workflow, operational controls, and data governance for your environment. The focus is on keeping your data inside your environment while getting the leverage of modern AI.", duration: "3-5 days" },
-      { title: "Roadmap and handoff", description: "We deliver a practical deployment roadmap with governance considerations, hardware specifications, and a clear timeline. This is a consulting engagement — you own the plan and the infrastructure.", duration: "2-3 days" },
+      { title: "Workflow and data review", description: "We start with a workflow, not a model. We map the job, the records involved, who needs the output, and what data-handling rules apply. That determines whether hosted, local, or hybrid is even worth testing.", duration: "3-5 days" },
+      { title: "Hosted and local comparison", description: "We run representative tasks against hosted and local options. The comparison covers output quality, data-handling requirements, latency, and operating budget so the choice is based on evidence rather than a vendor default.", duration: "3-5 days" },
+      { title: "Deployment design", description: "For the chosen path, we configure the models, inference workflow, access controls, and data boundaries. Hosted work gets explicit approval boundaries; local and hybrid work gets the retention and isolation rules the environment requires.", duration: "3-5 days" },
+      { title: "Roadmap and handoff", description: "We deliver a practical deployment roadmap with governance considerations, infrastructure specifications, and a clear timeline. This is a consulting engagement — you own the plan, the configuration, and the infrastructure.", duration: "2-3 days" },
     ],
-    pricing: "Project-based. Private AI consulting engagements typically range from $3,000-$8,000 depending on use case complexity and infrastructure requirements. Does not include hardware costs.",
+    pricing: "Project-based. AI implementation engagements typically range from $3,000-$8,000 depending on use case complexity and infrastructure requirements. Does not include hardware or provider usage costs.",
     delivery: "Remote-first for assessment and planning. On-site available for infrastructure review in Upstate SC.",
     buyerPersonas: [
-      "Organizations exploring AI adoption but concerned about data privacy",
-      "Security teams evaluating private inference options for sensitive workflows",
-      "Businesses that want a realistic assessment of what local AI can actually do for them",
+      "Organizations that want AI on a real workflow and need a clear hosted-versus-local answer",
+      "Security teams evaluating private inference for sensitive records",
+      "Businesses that want a realistic assessment of what hosted and local AI can each do for them",
     ],
     relatedCaseStudies: [],
     relatedIndustries: ["small-business", "medical-offices"],
     relatedLocations: ["greenville-sc", "clemson-sc", "anderson-sc"],
-    technologies: ["Local LLM deployment", "GPU infrastructure", "Private inference workflows"],
+    technologies: ["Anthropic Claude", "OpenAI models", "xAI Grok", "Local LLM deployment", "Hybrid inference workflows"],
     relatedTechnologies: ["backup-systems"],
+    relatedPages: [{ href: "/local-first/", label: "Local-first systems" }],
     faq: [
       {
-        question: "Is local AI ready for production use in small businesses?",
+        question: "Which AI models can NextGridIT work with?",
         answer:
-          "It depends heavily on the use case. Some workflows — document search, code assistance, internal knowledge bases — work well today. Others still need cloud-scale models. An honest assessment of what's real versus what's hype is part of the consulting process.",
+          "We configure hosted models including Anthropic's Claude, OpenAI's models, and xAI's Grok, alongside models you can run locally. The right choice depends on the workflow, the data involved, latency needs, and operating budget. Provider names describe integrations we can implement; they do not imply a partnership or reseller relationship.",
+      },
+      {
+        question: "How do you decide between hosted and local AI?",
+        answer:
+          "We begin with a workflow and try representative tasks. A hosted model may be the better fit for a complex analysis when the organization permits that data to be sent. A local model may be better for classifying or extracting sensitive records close to the source. A hybrid workflow can keep originals on-premises and send only an approved excerpt to a hosted model. Quality, data handling, latency, and cost decide the combination — not a default preference.",
       },
       {
         question: "Do we need expensive GPU hardware?",
         answer:
-          "Not necessarily. Many useful models run on consumer-grade hardware. The right approach depends on your use case, data volume, and performance requirements — which is exactly what the assessment covers.",
+          "Not necessarily. Many useful local models run on modest hardware, and a hosted model may remove the need for local compute entirely. The right approach depends on your use case, data volume, and performance requirements — which is exactly what the assessment covers.",
       },
     ],
   },
@@ -1567,9 +1574,14 @@ export const faqs = [
       "When an IT provider walks away and takes your credentials with them, NextGridIT recovers access to the systems you legally own. Every engagement starts with signed authorization documentation, then proceeds through system-by-system access recovery, credential resets, and verification that the former provider no longer has access.",
   },
   {
+    question: "Does NextGridIT implement hosted AI or only local models?",
+    answer:
+      "Both. NextGridIT implements hosted models including Anthropic's Claude, OpenAI's models, and xAI's Grok, alongside models you can run locally, plus hybrid workflows that keep originals on-premises and send only an approved excerpt to a hosted model. The recommendation follows the workflow's quality needs, data-handling rules, latency, and operating budget. Provider names describe integrations we can implement; they do not imply a partnership or reseller relationship.",
+  },
+  {
     question: "What kinds of technology platforms does NextGridIT work with?",
     answer:
-      "Common environments include Microsoft 365, Entra ID, Azure, AWS, Google Workspace, Active Directory, Ubiquiti UniFi, IP cameras and NVR systems, Tenable.sc, private AI workflows, and various firewall platforms. The focus is on practical cloud, hybrid, and on-prem technology choices — not trendy solutions that create vendor dependency.",
+      "Common environments include Microsoft 365, Entra ID, Azure, AWS, Google Workspace, Active Directory, Ubiquiti UniFi, IP cameras and NVR systems, Tenable.sc, hosted AI models such as Claude, OpenAI, and Grok, local AI workflows, and various firewall platforms. The focus is on practical cloud, hybrid, and on-prem technology choices — not trendy solutions that create vendor dependency.",
   },
 ];
 
