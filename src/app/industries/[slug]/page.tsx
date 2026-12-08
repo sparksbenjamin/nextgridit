@@ -11,7 +11,7 @@ import {
   getIndustry,
   getService,
   industries,
-  locations,
+  relatedLocationsFor,
 } from "@/lib/site-data";
 
 type Params = {
@@ -59,11 +59,7 @@ export default async function IndustryDetailPage({
     { name: industry.title, path: `/industries/${industry.slug}/` },
   ]);
 
-  const relatedLocations = locations.filter((location) =>
-    location.relatedServices.some((serviceSlug) =>
-      industry.relatedServices.includes(serviceSlug),
-    ),
-  );
+  const relatedLocations = relatedLocationsFor(industry.relatedServices);
 
   return (
     <div className="page-shell container">
