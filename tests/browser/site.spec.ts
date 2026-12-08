@@ -526,6 +526,34 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   ).toBe(true);
 });
 
+test("home reaches the resources index and then the policy kit", async ({
+  page,
+}) => {
+  await page.goto("/");
+  const response = await page.goto("/resources/");
+  expect(response?.status()).toBe(200);
+  await expect(page.locator("h1")).toHaveCount(1);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://www.nextgridit.com/resources/",
+  );
+  // The kit is the reason the index exists; prove the forwarding link works.
+  const kitLink = page.getByRole("link", {
+    name: /open the policy starter kit/i,
+  });
+  await expect(kitLink).toHaveAttribute(
+    "href",
+    "/resources/policy-starter-kit/",
+  );
+  const kit = await page.goto("/resources/policy-starter-kit/");
+  expect(kit?.status()).toBe(200);
+  await expect(page).toHaveTitle(/Policy Starter Kit/);
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
+    "href",
+    "https://www.nextgridit.com/resources/policy-starter-kit/",
+  );
+});
+
 test("labs open-source cards open the product pages that own the quick start", async ({
   page,
   request,

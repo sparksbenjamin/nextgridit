@@ -50,6 +50,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${base}/guides/${guide.slug}/`,
       lastModified: new Date(guide.updatedAt ?? guide.publishedAt),
     })),
+    { url: `${base}/resources/` },
     { url: `${base}/resources/policy-starter-kit/` },
     ...policies.map((policy) => ({
       url: `${base}/resources/policy-starter-kit/${policy.slug}/`,
