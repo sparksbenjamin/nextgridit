@@ -2,7 +2,7 @@ import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 
 const pages = [
-  { href: "/aegis/WAF/", label: "Aegis WAF", stage: "Release candidate" },
+  { href: "/products/aegis-waf/", label: "Aegis WAF", stage: "Release candidate" },
   {
     href: "/products/aegis-ssh-mcp/",
     label: "Aegis SSH-MCP",

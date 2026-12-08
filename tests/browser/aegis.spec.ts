@@ -7,7 +7,7 @@ test.beforeEach(async ({ page }) => {
 test("Aegis screenshot explorer supports keyboard selection and real image destinations", async ({
   page,
 }) => {
-  await page.goto("/aegis/WAF/");
+  await page.goto("/products/aegis-waf/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Aegis WAF",
   );
@@ -54,28 +54,48 @@ test("Aegis WAF has one canonical landing page with product-specific metadata", 
   page,
   request,
 }) => {
-  for (const path of ["/aegis/", "/aegis", "/aegis/index.html", "/aegis/waf/", "/aegis/WAF", "/aegis/WAF/index.html"]) {
+  for (const path of [
+    "/aegis/",
+    "/aegis",
+    "/aegis.html",
+    "/aegis/index.html",
+    "/aegis/waf/",
+    "/aegis/WAF",
+    "/aegis/WAF/",
+    "/aegis/WAF/index.html",
+    "/aegis/WAF.html",
+  ]) {
     const response = await request.get(`${path}?ref=github`, { maxRedirects: 0 });
     expect(response.status(), path).toBe(308);
-    expect(new URL(response.headers().location).pathname).toBe("/aegis/WAF/");
+    // One hop: the Location is the served product URL, not another alias.
+    expect(new URL(response.headers().location).pathname, path).toBe(
+      "/products/aegis-waf/",
+    );
     expect(new URL(response.headers().location).search).toBe("?ref=github");
+    // ...and that destination answers 200 without a further redirect.
+    const destination = await request.get(
+      `${new URL(response.headers().location).pathname}?ref=github`,
+      { maxRedirects: 0 },
+    );
+    expect(destination.status(), path).toBe(200);
   }
-  await page.goto("/aegis/WAF/");
+  await page.goto("/products/aegis-waf/");
   await expect(page).toHaveTitle("Aegis WAF — Open-Source Web Application Firewall | NextGridIT");
-  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.nextgridit.com/aegis/WAF/");
-  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://www.nextgridit.com/aegis/WAF/");
+  await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://www.nextgridit.com/products/aegis-waf/");
+  await expect(page.locator('meta[property="og:url"]')).toHaveAttribute("content", "https://www.nextgridit.com/products/aegis-waf/");
   await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", /Aegis WAF.*open-source.*self-hosted/);
   const schema = JSON.parse(await page.locator("#aegis-software-schema").innerText());
   expect(schema.name).toBe("Aegis WAF");
-  expect(schema.url).toBe("https://www.nextgridit.com/aegis/WAF/");
+  expect(schema.url).toBe("https://www.nextgridit.com/products/aegis-waf/");
   expect(schema.sameAs).toBe(repository);
   await expect(page.locator("#use-cases")).toContainText("HTTP APIs and streaming services");
   await expect(page.locator("#get-started")).toContainText("Start with one application.");
   const sitemap = await (await request.get("/sitemap.xml")).text();
-  expect(sitemap).toContain("<loc>https://www.nextgridit.com/aegis/WAF/</loc>");
+  expect(sitemap).toContain("<loc>https://www.nextgridit.com/products/aegis-waf/</loc>");
+  expect(sitemap).not.toContain("<loc>https://www.nextgridit.com/aegis/WAF/</loc>");
   expect(sitemap).not.toContain("<loc>https://www.nextgridit.com/aegis/</loc>");
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Explore Aegis WAF", exact: true })).toHaveAttribute("href", "/aegis/WAF/");
+  await expect(page.getByRole("link", { name: "Explore Aegis WAF", exact: true })).toHaveAttribute("href", "/products/aegis-waf/");
 });
 
 test("Aegis stays discoverable, readable and useful without JavaScript", async ({
@@ -87,7 +107,7 @@ test("Aegis stays discoverable, readable and useful without JavaScript", async (
     viewport: { width: 390, height: 844 },
   });
   const page = await context.newPage();
-  await page.goto(`${baseURL}/aegis/WAF/`);
+  await page.goto(`${baseURL}/products/aegis-waf/`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(page.getByRole("tabpanel").getByRole("img")).toBeVisible();
   await expect(

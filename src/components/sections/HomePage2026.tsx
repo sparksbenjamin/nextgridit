@@ -444,7 +444,7 @@ export function HomePage2026() {
               application protection, TLS certificates, and traffic visibility
               on infrastructure you control.
             </p>
-            <Link href="/aegis/WAF/">
+            <Link href="/products/aegis-waf/">
               Explore Aegis WAF
               <IconArrowUpRight size={18} aria-hidden="true" />
             </Link>

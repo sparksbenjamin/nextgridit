@@ -21,8 +21,8 @@ export function MobileStickyBar() {
   const path = usePathname();
   const suppressed =
     path.startsWith("/contact") ||
-    path === "/aegis/WAF" ||
-    path.startsWith("/aegis/WAF/");
+    path === "/products/aegis-waf" ||
+    path.startsWith("/products/aegis-waf/");
 
   useEffect(() => {
     if (suppressed) {

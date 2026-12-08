@@ -297,20 +297,20 @@ test("preview assets carry noindex while production assets remain indexable", as
 
 test("Aegis WAF migration preserves query strings and normalizes product aliases on the same host", async () => {
   for (const host of ["nextgridit.com", "www.nextgridit.com"]) {
-    for (const path of ["/aegis", "/aegis/", "/aegis.html", "/aegis/index.html", "/aegis/WAF", "/aegis/waf/", "/aegis/WAF/index.html", "/aegis/WAF.html"]) {
+    for (const path of ["/aegis", "/aegis/", "/aegis.html", "/aegis/index.html", "/aegis/WAF", "/aegis/WAF/", "/aegis/waf/", "/aegis/WAF/index.html", "/aegis/WAF.html"]) {
       for (const method of ["GET", "HEAD"]) {
         const response = await worker.fetch(new Request(`http://${host}${path}?ref=github`, { method }), env);
         assert.equal(response.status, 308, `${host}${path}`);
-        assert.equal(response.headers.get("location"), `https://${host}/aegis/WAF/?ref=github`, `${host}${path}`);
+        assert.equal(response.headers.get("location"), `https://${host}/products/aegis-waf/?ref=github`, `${host}${path}`);
       }
     }
     const secure = await worker.fetch(new Request(`https://${host}/aegis`), env);
-    assert.equal(secure.headers.get("location"), `https://${host}/aegis/WAF/`, host);
+    assert.equal(secure.headers.get("location"), `https://${host}/products/aegis-waf/`, host);
   }
   const preview = await worker.fetch(new Request("http://localhost:8790/aegis/"), env);
-  assert.equal(preview.headers.get("location"), "http://localhost:8790/aegis/WAF/");
+  assert.equal(preview.headers.get("location"), "http://localhost:8790/products/aegis-waf/");
   for (const host of ["www.nextgridit.com", "nextgridit.com"]) {
-    for (const path of ["/aegis/WAF/", "/aegis/social.png", "/aegis/overview.webp", "/aegis/another-project/"]) {
+    for (const path of ["/products/aegis-waf/", "/aegis/social.png", "/aegis/overview.webp", "/aegis/another-project/"]) {
       const response = await worker.fetch(new Request(`https://${host}${path}`), env);
       assert.equal(response.status, 200, `${host}${path}`);
       assert.equal(response.headers.get("location"), null, `${host}${path}`);

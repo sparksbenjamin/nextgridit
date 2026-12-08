@@ -43,7 +43,7 @@ const columns = [
       ["Local-first systems", "/local-first/"],
       ["Project fit", "/project-fit/"],
       ["Common questions", "/faq/"],
-      ["Aegis WAF", "/aegis/WAF/"],
+      ["Aegis WAF", "/products/aegis-waf/"],
       ["NextGrid Labs", "/labs/"],
     ],
   },

@@ -23,7 +23,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/products/exploit-detections/` },
     { url: `${base}/products/exposure-intelligence/` },
     { url: `${base}/labs/` },
-    { url: `${base}/aegis/WAF/` },
+    { url: `${base}/products/aegis-waf/` },
     { url: `${base}/services/` },
     ...services.map((service) => ({
       url: `${base}/services/${service.slug}/`,

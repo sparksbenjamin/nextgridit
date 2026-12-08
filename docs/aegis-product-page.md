@@ -8,9 +8,11 @@ applications. The landing page explains benefits, use cases, and evaluation
 criteria in original copy. Installation commands and detailed operating guidance
 live on GitHub. Secondary task: discuss deployment help with NextGridIT.
 
-Canonical route: `/aegis/WAF/` (uppercase WAF as requested). Legacy `/aegis/`,
-slashless, HTML, and lowercase WAF variants permanently redirect with HTTP 308,
-preserving query parameters. Asset paths remain unchanged.
+Canonical route: `/products/aegis-waf/`, matching every other product page. The
+legacy `/aegis/WAF/`, slashless, HTML, and lowercase WAF variants, along with the
+`/aegis/` family, permanently redirect there with HTTP 308 in one hop, preserving
+query parameters (including `?ref=github`). `/aegis/*` image assets remain served
+from their original paths.
 
 Aegis WAF’s teal, mint, dark slate, shield motif and real interface screenshots carry
 its identity inside NextGridIT's shared navigation, themes and typography.
@@ -58,7 +60,7 @@ adaptation, network DDoS protection, production-capacity or certification claims
 Homepage feature, Resources navigation, footer and sitemap link the product.
 The title, description, H1, sharing metadata, and SoftwareApplication schema
 identify Aegis WAF. Schema links directly to nextgridit-team/Aegis-WAF. The
-canonical, Open Graph URL, breadcrumbs, and sitemap use `/aegis/WAF/`.
+canonical, Open Graph URL, breadcrumbs, and sitemap use `/products/aegis-waf/`.
 The general mobile booking bar is omitted on this product page so GitHub remains
 the primary action; the final section retains an optional deployment-help link.
 Screenshot tabs support pointer and Left/Right/Home/End keyboard navigation.

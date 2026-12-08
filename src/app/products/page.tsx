@@ -35,7 +35,7 @@ const openSource: ProductCard[] = [
   {
     name: "Aegis WAF",
     status: "v0.1.0-rc1 · release candidate",
-    href: "/aegis/WAF/",
+    href: "/products/aegis-waf/",
     action: "Explore Aegis WAF",
     claim:
       "A self-hosted web application firewall and reverse proxy: Coraza and the OWASP Core Rule Set check requests before they reach your application, with per-application policies and ACME certificates in one dashboard.",
@@ -180,7 +180,7 @@ export default function ProductsPage() {
         name: "Aegis WAF",
         description:
           "Free, open-source, self-hosted web application firewall and reverse proxy.",
-        path: "/aegis/WAF/",
+        path: "/products/aegis-waf/",
       },
       {
         name: "Aegis SSH-MCP",

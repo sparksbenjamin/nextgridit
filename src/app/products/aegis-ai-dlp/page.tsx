@@ -222,7 +222,7 @@ export default function AegisAiDlpPage() {
           network edge: a request is checked against policy before it reaches
           the application.
         </p>
-        <Link href="/aegis/WAF/" className="text-link">
+        <Link href="/products/aegis-waf/" className="text-link">
           Explore Aegis WAF
           <IconArrowRight size={17} aria-hidden="true" />
         </Link>

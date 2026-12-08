@@ -783,12 +783,14 @@ const worker = {
     // canonicals, the sitemap, and robots keep www the indexed origin. Keep
     // preview URLs crawlable so search engines can see the noindex header.
     const productionHosts = new Set(["www.nextgridit.com", "nextgridit.com"]);
-    // Keep the WAF's legacy and alternate URLs on one product-specific canonical.
-    // Match pages exactly so screenshots and future Aegis products remain separate.
+    // The WAF page lives at /products/aegis-waf/ with every other product page.
+    // Every legacy and alternate form redirects there in one hop; the search
+    // string (including ?ref=github referral attribution) is preserved. Match
+    // pages exactly so screenshots and future Aegis products remain separate.
     if (["GET", "HEAD"].includes(request.method) &&
         /^\/aegis(?:\/(?:waf(?:\/index\.html|\.html|\/)?|index\.html)?|\.html)?$/i.test(url.pathname) &&
-        url.pathname !== "/aegis/WAF/") {
-      url.pathname = "/aegis/WAF/";
+        url.pathname !== "/products/aegis-waf/") {
+      url.pathname = "/products/aegis-waf/";
       // Same-host canonicalization only: the apex redirects to the apex, www to www.
       if (productionHosts.has(url.hostname)) {
         url.protocol = "https:";

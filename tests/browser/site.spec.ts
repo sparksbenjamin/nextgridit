@@ -16,7 +16,7 @@ const representativePages = [
   "/technologies/",
   "/technologies/microsoft-365/",
   "/labs/",
-  "/aegis/WAF/",
+  "/products/aegis-waf/",
   "/faq/",
   "/services/network-wifi/",
   "/case-studies/",
@@ -467,7 +467,7 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
-  await page.goto("/aegis/WAF/");
+  await page.goto("/products/aegis-waf/");
   const video = page.locator("#walkthrough video");
   await expect(video).toHaveAttribute("preload", "metadata");
   await expect(video).toHaveAttribute("muted", "");

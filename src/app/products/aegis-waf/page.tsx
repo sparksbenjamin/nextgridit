@@ -23,7 +23,7 @@ const description =
 const base = createMetadata({
   title: "Aegis WAF — Open-Source Web Application Firewall",
   description,
-  path: "/aegis/WAF/",
+  path: "/products/aegis-waf/",
 });
 export const metadata: Metadata = {
   ...base,
@@ -117,7 +117,7 @@ export default function AegisWafPage() {
         id="aegis-breadcrumb-schema"
         data={createBreadcrumbSchema([
           { name: "Home", path: "/" },
-          { name: "Aegis WAF", path: "/aegis/WAF/" },
+          { name: "Aegis WAF", path: "/products/aegis-waf/" },
         ])}
       />
       <JsonLd
@@ -127,7 +127,7 @@ export default function AegisWafPage() {
           "@type": "SoftwareApplication",
           name: "Aegis WAF",
           description,
-          url: "https://www.nextgridit.com/aegis/WAF/",
+          url: "https://www.nextgridit.com/products/aegis-waf/",
           sameAs: repo,
           applicationCategory: "SecurityApplication",
           operatingSystem: "Linux",

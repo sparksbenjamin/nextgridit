@@ -318,7 +318,7 @@ export default function AegisDnsPage() {
           shared control plane across them.
         </p>
         <div className="flex flex-wrap gap-x-6 gap-y-2">
-          <Link href="/aegis/WAF/" className="text-link">
+          <Link href="/products/aegis-waf/" className="text-link">
             Aegis WAF
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
