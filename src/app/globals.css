@@ -288,6 +288,11 @@ svg {
   text-transform: none;
   text-decoration: none;
   border: 1px solid transparent;
+  /* At 200% text a long label plus its padding can exceed a 320px column;
+     let the label wrap inside the container instead of widening the page. */
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .button-primary {
   background: var(--accent);
@@ -745,15 +750,21 @@ svg {
 }
 .detail-hero {
   display: grid;
-  grid-template-columns: 1.15fr 0.85fr;
+  /* minmax(0, …) keeps a long unbreakable word (at 200% text) from widening
+     the track past the container, which otherwise pushes the page sideways. */
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
   gap: 4rem;
   align-items: start;
   padding-bottom: 3rem;
+}
+.detail-hero > * {
+  min-width: 0;
 }
 .detail-hero .page-intro {
   margin: 0;
 }
 .detail-outcomes {
+  min-width: 0;
   padding: 1.5rem;
   background: var(--surface-muted);
   border: 1px solid var(--border);
@@ -773,14 +784,26 @@ svg {
   display: flex;
   align-items: start;
   gap: 0.75rem;
+  min-width: 0;
 }
 .check-list svg {
   margin-top: 0.2rem;
+  flex: none;
   color: var(--accent);
+}
+.check-list li > span {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .detail-section {
   padding-block: 3rem;
   border-top: 1px solid var(--border);
+}
+/* At 200% text a single long word can clear its 240px column even when every
+   border box fits; breaking inside the word keeps the document width equal to
+   the viewport. */
+.detail-section :is(h2, h3, p, li, a, span) {
+  overflow-wrap: anywhere;
 }
 .detail-section h2 {
   margin-bottom: 1.25rem;
@@ -812,7 +835,7 @@ svg {
 }
 .detail-process li {
   display: grid;
-  grid-template-columns: 36px 1fr;
+  grid-template-columns: 36px minmax(0, 1fr);
   gap: 1rem;
   padding-block: 1.5rem;
   border-top: 1px solid var(--border);
@@ -1784,7 +1807,7 @@ svg {
   .detail-columns,
   .contact-layout,
   .reading-layout {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2.5rem;
   }
   .section-heading {
