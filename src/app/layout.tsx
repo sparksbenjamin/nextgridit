@@ -65,12 +65,12 @@ export const viewport: Viewport = {
 export const metadata: Metadata = {
   metadataBase: new URL(siteConfig.url),
   title: {
-    default: "IT Support & Security in Seneca & Upstate SC | NextGridIT",
+    default: "AI Implementation & IT Security in Seneca & Upstate SC | NextGridIT",
     template: "%s | NextGridIT",
   },
   description: siteConfig.tagline,
   openGraph: {
-    title: "IT Support & Security in Seneca & Upstate SC | NextGridIT",
+    title: "AI Implementation & IT Security in Seneca & Upstate SC | NextGridIT",
     description: siteConfig.tagline,
     url: siteConfig.url,
     siteName: siteConfig.name,
@@ -87,7 +87,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "IT Support & Security in Seneca & Upstate SC | NextGridIT",
+    title: "AI Implementation & IT Security in Seneca & Upstate SC | NextGridIT",
     description: siteConfig.tagline,
     images: ["/og-image.png"],
   },
@@ -118,7 +118,7 @@ const knowledgeAreas = [
   "Microsoft 365 administration",
   "Network infrastructure and Wi-Fi",
   "Camera systems and surveillance",
-  "Private AI consulting",
+  "Hosted and local AI implementation",
   "Security research",
 ];
 

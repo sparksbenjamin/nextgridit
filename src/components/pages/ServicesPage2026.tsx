@@ -9,10 +9,16 @@ import { services, type Service } from "@/lib/site-data";
 // renders in the fallback group, so a future service cannot vanish from /services/.
 const definedGroups = [
   {
+    id: "ai",
+    label: "AI implementation",
+    title: "Hosted, local, or hybrid — chosen by the work.",
+    slugs: ["private-ai"],
+  },
+  {
     id: "networks",
     label: "Networks & cloud",
     title: "Make the everyday work better.",
-    slugs: ["network-wifi", "microsoft-365", "camera-systems", "private-ai"],
+    slugs: ["network-wifi", "microsoft-365", "camera-systems"],
   },
   {
     id: "security",
@@ -93,7 +99,7 @@ export function ServicesPage2026() {
         eyebrow="Our expertise"
         title="IT services in Seneca"
         accent="and Upstate SC."
-        description="Recover access, strengthen security, or build more dependable infrastructure. Find the service that fits the problem you need solved."
+        description="Deploy AI hosted, locally, or in a hybrid pattern — or recover access, strengthen security, and build more dependable infrastructure. Find the service that fits the problem you need solved."
       />
       {getServiceGroups().map((group) => (
         <section key={group.id} id={group.id} className="service-group">

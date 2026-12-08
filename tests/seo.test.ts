@@ -54,17 +54,17 @@ test("article previews retain publication facts while service pages remain websi
 test("absolute titles render exactly as given, without the brand suffix", () => {
   const metadata = createMetadata({
     title:
-      "NextGridIT | AI Security, Private AI & Cybersecurity Consulting in Upstate SC",
+      "NextGridIT | Hosted & Local AI Implementation and Cybersecurity in Upstate SC",
     description: "Home description",
     path: "/",
     absoluteTitle: true,
   });
   assert.deepEqual(metadata.title, {
     absolute:
-      "NextGridIT | AI Security, Private AI & Cybersecurity Consulting in Upstate SC",
+      "NextGridIT | Hosted & Local AI Implementation and Cybersecurity in Upstate SC",
   });
   assert.equal(
     metadata.openGraph?.title,
-    "NextGridIT | AI Security, Private AI & Cybersecurity Consulting in Upstate SC",
+    "NextGridIT | Hosted & Local AI Implementation and Cybersecurity in Upstate SC",
   );
 });

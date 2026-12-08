@@ -48,7 +48,7 @@ NextGridIT is best suited for organizations that need experienced technical exec
 - Vendor access recovery.
 - Network and Wi-Fi projects.
 - Microsoft 365 and cloud security.
-- Private AI and local-first infrastructure.
+- Hosted, local, and hybrid AI implementation.
 
 **Generally not a fit:**
 - 24/7 consumer break-fix support.
