@@ -283,7 +283,6 @@ const organizationSchema = {
   sameAs: siteConfig.googleBusinessUrl
     ? [...siteConfig.sameAs, siteConfig.googleBusinessUrl]
     : siteConfig.sameAs,
-  foundingDate: siteConfig.founded,
   address: {
     "@type": "PostalAddress",
     addressLocality: "Seneca",

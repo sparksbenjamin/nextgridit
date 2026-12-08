@@ -11,7 +11,6 @@ export const siteConfig = {
   region: "Upstate South Carolina",
   serviceArea: ["Seneca", "Clemson", "Anderson", "Easley", "Greenville"],
   operatingCounties: ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"],
-  founded: "2026",
   tagline:
     "Helping Upstate South Carolina businesses take back control of cloud, hybrid, and on-prem IT — with hosted and local AI implementation, MSP transitions, vendor lockout recovery, HIPAA security assessments, and vulnerability remediation.",
   sameAs: [
