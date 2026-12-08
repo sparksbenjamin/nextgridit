@@ -1111,6 +1111,41 @@ test("the contact page keeps layout shift below the good boundary", async ({
     ).toBe(loadHeight);
   }
 
+  // The default state must offer one visibly reachable booking entry: the
+  // booking door is hidden, so the written-brief door carries its own.
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/contact/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(200);
+    const booking = await page.evaluate(() => {
+      const visible = (element: Element) => {
+        const box = element.getBoundingClientRect();
+        return box.width > 1 && box.height > 1;
+      };
+      const links = Array.from(
+        document.querySelectorAll('a[href*="bookings.cloud.microsoft"]'),
+      );
+      return {
+        present: links.length,
+        visible: links.filter(visible).length,
+        inBrief: links.filter((link) => link.closest("#brief-panel")).length,
+      };
+    });
+    expect(
+      booking.visible,
+      `exactly one visible booking entry at ${width}px`,
+    ).toBe(1);
+    expect(booking.present, `booking hrefs stay in the page`).toBe(3);
+    expect(
+      booking.inBrief,
+      `the brief door carries a booking entry at ${width}px`,
+    ).toBe(1);
+  }
+
   // Without scripting there is no door flag, so the no-JS default must present
   // the written-brief door only — both booking links stay in the page but just
   // one of them is visible (R-98 no-JS contract).
@@ -1146,7 +1181,7 @@ test("the contact page keeps layout shift below the good boundary", async ({
     "no-JS: written brief form present",
   ).toBeGreaterThanOrEqual(8);
   expect(noJsState.bookVisible, "no-JS: booking door hidden").toBe(false);
-  expect(noJsState.bookingLinks, "no-JS: both booking links in the page").toBe(2);
+  expect(noJsState.bookingLinks, "no-JS: booking links in the page").toBe(3);
   expect(noJsState.bookingVisible, "no-JS: one booking link visible").toBe(1);
   expect(noJsState.overflow, "no-JS: no horizontal overflow").toBe(false);
 

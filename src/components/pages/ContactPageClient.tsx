@@ -170,8 +170,8 @@ export function ContactPageClient() {
   // panels themselves are hidden from the server render instead of at
   // hydration — rendering the inactive door in flow and collapsing it after
   // hydration moved every following section 368 px and cost /contact/ 0.11 CLS
-  // at 390. No-JS visitors keep the written-brief door plus the three booking
-  // links that live further down the page.
+  // at 390. No-JS visitors keep the written-brief door plus the two booking
+  // links in the page (one of them visible).
   const enhanced = useSyncExternalStore(
     emptySubscribe,
     getClientSnapshot,
@@ -422,6 +422,12 @@ export function ContactPageClient() {
             <p className="form-note contact-door-intro">
               Takes about five minutes. Only three fields are required.
             </p>
+            {/* The booking door is hidden in this state, so the brief door
+                carries its own visible booking entry — same component, label
+                and URL as the one in #book-panel. */}
+            <div className="project-cta-actions brief-booking">
+              <BookingLink>Choose a time</BookingLink>
+            </div>
             <form
               id="brief"
               className="contact-form"

@@ -63,6 +63,10 @@ const doorInitStyle = `
   html:not([data-door]) #book-panel { display: none; }
   html[data-agent="closed"] .contact-agent-note > .contact-agent-body { display: none; }
   html[data-agent="open"] .contact-agent-note > .contact-agent-body { display: grid; }
+  /* The brief door's own booking entry would be a second visible booking link
+     without scripting (the agent guidance already carries one), so it is only
+     shown when the door flag exists. Pre-paint, so no layout shift. */
+  html:not([data-door]) .brief-booking { display: none; }
 `;
 
 const spaceGrotesk = Space_Grotesk({
