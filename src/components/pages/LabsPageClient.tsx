@@ -66,7 +66,7 @@ const openSourceProjects: OpenSourceProject[] = [
         {
           tool: "Pi-hole",
           steps:
-            "Settings → Blocklists: paste a raw URL, save, and run gravity.",
+            "Settings → Lists (v6) or Group Management → Adlists (v5) — add the raw URL, save, then update gravity.",
         },
         {
           tool: "AdGuard Home",
