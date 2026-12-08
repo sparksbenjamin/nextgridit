@@ -63,6 +63,13 @@ export type Service = {
   relatedGuides?: string[];
   relatedPages?: { href: string; label: string }[];
   metaTitle?: string;
+  aiSecurity?: {
+    title: string;
+    intro: string;
+    areas: { title: string; copy: string }[];
+    deployment: string[];
+    providerNote: string;
+  };
   faq: { question: string; answer: string }[];
 };
 
@@ -455,6 +462,37 @@ export const services: Service[] = [
       { href: "/case-studies/", label: "Case studies" },
       { href: "/process/", label: "How we work" },
     ],
+    aiSecurity: {
+      title: "AI security assessments, without the vendor story.",
+      intro:
+        "AI is already in the business — in a chat window, a Microsoft 365 copilot, a local model on a workstation, or an agent with API access. We assess how it is used, what it can reach, and where the data goes, then give you a deployment and control plan that fits the work. Hosted frontier models, local models, and hybrid designs are all in scope.",
+      areas: [
+        {
+          title: "AI use and data flow review",
+          copy: "Map which tools are in use, what data is sent, which accounts and systems a model can reach, and where retention or training terms are unclear. The output is a plain account of exposure, not a product recommendation.",
+        },
+        {
+          title: "Agent and tool permissions",
+          copy: "For agentic workflows, review tool scope, credentials, retrieval sources, approval points, logging, and what happens when a tool call fails or is manipulated. An agent should have a defined reach, not the keys to everything.",
+        },
+        {
+          title: "Prompt and input risk",
+          copy: "Test how the application handles untrusted input, prompt injection, data leakage, and unsafe tool use. Findings are ranked by business impact so the first fixes are the ones that matter.",
+        },
+        {
+          title: "Deployment and policy",
+          copy: "Choose hosted frontier models, local models, or a hybrid design based on data sensitivity, latency, cost, and operational ownership — with a written policy your team can follow after the assessment.",
+        },
+      ],
+      deployment: [
+        "Hosted frontier models: Claude, OpenAI models, and Grok.",
+        "Local open-weight models on infrastructure you control.",
+        "Hybrid designs that keep selected workloads local and send others to a hosted provider.",
+        "Provider choice is an architecture decision, not a partnership claim.",
+      ],
+      providerNote:
+        "Anthropic, OpenAI, and xAI are named as model providers we can work with. Naming them does not imply a partnership, reseller relationship, or endorsement.",
+    },
     faq: [
       {
         question: "What is the difference between an assessment and a penetration test?",
@@ -470,6 +508,21 @@ export const services: Service[] = [
         question: "Do you fix what you find?",
         answer:
           "Findings come with a remediation roadmap you can execute yourself, and optional remediation support and validation is available — including confirming that fixes actually closed the gap.",
+      },
+      {
+        question: "Can you keep all of our AI data on-premises?",
+        answer:
+          "Sometimes, but not by default. Local and hybrid designs can keep selected workloads on infrastructure you control. Hosted frontier models send prompts and data to the provider under that provider’s terms. We map the egress path and tell you which workloads can stay local, rather than claiming a blanket no-egress design.",
+      },
+      {
+        question: "Which AI providers do you work with?",
+        answer:
+          "Hosted frontier models from Anthropic (Claude), OpenAI, and xAI (Grok), local open-weight models, and hybrid deployments. Provider names describe model families and deployment options; they do not imply a partnership, reseller relationship, or endorsement.",
+      },
+      {
+        question: "Do you test AI applications or only review policy?",
+        answer:
+          "Both, when the scope calls for it. We review data flows, access, tool permissions, and policy, and we test how an application handles untrusted input and agent tool calls. Findings are ranked by business impact and come with a remediation plan.",
       },
     ],
   },

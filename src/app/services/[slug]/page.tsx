@@ -222,6 +222,35 @@ export default async function ServiceDetailPage({
           </Link>
         </aside>
       </section>
+      {service.aiSecurity && (
+        <section className="detail-section" id="ai-security">
+          <p className="eyebrow mb-3">AI &amp; security assessments</p>
+          <h2>{service.aiSecurity.title}</h2>
+          <p className="theme-copy mb-6 max-w-prose">
+            {service.aiSecurity.intro}
+          </p>
+          <div className="related-grid">
+            {service.aiSecurity.areas.map((area) => (
+              <article key={area.title} className="related-link">
+                <h3>{area.title}</h3>
+                <p>{area.copy}</p>
+              </article>
+            ))}
+          </div>
+          <h3 className="mt-8 mb-3 text-base">Deployment choices</h3>
+          <ul className="check-list">
+            {service.aiSecurity.deployment.map((item) => (
+              <li key={item}>
+                <IconCheck size={18} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="theme-soft mt-4 text-xs">
+            {service.aiSecurity.providerNote}
+          </p>
+        </section>
+      )}
       {service.relatedCaseStudies.map((slug) => {
         const study = getCaseStudy(slug);
         return (
