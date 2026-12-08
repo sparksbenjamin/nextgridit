@@ -1,24 +1,26 @@
 1
-00:00:00,000 --> 00:00:04,000
-Aegis WAF, one request, four outcomes, all recorded. Real output from a local deployment, eighth of December, twenty twenty-six.
+00:00:00,120 --> 00:00:02,768
+Watch how a web firewall handles four
+requests.
 
 2
-00:00:04,000 --> 00:00:08,000
-Step 1. A real request reaches the app. A normal visitor request. Aegis matched the hostname to the proxy host, ran the assigned policy, and forwarded it to the upstream untouched.
+00:00:04,120 --> 00:00:06,906
+An ordinary request reaches the application.
 
 3
-00:00:08,000 --> 00:00:12,000
-Step 2. A missing path stays a 404. The WAF does not manufacture an answer for a path the upstream does not have. The upstream's own 404 passes through, which keeps behaviour predictable for the app owner.
+00:00:08,120 --> 00:00:10,576
+A missing page returns the app’s own error.
 
 4
-00:00:12,000 --> 00:00:16,000
-Step 3. An XSS probe is blocked by CRS. A script tag in the query string. The shipped baseline policy, OWASP CRS at paranoia level 1 with an anomaly threshold of 5, scored it as an attack and answered 403 from the WAF itself.
+00:00:12,120 --> 00:00:14,704
+The firewall blocks a cross-site scripting
+probe.
 
 5
-00:00:16,000 --> 00:00:20,000
-Step 4. An injection probe takes the same path. SQL-injection syntax in a parameter. Two rules matched, including the libinjection signature, and the upstream never saw the request.
+00:00:16,120 --> 00:00:18,872
+It also stops a database injection attempt.
 
 6
-00:00:20,000 --> 00:00:24,000
-Step 5. Every decision is recorded. The same request, read back from the management API. An operator can reconstruct which policy, which revision and which signatures decided it, months later, without the body.
-
+00:00:20,120 --> 00:00:24,888
+The log shows which rules intervened, so an
+operator can explain each decision.

@@ -484,7 +484,7 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   await page.goto("/products/aegis-waf/");
   const video = page.locator("#walkthrough video");
   await expect(video).toHaveAttribute("preload", "metadata");
-  await expect(video).toHaveAttribute("muted", "");
+  await expect(video).toHaveJSProperty("defaultMuted", false);
   await expect(video).toHaveAttribute(
     "poster",
     "/aegis/waf-request-path-walkthrough.png",
@@ -2891,7 +2891,7 @@ test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", asyn
   expect(captionsResponse.headers()["content-type"]).toContain("text/vtt");
   const video = page.locator("#walkthrough video");
   await expect(video).toHaveAttribute("preload", "metadata");
-  await expect(video).toHaveAttribute("muted", "");
+  await expect(video).toHaveJSProperty("defaultMuted", false);
   await expect(video).toHaveAttribute(
     "poster",
     "/aegis/ssh-mcp-walkthrough-poster.jpg",

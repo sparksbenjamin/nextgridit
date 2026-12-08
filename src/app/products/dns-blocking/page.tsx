@@ -128,19 +128,34 @@ export default function DnsBlockingPage() {
           captions="/media/products/dns-blocking/walkthrough.vtt"
           width={1024}
           height={600}
-          label="21-second silent terminal walkthrough: choose a feed, check it, and roll the subscription back"
+          label="21-second narrated terminal walkthrough of feed selection, verification and rollback"
           description={
             <>
-              A silent screen recording of a real shell session against these
-              published feeds: read the build date, add the URL once, check a
-              host, and roll back. Every hostname in it is a reserved{" "}
+              Lenore walks through a recorded shell session. Read the build date,
+              add the feed URL, check a hostname, and roll back. Every hostname in it is a reserved{" "}
               <code>example.*</code> name, and every request is read-only.
             </>
           }
           transcript={[
             {
-              time: "0–21 s",
-              text: "Choose a published DNS feed, check its build information, verify a sample name, and remove the subscription to roll back. Instructions appear on screen.",
+              time: "0:00",
+              text: "Start with the feed’s build date.",
+            },
+            {
+              time: "0:03",
+              text: "Add its address to your DNS filter.",
+            },
+            {
+              time: "0:06",
+              text: "Check the downloaded list for the hostname you want to block.",
+            },
+            {
+              time: "0:11",
+              text: "Pin a revision to keep an exact copy.",
+            },
+            {
+              time: "0:16",
+              text: "To roll back, remove the subscription and refresh your filter.",
             },
           ]}
         />

@@ -154,7 +154,6 @@ export default function AegisSshMcpPage() {
         <figure className="mt-6">
           <video
             controls
-            muted
             playsInline
             preload="metadata"
             poster="/aegis/ssh-mcp-walkthrough-poster.jpg"
@@ -177,7 +176,7 @@ export default function AegisSshMcpPage() {
             </p>
           </video>
           <figcaption id="ssh-walkthrough-caption" className="theme-copy mt-2 text-xs">
-            Silent screen capture with burned-in captions. Recorded
+            Lenore narrates each decision. The recording includes English captions. Recorded
             2026-12-08 02:15 UTC. Host-key pinning is enforced: pin the
             fingerprint of the key type the client negotiates.{" "}
             <a

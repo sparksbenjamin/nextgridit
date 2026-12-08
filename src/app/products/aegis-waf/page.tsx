@@ -306,13 +306,12 @@ export default function AegisWafPage() {
             Captured against a throwaway local deployment of the shipped
             release: one forwarded request, one upstream 404 passed through, and
             two probes the baseline policy blocked. The demonstration is 28
-            seconds, silent, and captioned.
+            seconds, with narration and English captions.
           </p>
         </div>
         <figure className="aegis-flow-figure aegis-walkthrough-figure">
           <video
             controls
-            muted
             playsInline
             preload="metadata"
             width="1600"
@@ -338,8 +337,7 @@ export default function AegisWafPage() {
             </p>
           </video>
           <figcaption>
-            Real output from a local fixture deployment. Captions are burned in
-            and also supplied as a track.
+            Lenore narrates the recorded decisions. Turn on English captions to follow along.
           </figcaption>
         </figure>
         <details className="aegis-walkthrough-storyboard">
