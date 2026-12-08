@@ -740,6 +740,7 @@ test("the desktop header gives the product catalogue a visible path", async ({
           )
         : [];
       const trigger = document.querySelector(".menu-trigger");
+      const ctaVisible = cta ? getComputedStyle(cta).display !== "none" : false;
       return {
         scrollWidth: root.scrollWidth,
         clientWidth: root.clientWidth,
@@ -748,13 +749,16 @@ test("the desktop header gives the product catalogue a visible path", async ({
           ? getComputedStyle(trigger).display !== "none"
           : null,
         hrefs: links.map((link) => link.getAttribute("href")),
-        overlapsCta: ctaBox
-          ? links
-              .filter((link) => link.getBoundingClientRect().right > ctaBox.left + 0.5)
-              .map((link) => (link.textContent ?? "").trim())
-          : [],
-        ctaRight: ctaBox ? ctaBox.right : null,
-        ctaVisible: cta ? getComputedStyle(cta).display !== "none" : false,
+        // A display:none CTA has a zero rect, so only compare against it when
+        // it is actually rendered.
+        overlapsCta:
+          ctaBox && ctaVisible
+            ? links
+                .filter((link) => link.getBoundingClientRect().right > ctaBox.left + 0.5)
+                .map((link) => (link.textContent ?? "").trim())
+            : [],
+        ctaRight: ctaVisible ? ctaBox.right : null,
+        ctaVisible,
       };
     });
   };
@@ -781,6 +785,9 @@ test("the desktop header gives the product catalogue a visible path", async ({
     narrow.overlapsCta,
     `no header link overlaps the CTA at 1320 (clientWidth ${narrow.clientWidth}, ${narrow.hrefs.length} links)`,
   ).toEqual([]);
+  // The header CTA yields below the width where nine labels clear it; it keeps
+  // its place in the hero, page bodies and footer at every width.
+  expect(narrow.ctaVisible, "header CTA hidden at a 1320 window").toBe(false);
 
   for (const [width, inset] of [
     [1280, false],
@@ -788,6 +795,8 @@ test("the desktop header gives the product catalogue a visible path", async ({
     [1320, true],
     [1335, false],
     [1366, false],
+    [1423, false],
+    [1424, false],
     [1440, false],
     [390, false],
   ] as const) {
@@ -811,6 +820,14 @@ test("the desktop header gives the product catalogue a visible path", async ({
     if (width === 1280) {
       expect(state.navVisible, "1280 collapses to the hamburger").toBe(false);
       expect(state.triggerVisible, "hamburger visible at 1280").toBe(true);
+    }
+    // The CTA reappears at a 1424px container (89em): the first width where
+    // nine labels clear it under fallback font metrics.
+    if (width === 1423) {
+      expect(state.ctaVisible, "header CTA still hidden at 1423px").toBe(false);
+    }
+    if (width === 1424 || width === 1440) {
+      expect(state.ctaVisible, `header CTA visible at ${width}px`).toBe(true);
     }
   }
 });

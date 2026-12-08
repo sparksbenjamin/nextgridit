@@ -171,7 +171,7 @@ export function Navbar() {
         <nav
           className="desktop-nav"
           aria-label="Primary"
-          style={{ gap: "0.2rem" }}
+          style={{ gap: "0.05rem" }}
         >
           {[...primaryNav, catalogueNav].map(([label, href]) => (
             <Link
