@@ -1021,6 +1021,8 @@ svg {
 .resource-card {
   border-top: 1px solid var(--border-strong);
   padding-block: 1.5rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 .resource-card h2,
 .resource-card h3 {
@@ -1042,7 +1044,7 @@ svg {
 }
 .featured-guide {
   display: grid;
-  grid-template-columns: 0.55fr 1.45fr;
+  grid-template-columns: minmax(0, 0.55fr) minmax(0, 1.45fr);
   gap: 3rem;
   padding: 2rem;
   margin-bottom: 3rem;
@@ -1884,12 +1886,15 @@ svg {
   .related-grid,
   .resource-grid,
   .service-catalog {
-    grid-template-columns: 1fr;
+    /* minmax(0, 1fr) rather than 1fr: a bare fr track keeps an auto
+       minimum, so a long unbreakable token inside a card sets the track
+       wider than the viewport at root 200% text (R-50/R-54 pattern). */
+    grid-template-columns: minmax(0, 1fr);
     gap: 1.5rem;
   }
   .service-group-heading,
   .featured-guide {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 1rem;
   }
   .service-group-heading h2 {

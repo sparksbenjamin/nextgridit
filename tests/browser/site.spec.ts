@@ -603,6 +603,61 @@ test("service-area copy and schema carry the five operating counties", async ({
   }
 });
 
+test("resource-card hubs hold at 200% text on small viewports", async ({
+  page,
+}) => {
+  // clientWidth, not innerWidth: R-54 showed this page family can report
+  // scrollWidth == innerWidth while the content still overflows.
+  for (const path of ["/resources/", "/technologies/", "/guides/"]) {
+    for (const [width, height] of [
+      [390, 844],
+      [320, 568],
+    ]) {
+      await page.setViewportSize({ width, height });
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      const state = await page.evaluate(() => {
+        const root = document.documentElement;
+        const cards = [...document.querySelectorAll(".resource-card")].map(
+          (card) => {
+            const box = card.getBoundingClientRect();
+            return { left: box.left, right: box.right };
+          },
+        );
+        const offenders = [...document.querySelectorAll("body *")].filter(
+          (element) => {
+            const box = element.getBoundingClientRect();
+            return box.width > 0 && box.right > root.clientWidth + 1;
+          },
+        );
+        return {
+          scrollWidth: root.scrollWidth,
+          clientWidth: root.clientWidth,
+          cards,
+          offenders: offenders.slice(0, 5).map((element) => element.tagName),
+        };
+      });
+
+      expect(state.cards.length, `${path} renders resource cards`).toBeGreaterThan(0);
+      expect(
+        state.scrollWidth,
+        `${path} at ${width}px with 200% text`,
+      ).toBeLessThanOrEqual(state.clientWidth);
+      expect(state.offenders, `${path} has nothing past ${width}px`).toEqual([]);
+      for (const card of state.cards) {
+        expect(card.left, `${path} card starts on screen`).toBeGreaterThanOrEqual(0);
+        expect(
+          card.right,
+          `${path} card ends inside ${width}px`,
+        ).toBeLessThanOrEqual(state.clientWidth + 1);
+      }
+    }
+  }
+});
+
 test("local-first holds at 200% text and names the hosted tier", async ({
   page,
 }) => {
