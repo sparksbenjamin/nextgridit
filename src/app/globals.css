@@ -1678,7 +1678,7 @@ svg {
     display: none;
   }
 }
-@media (max-width: 1279px) {
+@media (max-width: 1319px) {
   .header-row {
     height: 68px;
     gap: 1rem;
@@ -1700,7 +1700,7 @@ svg {
     gap: 1.75rem;
   }
 }
-@media (min-width: 1280px) {
+@media (min-width: 1320px) {
   .mobile-navigation {
     display: none;
   }
@@ -1711,7 +1711,7 @@ svg {
     display: none;
   }
 }
-@container site-navigation (width < 80em) {
+@container site-navigation (width < 82.5em) {
   .header-row {
     height: auto;
     min-height: 68px;

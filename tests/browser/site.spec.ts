@@ -985,6 +985,30 @@ test("hosted and local AI choices stay fully visible in the first laptop viewpor
   }
 });
 
+test("shared header fits around the compact-laptop breakpoint", async ({
+  page,
+}) => {
+  for (const width of [1280, 1319, 1320, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto("/products/aegis-ssh-mcp/");
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+      `no horizontal overflow at ${width}`,
+    ).toBe(true);
+    const cta = page.locator(".header-cta");
+    if (await cta.isVisible()) {
+      const right = await cta.evaluate(
+        (element) => element.getBoundingClientRect().right,
+      );
+      expect(right, `header CTA inside viewport at ${width}`).toBeLessThanOrEqual(
+        width,
+      );
+    }
+  }
+});
+
 test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", async ({
   page,
 }) => {
