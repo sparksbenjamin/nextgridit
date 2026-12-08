@@ -129,6 +129,13 @@ export function ServicesPage2026() {
         </section>
       ))}
       <p className="mt-8 text-sm" style={{ color: "var(--muted)" }}>
+        Planning a project in Greenville?{" "}
+        <Link href="/service-areas/greenville-sc/" className="text-link">
+          See the Greenville service area
+        </Link>{" "}
+        for local project context and the work that fits Greenville County.
+      </p>
+      <p className="mt-8 text-sm" style={{ color: "var(--muted)" }}>
         Not sure where your problem fits? Read the{" "}
         <Link href="/faq/" className="text-link">
           frequently asked questions
