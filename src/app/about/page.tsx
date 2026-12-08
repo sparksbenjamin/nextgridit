@@ -58,7 +58,7 @@ export default function AboutPage() {
           <p className="eyebrow">The person behind the work</p>
           <h2>Benjamin Sparks</h2>
           <p className="theme-copy max-w-prose">
-            IT consultant & senior security analyst
+            IT consultant & senior security analyst{" "}
             <br />
             Based in Seneca, South Carolina
           </p>

@@ -154,7 +154,7 @@ export const services: Service[] = [
       { title: "Credential reset and handoff", description: "New administrative credentials are created, former provider access is revoked across every system, and everything is documented and handed over to the organization.", duration: "2-3 days" },
     ],
     pricing: "Project-based. Urgent engagements typically range from $2,000-$6,000 depending on the number and type of systems involved. Emergency response available.",
-    delivery: "On-site preferred for authorization and physical system recovery in Upstate SC. Remote available for cloud-based recovery. Emergency response within 24 hours for local clients.",
+    delivery: "On-site preferred for authorization and physical system recovery in Upstate SC. Remote available for cloud-based recovery. Urgent engagements are scheduled as availability allows.",
     buyerPersonas: [
       "Municipal leaders who lost access after a vendor walked away",
       "Business owners whose former IT provider won't hand over credentials",
@@ -184,7 +184,7 @@ export const services: Service[] = [
     summary:
       "Security assessments for medical offices and healthcare-adjacent practices that need to demonstrate compliance — not just check boxes.",
     description:
-      "NextGridIT conducts HIPAA security assessments grounded in real-world healthcare experience. Having assessed over 100 medical offices and currently supporting Medicaid compliance operations under MARS-E and NIST 800-53, the assessment process focuses on what actually reduces risk — not what looks good on a compliance shelf. Findings are prioritized by real exploitability and business impact, with a remediation plan your practice can actually execute.",
+      "NextGridIT conducts HIPAA security assessments grounded in real-world healthcare experience. With professional experience assessing over 100 medical offices and working in Medicaid compliance operations under MARS-E and NIST 800-53, the assessment process focuses on what actually reduces risk — not what looks good on a compliance shelf. Findings are prioritized by real exploitability and business impact, with a remediation plan your practice can actually execute.",
     audience:
       "Best fit for independent medical practices, dental offices, specialty clinics, and healthcare-adjacent organizations in Upstate SC that need a real HIPAA security assessment — not a form letter.",
     outcomes: [
@@ -392,7 +392,7 @@ export const services: Service[] = [
     summary:
       "Administration, cleanup, security, and migration support across Microsoft 365, Entra ID, Azure, and related cloud systems.",
     description:
-      "NextGridIT helps organizations plan, improve, and support cloud, hybrid, and on-prem connected environments with an emphasis on Microsoft 365, Entra ID, Azure, and practical identity administration. Work can include tenant cleanup, MFA rollout, secure collaboration setup, mailbox and account administration, cloud workload planning, hybrid integration, migration support, and documentation. Having migrated over 4,000 Microsoft 365 accounts with zero data loss, the focus is on doing it right the first time.",
+      "NextGridIT helps organizations plan, improve, and support cloud, hybrid, and on-prem connected environments with an emphasis on Microsoft 365, Entra ID, Azure, and practical identity administration. Work can include tenant cleanup, MFA rollout, secure collaboration setup, mailbox and account administration, cloud workload planning, hybrid integration, migration support, and documentation. Professional experience includes a 4,000-account Microsoft 365 migration, and the emphasis is on doing it right the first time.",
     audience:
       "Best fit for organizations that depend on Microsoft 365 but need cleaner administration, better identity controls, or a safer migration path — especially those recovering from a rushed or neglected setup.",
     outcomes: [
@@ -443,7 +443,7 @@ export const services: Service[] = [
     summary:
       "Business network cabling, Ethernet drops, Wi-Fi deployment, and network cleanup for offices and properties across Upstate South Carolina.",
     description:
-      "NextGridIT designs, upgrades, and deploys business and property networks, including the cabling that connects them. We install Ethernet cable runs and network drops for desks, access points, cameras, and other business devices; terminate and label connections; and clean up racks and patch panels. Cabling is scoped alongside the equipment and connectivity you need, from a few additional connections to a broader network rollout. Network work also includes Ubiquiti and UniFi deployments, guest Wi-Fi separation, multi-building connectivity planning, and firewall coordination. Past projects range from full Wi-Fi coverage under budget to multi-site WAN upgrades with zero downtime.",
+      "NextGridIT designs, upgrades, and deploys business and property networks, including the cabling that connects them. We install Ethernet cable runs and network drops for desks, access points, cameras, and other business devices; terminate and label connections; and clean up racks and patch panels. Cabling is scoped alongside the equipment and connectivity you need, from a few additional connections to a broader network rollout. Network work also includes Ubiquiti and UniFi deployments, guest Wi-Fi separation, multi-building connectivity planning, and firewall coordination.",
     audience:
       "Best fit for offices adding desks or moving equipment, owners dealing with unreliable connections or tangled wiring, and properties needing coordinated cabling, Wi-Fi, and network deployment.",
     outcomes: [
@@ -559,7 +559,7 @@ export const services: Service[] = [
   },
   {
     slug: "camera-systems",
-    shortLabel: "Surveillance Systems",
+    shortLabel: "Camera Systems",
     title: "Camera Systems and Surveillance Infrastructure",
     summary:
       "Camera, sensor, and local capture infrastructure designed for sites that need visibility without surrendering footage to a third-party cloud.",
@@ -798,7 +798,7 @@ export const locations: LocationPage[] = [
     summary:
       "Local IT, MSP transition, vendor lockout recovery, security assessments, and network support for organizations in and around Seneca, South Carolina.",
     description:
-      "NextGridIT is based in Seneca and provides on-site IT, security, and network services to businesses and organizations across Oconee County. Seneca sits at the intersection of reliable power (Duke Energy nuclear at Lake Keowee), Tier 1 fiber infrastructure, and proximity to Greenville, Atlanta, and Charlotte — making it a strategic location for both local service delivery and regional infrastructure projects. Whether it's recovering from a vendor lockout, transitioning away from an MSP, or hardening infrastructure for compliance, NextGridIT delivers hands-on support from right here in the community.",
+      "NextGridIT is based in Seneca and provides on-site IT, security, and network services to businesses and organizations across Oconee County. The work covers MSP transitions, vendor lockout recovery, network and Wi-Fi deployment, camera systems, and security assessments. Because the practice is based here, scoping, on-site work, and follow-up are handled by the same person who does the work.",
     county: "Oconee County",
     coordinates: [-82.96, 34.68194],
     nearbyCities: ["Clemson", "Anderson", "Greenville"],
@@ -827,7 +827,7 @@ export const locations: LocationPage[] = [
       {
         question: "Do you provide on-site IT support in Seneca?",
         answer:
-          "Yes. Since NextGridIT is based in Seneca, on-site support is available for local businesses without travel fees. We also provide remote support for ongoing projects.",
+          "Yes. Since NextGridIT is based in Seneca, on-site support is available for local businesses. We also provide remote support for ongoing projects.",
       },
       {
         question: "What industries do you serve in Oconee County?",
@@ -1251,7 +1251,7 @@ export const caseStudies = [
     approach:
       "NextGridIT audited everything the MSP managed, identified the right type of internal IT hire for the organization's size and needs, and supported the company through the hiring process. During the transition, all systems were documented and verified. When the cutover happened, credentials were reset and the former MSP's access was confirmed revoked across every system.",
     outcomes: [
-      "Complete separation from the former MSP with zero access residuals",
+      "Confirmed removal of the former provider's access across in-scope systems",
       "New internal IT hire supported through onboarding with full documentation",
       "All systems under the organization's own control for the first time",
     ],

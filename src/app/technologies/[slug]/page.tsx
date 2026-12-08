@@ -94,7 +94,7 @@ export default async function TechnologyDetailPage({
       </PageIntro>
       <section className="detail-section">
         <p className="eyebrow mb-3">Where it fits</p>
-        <h2>Part of a dependable environment.</h2>
+        <h2>How it fits</h2>
         <p>
           {technology.name} is one part of the wider system. NextGridIT helps
           plan, implement, and support it in the context of your infrastructure,
@@ -119,7 +119,7 @@ export default async function TechnologyDetailPage({
       </section>
       <section className="detail-section detail-columns">
         <div>
-          <h2>Relevant environments.</h2>
+          <h2>Environments that use it</h2>
           <div>
             {relatedIndustries.map((industry) => (
               <Link

@@ -98,11 +98,11 @@ export default async function IndustryDetailPage({
       </div>
       <section className="detail-section">
         <p className="eyebrow mb-3">Understanding your environment</p>
-        <h2>Practical support for the way you work.</h2>
+        <h2>How we help</h2>
         <p>{industry.description}</p>
       </section>
       <section className="detail-section">
-        <h2>Services that fit.</h2>
+        <h2>Services for this sector</h2>
         <div className="resource-grid">
           {industry.relatedServices
             .map(getService)
@@ -124,7 +124,7 @@ export default async function IndustryDetailPage({
         </div>
       </section>
       <section className="detail-section">
-        <h2>Local to your organization.</h2>
+        <h2>Service areas</h2>
         <p>
           On-site support across the Upstate, with remote work and project
           travel when appropriate.

@@ -3,14 +3,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import {
   IconArrowRight,
-  IconArrowUpRight,
-  IconBrandGithub,
 } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
 import { createBreadcrumbSchema, createCollectionPageSchema, createFaqSchema, createMetadata } from "@/lib/seo";
 
-const repo = "https://github.com/nextgridit-team/Aegis-WAF";
-const sshMcpRepo = "https://github.com/nextgridit-team/Aegis-SSH-MCP";
 
 export const metadata: Metadata = createMetadata({
   title: "Products from NextGridIT",
@@ -33,7 +29,7 @@ const faq = [
   {
     question: "What is Exposure Intelligence?",
     answer:
-      "A separate hosted SaaS in development. It is not free and not open-source — a different kind of product from Aegis WAF. It is not available today, and no features, pricing, or dates are being announced.",
+      "A separate hosted SaaS in development. It is not open source — a different kind of product from Aegis WAF. It is not available today, and no features, pricing, or dates are being announced.",
   },
   {
     question: "Are all NextGridIT products free and open source?",
@@ -96,10 +92,9 @@ export default function ProductsPage() {
           <p className="eyebrow">Free · Open source</p>
           <h2>Aegis WAF</h2>
           <p>
-            A self-hosted web application firewall and reverse proxy for the
-            HTTP(S) applications you host. Coraza and the OWASP Core Rule Set
-            inspect every request before it reaches your application, with
-            per-application policies and certificates managed from one
+            A self-hosted web application firewall and reverse proxy that
+            checks HTTP(S) requests with Coraza and the OWASP Core Rule Set,
+            with per-application policies and certificates managed from one
             dashboard. The application code is MIT-licensed.
           </p>
           <div className="product-actions">
@@ -107,26 +102,15 @@ export default function ProductsPage() {
               Explore Aegis WAF
               <IconArrowRight size={18} aria-hidden="true" />
             </Link>
-            <a
-              href={repo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link"
-            >
-              <IconBrandGithub size={17} aria-hidden="true" />
-              View on GitHub
-              <IconArrowUpRight size={15} aria-hidden="true" />
-            </a>
           </div>
         </article>
         <article className="product-card">
           <p className="eyebrow">Free · Open source · Early stage</p>
           <h2>Aegis SSH-MCP</h2>
           <p>
-            An MCP bridge that lets an AI agent run approved commands on
-            Linux hosts over SSH — each request checked against per-host rule
-            profiles, run in a fresh session, and audited. The agent never
-            gets a shell and never holds your keys.
+            An MCP bridge that lets an AI agent run rule-checked commands on
+            Linux hosts over SSH — a fresh session per request, every attempt
+            audited, and never a shell or your keys.
           </p>
           <div className="product-actions">
             <Link
@@ -136,26 +120,14 @@ export default function ProductsPage() {
               Explore Aegis SSH-MCP
               <IconArrowRight size={17} aria-hidden="true" />
             </Link>
-            <a
-              href={sshMcpRepo}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-link"
-            >
-              <IconBrandGithub size={17} aria-hidden="true" />
-              View on GitHub
-              <IconArrowUpRight size={15} aria-hidden="true" />
-            </a>
           </div>
         </article>
         <article className="product-card">
           <p className="eyebrow">In development</p>
           <h2>Exposure Intelligence</h2>
           <p>
-            A separate hosted SaaS from NextGridIT — not free, not open
-            source, and not available today. There is nothing to buy and
-            nothing to try yet; no features, pricing, or dates are being
-            announced.
+            A separate hosted SaaS in development — not open source, not
+            available today, and no features, pricing, or dates announced.
           </p>
           <div className="product-actions">
             <Link
@@ -188,7 +160,7 @@ export default function ProductsPage() {
         </div>
       </section>
       <section className="detail-section">
-        <h2>Products, honestly.</h2>
+        <h2>Product questions.</h2>
         <div className="faq-list">
           {faq.map((item) => (
             <details key={item.question}>

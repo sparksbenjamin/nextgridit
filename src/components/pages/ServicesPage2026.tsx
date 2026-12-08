@@ -6,11 +6,13 @@ import { services } from "@/lib/site-data";
 
 const groups = [
   {
+    id: "networks",
     label: "Networks & cloud",
     title: "Make the everyday work better.",
     slugs: ["network-wifi", "microsoft-365", "camera-systems", "private-ai"],
   },
   {
+    id: "security",
     label: "Security",
     title: "Understand the risk. Make a practical plan.",
     slugs: [
@@ -21,6 +23,7 @@ const groups = [
     ],
   },
   {
+    id: "ownership",
     label: "Ownership",
     title: "Get your environment back under your control.",
     slugs: ["msp-transition", "vendor-lockout-recovery"],
@@ -36,7 +39,7 @@ export function ServicesPage2026() {
         description="Recover access, strengthen security, or build more dependable infrastructure. Find the service that fits the problem you need solved."
       />
       {groups.map((group) => (
-        <section key={group.label} className="service-group">
+        <section key={group.label} id={group.id} className="service-group">
           <div className="service-group-heading">
             <p className="eyebrow">{group.label}</p>
             <h2>{group.title}</h2>
@@ -56,7 +59,7 @@ export function ServicesPage2026() {
                   <h3>{service.title}</h3>
                   <p>{service.summary}</p>
                   <span className="text-link">
-                    View scope
+                    See what’s included
                     <IconArrowRight size={17} aria-hidden="true" />
                   </span>
                 </Link>

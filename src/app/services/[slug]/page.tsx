@@ -127,7 +127,7 @@ export default async function ServiceDetailPage({
             <IconArrowRight size={17} aria-hidden="true" />
           </a>
           <a href="#investment" className="text-link">
-            Scope and typical investment
+            Typical cost
             <IconArrowRight size={17} aria-hidden="true" />
           </a>
         </PageIntro>
@@ -140,7 +140,7 @@ export default async function ServiceDetailPage({
             />
           )}
           <p className="eyebrow mb-3">The goal</p>
-          <h2>What better looks like</h2>
+          <h2>Expected outcomes</h2>
           <ul className="check-list text-sm">
             {service.outcomes.map((outcome) => (
               <li key={outcome}>
@@ -154,7 +154,7 @@ export default async function ServiceDetailPage({
       <section className="detail-section detail-columns" id="scope">
         <div>
           <p className="eyebrow mb-3">A clear scope</p>
-          <h2>The work behind the outcome.</h2>
+          <h2>What’s included</h2>
           <p className="theme-copy mb-6">{service.description}</p>
           <ul className="check-list">
             {service.deliverables.map((item) => (
@@ -181,7 +181,7 @@ export default async function ServiceDetailPage({
       <section className="detail-section detail-columns">
         <div>
           <p className="eyebrow mb-3">Our approach</p>
-          <h2>A practical sequence of work.</h2>
+          <h2>How the work runs</h2>
           <ol className="detail-process">
             {service.process.map((step, index) => (
               <li key={step.title}>
@@ -198,13 +198,13 @@ export default async function ServiceDetailPage({
           </ol>
         </div>
         <aside className="detail-aside" id="investment">
-          <h2>Project investment</h2>
+          <h2>Typical cost</h2>
           <p className="theme-copy text-sm leading-7">{service.pricing}</p>
           <p className="theme-soft mt-4 text-xs">
             Scope, deliverables, and a clear quote are agreed before work
             begins.
           </p>
-          <h2 className="mt-8">How we deliver</h2>
+          <h2 className="mt-8">How delivery works</h2>
           <p className="theme-copy text-sm leading-7">{service.delivery}</p>
           <Link className="text-link mt-4" href="/contact/">
             Talk through your scope
@@ -243,7 +243,7 @@ export default async function ServiceDetailPage({
       })}
       <section className="detail-section">
         <p className="eyebrow mb-3">Good questions</p>
-        <h2>Before we get started.</h2>
+        <h2>Questions before you start</h2>
         <div className="faq-list">
           {service.faq.map((item) => (
             <details key={item.question}>

@@ -373,8 +373,7 @@ export function ContactPageClient() {
                     placeholder="you@yourcompany.com"
                   />
                   <p className="form-note">
-                    This is where the reply goes. Same address every time - no
-                    forms to check.
+                    This is where the reply goes.
                   </p>
                 </div>
                 <details className="form-details">
@@ -716,7 +715,7 @@ export function ContactPageClient() {
           </section>
           <section>
             <h2>
-              Local to the Upstate.
+              Local to the Upstate.{" "}
               <br />
               Flexible about the work.
             </h2>

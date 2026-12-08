@@ -39,7 +39,7 @@ Relevant experience and company credentials include:
 - 100+ professional certifications.
 - Experience assessing more than 100 medical offices for HIPAA-related security and compliance requirements.
 - Enterprise security operations and vulnerability management experience.
-- Microsoft 365 and cloud infrastructure migrations, including a 4,000-account migration with zero data loss.
+- Microsoft 365 and cloud infrastructure migrations, including a 4,000-account migration.
 - Enterprise security tooling and vulnerability management experience, including Tenable.sc, Splunk, Palo Alto Networks, and Cortex XDR.
 - NIST 800-53, NIST 800-171, HIPAA, MARS-E, and other regulated-environment experience.
 - Public vulnerability research and responsible disclosure acknowledgments, including Microsoft recognition.

@@ -59,12 +59,12 @@ export function Footer2026() {
               </span>
             </Link>
             <p>
-              Practical IT. Stronger security.
+              Practical IT. Stronger security.{" "}
               <br />
               Clear ownership of what comes next.
             </p>
             <p>
-              Based in Seneca, South Carolina.
+              Based in Seneca, South Carolina.{" "}
               <br />
               Serving the Upstate and beyond.
             </p>

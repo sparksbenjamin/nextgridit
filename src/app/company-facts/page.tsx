@@ -15,7 +15,7 @@ const facts = [
   `Primary cities served: ${siteConfig.serviceArea.join(", ")}, South Carolina`,
   `Core service categories: ${services.map((service) => service.shortLabel).join(", ")}`,
   `Primary industries: ${industries.map((industry) => industry.title).join(", ")}`,
-  "Engagement model: project-led, business-first, deployment-model aware across cloud, hybrid, on-prem, and local-first systems, remote and travel available",
+  "Engagement model: project-led engagements across cloud, hybrid, on-prem, and local-first systems. Remote work and project travel are available",
 ];
 
 export const metadata = createMetadata({

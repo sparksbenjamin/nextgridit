@@ -47,7 +47,7 @@ export function HomePage2026() {
             </p>
             <ul className="hero-trust-row" aria-label="Practice highlights">
               <li>
-                <strong>20+</strong> years in practice
+                <strong>20+</strong> years of IT experience
               </li>
               <li>
                 <strong>100+</strong> medical offices assessed
@@ -75,8 +75,8 @@ export function HomePage2026() {
             <span>02</span> Microsoft 365 & cloud{" "}
             <IconArrowUpRight size={20} aria-hidden="true" />
           </Link>
-          <Link href="/services/">
-            <span>03</span> Security & ownership{" "}
+          <Link href="/services/#security">
+            <span>03</span> Security & risk{" "}
             <IconArrowUpRight size={20} aria-hidden="true" />
           </Link>
         </div>
@@ -87,7 +87,7 @@ export function HomePage2026() {
         aria-label="Professional experience"
       >
         <p>
-          Independent advice.
+          Independent advice.{" "}
           <br />
           <strong>Hands-on delivery.</strong>
         </p>
@@ -104,7 +104,7 @@ export function HomePage2026() {
           <div>
             <p className="eyebrow">Start with what is getting in your way</p>
             <h2>
-              What needs to
+              What needs to{" "}
               <br />
               work better?
             </h2>
@@ -131,7 +131,7 @@ export function HomePage2026() {
           <div className="studio-case-grid">
             <div>
               <h2>
-                A fresh start.
+                A fresh start.{" "}
                 <br />
                 <span className="connected-highlight">
                   With the keys included.
@@ -188,7 +188,7 @@ export function HomePage2026() {
         <div className="studio-person-intro">
           <p className="eyebrow">Experienced. Independent. Accountable.</p>
           <h2>
-            The whole environment.
+            The whole environment.{" "}
             <br />
             One technical partner.
           </h2>
@@ -208,7 +208,7 @@ export function HomePage2026() {
               bs.
             </span>
             <span>
-              Independent expertise.
+              Independent expertise.{" "}
               <br />
               Local understanding.
             </span>
@@ -233,7 +233,7 @@ export function HomePage2026() {
           <div>
             <p className="eyebrow">A clear finish line</p>
             <h2>
-              Built properly.
+              Built properly.{" "}
               <br />
               Handed over completely.
             </h2>

@@ -119,7 +119,7 @@ export default async function ServiceAreaDetailPage({
           <BookingLink className="button-primary" />
         </PageIntro>
         <aside className="detail-outcomes">
-          <h2>Local project focus</h2>
+          <h2>Local project types</h2>
           <ul className="check-list text-sm">
             {location.focus.map((item) => (
               <li key={item}>
@@ -131,7 +131,7 @@ export default async function ServiceAreaDetailPage({
         </aside>
       </div>
       <section className="detail-section">
-        <h2>Hands-on help. Close to home.</h2>
+        <h2>On-site work in {location.city}</h2>
         <p>{location.description}</p>
         <div className="resource-grid mt-6">
           {location.relatedServices
