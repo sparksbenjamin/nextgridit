@@ -1662,7 +1662,19 @@ export const faqs = [
   },
 ];
 
-export const caseStudies = [
+export type CaseStudy = {
+  slug: string;
+  title: string;
+  kind?: "customer" | "engineering";
+  challenge: string;
+  approach: string;
+  outcomes: string[];
+  limits?: string[];
+  sources?: { label: string; href: string }[];
+  relatedLinks: { label: string; path: string }[];
+};
+
+export const caseStudies: CaseStudy[] = [
   {
     slug: "msp-transition",
     title: "MSP Transition for a Growing Business",
@@ -1712,6 +1724,43 @@ export const caseStudies = [
     relatedLinks: [
       { label: "Microsoft 365 support", path: "/services/microsoft-365/" },
       { label: "Infrastructure hardening", path: "/services/infrastructure-hardening/" },
+    ],
+  },
+  {
+    slug: "aegis-dns-policy-enforcement",
+    kind: "engineering",
+    title: "A scoped DNS policy change, proven end to end",
+    challenge:
+      "An operator wants an AI-assisted workflow to contain a domain quickly without handing the agent broad resolver control. The open question is whether a narrowly scoped policy change can be applied, observed and reversed — and whether a refused request leaves policy untouched.",
+    approach:
+      "The Aegis DNS public acceptance test drove the management API with an authenticated, scoped client against a disposable, network-isolated deployment. It applied a block for a synthetic domain, confirmed the blocked answer while a control name still resolved over UDP and TCP, checked the audit record, then deleted the policy and confirmed resolution returned. Requests outside the client's scope were refused without changing policy.",
+    outcomes: [
+      "Scoped block applied and observed over both UDP and TCP",
+      "Audit record present and verified",
+      "Change reversed; the blocked name resolved again",
+      "Out-of-scope writes refused with policy unchanged",
+    ],
+    limits: [
+      "This is a REST acceptance test with a programmatic client, not an AI agent choosing an indicator on its own; MCP remains in development.",
+      "Synthetic names and a loopback-only fixture. No production traffic or customer environment is represented.",
+      "No performance, detection-coverage, or compliance result is claimed.",
+    ],
+    sources: [
+      {
+        label: "The exact acceptance test at revision 7cb96f0e",
+        href: "https://github.com/nextgridit-team/Aegis-DNS/blob/7cb96f0e1b219ee8ae50b17585d8813cb9e81360/test/acceptance/authorised_agent_test.go",
+      },
+      {
+        label: "Aegis DNS operator guide",
+        href: "https://github.com/nextgridit-team/Aegis-DNS/blob/fleet/integration/README.md",
+      },
+    ],
+    relatedLinks: [
+      {
+        label: "AI security and agent guardrails",
+        path: "/services/cybersecurity-services/#ai-security",
+      },
+      { label: "Aegis DNS development preview", path: "/products/aegis-dns/" },
     ],
   },
 ];

@@ -31,26 +31,35 @@ export default function CaseStudiesPage() {
         eyebrow="From the project files"
         title="Real problems."
         accent="Clearer outcomes."
-        description="A look at the infrastructure, access, and security challenges NextGridIT helps resolve. These client examples are sanitized to protect private environments."
+        description="A look at the infrastructure, access, and security challenges NextGridIT helps resolve. These client examples are sanitized to protect private environments. The NextGrid Labs engineering case study is a public test record, not a client engagement."
       >
         <BookingLink />
       </PageIntro>
       {caseStudies.map((study, index) => (
         <section id={study.slug} className="detail-section" key={study.slug}>
           <p className="eyebrow mb-3">
-            Project {String(index + 1).padStart(2, "0")} / Sanitized client
-            example
+            {study.kind === "engineering"
+              ? "NextGrid Labs engineering case study"
+              : `Project ${String(index + 1).padStart(2, "0")} / Sanitized client example`}
           </p>
           <h2 className="mb-8 max-w-3xl">{study.title}</h2>
           <div className="detail-columns">
             <div>
-              <h3 className="mb-3 text-lg">The challenge</h3>
+              <h3 className="mb-3 text-lg">
+                {study.kind === "engineering" ? "The question" : "The challenge"}
+              </h3>
               <p className="theme-copy mb-6">{study.challenge}</p>
-              <h3 className="mb-3 text-lg">The work</h3>
+              <h3 className="mb-3 text-lg">
+                {study.kind === "engineering" ? "The test" : "The work"}
+              </h3>
               <p className="theme-copy">{study.approach}</p>
             </div>
             <aside className="detail-outcomes">
-              <h3 className="mb-5 text-lg">What changed</h3>
+              <h3 className="mb-5 text-lg">
+                {study.kind === "engineering"
+                  ? "What it demonstrated"
+                  : "What changed"}
+              </h3>
               <ul className="check-list text-sm">
                 {study.outcomes.map((item) => (
                   <li key={item}>
@@ -61,6 +70,35 @@ export default function CaseStudiesPage() {
               </ul>
             </aside>
           </div>
+          {study.limits?.length ? (
+            <div className="mt-8">
+              <h3 className="mb-3 text-lg">What it does not show</h3>
+              <ul className="plain-list">
+                {study.limits.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+            </div>
+          ) : null}
+          {study.sources?.length ? (
+            <div className="mt-6">
+              <h3 className="mb-3 text-lg">Sources</h3>
+              <div className="flex flex-wrap gap-x-6 gap-y-2">
+                {study.sources.map((source) => (
+                  <a
+                    key={source.href}
+                    href={source.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-link"
+                  >
+                    {source.label}
+                    <IconArrowRight size={15} aria-hidden="true" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          ) : null}
           <nav
             className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
             aria-label="Related services and areas"
