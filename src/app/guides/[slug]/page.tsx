@@ -83,9 +83,9 @@ export default async function GuideDetailPage({
       <JsonLd id={`guide-breadcrumb-${guide.slug}`} data={breadcrumbSchema} />
       <JsonLd id={`guide-article-${guide.slug}`} data={articleSchema} />
 
-      <div className="page-intro">
+      <div className="page-intro break-words">
         {guide.eyebrow ? (
-          <p className="theme-accent-strong mb-4 text-sm font-mono uppercase tracking-[0.3em]">
+          <p className="theme-accent-strong mb-4 break-words text-sm font-mono uppercase tracking-[0.12em] sm:tracking-[0.3em]">
             {guide.eyebrow}
           </p>
         ) : null}
@@ -113,7 +113,7 @@ export default async function GuideDetailPage({
 
       <section className="reading-layout">
         <ReadingContents headings={guide.headings} title="In this guide" label="Guide sections" mobile />
-        <article className="glass-panel border border-[var(--border)] p-8">
+        <article className="glass-panel break-words border border-[var(--border)] p-8">
           <MarkdownContent content={guide.content} />
         </article>
 
