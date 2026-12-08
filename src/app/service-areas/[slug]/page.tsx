@@ -131,7 +131,7 @@ export default async function ServiceAreaDetailPage({
         </aside>
       </div>
       <section className="detail-section">
-        <h2>On-site work in {location.city}</h2>
+        <h2>Work in {location.city}</h2>
         <p>{location.description}</p>
         <div className="resource-grid mt-6">
           {location.relatedServices

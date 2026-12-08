@@ -105,6 +105,11 @@ export default async function ServiceDetailPage({
         })
         .slice(0, 3);
 
+  const showsOwnPrice =
+    /\$[\d,]+/.test(service.pricing) &&
+    !service.pricing.includes("market observation");
+  const pricingLabel = showsOwnPrice ? "Typical cost" : "How pricing works";
+
   return (
     <div className="page-shell container">
       <JsonLd
@@ -132,7 +137,7 @@ export default async function ServiceDetailPage({
             <IconArrowRight size={17} aria-hidden="true" />
           </a>
           <a href="#investment" className="text-link">
-            Typical cost
+            {pricingLabel}
             <IconArrowRight size={17} aria-hidden="true" />
           </a>
         </PageIntro>
@@ -203,7 +208,7 @@ export default async function ServiceDetailPage({
           </ol>
         </div>
         <aside className="detail-aside" id="investment">
-          <h2>Typical cost</h2>
+          <h2>{pricingLabel}</h2>
           <p className="theme-copy text-sm leading-7">{service.pricing}</p>
           <p className="theme-soft mt-4 text-xs">
             Scope, deliverables, and a clear quote are agreed before work

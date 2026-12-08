@@ -119,7 +119,7 @@ export default async function TechnologyDetailPage({
       </section>
       <section className="detail-section detail-columns">
         <div>
-          <h2>Environments that use it</h2>
+          <h2>Sectors that use it</h2>
           <div>
             {relatedIndustries.map((industry) => (
               <Link

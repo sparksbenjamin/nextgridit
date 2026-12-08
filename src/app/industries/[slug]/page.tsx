@@ -97,7 +97,7 @@ export default async function IndustryDetailPage({
         </aside>
       </div>
       <section className="detail-section">
-        <p className="eyebrow mb-3">Understanding your environment</p>
+        <p className="eyebrow mb-3">Our approach</p>
         <h2>How we help</h2>
         <p>{industry.description}</p>
       </section>
@@ -124,6 +124,7 @@ export default async function IndustryDetailPage({
         </div>
       </section>
       <section className="detail-section">
+        <p className="eyebrow mb-3">Local coverage</p>
         <h2>Service areas</h2>
         <p>
           On-site support across the Upstate, with remote work and project
