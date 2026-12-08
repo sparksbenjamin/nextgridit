@@ -37,6 +37,17 @@ type FormState = {
   consent: boolean;
   website: string;
 };
+
+type FormErrors = { problem?: string; name?: string; email?: string };
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+/* Inline error styling lives here because this candidate touches no stylesheet;
+   light-dark() follows the site's existing color-scheme switch. */
+const errorTextStyle = {
+  color: "light-dark(#b3261e, #ffb4ab)",
+  fontWeight: 600,
+} as const;
 const initialFormState: FormState = {
   problem: "",
   name: "",
@@ -145,6 +156,10 @@ export function ContactPageClient() {
     "idle",
   );
   const [reference, setReference] = useState("");
+  // R-77: the form was browser-native-only — no inline error, no aria-invalid,
+  // no announcement. Errors are now owned by the component so each one can be
+  // associated with its field and focused.
+  const [errors, setErrors] = useState<FormErrors>({});
   const [sentAt, setSentAt] = useState("");
   // Tabs are a progressive enhancement: server HTML keeps every panel
   // visible for no-JS visitors, then hydration applies tab behavior.
@@ -227,9 +242,40 @@ export function ContactPageClient() {
     return `mailto:contact@nextgridit.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  function clearFieldError(field: keyof FormErrors) {
+    setErrors((current) => {
+      if (!current[field]) return current;
+      const next = { ...current };
+      delete next[field];
+      return next;
+    });
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (status === "sending") return;
+
+    const nextErrors: FormErrors = {};
+    if (!form.problem.trim())
+      nextErrors.problem = "Add a sentence about what you’re trying to fix.";
+    if (!form.name.trim())
+      nextErrors.name = "Your name goes here — it’s how the reply gets addressed.";
+    const email = form.email.trim();
+    if (!email)
+      nextErrors.email = "Add the email address the reply should go to.";
+    else if (!EMAIL_PATTERN.test(email))
+      nextErrors.email =
+        "Check the email address — the reply goes there and it needs an @.";
+
+    setErrors(nextErrors);
+    if (Object.keys(nextErrors).length > 0) {
+      const firstInvalid = (["problem", "name", "email"] as const).find(
+        (field) => nextErrors[field],
+      );
+      if (firstInvalid) document.getElementById(firstInvalid)?.focus();
+      return;
+    }
+
     setStatus("sending");
 
     try {
@@ -345,12 +391,25 @@ export function ContactPageClient() {
               className="contact-form"
               onSubmit={handleSubmit}
               aria-busy={status === "sending"}
+              noValidate
             >
               <p>
                 Tell us what you’re trying to fix and a bit about the
                 environment - that’s enough to start. Required fields are
                 marked below.
               </p>
+              {(errors.problem || errors.name || errors.email) && (
+                <div role="alert" className="form-error-summary">
+                  <p style={errorTextStyle}>
+                    Check the highlighted fields before sending:
+                  </p>
+                  <ul className="form-note">
+                    {errors.problem && <li>{errors.problem}</li>}
+                    {errors.name && <li>{errors.name}</li>}
+                    {errors.email && <li>{errors.email}</li>}
+                  </ul>
+                </div>
+              )}
               <fieldset disabled={status === "sending"}>
                 <div hidden aria-hidden="true">
                   <label htmlFor="website">Website</label>
@@ -376,17 +435,26 @@ export function ContactPageClient() {
                     required
                     maxLength={5000}
                     value={form.problem}
-                    onChange={(event) =>
-                      setForm({ ...form, problem: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setForm({ ...form, problem: event.target.value });
+                      clearFieldError("problem");
+                    }}
                     className="theme-input"
-                    aria-describedby="problem-help"
+                    aria-describedby={
+                      errors.problem ? "problem-help problem-error" : "problem-help"
+                    }
+                    aria-invalid={errors.problem ? true : undefined}
                     placeholder="A sentence or two is plenty. Example: &quot;We’re stuck with an MSP that doesn’t answer, and we’re not sure what we even own anymore.&quot;"
                   />
                   <p id="problem-help" className="form-note">
                     The more specific, the better the first answer. If you’re
                     mid-emergency, call instead.
                   </p>
+                  {errors.problem && (
+                    <p id="problem-error" className="form-note" style={errorTextStyle}>
+                      {errors.problem}
+                    </p>
+                  )}
                 </div>
                 <div className="form-field">
                   <label htmlFor="name">
@@ -400,12 +468,20 @@ export function ContactPageClient() {
                     maxLength={120}
                     required
                     value={form.name}
-                    onChange={(event) =>
-                      setForm({ ...form, name: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setForm({ ...form, name: event.target.value });
+                      clearFieldError("name");
+                    }}
                     className="theme-input"
                     placeholder="Your name"
+                    aria-describedby={errors.name ? "name-error" : undefined}
+                    aria-invalid={errors.name ? true : undefined}
                   />
+                  {errors.name && (
+                    <p id="name-error" className="form-note" style={errorTextStyle}>
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
                 <div className="form-field">
                   <label htmlFor="email">
@@ -419,12 +495,20 @@ export function ContactPageClient() {
                     maxLength={320}
                     required
                     value={form.email}
-                    onChange={(event) =>
-                      setForm({ ...form, email: event.target.value })
-                    }
+                    onChange={(event) => {
+                      setForm({ ...form, email: event.target.value });
+                      clearFieldError("email");
+                    }}
                     className="theme-input"
                     placeholder="you@yourcompany.com"
+                    aria-describedby={errors.email ? "email-error" : undefined}
+                    aria-invalid={errors.email ? true : undefined}
                   />
+                  {errors.email && (
+                    <p id="email-error" className="form-note" style={errorTextStyle}>
+                      {errors.email}
+                    </p>
+                  )}
                   <p className="form-note">
                     This is where the reply goes.
                   </p>

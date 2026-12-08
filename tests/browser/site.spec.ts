@@ -1032,6 +1032,91 @@ test("process and project fit carry the in-body journey links", async ({ page })
   }
 });
 
+test("contact form reports inline errors and never posts", async ({ page }) => {
+  const posts: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/contact")) posts.push(request.url());
+  });
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contact/#brief");
+  await page.evaluate(() => document.fonts.ready);
+  const briefTab = page.locator("#brief-tab");
+  if (await briefTab.count()) await briefTab.click();
+
+  const submit = page.locator("#brief button[type=submit]");
+  await submit.click();
+
+  for (const id of ["problem-error", "name-error", "email-error"]) {
+    await expect(page.locator(`#${id}`), `${id} rendered`).toBeVisible();
+  }
+  for (const id of ["problem", "name", "email"]) {
+    expect(
+      await page.locator(`#${id}`).getAttribute("aria-invalid"),
+      `${id} marked invalid`,
+    ).toBe("true");
+  }
+  expect(
+    await page.evaluate(() => document.activeElement?.id),
+    "focus moves to the first invalid control",
+  ).toBe("problem");
+  expect(posts, "no /api/contact request on an invalid submit").toEqual([]);
+  // Next injects its own route announcer with role=alert, so scope to the form.
+  await expect(
+    page.locator("#brief").getByRole("alert"),
+  ).toContainText("Check the highlighted fields");
+
+  // Reflow: errors must not widen the page at either small viewport.
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await submit.click();
+    const reflow = await page.evaluate(() => {
+      const root = document.documentElement;
+      const errors = [...document.querySelectorAll("#problem-error, #name-error, #email-error")];
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        visible: errors.filter((element) => element.getBoundingClientRect().width > 0).length,
+        maxRight: Math.max(
+          ...errors.map((element) => element.getBoundingClientRect().right),
+        ),
+      };
+    });
+    expect(reflow.visible, `three errors visible at ${width}px`).toBe(3);
+    expect(reflow.scrollWidth, `no overflow with errors at ${width}px`).toBeLessThanOrEqual(
+      reflow.clientWidth,
+    );
+    expect(reflow.maxRight, `errors inside ${width}px`).toBeLessThanOrEqual(
+      reflow.clientWidth + 1,
+    );
+  }
+
+  // Bad email only: one error, focus lands on the field, still no request.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/contact/#brief");
+  if (await page.locator("#brief-tab").count()) await page.locator("#brief-tab").click();
+  await page.locator("#problem").fill("Inline validation check only.");
+  await page.locator("#name").fill("Test Person");
+  await page.locator("#email").fill("not-an-email");
+  await page.locator("#brief button[type=submit]").click();
+
+  await expect(page.locator("#email-error")).toBeVisible();
+  await expect(page.locator("#problem-error")).toHaveCount(0);
+  await expect(page.locator("#name-error")).toHaveCount(0);
+  expect(
+    await page.evaluate(() => document.activeElement?.id),
+    "focus lands on the email field",
+  ).toBe("email");
+  expect(posts, "no /api/contact request on a malformed email").toEqual([]);
+
+  // Editing the field clears its error.
+  await page.locator("#email").fill("someone@example.com");
+  await expect(page.locator("#email-error")).toHaveCount(0);
+});
+
 test("contact booking panel holds at 320px with 200% text", async ({
   page,
 }) => {
