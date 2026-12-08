@@ -3,6 +3,7 @@
 import {
   FormEvent,
   KeyboardEvent as ReactKeyboardEvent,
+  useEffect,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -100,12 +101,42 @@ function getHashSnapshot() {
 function getServerHashSnapshot() {
   return "";
 }
+// True while a door tab is switching doors: that path must not scroll, so the
+// alignment pass ignores the hashchange it causes.
+let switchingDoor = false;
+
 function setDoorHash(door: DoorId) {
   // pushState changes the URL without the browser's anchor-jump side effects
   // (scrolling and moving focus to the target); the dispatched event updates
   // the React hash snapshot.
+  switchingDoor = true;
   window.history.pushState(null, "", `#${door}`);
   window.dispatchEvent(new Event("hashchange"));
+  switchingDoor = false;
+}
+
+// The hash names a door, but the element carrying the id is not always the
+// panel itself (#book lives on the panel, #brief on the form, #agent on the
+// disclosure). Direct loads also need a second alignment pass: the browser
+// jumps to the target before hydration, then the tab shell hides the inactive
+// panel and the document above the target shrinks, leaving it under the
+// sticky header.
+const doorTargetIds: Record<string, string> = {
+  book: "book-panel",
+  brief: "brief",
+  agent: "agent",
+};
+
+function alignHashTarget(hash: string) {
+  const id = doorTargetIds[hash.replace("#", "")];
+  if (!id) return;
+  const target = document.getElementById(id);
+  if (!target) return;
+  const header = document.querySelector<HTMLElement>(".site-header");
+  const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+  const top =
+    window.scrollY + target.getBoundingClientRect().top - headerBottom - 16;
+  window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
 }
 
 export function ContactPageClient() {
@@ -132,6 +163,29 @@ export function ContactPageClient() {
   // links to it, but it renders as a disclosure below the console so it does
   // not carry the same weight as the two paths a person actually chooses.
   const agentOpen = hashDoor === "agent";
+
+  // A direct load of /contact/#brief (bookmark, shared link, new tab) is
+  // positioned by the browser before hydration. Once the tab shell hides the
+  // inactive doors the document above the target shrinks, so the target ends
+  // up under the sticky header. Re-align after hydration and once late layout
+  // (fonts, media) settles. Clicking a door tab still uses pushState and does
+  // not scroll.
+  useEffect(() => {
+    if (!enhanced) return;
+    if (!window.location.hash) return;
+    const align = () => {
+      if (!switchingDoor) alignHashTarget(window.location.hash);
+    };
+    align();
+    const frame = requestAnimationFrame(align);
+    window.addEventListener("load", align);
+    window.addEventListener("hashchange", align);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("load", align);
+      window.removeEventListener("hashchange", align);
+    };
+  }, [enhanced, hashDoor]);
 
   function selectDoor(door: DoorId) {
     setDoorHash(door);

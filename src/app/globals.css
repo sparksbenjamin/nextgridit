@@ -65,6 +65,15 @@
   }
 }
 
+/* Deep links into the contact console land under the sticky header without
+   this offset: the hash targets sit inside a tab shell that shrinks after
+   hydration. */
+#brief,
+#book-panel,
+#agent {
+  scroll-margin-top: 7rem;
+}
+
 html {
   background: var(--background);
   scroll-behavior: smooth;

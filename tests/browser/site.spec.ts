@@ -247,6 +247,67 @@ test("header CTA opens the written brief and the booking fallback still works", 
   await expect(page).toHaveURL(siteConfig.bookingUrl);
 });
 
+test("contact deep links land below the sticky header at every viewport", async ({
+  page,
+}) => {
+  const cases = [
+    { hash: "#brief", target: "#brief", width: 1440, height: 900 },
+    { hash: "#brief", target: "#brief", width: 390, height: 844 },
+    { hash: "#book", target: "#book-panel", width: 1440, height: 900 },
+    { hash: "#book", target: "#book-panel", width: 390, height: 844 },
+    { hash: "#agent", target: "#agent", width: 1440, height: 900 },
+    { hash: "#agent", target: "#agent", width: 390, height: 844 },
+  ];
+
+  for (const testCase of cases) {
+    await page.setViewportSize({ width: testCase.width, height: testCase.height });
+    await page.goto(`/contact/${testCase.hash}`);
+    // Fresh document per case: a same-URL goto for a repeated hash would keep
+    // the previous scroll position and not exercise the load path.
+    await page.reload();
+    const measure = () =>
+      page.evaluate((selector) => {
+        const target = document.querySelector(selector);
+        const header = document.querySelector(".site-header");
+        if (!target) return null;
+        return {
+          targetTop: target.getBoundingClientRect().top,
+          headerBottom: header ? header.getBoundingClientRect().bottom : 0,
+        };
+      }, testCase.target);
+
+    // The alignment pass runs after hydration and once more on window load, so
+    // poll until the position settles instead of reading mid-scroll.
+    await expect
+      .poll(
+        async () => {
+          const geometry = await measure();
+          if (!geometry) return Number.POSITIVE_INFINITY;
+          return geometry.targetTop - geometry.headerBottom;
+        },
+        { timeout: 10000 },
+      )
+      .toBeGreaterThanOrEqual(8);
+    const geometry = await measure();
+    expect(geometry, `${testCase.target} exists`).not.toBeNull();
+    expect(
+      geometry!.targetTop,
+      `${testCase.hash} at ${testCase.width}x${testCase.height} clears the header`,
+    ).toBeGreaterThanOrEqual(geometry!.headerBottom + 8);
+  }
+
+  // The brief's first required field must also be fully visible, not just the
+  // form's top edge.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/contact/#brief");
+  const labelBox = await page
+    .locator('label[for="problem"]')
+    .boundingBox();
+  expect(labelBox).not.toBeNull();
+  expect(labelBox!.y).toBeGreaterThanOrEqual(0);
+  expect(labelBox!.y + labelBox!.height).toBeLessThanOrEqual(900);
+});
+
 test("contact validates input, preserves failures, prevents duplicate sends, and confirms accepted delivery", async ({
   page,
 }) => {
