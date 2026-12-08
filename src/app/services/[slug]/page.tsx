@@ -86,7 +86,14 @@ export default async function ServiceDetailPage({
     name: service.title,
     description: service.description,
     path: `/services/${service.slug}/`,
-    areaServed: ["Seneca", "Clemson", "Anderson", "Easley", "Greenville"],
+    areaServed:
+      service.serviceAreaSchema ?? [
+        "Seneca",
+        "Clemson",
+        "Anderson",
+        "Easley",
+        "Greenville",
+      ],
     serviceType: service.shortLabel,
   });
 
@@ -129,7 +136,7 @@ export default async function ServiceDetailPage({
       </nav>
       <div className="detail-hero">
         <PageIntro
-          eyebrow="Our expertise"
+          eyebrow={service.kicker ?? "Our expertise"}
           title={service.title}
           description={service.summary}
         >

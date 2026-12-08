@@ -238,16 +238,21 @@ export function createPlaceSchema(options: {
   };
 }
 
+export type ServiceAreaSchema =
+  | string
+  | { type: "City" | "AdministrativeArea"; name: string };
+
 export function createServiceSchema(options: {
   name: string;
   description: string;
   path: string;
-  areaServed: string[];
+  areaServed: ServiceAreaSchema[];
   serviceType: string;
 }) {
   return {
     "@context": "https://schema.org",
     "@type": "Service",
+    "@id": `${siteConfig.url}${options.path}#service`,
     name: options.name,
     description: options.description,
     serviceType: options.serviceType,
@@ -259,14 +264,25 @@ export function createServiceSchema(options: {
       telephone: siteConfig.phone,
       email: siteConfig.email,
     },
-    areaServed: options.areaServed.map((city) => ({
-      "@type": "City",
-      name: city,
-      containedInPlace: {
-        "@type": "State",
-        name: "South Carolina",
-      },
-    })),
+    areaServed: options.areaServed.map((area) =>
+      typeof area === "string"
+        ? {
+            "@type": "City",
+            name: area,
+            containedInPlace: {
+              "@type": "State",
+              name: "South Carolina",
+            },
+          }
+        : {
+            "@type": area.type,
+            name: area.name,
+            containedInPlace: {
+              "@type": "State",
+              name: "South Carolina",
+            },
+          },
+    ),
     url: `${siteConfig.url}${options.path}`,
   };
 }

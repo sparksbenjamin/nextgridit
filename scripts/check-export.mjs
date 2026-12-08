@@ -224,8 +224,22 @@ for (const name of llmsArtifacts) {
       // export rather than sitemap entries (agent files, not search pages).
       const target = path.join(output, decodeURIComponent(new URL(url).pathname));
       if (!existsSync(target)) errors.push(`${name}: missing llms file ${url}`);
-    } else if (!indexable.has(url)) {
-      errors.push(`${name}: stale page URL ${url}`);
+    } else {
+      // Fragment links target a section of an indexable page. Validate the
+      // page first, then confirm the rendered HTML actually carries that id
+      // so an anchor in llms copy cannot drift from the page.
+      const [pageUrl, fragment] = url.split("#");
+      const target = indexable.get(pageUrl);
+      if (!target) {
+        errors.push(`${name}: stale page URL ${url}`);
+      } else if (
+        fragment &&
+        !readFileSync(target, "utf8").includes(
+          `id="${decodeURIComponent(fragment)}"`,
+        )
+      ) {
+        errors.push(`${name}: missing page anchor ${url}`);
+      }
     }
   }
 }

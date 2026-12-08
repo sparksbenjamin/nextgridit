@@ -1410,7 +1410,53 @@ test("AI security service is discoverable from core routes and exposes guardrail
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "AI Security & Agent Guardrails in Upstate South Carolina",
   );
+  await expect(page.locator("main")).toContainText(
+    "AI Governance & Guardrails",
+  );
+  const serviceSchema = JSON.parse(
+    (await page
+      .locator("script#service-schema-ai-security")
+      .textContent()) ?? "{}",
+  );
+  expect(serviceSchema["@type"]).toBe("Service");
+  expect(serviceSchema["@id"]).toBe(
+    "https://www.nextgridit.com/services/ai-security/#service",
+  );
+  expect(serviceSchema.provider["@id"]).toBe(
+    "https://www.nextgridit.com/#professionalservice",
+  );
+  expect(serviceSchema.provider["@type"]).toBe("ProfessionalService");
+  expect(serviceSchema.areaServed).toHaveLength(5);
+  expect(
+    serviceSchema.areaServed.map(
+      (area: { "@type": string; name: string }) => area["@type"],
+    ),
+  ).toEqual(Array(5).fill("AdministrativeArea"));
+  expect(
+    serviceSchema.areaServed.map((area: { name: string }) => area.name),
+  ).toEqual([
+    "Greenville County",
+    "Spartanburg County",
+    "Anderson County",
+    "Pickens County",
+    "Oconee County",
+  ]);
+  for (const area of serviceSchema.areaServed) {
+    expect(area.containedInPlace).toEqual({
+      "@type": "State",
+      name: "South Carolina",
+    });
+  }
   const main = page.locator("main");
+  const faqSchema = JSON.parse(
+    (await page.locator("script#faq-schema-ai-security").textContent()) ?? "{}",
+  );
+  const visibleFaqs = await main.locator(".faq-list details").count();
+  expect(faqSchema.mainEntity).toHaveLength(visibleFaqs);
+  const visibleQuestions = await main.locator(".faq-list summary").allTextContents();
+  expect(faqSchema.mainEntity.map((item: { name: string }) => item.name)).toEqual(
+    visibleQuestions,
+  );
   for (const deliverable of [
     "Data-flow and model-routing map",
     "Agent permissions and tool inventory",

@@ -64,6 +64,8 @@ export type Service = {
   relatedGuides?: string[];
   relatedPages?: { href: string; label: string }[];
   metaTitle?: string;
+  kicker?: string;
+  serviceAreaSchema?: { type: "City" | "AdministrativeArea"; name: string }[];
   aiSecurity?: {
     title: string;
     intro: string;
@@ -1063,8 +1065,9 @@ export const services: Service[] = [
     shortLabel: "AI Security & Guardrails",
     title: "AI Security & Agent Guardrails in Upstate South Carolina",
     metaTitle: "AI Security & Agent Guardrails in Upstate SC",
+    kicker: "AI Governance & Guardrails",
     summary:
-      "Scoped AI security consulting for data flows, model routing, agent permissions, and guardrails — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments.",
+      "Scoped AI governance and agent guardrails consulting for data flows, model routing, agent permissions, and control validation — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments.",
     description:
       "NextGridIT treats AI security as a governance and engineering problem, not a product purchase. The engagement starts with a written model of how AI actually reaches the business: which hosted, private, or hybrid models are in use; what data each workflow sends; which accounts, tools, and systems an agent can reach; and where a human approval or rollback belongs. We then validate the controls that matter on a scoped basis — prompt injection and untrusted input handling, tool-permission boundaries, retrieval sources, logging, and failure behavior — and hand over a policy your team can operate. Recommendations are informed by public Aegis engineering: the WAF's request handling, SSH-MCP's rule-checked command scope, API-MCP's declared endpoint tools, and DNS policy enforcement. This is scoped consulting. There is no Aegis managed service SKU, and no guarantee that a tool or a policy eliminates AI risk.",
     audience:
@@ -1098,6 +1101,13 @@ export const services: Service[] = [
     relatedCaseStudies: [],
     relatedIndustries: ["medical-offices", "manufacturing-defense", "small-business", "municipalities"],
     relatedLocations: ["greenville-sc", "clemson-sc", "anderson-sc", "seneca-sc"],
+    serviceAreaSchema: [
+      { type: "AdministrativeArea", name: "Greenville County" },
+      { type: "AdministrativeArea", name: "Spartanburg County" },
+      { type: "AdministrativeArea", name: "Anderson County" },
+      { type: "AdministrativeArea", name: "Pickens County" },
+      { type: "AdministrativeArea", name: "Oconee County" },
+    ],
     technologies: [
       "Anthropic Claude",
       "OpenAI models",
@@ -1857,7 +1867,7 @@ export const caseStudies: CaseStudy[] = [
     relatedLinks: [
       {
         label: "AI security and agent guardrails",
-        path: "/services/cybersecurity-services/#ai-security",
+        path: "/services/ai-security/",
       },
       { label: "Aegis DNS development preview", path: "/products/aegis-dns/" },
     ],

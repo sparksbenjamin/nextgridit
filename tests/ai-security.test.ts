@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { faqs, getService, siteConfig } from "../src/lib/site-data";
+import { createServiceSchema } from "../src/lib/seo";
 
 test("the canonical AI security service covers scoped guardrails without claiming a managed product", () => {
   const service = getService("ai-security");
@@ -11,6 +12,8 @@ test("the canonical AI security service covers scoped guardrails without claimin
     "AI Security & Agent Guardrails in Upstate South Carolina",
   );
   assert.match(service.metaTitle ?? "", /Upstate SC/);
+  assert.equal(service.kicker, "AI Governance & Guardrails");
+  assert.match(service.summary, /AI governance and agent guardrails/i);
 
   const copy = [
     service.title,
@@ -74,4 +77,58 @@ test("the visible FAQ distinguishes AI security from AI implementation", () => {
   assert.match(question.answer, /implementation chooses and configures/i);
   assert.match(question.answer, /governs how that work is allowed to operate/i);
   assert.match(question.answer, /separate scoped engagements/i);
+});
+
+test("the production AI security Service schema uses county AdministrativeArea and provider identity", () => {
+  const service = getService("ai-security");
+  if (!service) throw new Error("/services/ai-security/ must resolve");
+  const schema = createServiceSchema({
+    name: service.title,
+    description: service.description,
+    path: "/services/ai-security/",
+    areaServed: service.serviceAreaSchema ?? [],
+    serviceType: service.shortLabel,
+  });
+
+  assert.equal(
+    schema["@id"],
+    `${siteConfig.url}/services/ai-security/#service`,
+  );
+  assert.equal(schema["@type"], "Service");
+  assert.equal(
+    schema.provider["@id"],
+    `${siteConfig.url}/#professionalservice`,
+  );
+  assert.equal(schema.provider["@type"], "ProfessionalService");
+  assert.equal(schema.areaServed.length, 5);
+  for (const area of schema.areaServed) {
+    assert.equal(area["@type"], "AdministrativeArea");
+    assert.match(area.name, /County$/);
+    assert.equal(area.containedInPlace.name, "South Carolina");
+  }
+  assert.deepEqual(
+    schema.areaServed.map((area) => area.name),
+    [
+      "Greenville County",
+      "Spartanburg County",
+      "Anderson County",
+      "Pickens County",
+      "Oconee County",
+    ],
+  );
+});
+
+test("other service pages keep City areaServed entries", () => {
+  const schema = createServiceSchema({
+    name: "Example",
+    description: "Example service",
+    path: "/services/example/",
+    areaServed: ["Seneca", "Greenville"],
+    serviceType: "Example",
+  });
+  assert.deepEqual(
+    schema.areaServed.map((area) => area["@type"]),
+    ["City", "City"],
+  );
+  assert.equal(schema["@id"], `${siteConfig.url}/services/example/#service`);
 });
