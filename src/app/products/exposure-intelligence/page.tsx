@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/site-data";
 export const metadata: Metadata = createMetadata({
   title: "Exposure Intelligence — In Development",
   description:
-    "Exposure Intelligence is a hosted SaaS from NextGridIT, separate from the free and open-source Aegis WAF. It is in development and not available today.",
+    "Exposure Intelligence is a hosted SaaS from NextGridIT, in development and not available today. No date yet.",
   path: "/products/exposure-intelligence/",
 });
 
@@ -25,7 +25,7 @@ export default function ExposureIntelligencePage() {
     url: `${siteConfig.url}/products/exposure-intelligence/`,
     name: "Exposure Intelligence — In Development",
     description:
-      "A hosted SaaS from NextGridIT, in development and not available today.",
+      "A hosted SaaS from NextGridIT, in development and not available today. No date yet.",
   };
 
   return (
@@ -36,33 +36,37 @@ export default function ExposureIntelligencePage() {
         eyebrow="In development"
         title="Exposure"
         accent="Intelligence."
-        description="Not available yet."
-      />
+        description="In development. Not available yet; no date announced."
+      >
+        <a
+          className="button-primary"
+          href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
+            "Exposure Intelligence question",
+          )}`}
+        >
+          <IconMail size={18} aria-hidden="true" />
+          Ask about Exposure Intelligence
+        </a>
+      </PageIntro>
       <section className="detail-section">
         <p className="theme-copy max-w-prose">
-          We are building Exposure Intelligence, a hosted SaaS from NextGridIT
-          — separate from Aegis WAF, our free and open-source firewall. It is
-          in development and not available today: there is nothing to buy and
-          nothing to try yet.
+          Exposure Intelligence is the single dashboard for your
+          organization&apos;s public exposure. It shows what exists, what each
+          thing is, who owns it, what should be scanned and how, what our checks
+          found, what changed, and what to fix first. It is not a vulnerability
+          scanner: it tells you where to point the scanner you already own. It
+          is in development — there is nothing to buy and nothing to try yet.
         </p>
         <p className="theme-copy max-w-prose">
-          If the problem it targets sounds like yours, join the interest list.
-          We will tell you when early access opens, and nothing else.
+          It is a hosted SaaS from NextGridIT, separate from the free and
+          open-source Aegis WAF.
         </p>
-        <div className="project-cta-actions">
-          <a
-            className="button-primary"
-            href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
-              "Exposure Intelligence interest list",
-            )}`}
-          >
-            <IconMail size={18} aria-hidden="true" />
-            Join the interest list
-          </a>
-          <p className="form-note">No spam. One email when it opens.</p>
-        </div>
+        <p className="theme-copy max-w-prose">
+          If public exposure is the problem you need to see clearly, email us
+          about Exposure Intelligence.
+        </p>
         <p className="form-note">
-          Status: in development. Scope and pricing are not final.
+          Status: in development. No date yet. Scope and pricing are not final.
         </p>
         <Link href="/products/" className="text-link">
           All NextGridIT products

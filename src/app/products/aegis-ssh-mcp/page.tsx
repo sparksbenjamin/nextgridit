@@ -17,7 +17,7 @@ const docs = `${repo}/blob/main/docs`;
 export const metadata: Metadata = createMetadata({
   title: "Aegis SSH-MCP — Safe SSH for AI Agents",
   description:
-    "A free, open-source MCP bridge that lets AI agents run approved commands on Linux hosts over SSH — rule-checked, audited, and never handed a shell.",
+    "A free, open-source MCP bridge that lets AI agents run rule-checked commands on Linux hosts over SSH — audited, and never handed a shell.",
   path: "/products/aegis-ssh-mcp/",
 });
 
@@ -69,7 +69,7 @@ export default function AegisSshMcpPage() {
     "@type": "SoftwareApplication",
     name: "Aegis SSH-MCP",
     description:
-      "A free, open-source MCP bridge that lets AI agents run approved commands on Linux hosts over SSH — rule-checked, audited, and never handed a shell.",
+      "A free, open-source MCP bridge that lets AI agents run rule-checked commands on Linux hosts over SSH — audited, and never handed a shell.",
     url: `${siteConfig.url}/products/aegis-ssh-mcp/`,
     sameAs: repo,
     applicationCategory: "SecurityApplication",
@@ -88,7 +88,7 @@ export default function AegisSshMcpPage() {
       <JsonLd id="aegis-ssh-mcp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-ssh-mcp-software-schema" data={softwareSchema} />
       <PageIntro
-        eyebrow="Free · Open source · Early stage"
+        eyebrow="Free · Open source · MIT licensed · Early stage"
         title="Aegis"
         accent="SSH-MCP."
         description="SSH your AI agent can use — without giving it a shell."
@@ -125,6 +125,19 @@ export default function AegisSshMcpPage() {
         </ol>
       </section>
       <section className="detail-section">
+        <h2>The tool surface.</h2>
+        <p className="theme-copy max-w-prose">
+          Each fixed host is its own MCP endpoint —{" "}
+          <code>/mcp/&lt;alias&gt;/sse</code> — with one host-scoped tool.
+          Dynamic profiles expose <code>aegis_ssh_&lt;alias&gt;</code> and take{" "}
+          <code>host</code> and <code>command</code> arguments.
+        </p>
+        <Link className="text-link" href={`${repo}#core-concepts`}>
+          Read Core concepts
+          <IconArrowUpRight size={17} aria-hidden="true" />
+        </Link>
+      </section>
+      <section className="detail-section">
         <h2>Security boundaries.</h2>
         <div className="resource-grid">
           {boundaries.map((boundary) => (
@@ -154,6 +167,42 @@ export default function AegisSshMcpPage() {
           Read the rules documentation
           <IconArrowUpRight size={17} aria-hidden="true" />
         </Link>
+      </section>
+      <section className="detail-section">
+        <h2>Fit, plainly.</h2>
+        <p className="theme-copy max-w-prose mb-4">
+          This is not built for environments that require human approval before
+          a command runs, SSO, session recording, or compliance evidence. If you
+          need those, it is the wrong tool today.
+        </p>
+        <p className="theme-copy max-w-prose mb-3">
+          If you accept rule-checked execution, deploy it read-only with a
+          dedicated least-privileged SSH user. Assign one of the bundled
+          read-only profiles:
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {[
+            "readonly-safe",
+            "debian-readonly",
+            "ubuntu-readonly",
+            "rhel-readonly",
+            "proxmox-readonly",
+            "docker-readonly",
+            "kubernetes-readonly",
+            "logs-readonly",
+            "package-readonly",
+          ].map((profile) => (
+            <span
+              key={profile}
+              className="theme-chip px-3 py-1 font-mono text-xs"
+            >
+              {profile}
+            </span>
+          ))}
+        </div>
+        <p className="theme-copy max-w-prose mt-4">
+          Host permissions, sudoers and auditd stay the final boundary.
+        </p>
       </section>
       <section className="detail-section">
         <h2>Honest limitations.</h2>

@@ -105,6 +105,10 @@ const faq = [
     "What should I evaluate before deployment?",
     "Start with one representative application and test legitimate traffic, rule matches, and performance in your environment. The project is under active development; administrator MFA and automatic access/audit-log retention are not yet implemented. A WAF complements application updates and upstream network protection. Review the linked deployment guide, security model, and current limitations as part of your evaluation.",
   ],
+  [
+    "Can I resell or white-label Aegis WAF?",
+    "The application code is MIT licensed, so commercial use and self-hosting at client sites are permitted and no partner program is required — there is also no partner, reseller or white-label program today. NextGridIT can separately help you plan a deployment; that is consulting, not a product tier.",
+  ],
 ];
 export default function AegisWafPage() {
   return (
@@ -194,6 +198,7 @@ export default function AegisWafPage() {
         <a href="#capabilities">Capabilities</a>
         <a href="#agent-access">Agent access</a>
         <a href="#get-started">Evaluate Aegis WAF</a>
+        <a href="#operating-it">Operating it</a>
       </nav>
       <section className="aegis-section site-shell" id="use-cases">
         <div className="aegis-section-heading">
@@ -318,9 +323,11 @@ export default function AegisWafPage() {
             <span>Your boundaries.</span>
           </h2>
           <p>
-            Let your own agent investigate telemetry and prepare changes. Aegis WAF
-            keeps access scoped and requires an offline impact simulation before
-            live protection changes.
+            Let your own agent investigate telemetry and prepare changes. Keys
+            carry scopes, an expiry and source restrictions; their resource
+            authority spans the workspace rather than selected applications,
+            which is why changes still pass an offline impact simulation before
+            enforcement.
           </p>
           <p className="aegis-muted">
             No built-in model. No inference dependency in the request path. You
@@ -399,6 +406,44 @@ export default function AegisWafPage() {
             <a href={`${docs}/limitations.md`} className="text-link">Check current limitations <IconArrowUpRight size={17} aria-hidden="true" /></a>
           </div>
         </div>
+      </section>
+      <section className="aegis-section site-shell" id="operating-it">
+        <div className="aegis-section-heading">
+          <div>
+            <p className="aegis-kicker">After deployment</p>
+            <h2>Operating it.</h2>
+          </div>
+          <p>
+            Update with a pinned image tag and check schema compatibility before
+            downgrading. Back up PostgreSQL together with the external
+            encryption key and test a restore. Access and audit-log retention is
+            manual in PostgreSQL, so plan storage and shipping yourself along
+            with metrics and alerts. Support is GitHub issues, best effort;
+            deployment help is a separate conversation. There is no SLA.
+          </p>
+        </div>
+        <div className="aegis-evaluation-links">
+          <a href={`${docs}/updating.md`} className="text-link">
+            Upgrade safely
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+          <a
+            href={`${docs}/deployment.md#backups-and-recovery`}
+            className="text-link"
+          >
+            Back up and restore
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+          <a href={`${docs}/logging.md`} className="text-link">
+            Plan log storage
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+        <p className="aegis-muted">
+          Access logging is asynchronous and can lose records under saturation,
+          outages or crashes; administrative changes use transactional audits
+          that fail when the audit cannot commit.
+        </p>
       </section>
       <section className="aegis-section site-shell aegis-faq">
         <div>
