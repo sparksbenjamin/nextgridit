@@ -1032,6 +1032,95 @@ test("process and project fit carry the in-body journey links", async ({ page })
   }
 });
 
+test("contact door tabs do not scroll the activated control offscreen", async ({
+  page,
+}) => {
+  // R-85: activating #book-tab used to run the hash-alignment scroll assist,
+  // moving the document by 531px at 1440 and 522px at 390 and leaving the tab
+  // it had just focused above the viewport.
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/contact/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => window.scrollTo(0, 0));
+
+    const before = await page.evaluate(() => ({
+      y: window.scrollY,
+      tabTop: document.getElementById("book-tab")!.getBoundingClientRect().top,
+    }));
+    expect(before.y, `page starts at the top at ${width}px`).toBe(0);
+    expect(before.tabTop, `#book-tab visible at ${width}px`).toBeGreaterThanOrEqual(0);
+
+    await page.locator("#book-tab").click();
+    await page.waitForTimeout(250);
+    const afterClick = await page.evaluate(() => {
+      const box = document.getElementById("book-tab")!.getBoundingClientRect();
+      return {
+        y: window.scrollY,
+        top: box.top,
+        hidden: (document.getElementById("book-panel") as HTMLElement).hidden,
+        focus: document.activeElement?.id,
+        innerHeight: window.innerHeight,
+      };
+    });
+    expect(
+      Math.abs(afterClick.y - before.y),
+      `no scroll after clicking #book-tab at ${width}px`,
+    ).toBeLessThanOrEqual(1);
+    expect(afterClick.hidden, `#book-panel opened at ${width}px`).toBe(false);
+    expect(afterClick.focus, `focus stays on the tab at ${width}px`).toBe("book-tab");
+    expect(afterClick.top, `#book-tab top on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+    expect(afterClick.top, `#book-tab inside the viewport at ${width}px`).toBeLessThanOrEqual(
+      afterClick.innerHeight,
+    );
+
+    // Keyboard activation takes the same path.
+    await page.locator("#brief-tab").click();
+    await page.waitForTimeout(150);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.locator("#book-tab").focus();
+    const yBeforeKey = await page.evaluate(() => window.scrollY);
+    await page.keyboard.press("Enter");
+    await page.waitForTimeout(250);
+    const afterKey = await page.evaluate(() => {
+      const box = document.getElementById("book-tab")!.getBoundingClientRect();
+      return { y: window.scrollY, top: box.top, innerHeight: window.innerHeight };
+    });
+    expect(
+      Math.abs(afterKey.y - yBeforeKey),
+      `no scroll after Enter on #book-tab at ${width}px`,
+    ).toBeLessThanOrEqual(1);
+    expect(afterKey.top).toBeGreaterThanOrEqual(0);
+    expect(afterKey.top).toBeLessThanOrEqual(afterKey.innerHeight);
+
+    // The agent disclosure switches the same way and must not add a scroll.
+    const summary = page.locator("#agent > summary");
+    await summary.scrollIntoViewIfNeeded();
+    const yBeforeAgent = await page.evaluate(() => window.scrollY);
+    await summary.click();
+    await page.waitForTimeout(300);
+    const afterAgent = await page.evaluate(() => {
+      const box = document.querySelector("#agent > summary")!.getBoundingClientRect();
+      return {
+        y: window.scrollY,
+        open: (document.getElementById("agent") as HTMLDetailsElement).open,
+        top: box.top,
+        innerHeight: window.innerHeight,
+      };
+    });
+    expect(afterAgent.open, `agent disclosure opened at ${width}px`).toBe(true);
+    expect(
+      Math.abs(afterAgent.y - yBeforeAgent),
+      `no scroll after opening #agent at ${width}px`,
+    ).toBeLessThanOrEqual(1);
+    expect(afterAgent.top).toBeGreaterThanOrEqual(0);
+    expect(afterAgent.top).toBeLessThanOrEqual(afterAgent.innerHeight);
+  }
+});
+
 test("contact form reports inline errors and never posts", async ({ page }) => {
   const posts: string[] = [];
   page.on("request", (request) => {

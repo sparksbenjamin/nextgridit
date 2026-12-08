@@ -4,6 +4,7 @@ import {
   FormEvent,
   KeyboardEvent as ReactKeyboardEvent,
   useEffect,
+  useRef,
   useState,
   useSyncExternalStore,
 } from "react";
@@ -161,6 +162,9 @@ export function ContactPageClient() {
   // associated with its field and focused.
   const [errors, setErrors] = useState<FormErrors>({});
   const [sentAt, setSentAt] = useState("");
+  // True while the current hash change came from a door tab, so the scroll
+  // assist skips that run (R-85).
+  const doorSwitchRef = useRef(false);
   // Tabs are a progressive enhancement: server HTML keeps every panel
   // visible for no-JS visitors, then hydration applies tab behavior.
   const enhanced = useSyncExternalStore(
@@ -188,10 +192,18 @@ export function ContactPageClient() {
   useEffect(() => {
     if (!enhanced) return;
     if (!window.location.hash) return;
+    // A door tab sets the hash itself. That run must not scroll the document at
+    // all: the panel sits below the console, so aligning it would push the tab
+    // that was just activated off the top of the viewport (R-85). Direct loads,
+    // pasted links and back/forward still align, including the second pass after
+    // late layout settles that R-42 needs.
+    const byDoorSwitch = doorSwitchRef.current;
+    doorSwitchRef.current = false;
     const align = () => {
-      if (!switchingDoor) alignHashTarget(window.location.hash);
+      if (switchingDoor || byDoorSwitch) return;
+      alignHashTarget(window.location.hash);
     };
-    align();
+    if (!byDoorSwitch) align();
     const frame = requestAnimationFrame(align);
     window.addEventListener("load", align);
     window.addEventListener("hashchange", align);
@@ -203,6 +215,8 @@ export function ContactPageClient() {
   }, [enhanced, hashDoor]);
 
   function selectDoor(door: DoorId) {
+    // Flag the switch so the alignment effect leaves the scroll position alone.
+    doorSwitchRef.current = true;
     setDoorHash(door);
   }
 
