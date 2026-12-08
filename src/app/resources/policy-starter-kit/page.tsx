@@ -97,6 +97,11 @@ export default function PolicyStarterKitPage() {
           </article>
         ))}
       </div>
+      <p className="mt-8">
+        <Link href="/resources/" className="text-link">
+          All resources
+        </Link>
+      </p>
       <ProjectCTA title="Need help putting policy into practice?" />
     </div>
   );

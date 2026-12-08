@@ -2750,3 +2750,18 @@ test("DNS Blocking and Aegis DNS agree that the source is public", async ({
   await expect(page.locator("body")).toContainText("source public");
   await expect(page.locator("body")).not.toContainText(/source in review/i);
 });
+
+
+test("guides hub links the resources hub in the body", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/guides/");
+  const visibleInBody = await page
+    .locator('a[href="/resources/"]')
+    .evaluateAll((anchors) =>
+      anchors.some((anchor) => {
+        const rect = anchor.getBoundingClientRect();
+        return rect.width > 1 && !anchor.closest("header,footer");
+      }),
+    );
+  expect(visibleInBody).toBe(true);
+});
