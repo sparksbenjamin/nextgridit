@@ -152,7 +152,7 @@ export default function AegisWafPage() {
           <div className="aegis-hero-grid">
             <div>
               <p className="aegis-kicker">
-                Self-hosted web application firewall
+                v0.1.0-rc1 · Release candidate
               </p>
               <h1>
                 Aegis WAF.{" "}
@@ -169,14 +169,14 @@ export default function AegisWafPage() {
                 Hosted on your infrastructure.
               </p>
               <div className="aegis-actions">
-                <a href={repo} className="aegis-primary">
+                <a href="#get-started" className="aegis-primary">
+                  Get started
+                  <IconArrowRight size={18} aria-hidden="true" />
+                </a>
+                <a href={repo} className="aegis-secondary">
                   <IconBrandGithub size={20} aria-hidden="true" />
                   Explore on GitHub
                   <IconArrowUpRight size={18} aria-hidden="true" />
-                </a>
-                <a href="#get-started" className="aegis-secondary">
-                  Get started
-                  <IconArrowRight size={18} aria-hidden="true" />
                 </a>
               </div>
               <ul className="aegis-facts" aria-label="Project facts">
