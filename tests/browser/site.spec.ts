@@ -603,6 +603,64 @@ test("service-area copy and schema carry the five operating counties", async ({
   }
 });
 
+test("local-first holds at 200% text and names the hosted tier", async ({
+  page,
+}) => {
+  // This page measured scrollWidth == innerWidth while still overflowing, so
+  // assert against clientWidth (the layout viewport) instead.
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/local-first/");
+    await page.evaluate(() => document.fonts.ready);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      const offenders = [...document.querySelectorAll("body *")].filter(
+        (element) => {
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.right > root.clientWidth + 1;
+        },
+      );
+      return {
+        scrollWidth: root.scrollWidth,
+        clientWidth: root.clientWidth,
+        offenders: offenders.slice(0, 5).map((element) => element.tagName),
+      };
+    });
+    expect(
+      state.scrollWidth,
+      `local-first at ${width}px with 200% text`,
+    ).toBeLessThanOrEqual(state.clientWidth);
+    expect(state.offenders, `no element past the viewport at ${width}`).toEqual(
+      [],
+    );
+  }
+
+  // R-55 half: the hosted frontier tier is named with its caveat, and the
+  // related-pages list links the AI implementation service.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/local-first/");
+  const body = await page.locator("main").innerText();
+  for (const name of ["Claude", "OpenAI", "Grok", "hosted"]) {
+    expect(body.toLowerCase(), `local-first names ${name}`).toContain(
+      name.toLowerCase(),
+    );
+  }
+  expect(body).toContain("imply a partnership");
+  expect(body).toContain("free of external data transfer");
+  // Scope to the page body: the primary nav also carries this label.
+  await expect(
+    page
+      .locator("#main-content")
+      .getByRole("link", { name: "AI Implementation", exact: true }),
+  ).toHaveAttribute("href", "/services/private-ai/");
+});
+
 test("compliance panels hold at 200% text on small viewports", async ({
   page,
 }) => {
