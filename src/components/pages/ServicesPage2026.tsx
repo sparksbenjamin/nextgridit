@@ -50,7 +50,7 @@ export function ServicesPage2026() {
               return (
                 <Link
                   className="service-card"
-                  href={`/services/${slug}/`}
+                  href={`/services/${slug}/#scope`}
                   key={slug}
                 >
                   <span className="service-number" aria-hidden="true">

@@ -157,7 +157,7 @@ export const services: Service[] = [
       { title: "Access recovery", description: "We recover administrative access system by system, using appropriate methods for each platform. Every recovery is documented and verified.", duration: "1-2 weeks" },
       { title: "Credential reset and handoff", description: "New administrative credentials are created, former provider access is revoked across every system, and everything is documented and handed over to the organization.", duration: "2-3 days" },
     ],
-    pricing: "Project-based. Urgent engagements typically range from $2,000-$6,000 depending on the number and type of systems involved. Emergency response available.",
+    pricing: "Project-based. Urgent engagements typically range from $2,000-$6,000 depending on the number and type of systems involved.",
     delivery: "On-site preferred for authorization and physical system recovery in Upstate SC. Remote available for cloud-based recovery. Urgent engagements are scheduled as availability allows.",
     buyerPersonas: [
       "Municipal leaders who lost access after a vendor walked away",
@@ -592,7 +592,7 @@ export const services: Service[] = [
     summary:
       "Administration, cleanup, security, and migration support across Microsoft 365, Entra ID, Azure, and related cloud systems.",
     description:
-      "NextGridIT helps organizations plan, improve, and support cloud, hybrid, and on-prem connected environments with an emphasis on Microsoft 365, Entra ID, Azure, and practical identity administration. Work can include tenant cleanup, MFA rollout, secure collaboration setup, mailbox and account administration, cloud workload planning, hybrid integration, migration support, and documentation. Professional experience includes a 4,000-account Microsoft 365 migration, and the emphasis is on doing it right the first time.",
+      "NextGridIT helps organizations plan, improve, and support cloud, hybrid, and on-prem connected environments with an emphasis on Microsoft 365, Entra ID, Azure, and practical identity administration. Work can include tenant cleanup, MFA rollout, secure collaboration setup, mailbox and account administration, cloud workload planning, hybrid integration, migration support, and documentation. Professional experience includes a 4,000-account Microsoft 365 migration, with an emphasis on doing it right the first time.",
     audience:
       "Best fit for organizations that depend on Microsoft 365 but need cleaner administration, better identity controls, or a safer migration path — especially those recovering from a rushed or neglected setup.",
     outcomes: [
@@ -1578,7 +1578,7 @@ export const caseStudies = [
     challenge:
       "A company had outgrown its MSP relationship. The provider was handling support but not driving the IT strategy the business needed. Leadership wanted to bring IT in-house but didn't know where to start — and couldn't risk losing access to anything during the transition.",
     approach:
-      "NextGridIT audited everything the MSP managed, identified the right type of internal IT hire for the organization's size and needs, and supported the company through the hiring process. During the transition, all systems were documented and verified. When the cutover happened, credentials were reset and the former MSP's access was confirmed revoked across every system.",
+      "NextGridIT audited everything the MSP managed, identified the right type of internal IT hire for the organization's size and needs, and supported the company through the hiring process. During the transition, all systems were documented and verified. When the cutover happened, credentials were reset and the former MSP's access was confirmed revoked across the in-scope systems.",
     outcomes: [
       "Confirmed removal of the former provider's access across in-scope systems",
       "New internal IT hire supported through onboarding with full documentation",

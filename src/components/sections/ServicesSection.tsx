@@ -61,7 +61,7 @@ const services = [
     slug: "microsoft-365",
     title: "Microsoft 365 & Hybrid Cloud Services",
     description:
-      "Tenant cleanup, MFA rollout, identity hardening, hybrid integration, and migration support. 4,000+ accounts migrated with zero data loss.",
+      "Tenant cleanup, MFA rollout, identity hardening, hybrid integration, and migration support. 4,000+ accounts migrated.",
     icon: <IconCloudLock className="h-8 w-8 text-[#b026ff]" />,
     features: ["Tenant cleanup and hardening", "Cloud and hybrid workloads", "Migration planning"],
   },

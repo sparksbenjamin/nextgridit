@@ -110,7 +110,7 @@ export default function ProductsPage() {
           <p>
             An MCP bridge that lets an AI agent run rule-checked commands on
             Linux hosts over SSH — a fresh session per request, every attempt
-            audited, and never a shell or your keys.
+            audited. The agent never gets a shell and never holds your keys.
           </p>
           <div className="product-actions">
             <Link

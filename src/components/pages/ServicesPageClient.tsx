@@ -49,13 +49,13 @@ const detailedServices = [
   {
     id: "microsoft-365",
     title: "Microsoft 365 & Hybrid Cloud Services",
-    description: "Tenant cleanup, MFA rollout, identity hardening, hybrid integration, and migration support. 4,000+ Microsoft 365 accounts migrated with zero data loss.",
+    description: "Tenant cleanup, MFA rollout, identity hardening, hybrid integration, and migration support. 4,000+ Microsoft 365 accounts migrated.",
     bullets: ["Tenant review and remediation", "Cloud and hybrid workloads", "Migration planning"],
   },
   {
     id: "network-wifi",
     title: "Network Infrastructure & Wi-Fi Deployment",
-    description: "Reliable network deployment, segmentation, and Wi-Fi for businesses that need connectivity that actually works. Past projects include full coverage under budget and multi-site WAN upgrades with zero downtime.",
+    description: "Reliable network deployment, segmentation, and Wi-Fi for businesses that need connectivity that actually works. Past projects include full coverage and multi-site WAN upgrades.",
     bullets: ["Ubiquiti UniFi deployments", "Guest and staff segmentation", "Multi-building connectivity planning"],
   },
   {

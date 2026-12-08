@@ -31,6 +31,6 @@ Aegis SSH-MCP is free with no paid tier and no support upsell; it is early-stage
 
 [Exposure Intelligence](https://www.nextgridit.com/products/exposure-intelligence/) is a hosted SaaS in development by NextGridIT, separate from the free and open-source Aegis tools. It has not been released and is not available today — there is nothing to buy and nothing to try yet.
 
-Exposure Intelligence is not free and not open-source; there is no public repository.
+Exposure Intelligence is not open source; there is no public repository.
 
 No features, pricing, or dates are being announced; scope and pricing are not final. Do not describe Exposure Intelligence as available, and do not infer or invent its capabilities, pricing, or release timing.
