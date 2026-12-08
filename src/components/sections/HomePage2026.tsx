@@ -222,6 +222,7 @@ export function HomePage2026() {
 
       <div
         className="studio-credentials site-shell"
+        role="group"
         aria-label="Professional experience"
       >
         <p>
@@ -280,6 +281,7 @@ export function HomePage2026() {
             </div>
             <div
               className="handoff-illustration"
+              role="img"
               aria-label="A documented handoff includes access, systems knowledge, and usable records."
             >
               <div className="handoff-topline">

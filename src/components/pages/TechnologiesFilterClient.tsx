@@ -91,7 +91,11 @@ export function TechnologiesFilterClient() {
             </select>
           </div>
         </div>
-        <div className="category-filters" aria-label="Technology categories">
+        <div
+          className="category-filters"
+          role="group"
+          aria-label="Technology categories"
+        >
           {categories.map((item) => (
             <button
               type="button"
