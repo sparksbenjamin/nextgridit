@@ -1,6 +1,7 @@
 ---
 title: "Network Segmentation for Small Businesses"
 summary: Putting everything on one network is the default for most small businesses. This guide explains why segmentation matters and how to do it without enterprise budgets.
+metaDescription: "Most small businesses put everything on one network. This guide explains why segmentation matters and how to do it without enterprise overhead."
 publishedAt: 2026-06-07
 updatedAt: 2026-06-07
 tags:

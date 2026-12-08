@@ -1,5 +1,6 @@
 ---
 title: Why Local DHCP Matters for Stable Business Networks
+metaTitle: Why Local DHCP Matters for Business Networks
 summary: DHCP is not just an address handout service. It is part of how networks stay consistent, supportable, and easier to change without surprises.
 publishedAt: 2026-03-30
 updatedAt: 2026-03-30

@@ -1,5 +1,6 @@
 ---
 title: Why Local NTP Matters More Than Most Networks Realize
+metaTitle: Why Local NTP Matters for Networks
 summary: Time sync affects logs, authentication, certificates, cameras, and troubleshooting, which makes local NTP a much more important service than it first appears.
 publishedAt: 2026-03-30
 updatedAt: 2026-03-30

@@ -1,5 +1,6 @@
 ---
 title: Why Local DNS Matters for Small Business Networks
+metaTitle: Why Local DNS Matters for Business Networks
 summary: Local DNS is one of the quiet systems that affects speed, security, visibility, and day-to-day reliability across almost every business network.
 publishedAt: 2026-03-30
 updatedAt: 2026-03-30
