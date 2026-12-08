@@ -167,9 +167,9 @@ export default function AegisSshMcpPage() {
             <source src="/aegis/ssh-mcp-walkthrough.mp4" type="video/mp4" />
             <track
               kind="captions"
-              src="/aegis/ssh-mcp-walkthrough.srt"
+              src="/aegis/ssh-mcp-walkthrough.vtt"
               srcLang="en"
-              label="English captions (burned in)"
+              label="English captions"
             />
             <p>
               Your browser cannot play this video.{" "}
@@ -179,7 +179,14 @@ export default function AegisSshMcpPage() {
           <figcaption id="ssh-walkthrough-caption" className="theme-copy mt-2 text-xs">
             Silent screen capture with burned-in captions. Recorded
             2026-12-08 02:15 UTC. Host-key pinning is enforced: pin the
-            fingerprint of the key type the client negotiates.
+            fingerprint of the key type the client negotiates.{" "}
+            <a
+              className="text-link"
+              href="/aegis/ssh-mcp-walkthrough.srt"
+              download
+            >
+              Download the SRT
+            </a>
           </figcaption>
         </figure>
         <details

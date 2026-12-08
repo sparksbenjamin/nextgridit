@@ -837,3 +837,76 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   const box = await services.boundingBox();
   expect(box!.height).toBeGreaterThanOrEqual(44);
 });
+
+test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/");
+  const captionsResponse = await page.request.get(
+    "/aegis/ssh-mcp-walkthrough.vtt",
+  );
+  expect(captionsResponse.status()).toBe(200);
+  expect(captionsResponse.headers()["content-type"]).toContain("text/vtt");
+  const video = page.locator("#walkthrough video");
+  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(video).toHaveAttribute("muted", "");
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/aegis/ssh-mcp-walkthrough-poster.jpg",
+  );
+  const captions = page.locator('#walkthrough video track[kind="captions"]');
+  await expect(captions).toHaveAttribute(
+    "src",
+    "/aegis/ssh-mcp-walkthrough.vtt",
+  );
+  await expect(captions).toHaveAttribute("srclang", "en");
+  await expect(captions).toHaveAttribute("label", "English captions");
+  await expect(captions).not.toHaveAttribute("default");
+  await video.evaluate((element) => {
+    const media = element as HTMLVideoElement;
+    media.load();
+    const track = media.textTracks[0];
+    if (track) track.mode = "showing";
+  });
+  await expect
+    .poll(
+      () =>
+        video.evaluate(
+          (element) =>
+            (element as HTMLVideoElement).textTracks[0]?.cues?.length ?? 0,
+        ),
+      { timeout: 10000 },
+    )
+    .toBeGreaterThan(0);
+  await expect
+    .poll(
+      () =>
+        video.evaluate(
+          (element) => (element as HTMLVideoElement).readyState,
+        ),
+      { timeout: 10000 },
+    )
+    .toBeGreaterThanOrEqual(1);
+  expect(
+    await video.evaluate(
+      (element) => (element as HTMLVideoElement).duration,
+    ),
+  ).toBeCloseTo(28, 1);
+  const flow = page.locator(
+    'img[src="/aegis/ssh-mcp-operator-flow.svg"]',
+  );
+  await flow.scrollIntoViewIfNeeded();
+  await expect
+    .poll(
+      () =>
+        flow.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+      { timeout: 10000 },
+    )
+    .toBeGreaterThan(0);
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+  ).toBe(true);
+});

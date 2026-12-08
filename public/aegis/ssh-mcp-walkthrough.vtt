@@ -1,0 +1,29 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:04.000
+Aegis SSH MCP. SSH your AI agent can use, without giving it a shell. Six recorded steps from a local deployment.
+
+2
+00:00:04.000 --> 00:00:08.000
+Step 1. The agent discovers two tools — not a shell. The MCP client sees one host-scoped tool and a status tool. There is no generic execute, no file tool, no shell.
+
+3
+00:00:08.000 --> 00:00:12.000
+Step 2. An allowed read-only command runs. uptime matches the readonly-safe whitelist. Aegis opens a fresh non-interactive SSH session, runs it, returns the output, disconnects.
+
+4
+00:00:12.000 --> 00:00:16.000
+Step 3. A second approved diagnostic. df -h is also whitelisted. The agent gets real filesystem state without the ability to change it.
+
+5
+00:00:16.000 --> 00:00:20.000
+Step 4. A sensitive read is refused. cat is allowed, /etc/shadow is not — the whitelist pattern names the exact readable paths. The refusal states the rule that refused it.
+
+6
+00:00:20.000 --> 00:00:24.000
+Step 5. Chaining is rejected before it can matter. A shell operator is refused outright: the design allows a single command with safe text pipelines, never a compound one.
+
+7
+00:00:24.000 --> 00:00:28.000
+Step 6. A package install never reaches the host. apt-get is not in the whitelist for this host. The least-privileged account has no sudo anyway — two independent reasons it cannot install anything.
