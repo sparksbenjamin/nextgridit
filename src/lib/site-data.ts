@@ -90,7 +90,7 @@ export const services: Service[] = [
     description:
       "Many businesses outgrow their MSP but don't know how to leave. NextGridIT guides organizations through the full transition: auditing what the MSP currently manages, identifying the right internal hires or replacement systems, coordinating the cutover, and verifying that the former provider no longer has access to anything. The goal is a clean break where you own every system, every credential, and every document.",
     audience:
-      "Best fit for small and mid-sized businesses that feel stuck with an MSP that isn't delivering, organizations that have grown past break-fix support, and companies that want to bring IT in-house but need someone to manage the transition.",
+      "Best fit for small and mid-sized businesses that feel stuck with a managed service provider (MSP) that isn't delivering, organizations that have grown past break-fix support, and companies that want to bring IT in-house but need someone to manage the transition.",
     outcomes: [
       "Complete separation from the former MSP with verified credential and access revocation",
       "Clear ownership of all systems, documentation, and administrative access",

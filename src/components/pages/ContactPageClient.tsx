@@ -75,12 +75,6 @@ const doors = [
     hint: "Write instead",
     icon: IconFileText,
   },
-  {
-    id: "agent",
-    heading: "Let your agent ask for a time",
-    hint: "For AI assistants",
-    icon: IconRobot,
-  },
 ] as const;
 type DoorId = (typeof doors)[number]["id"];
 
@@ -133,9 +127,11 @@ export function ContactPageClient() {
     getHashSnapshot,
     getServerHashSnapshot,
   );
-  const activeDoor: DoorId = doors.some((door) => door.id === hashDoor)
-    ? (hashDoor as DoorId)
-    : "book";
+  const activeDoor: DoorId = hashDoor === "book" ? "book" : "brief";
+  // The agent path is guidance, not a conversation door: #agent still deep
+  // links to it, but it renders as a disclosure below the console so it does
+  // not carry the same weight as the two paths a person actually chooses.
+  const agentOpen = hashDoor === "agent";
 
   function selectDoor(door: DoorId) {
     setDoorHash(door);
@@ -225,7 +221,7 @@ export function ContactPageClient() {
         eyebrow="Contact"
         title="You talk to Ben."
         accent="Not a call center."
-        description="One page, three ways in: book a working session, send a structured brief, or let your AI agent request a time. Every path reaches the same person, and you’ll hear back within one business week."
+        description="One page, two ways in: book a working session or send a structured brief. AI assistants get their own guidance below. Every path reaches the same person, and you’ll hear back within one business week."
       />
       <div className="contact-console" role="tablist" aria-label="Ways to get in touch">
         {doors.map((door) => {
@@ -617,48 +613,6 @@ export function ContactPageClient() {
               )}
             </form>
           </div>
-          <div
-            role="tabpanel"
-            id="agent-panel"
-            aria-labelledby="agent-tab"
-            hidden={enhanced && activeDoor !== "agent"}
-            className="contact-agent"
-          >
-            <p className="eyebrow">For AI assistants</p>
-            <h2>How agents request a time.</h2>
-            <p>
-              Agents acting for a person may read and share the public booking
-              link, and may send a project brief on their principal’s behalf.
-              Agents may not write the calendar: nothing is booked
-              automatically, and a human confirms every appointment before it
-              lands.
-            </p>
-            <ul>
-              <li>
-                Booking link (read and share only):{" "}
-                <a
-                  href={siteConfig.bookingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  {siteConfig.bookingUrl}
-                </a>
-              </li>
-              <li>
-                Project brief: use the form on this page with your principal’s
-                name and email - the human reads it either way.
-              </li>
-              <li>
-                A structured booking-request endpoint is planned but not live
-                yet. Until it exists, the booking link and the brief are the
-                paths.
-              </li>
-            </ul>
-            <p className="form-note">
-              Please don’t send passwords, access keys, or client and patient
-              records by email. Details come later, inside a proper engagement.
-            </p>
-          </div>
         </div>
         <aside className="contact-aside">
           <section>
@@ -735,6 +689,50 @@ export function ContactPageClient() {
           </section>
         </aside>
       </div>
+      <details
+        key={agentOpen ? "agent-open" : "agent-closed"}
+        id="agent"
+        open={agentOpen}
+        className="contact-agent contact-agent-note"
+      >
+        <summary>
+          <IconRobot size={18} stroke={1.5} aria-hidden="true" />
+          <span>Using an AI assistant? How agents can reach us</span>
+        </summary>
+        <div className="contact-agent-body">
+          <p>
+            Agents acting for a person may read and share the public booking
+            link, and may send a project brief on their principal’s behalf.
+            Agents may not write the calendar: nothing is booked automatically,
+            and a human confirms every appointment before it lands.
+          </p>
+          <ul>
+            <li>
+              Booking link (read and share only):{" "}
+              <a
+                href={siteConfig.bookingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {siteConfig.bookingUrl}
+              </a>
+            </li>
+            <li>
+              Project brief: use the form on this page with your principal’s
+              name and email - the human reads it either way.
+            </li>
+            <li>
+              A structured booking-request endpoint is planned but not live
+              yet. Until it exists, the booking link and the brief are the
+              paths.
+            </li>
+          </ul>
+          <p className="form-note">
+            Please don’t send passwords, access keys, or client and patient
+            records by email. Details come later, inside a proper engagement.
+          </p>
+        </div>
+      </details>
     </div>
   );
 }

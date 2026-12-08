@@ -205,14 +205,22 @@ test("consultation links hand off to Bookings and project details remain availab
     const links = page.locator(`main a[href="${siteConfig.bookingUrl}"]`);
     expect(await links.count()).toBeGreaterThan(0);
   }
-  await page
-    .getByRole("tab", { name: "Send a project brief" })
-    .click();
-  await expect(page.locator("#brief")).toBeVisible();
+  // An empty hash opens the project brief, not the scheduler.
+  await page.goto("/contact/");
+  await expect(
+    page.getByRole("tab", { name: "Send a project brief" }),
+  ).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#brief-panel")).toBeVisible();
+  await page.getByRole("tab", { name: "Send a project brief" }).focus();
   await page.keyboard.press("ArrowRight");
   await expect(
-    page.getByRole("tab", { name: "Let your agent ask for a time" }),
+    page.getByRole("tab", { name: "Book a working session" }),
   ).toHaveAttribute("aria-selected", "true");
+  await expect(page.locator("#book-panel")).toBeVisible();
+  // The agent path is a disclosure, not a third tab; #agent still deep links.
+  await page.goto("/contact/#agent");
+  await expect(page.locator("details#agent")).toHaveAttribute("open", "");
+  await expect(page.getByRole("tab")).toHaveCount(2);
   await page
     .getByRole("tab", { name: "Book a working session" })
     .click();
@@ -238,9 +246,8 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
   await page.goto("/contact/");
   await expect(page.locator(".mobile-contact-bar")).toHaveCount(0);
   await expect(
-    page.getByRole("tab", { name: "Book a working session" }),
+    page.getByRole("tab", { name: "Send a project brief" }),
   ).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("tab", { name: "Send a project brief" }).click();
   await expect(page.locator("#brief-panel")).toBeVisible();
   // Exercise the actual Worker origin/validation path without sending email.
   const invalidResponse = await page.evaluate(
@@ -309,6 +316,17 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
   );
   await expect(page.locator("#problem")).toHaveValue("");
   expect(sends).toBe(1);
+});
+
+test("sticky booking bar waits until the hero CTA scrolls out of view", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  const bar = page.locator(".mobile-contact-bar");
+  await expect(bar).toBeHidden();
+  await page.evaluate(() => window.scrollTo(0, 1600));
+  await expect(bar).toBeVisible();
 });
 
 test("technology filters combine, expose an empty state, and reset", async ({

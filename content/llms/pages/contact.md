@@ -1,9 +1,9 @@
 ---
 title: "Contact NextGridIT"
-summary: "How to reach NextGridIT: book a working session, send a structured project brief, or have an AI agent request a time."
+summary: "How to reach NextGridIT: book a working session or send a structured project brief, with guidance for AI agents."
 ---
 
-One page, three ways in: book a working session, send a structured brief, or let your AI agent request a time. Every path reaches the same person, and you'll hear back within one business week.
+One page, two ways in: book a working session or send a structured brief. AI assistants get their own guidance below. Every path reaches the same person, and you'll hear back within one business week.
 
 This is the markdown version of the contact page (https://www.nextgridit.com/contact/); the form itself lives on that page.
 

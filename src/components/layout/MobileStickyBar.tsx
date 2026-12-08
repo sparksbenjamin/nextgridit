@@ -1,14 +1,51 @@
 "use client";
 
+import { useEffect } from "react";
 import { BookingLink } from "@/components/content/BookingLink";
 
 import { usePathname } from "next/navigation";
 import { IconPhone } from "@tabler/icons-react";
 import { siteConfig } from "@/lib/site-data";
 
+// The sticky bar duplicates the hero's own booking CTA, so it stays out of the
+// first screen: an intersection observer marks the root while the hero CTA is
+// visible, and the stylesheet hides the bar until the visitor scrolls past it.
+// The attribute is an external-system write, so it lives outside the render.
+function setHeroCtaVisible(visible: boolean) {
+  const root = document.documentElement;
+  if (visible) root.dataset.heroCta = "visible";
+  else delete root.dataset.heroCta;
+}
+
 export function MobileStickyBar() {
   const path = usePathname();
-  if (path.startsWith("/contact") || (path === "/aegis/WAF" || path.startsWith("/aegis/WAF/"))) return null;
+  const suppressed =
+    path.startsWith("/contact") ||
+    path === "/aegis/WAF" ||
+    path.startsWith("/aegis/WAF/");
+
+  useEffect(() => {
+    if (suppressed) {
+      setHeroCtaVisible(false);
+      return;
+    }
+    const target = document.querySelector("[data-hero-cta]");
+    if (!target) {
+      setHeroCtaVisible(false);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => setHeroCtaVisible(entries[0]?.isIntersecting ?? false),
+      { threshold: 0 },
+    );
+    observer.observe(target);
+    return () => {
+      observer.disconnect();
+      setHeroCtaVisible(false);
+    };
+  }, [path, suppressed]);
+
+  if (suppressed) return null;
   return (
     <div className="mobile-contact-bar">
       <a href={`tel:${siteConfig.phone}`}>

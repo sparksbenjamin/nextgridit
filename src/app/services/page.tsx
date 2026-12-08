@@ -13,6 +13,10 @@ export const metadata: Metadata = createMetadata({
   description:
     "IT services for Upstate SC businesses: MSP transitions, security assessments, Microsoft 365, network infrastructure, camera systems, and private AI consulting.",
   path: "/services/",
+  socialImage: {
+    url: "/og/services.png",
+    alt: "NextGridIT services — security, infrastructure, and the work that keeps it running",
+  },
 });
 
 export default function ServicesPage() {

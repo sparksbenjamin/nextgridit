@@ -12,6 +12,10 @@ export const metadata = createMetadata({
   description:
     "Representative examples of the kinds of infrastructure, cloud, camera, and security outcomes NextGridIT works toward.",
   path: "/case-studies/",
+  socialImage: {
+    url: "/og/case-studies.png",
+    alt: "NextGridIT case studies — work in the field, written up plainly",
+  },
 });
 
 export default function CaseStudiesPage() {

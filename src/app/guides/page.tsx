@@ -21,6 +21,10 @@ export const metadata: Metadata = createMetadata({
   title,
   description,
   path: "/guides/",
+  socialImage: {
+    url: "/og/guides.png",
+    alt: "NextGridIT guides and field notes — plain-language answers to security and IT questions",
+  },
 });
 
 export default function GuidesPage() {
