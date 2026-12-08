@@ -10,26 +10,89 @@ import {
 import { PageIntro } from "@/components/content/PageIntro";
 import { SurfaceScanModule } from "@/components/scan/SurfaceScanModule";
 
-const openSourceProjects = [
+type DnsProfile = {
+  name: string;
+  path: string;
+  raw: string;
+};
+
+type OpenSourceProject = {
+  name: string;
+  slug: string;
+  description: string;
+  tags: string[];
+  details?: {
+    profiles: DnsProfile[];
+    installs: { tool: string; steps: string }[];
+  };
+};
+
+const openSourceProjects: OpenSourceProject[] = [
   {
     name: "DNS Blocking",
     slug: "DNS_Blocking",
     description:
-      "Practical DNS-level blocking for network security. Filter malicious domains, ads, and tracking at the DNS layer without expensive appliances.",
+      "Public DNS blocklists for Pi-hole, AdGuard Home, and Unbound RPZ: hosts-style profiles, exact-host security feeds, and resolver-native policy zones, generated from a public source graph.",
     tags: ["DNS", "Network Security", "Self-Hosted"],
+    details: {
+      profiles: [
+        {
+          name: "Home Safe",
+          path: "services/recommended/home_safe.txt",
+          raw: "https://raw.githubusercontent.com/nextgridit-team/DNS_Blocking/main/services/recommended/home_safe.txt",
+        },
+        {
+          name: "Family",
+          path: "services/recommended/family.txt",
+          raw: "https://raw.githubusercontent.com/nextgridit-team/DNS_Blocking/main/services/recommended/family.txt",
+        },
+        {
+          name: "Aggressive",
+          path: "services/recommended/aggressive.txt",
+          raw: "https://raw.githubusercontent.com/nextgridit-team/DNS_Blocking/main/services/recommended/aggressive.txt",
+        },
+        {
+          name: "Security",
+          path: "security/recommended/security.txt",
+          raw: "https://raw.githubusercontent.com/nextgridit-team/DNS_Blocking/main/security/recommended/security.txt",
+        },
+        {
+          name: "Security RPZ",
+          path: "rpz/recommended/security.rpz",
+          raw: "https://raw.githubusercontent.com/nextgridit-team/DNS_Blocking/main/rpz/recommended/security.rpz",
+        },
+      ],
+      installs: [
+        {
+          tool: "Pi-hole",
+          steps:
+            "Settings → Lists (v6) or Group Management → Adlists (v5) — add the raw URL, save, then update gravity.",
+        },
+        {
+          tool: "AdGuard Home",
+          steps:
+            "Filters → DNS blocklists: add a custom blocklist and paste a raw URL.",
+        },
+        {
+          tool: "Unbound",
+          steps:
+            "Include the Security RPZ file from your RPZ config and reload.",
+        },
+      ],
+    },
   },
   {
     name: "Aegis SSH MCP",
     slug: "Aegis-SSH-MCP",
     description:
-      "MCP server for SSH operations. Enables AI agents and automation workflows to execute remote commands, transfer files, and manage server infrastructure securely.",
+      "MCP bridge that gives AI agents a host-scoped, rule-checked tool for single SSH commands — no shell and no file transfer.",
     tags: ["MCP", "SSH", "AI Automation"],
   },
   {
     name: "Aegis API MCP",
     slug: "Aegis-API-MCP",
     description:
-      "MCP server for API interactions. Connect AI agents to REST and GraphQL endpoints with structured request handling and response parsing.",
+      "MCP bridge that exposes a declared set of REST endpoints as agent tools, with structured request handling and response parsing.",
     tags: ["MCP", "API", "AI Automation"],
   },
 ];
@@ -185,36 +248,104 @@ export function LabsPageClient() {
             Security and automation tools from NextGridIT. Open source,
             self-hosted, no vendor lock-in.
           </p>
-          <div className="mt-8 grid gap-6 md:grid-cols-3">
-            {openSourceProjects.map((project) => (
-              <a
-                key={project.slug}
-                href={`https://github.com/nextgridit-team/${project.slug}`}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="group rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6 transition-all hover:border-[var(--accent)] hover:shadow-[0_0_30px_-10px_var(--accent)]"
-              >
-                <h3 className="theme-heading text-lg font-bold group-hover:theme-accent">
-                  {project.name}
-                </h3>
-                <p className="theme-copy mt-3 text-sm leading-relaxed">
-                  {project.description}
-                </p>
-                <div className="mt-4 flex flex-wrap gap-2">
-                  {project.tags.map((tag) => (
-                    <span
-                      key={tag}
-                      className="rounded-full border border-[var(--border)] bg-[var(--background-elevated)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] theme-soft"
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
+            {openSourceProjects.map((project) => {
+              const cardBody = (
+                <>
+                  <h3 className="theme-heading text-lg font-bold group-hover:theme-accent">
+                    {project.name}
+                  </h3>
+                  <p className="theme-copy mt-3 text-sm leading-relaxed">
+                    {project.description}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {project.tags.map((tag) => (
+                      <span
+                        key={tag}
+                        className="rounded-full border border-[var(--border)] bg-[var(--background-elevated)] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] theme-soft"
+                      >
+                        {tag}
+                      </span>
+                    ))}
+                  </div>
+                </>
+              );
+              const cardClass =
+                "group rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6 transition-all hover:border-[var(--accent)] hover:shadow-[0_0_30px_-10px_var(--accent)]";
+
+              if (project.details) {
+                return (
+                  <article key={project.slug} className={`${cardClass} md:col-span-2`}>
+                    {cardBody}
+                    <details className="mt-4 border-t border-[var(--border)] pt-4">
+                      <summary className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.18em] theme-accent">
+                        Profiles, raw URLs and install steps
+                      </summary>
+                      <div className="mt-3 space-y-4">
+                        <div>
+                          <p className="font-mono text-[10px] uppercase tracking-[0.2em] theme-soft">
+                            Profiles
+                          </p>
+                          <ul className="mt-2 grid gap-3 sm:grid-cols-2">
+                            {project.details.profiles.map((profile) => (
+                              <li key={profile.name}>
+                                <p className="text-sm font-medium">
+                                  {profile.name}
+                                </p>
+                                <a
+                                  href={profile.raw}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="break-all font-mono text-[10px] leading-4 theme-accent hover:underline"
+                                >
+                                  {profile.raw}
+                                </a>
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                        <div>
+                          <p className="font-mono text-[10px] uppercase tracking-[0.2em] theme-soft">
+                            Install
+                          </p>
+                          <ul className="mt-2 grid gap-3 text-sm theme-copy sm:grid-cols-3">
+                            {project.details.installs.map((install) => (
+                              <li key={install.tool}>
+                                <strong>{install.tool}:</strong>{" "}
+                                {install.steps}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      </div>
+                    </details>
+                    <a
+                      href={`https://github.com/nextgridit-team/${project.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="mt-4 inline-flex font-mono text-xs uppercase tracking-[0.2em] theme-accent hover:underline"
                     >
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-4 font-mono text-xs uppercase tracking-[0.2em] theme-accent group-hover:underline">
-                  View on GitHub →
-                </div>
-              </a>
-            ))}
+                      View on GitHub →
+                    </a>
+                  </article>
+                );
+              }
+
+              return (
+                <a
+                  key={project.slug}
+                  href={`https://github.com/nextgridit-team/${project.slug}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={cardClass}
+                >
+                  {cardBody}
+                  <div className="mt-4 font-mono text-xs uppercase tracking-[0.2em] theme-accent group-hover:underline">
+                    View on GitHub →
+                  </div>
+                </a>
+              );
+            })}
           </div>
         </div>
       </section>
