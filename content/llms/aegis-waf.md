@@ -1,6 +1,6 @@
 ---
 title: "Products"
-summary: "The free, open-source Aegis tools — Aegis WAF, a self-hosted web application firewall and reverse proxy, and Aegis SSH-MCP, an MCP bridge that lets AI agents run rule-checked commands on Linux hosts over SSH — plus Exposure Intelligence, a hosted SaaS in development and not yet available."
+summary: "The NextGridIT product portfolio: free, open-source Aegis tools — Aegis WAF, a self-hosted web application firewall and reverse proxy; Aegis SSH-MCP and Aegis API-MCP, MCP bridges for rule-checked SSH commands and configured HTTP operations; and DNS Blocking, generated feeds for existing resolvers — plus the Aegis DNS firewall in development, the Aegis AI DLP preview, exploit-detections research, and Exposure Intelligence, a hosted SaaS in development and not yet available."
 ---
 
 ## Aegis WAF
@@ -27,6 +27,42 @@ Aegis SSH-MCP ships with 16 bundled rule profiles, per-host API keys, SSH host-k
 
 Aegis SSH-MCP is free with no paid tier and no support upsell; it is early-stage software maintained best effort. It is not a sandbox and does not replace SSH, Linux permissions, sudo, or host hardening, and it provides no human-approval workflow, session recording, or compliance reporting.
 
+## Aegis API-MCP
+
+[Aegis API-MCP](https://www.nextgridit.com/products/aegis-api-mcp/) is a free, open-source (MIT) MCP bridge that exposes a hand-picked list of HTTP endpoints as MCP tools: one JSON file per upstream API, its own bearer token, and the API credentials kept on the server.
+
+An agent can invoke only the configured HTTP methods and paths; upstream API credentials stay in the config on the server.
+
+Repository: https://github.com/nextgridit-team/Aegis-API-MCP
+
+Aegis API-MCP is a public release at tag 1.0. Setup and permissions matter: review the configuration before exposing an endpoint.
+
+## DNS Blocking
+
+[DNS Blocking](https://www.nextgridit.com/products/dns-blocking/) provides generated hosts, exact-host security and RPZ feeds you point an existing resolver at — Pi-hole, AdGuard Home, Unbound or NextDNS.
+
+DNS Blocking is a feed product, distinct from operating the resolver: generated feed files, continuously updated, with no release version, SLA, or coverage guarantee. False positives are operationally possible, and removing the subscription undoes it.
+
+Repository: https://github.com/nextgridit-team/DNS_Blocking
+
+## Aegis DNS
+
+[Aegis DNS](https://www.nextgridit.com/products/aegis-dns/) is a self-hosted DNS firewall in development, built for agent-operated defense in depth; the source is in review and it is not released.
+
+Product direction: an authorized AI agent changes policy through the management API or MCP. The intended operator scenario: an indicator is identified, a scoped block is requested, the DNS answer is verified, and a mistaken indicator can be rolled back. Automated threats compress response time; programmable controls can shorten the path from decision to enforcement.
+
+The public resolver demo verifies DNS blocking and allowing — not an end-to-end agent integration. No measured speed, turnkey closed-loop response, or released MCP endpoint is claimed.
+
+Reviewed public guide: https://github.com/nextgridit-team/Aegis-DNS/blob/fleet/integration/README.md
+
+Aegis DNS is an independent layer alongside the Aegis WAF, Aegis SSH-MCP and Aegis API-MCP boundaries; each is separately adoptable.
+
+## Aegis AI DLP
+
+[Aegis AI DLP](https://www.nextgridit.com/products/aegis-ai-dlp/) is a self-hosted service in development. There is no public install, code download, or launch date; do not describe capabilities beyond its project page.
+
+Inquiries: https://www.nextgridit.com/contact/
+
 ## Exposure Intelligence
 
 [Exposure Intelligence](https://www.nextgridit.com/products/exposure-intelligence/) is a hosted SaaS in development by NextGridIT, separate from the free and open-source Aegis tools. It has not been released and is not available today — there is nothing to buy and nothing to try yet.
@@ -34,3 +70,13 @@ Aegis SSH-MCP is free with no paid tier and no support upsell; it is early-stage
 Exposure Intelligence is not open source; there is no public repository.
 
 No features, pricing, or dates are being announced; scope and pricing are not final. Do not describe Exposure Intelligence as available, and do not infer or invent its capabilities, pricing, or release timing.
+
+## Exploit Detections
+
+[Exploit Detections](https://www.nextgridit.com/products/exploit-detections/) is public detection-research documentation for defenders: methodology, gaps and mitigations, with limitations stated.
+
+It is a research resource — not a software product and not a catalog of shipped detections.
+
+Repository: https://github.com/nextgridit-team/exploit-detections
+
+Each tool is independently adoptable, enforces its own boundary, and keeps its own log; there is no shared control plane. Free and open source (MIT) applies to Aegis WAF, Aegis SSH-MCP, Aegis API-MCP and DNS Blocking — not to Exposure Intelligence.
