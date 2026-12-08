@@ -84,7 +84,7 @@ Assign responsibility for each item. A remediation plan without owners is a wish
 
 ## Ongoing compliance
 
-A HIPAA security assessment is a point-in-time snapshot. Compliance is ongoing. The Security Rule requires that you monitor your safeguards, review and update policies, conduct periodic risk analyses, and train your workforce on an ongoing basis.
+A HIPAA security assessment is a point-in-time snapshot. The assessment is not a certification and does not make your practice HIPAA-certified; certification is a separate process. Compliance is ongoing. The Security Rule requires that you monitor your safeguards, review and update policies, conduct periodic risk analyses, and train your workforce on an ongoing basis.
 
 In practice, this means:
 
