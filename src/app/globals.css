@@ -1845,6 +1845,20 @@ svg {
     max-height: calc(100dvh - 100%);
   }
 }
+/* R-69: nine primary labels plus the header CTA need the full 1280px row, and
+   under fallback font metrics they need slightly more than it. The CTA is the
+   element that yields: it stays in the hero, page bodies and footer at every
+   width, and remains in the header from 89em (1424px) up, which is the first
+   container width where the nine labels clear it. A container query rather
+   than a media query so it follows text zoom. */
+@container site-navigation (width < 89em) {
+  .header-cta {
+    display: none;
+    /* Distinct from the 40em rule below, which otherwise lets the minifier
+       collapse the two identical declaration blocks. */
+    margin-left: 0;
+  }
+}
 @container site-navigation (width < 40em) {
   .header-cta {
     display: none;
