@@ -954,3 +954,33 @@ test("home page shows hosted and local AI choices and the service page names the
     ).toBe(true);
   }
 });
+
+test("hosted and local AI choices stay fully visible in the first laptop viewport", async ({
+  page,
+}) => {
+  const choices = page.getByRole("list", {
+    name: "Hosted and local AI options",
+  });
+  for (const [width, height] of [
+    [1366, 768],
+    [1280, 800],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await expect(choices).toBeVisible();
+    await expect(choices).toContainText("Claude, OpenAI, Grok");
+    await expect(choices).toContainText("Models you run yourself");
+    const box = await choices.boundingBox();
+    expect(box, `choices box at ${width}x${height}`).not.toBeNull();
+    expect(box!.y).toBeGreaterThanOrEqual(0);
+    expect(
+      box!.y + box!.height,
+      `choices bottom at ${width}x${height}`,
+    ).toBeLessThanOrEqual(height);
+    // The sticky header must not cover the choices either.
+    const header = await page.locator(".site-header").boundingBox();
+    if (header && header.y + header.height > box!.y) {
+      expect(box!.y).toBeGreaterThanOrEqual(header.y + header.height);
+    }
+  }
+});

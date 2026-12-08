@@ -95,14 +95,13 @@ export function HomePage2026() {
             <h1>
               Cybersecurity and AI—
               <br />
-              <span>Deployed where the job works best.</span>
+              <span>Where the job works best.</span>
             </h1>
             <p className="studio-hero-description">
               Security assessments, hosted and local AI implementation, and
-              audit-ready infrastructure for regulated practices, manufacturers,
-              municipalities, and growing businesses in Seneca, Clemson,
-              Greenville, and Spartanburg. Direct senior work — no retainer, no
-              vendor agenda.
+              audit-ready infrastructure for regulated practices and growing
+              businesses across Upstate South Carolina. Direct senior work — no
+              retainer, no vendor agenda.
             </p>
             <ul className="hero-ai-choices" aria-label="Hosted and local AI options">
               <li>
