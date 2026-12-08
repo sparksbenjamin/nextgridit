@@ -1,13 +1,10 @@
 "use client";
 
-import { BookingLink } from "@/components/content/BookingLink";
-
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   IconArrowRight,
-  IconChevronDown,
   IconMail,
   IconMenu2,
   IconPhone,
@@ -16,60 +13,23 @@ import {
 import { ThemeToggle } from "@/components/theme/ThemeToggle";
 import { siteConfig } from "@/lib/site-data";
 
-const groups = [
-  {
-    id: "services",
-    label: "Services",
-    href: "/services/",
-    description: "Practical help. Clear ownership.",
-    links: [
-      ["MSP transition", "/services/msp-transition/"],
-      ["Vendor lockout recovery", "/services/vendor-lockout-recovery/"],
-      ["HIPAA security assessments", "/services/hipaa-security-assessment/"],
-      ["Vulnerability assessments", "/services/vulnerability-assessment/"],
-      ["NIST 800-171 readiness", "/services/nist-800-171-readiness/"],
-      ["Infrastructure hardening", "/services/infrastructure-hardening/"],
-      ["Penetration testing", "/services/security-audits-pentesting/"],
-      ["Microsoft 365 & cloud", "/services/microsoft-365/"],
-      ["Networks, Wi-Fi & cabling", "/services/network-wifi/"],
-      ["Camera systems", "/services/camera-systems/"],
-      ["Private AI", "/services/private-ai/"],
-    ],
-  },
-  {
-    id: "industries",
-    label: "Who we help",
-    href: "/industries/",
-    description: "Technical depth. Local understanding.",
-    links: [
-      ["Small businesses", "/industries/small-business/"],
-      ["Medical practices", "/industries/medical-offices/"],
-      ["Manufacturers & defense", "/industries/manufacturing-defense/"],
-      ["Municipalities", "/industries/municipalities/"],
-      ["Campgrounds", "/industries/campgrounds/"],
-      ["Multi-site properties", "/industries/multi-site-properties/"],
-      ["Upstate service areas", "/service-areas/"],
-    ],
-  },
-  {
-    id: "resources",
-    label: "Resources",
-    href: "/guides/",
-    description: "A clearer view of your technology.",
-    links: [
-      ["Guides & field notes", "/guides/"],
-      ["IT policy starter kit", "/resources/policy-starter-kit/"],
-      ["Our process", "/process/"],
-      ["Project fit", "/project-fit/"],
-      ["Common questions", "/faq/"],
-      ["Compliance", "/compliance/"],
-      ["Technology expertise", "/technologies/"],
-      ["Local-first systems", "/local-first/"],
-      ["Aegis WAF · open source", "/aegis/WAF/"],
-      ["NextGrid Labs", "/labs/"],
-      ["Company facts", "/company-facts/"],
-    ],
-  },
+// C-HOME navigation (assignments/homepage-ai-security-2026-12-07.md §2):
+// six buyer paths, in Ben's order. Case studies, Products, Guides and the
+// service areas stay one click away in the drawer and the footer.
+const primaryNav = [
+  ["AI & Security Assessments", "/services/cybersecurity-services/"],
+  ["Private & Local AI", "/services/private-ai/"],
+  ["Compliance (HIPAA / NIST)", "/compliance/"],
+  ["MSP Transitions", "/services/msp-transition/"],
+  ["Research & Labs", "/labs/"],
+  ["About", "/about/"],
+] as const;
+
+const secondaryNav = [
+  ["Case studies", "/case-studies/"],
+  ["Products", "/products/"],
+  ["Guides & field notes", "/guides/"],
+  ["Service areas", "/service-areas/"],
 ] as const;
 
 function active(path: string, href: string) {
@@ -81,27 +41,15 @@ function active(path: string, href: string) {
 export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
-  const [desktopGroup, setDesktopGroup] = useState<string | null>(null);
-  const [lastDesktopGroup, setLastDesktopGroup] = useState("services");
   const header = useRef<HTMLElement>(null);
   const mobileTrigger = useRef<HTMLButtonElement>(null);
   const [previousPath, setPreviousPath] = useState(pathname);
   if (previousPath !== pathname) {
     setPreviousPath(pathname);
     setIsOpen(false);
-    setDesktopGroup(null);
-  }
-  // Retain the panel content during its closing transition. Inert removes it
-  // from interaction immediately; CSS handles the brief visual exit.
-  const selected = groups.find((group) => group.id === (desktopGroup ?? lastDesktopGroup));
-  function toggleGroup(id: string) {
-    setLastDesktopGroup(id);
-    setDesktopGroup(desktopGroup === id ? null : id);
-    setIsOpen(false);
   }
   function close() {
     setIsOpen(false);
-    setDesktopGroup(null);
   }
 
   useEffect(() => {
@@ -113,7 +61,6 @@ export function Navbar() {
       if (nextCompact === compact) return;
       compact = nextCompact;
       setIsOpen(false);
-      setDesktopGroup(null);
     };
     // Observe actual layout so text resizing also releases an open menu's
     // background lock when the header returns to its desktop arrangement.
@@ -166,8 +113,10 @@ export function Navbar() {
           ) ?? []),
         ].filter(
           (element) =>
-            element.getClientRects().length && element.tabIndex >= 0 &&
-            getComputedStyle(element).visibility !== "hidden" && !element.closest("[inert]"),
+            element.getClientRects().length &&
+            element.tabIndex >= 0 &&
+            getComputedStyle(element).visibility !== "hidden" &&
+            !element.closest("[inert]"),
         );
         const first = focusable[0],
           last = focusable.at(-1);
@@ -180,21 +129,11 @@ export function Navbar() {
         }
       }
     }
-    function focus(event: FocusEvent) {
-      if (
-        !isOpen &&
-        event.target instanceof Node &&
-        !header.current?.contains(event.target)
-      )
-        setDesktopGroup(null);
-    }
     document.addEventListener("pointerdown", pointer);
     document.addEventListener("keydown", key);
-    document.addEventListener("focusin", focus);
     return () => {
       document.removeEventListener("pointerdown", pointer);
       document.removeEventListener("keydown", key);
-      document.removeEventListener("focusin", focus);
     };
   }, [isOpen]);
 
@@ -222,58 +161,29 @@ export function Navbar() {
           </span>
         </Link>
         <nav className="desktop-nav" aria-label="Primary">
-          {groups.slice(0, 2).map((group) => (
-            <button
-              key={group.id}
-              type="button"
-              aria-expanded={desktopGroup === group.id}
-              aria-controls="desktop-navigation"
-              className={
-                active(pathname, group.href) ? "nav-link is-active" : "nav-link"
-              }
-              onClick={() => toggleGroup(group.id)}
+          {primaryNav.map(([label, href]) => (
+            <Link
+              key={href}
+              className={`nav-link ${active(pathname, href) ? "is-active" : ""}`}
+              href={href}
+              onClick={close}
             >
-              {group.label}
-              <IconChevronDown size={14} aria-hidden="true" />
-            </button>
+              {label}
+            </Link>
           ))}
-          <Link
-            className={`nav-link ${active(pathname, "/case-studies/") ? "is-active" : ""}`}
-            href="/case-studies/"
-            onClick={close}
-          >
-            Case studies
-          </Link>
-          <Link
-            className={`nav-link ${active(pathname, "/products/") || pathname.startsWith("/aegis") ? "is-active" : ""}`}
-            href="/products/"
-            onClick={close}
-          >
-            Products
-          </Link>
-          <button
-            type="button"
-            className={`nav-link ${groups[2].links.some(([, href]) => active(pathname, href)) || active(pathname, "/resources/") ? "is-active" : ""}`}
-            aria-expanded={desktopGroup === "resources"}
-            aria-controls="desktop-navigation"
-            onClick={() => toggleGroup("resources")}
-          >
-            Resources
-            <IconChevronDown size={14} aria-hidden="true" />
-          </button>
-          <Link
-            className={`nav-link ${active(pathname, "/about/") ? "is-active" : ""}`}
-            href="/about/"
-            onClick={close}
-          >
-            About
-          </Link>
         </nav>
         <a className="header-phone" href={`tel:${siteConfig.phone}`}>
           <IconPhone size={16} aria-hidden="true" />
           {siteConfig.phoneDisplay}
         </a>
-        <BookingLink className="button-primary header-cta" onClick={close} />
+        <Link
+          href="/contact/#brief"
+          className="button-primary header-cta"
+          onClick={close}
+        >
+          Request a review
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
         <button
           ref={mobileTrigger}
           className="menu-trigger"
@@ -281,41 +191,10 @@ export function Navbar() {
           aria-label={isOpen ? "Close navigation menu" : "Open navigation menu"}
           aria-expanded={isOpen}
           aria-controls="mobile-navigation"
-          onClick={() => {
-            setIsOpen(!isOpen);
-            setDesktopGroup(null);
-          }}
+          onClick={() => setIsOpen(!isOpen)}
         >
           {isOpen ? <IconX size={22} /> : <IconMenu2 size={22} />}
         </button>
-      </div>
-      <div
-        id="desktop-navigation"
-        className="nav-panel"
-        data-open={desktopGroup !== null}
-        aria-hidden={desktopGroup === null}
-        inert={desktopGroup === null}
-      >
-        {selected && (
-          <div className="site-shell nav-panel-inner">
-            <div>
-              <p className="eyebrow">{selected.label}</p>
-              <h2>{selected.description}</h2>
-              <Link className="text-link" href={selected.href} onClick={close}>
-                Explore {selected.label.toLowerCase()}
-                <IconArrowRight size={17} />
-              </Link>
-            </div>
-            <div className="nav-panel-links">
-              {selected.links.map(([label, href]) => (
-                <Link href={href} key={href} onClick={close}>
-                  {label}
-                  <IconArrowRight size={16} aria-hidden="true" />
-                </Link>
-              ))}
-            </div>
-          </div>
-        )}
       </div>
       <nav
         id="mobile-navigation"
@@ -330,41 +209,32 @@ export function Navbar() {
             Home
             <IconArrowRight size={18} />
           </Link>
-          {groups.map((group) => (
-            <details key={group.id} open={group.id === "services"}>
-              <summary>
-                {group.label}
-                <IconChevronDown size={18} />
-              </summary>
-              <div>
-                <Link href={group.href} onClick={close}>
-                  View all {group.label.toLowerCase()}
-                </Link>
-                {group.links.map(([label, href]) => (
-                  <Link href={href} key={href} onClick={close}>
-                    {label}
-                  </Link>
-                ))}
-              </div>
-            </details>
+          {primaryNav.map(([label, href]) => (
+            <Link
+              key={href}
+              href={href}
+              className="mobile-main-link"
+              onClick={close}
+            >
+              {label}
+              <IconArrowRight size={18} />
+            </Link>
           ))}
+          <div className="mobile-nav-secondary">
+            <span>More</span>
+            {secondaryNav.map(([label, href]) => (
+              <Link key={href} href={href} onClick={close}>
+                {label}
+              </Link>
+            ))}
+          </div>
           <Link
-            href="/case-studies/"
-            className="mobile-main-link"
+            href="/contact/#brief"
+            className="button-primary"
             onClick={close}
           >
-            Case studies
-            <IconArrowRight size={18} />
+            Request a review
           </Link>
-          <Link href="/products/" className="mobile-main-link" onClick={close}>
-            Products
-            <IconArrowRight size={18} />
-          </Link>
-          <Link href="/about/" className="mobile-main-link" onClick={close}>
-            About NextGridIT
-            <IconArrowRight size={18} />
-          </Link>
-          <BookingLink className="button-primary" onClick={close} />
           <div className="mobile-nav-contact">
             <a className="mobile-nav-phone" href={`tel:${siteConfig.phone}`}>
               <IconPhone size={16} aria-hidden="true" />
