@@ -59,7 +59,8 @@ const doorInitScript = `
 // 390. Inline, they apply before the first paint of any content.
 const doorInitStyle = `
   html[data-door="brief"] #book-panel,
-  html[data-door="book"] #brief-panel { display: none; }
+  html[data-door="book"] #brief-panel,
+  html:not([data-door]) #book-panel { display: none; }
   html[data-agent="closed"] .contact-agent-note > .contact-agent-body { display: none; }
   html[data-agent="open"] .contact-agent-note > .contact-agent-body { display: grid; }
 `;

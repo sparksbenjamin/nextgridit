@@ -1034,6 +1034,7 @@ test("process and project fit carry the in-body journey links", async ({ page })
 
 test("the contact page keeps layout shift below the good boundary", async ({
   page,
+  browser,
 }, testInfo) => {
   // R-98: /contact/ moved 0.11 CLS at 390 and 0.399 on a direct #book load.
   // Both came from the tab shell deciding the door after hydration: the
@@ -1109,6 +1110,53 @@ test("the contact page keeps layout shift below the good boundary", async ({
       `${url} ${width}px: document height unchanged after load (${loadHeight})`,
     ).toBe(loadHeight);
   }
+
+  // Without scripting there is no door flag, so the no-JS default must present
+  // the written-brief door only — both booking links stay in the page but just
+  // one of them is visible (R-98 no-JS contract).
+  const plain = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const noJs = await plain.newPage();
+  await noJs.goto("/contact/");
+  const noJsState = await noJs.evaluate(() => {
+    const visible = (element: Element | null) =>
+      !!element && element.getBoundingClientRect().width > 1;
+    const bookingLinks = Array.from(
+      document.querySelectorAll('a[href*="bookings.cloud.microsoft"]'),
+    );
+    return {
+      briefVisible: visible(document.getElementById("brief-panel")),
+      briefControls: document.querySelectorAll(
+        "#brief-panel input, #brief-panel textarea, #brief-panel select",
+      ).length,
+      bookVisible: visible(document.getElementById("book-panel")),
+      bookingLinks: bookingLinks.length,
+      bookingVisible: bookingLinks.filter((link) => visible(link)).length,
+      detailsOpen: (document.getElementById("agent") as HTMLDetailsElement).open,
+      overflow:
+        document.documentElement.scrollWidth >
+        document.documentElement.clientWidth,
+    };
+  });
+  expect(noJsState.briefVisible, "no-JS: written brief visible").toBe(true);
+  expect(
+    noJsState.briefControls,
+    "no-JS: written brief form present",
+  ).toBeGreaterThanOrEqual(8);
+  expect(noJsState.bookVisible, "no-JS: booking door hidden").toBe(false);
+  expect(noJsState.bookingLinks, "no-JS: both booking links in the page").toBe(2);
+  expect(noJsState.bookingVisible, "no-JS: one booking link visible").toBe(1);
+  expect(noJsState.overflow, "no-JS: no horizontal overflow").toBe(false);
+
+  // The disclosure still works natively without scripting.
+  await noJs.locator("#agent > summary").click();
+  const collapsed = await noJs.evaluate(
+    () => (document.getElementById("agent") as HTMLDetailsElement).open,
+  );
+  expect(collapsed, "no-JS: agent disclosure toggles natively").toBe(false);
+  await plain.close();
 
   // Guard the cause: the door is resolved before first paint, so the panels are
   // not switched by an attribute React adds after hydration.
