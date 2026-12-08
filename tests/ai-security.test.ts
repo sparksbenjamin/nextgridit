@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { faqs, getService, siteConfig } from "../src/lib/site-data";
+
+test("the canonical AI security service covers scoped guardrails without claiming a managed product", () => {
+  const service = getService("ai-security");
+  if (!service) throw new Error("/services/ai-security/ must resolve");
+  assert.equal(service.slug, "ai-security");
+  assert.equal(
+    service.title,
+    "AI Security & Agent Guardrails in Upstate South Carolina",
+  );
+  assert.match(service.metaTitle ?? "", /Upstate SC/);
+
+  const copy = [
+    service.title,
+    service.summary,
+    service.description,
+    service.audience,
+    ...service.outcomes,
+    ...service.deliverables,
+    ...service.process.flatMap((step) => [step.title, step.description]),
+    service.pricing,
+    service.delivery,
+    ...service.faq.flatMap((item) => [item.question, item.answer]),
+  ].join(" ");
+
+  for (const deliverable of [
+    "Data-flow and model-routing",
+    "Agent permissions and tool inventory",
+    "Scoped control validation",
+    "Policy handoff",
+    "rollback",
+  ]) {
+    assert.ok(copy.includes(deliverable), `service names ${deliverable}`);
+  }
+  for (const provider of ["Claude", "OpenAI", "Grok"]) {
+    assert.ok(copy.includes(provider), `service names ${provider}`);
+  }
+  for (const option of ["hosted", "private", "hybrid"]) {
+    assert.ok(copy.toLowerCase().includes(option), `service names ${option}`);
+  }
+  assert.match(copy, /no Aegis managed service SKU/i);
+  assert.match(copy, /do not imply a partnership|does not imply a partnership/i);
+  assert.match(copy, /no guarantee.*eliminates AI risk|not a certification/i);
+  assert.match(
+    service.delivery,
+    /remote and scoped on-site work from Seneca/i,
+  );
+  for (const county of siteConfig.operatingCounties) {
+    assert.ok(
+      service.delivery.includes(county),
+      `service delivery names ${county} County`,
+    );
+  }
+  assert.ok(
+    service.relatedPages?.some(
+      (page) => page.href === "/case-studies/#aegis-dns-policy-enforcement",
+    ),
+    "service links the engineering case anchor",
+  );
+  assert.ok(
+    service.relatedServices?.includes("private-ai"),
+    "implementation remains a distinct related service",
+  );
+  assert.ok(service.faq.length >= 4);
+});
+
+test("the visible FAQ distinguishes AI security from AI implementation", () => {
+  const question = faqs.find((item) =>
+    item.question.toLowerCase().includes("ai security"),
+  );
+  if (!question) throw new Error("FAQ must distinguish AI security");
+  assert.match(question.answer, /implementation chooses and configures/i);
+  assert.match(question.answer, /governs how that work is allowed to operate/i);
+  assert.match(question.answer, /separate scoped engagements/i);
+});

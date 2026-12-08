@@ -119,6 +119,7 @@ const knowledgeAreas = [
   "Network infrastructure and Wi-Fi",
   "Camera systems and surveillance",
   "Hosted and local AI implementation",
+  "AI security and agent guardrails",
   "Security research",
 ];
 

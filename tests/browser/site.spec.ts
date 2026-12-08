@@ -1359,3 +1359,61 @@ test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", asyn
     ),
   ).toBe(true);
 });
+
+test("AI security service is discoverable from core routes and exposes guardrail scope", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 900 });
+  const response = await page.goto("/services/ai-security/");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "AI Security & Agent Guardrails in Upstate South Carolina",
+  );
+  const main = page.locator("main");
+  for (const deliverable of [
+    "Data-flow and model-routing map",
+    "Agent permissions and tool inventory",
+    "Scoped control validation",
+    "Policy handoff",
+  ]) {
+    await expect(main).toContainText(deliverable);
+  }
+  await expect(
+    main.locator('a[href="/case-studies/#aegis-dns-policy-enforcement"]'),
+  ).toHaveCount(1);
+  for (const product of [
+    "/products/aegis-waf/",
+    "/products/aegis-ssh-mcp/",
+    "/products/aegis-api-mcp/",
+  ]) {
+    await expect(main.locator(`a[href="${product}"]`).first()).toBeVisible();
+  }
+  const booking = main.getByRole("link", { name: "Book a consultation" });
+  expect(await booking.count()).toBeGreaterThan(0);
+  for (const link of await booking.all()) {
+    await expect(link).toHaveAttribute("href", siteConfig.bookingUrl);
+  }
+
+  for (const path of [
+    "/",
+    "/services/",
+    "/services/private-ai/",
+    "/services/cybersecurity-services/",
+    "/labs/",
+  ]) {
+    await page.goto(path);
+    expect(
+      await page.locator('main a[href="/services/ai-security/"]').count(),
+      `${path} links AI security`,
+    ).toBeGreaterThan(0);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/services/ai-security/");
+  expect(
+    await page.evaluate(
+      () => document.documentElement.scrollWidth <= innerWidth,
+    ),
+    "ai-security overflow at 390",
+  ).toBe(true);
+});

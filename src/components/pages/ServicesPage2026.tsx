@@ -10,9 +10,9 @@ import { services, type Service } from "@/lib/site-data";
 const definedGroups = [
   {
     id: "ai",
-    label: "AI implementation",
-    title: "Hosted, local, or hybrid — chosen by the work.",
-    slugs: ["private-ai"],
+    label: "AI implementation & security",
+    title: "Choose the deployment and the guardrails.",
+    slugs: ["private-ai", "ai-security"],
   },
   {
     id: "networks",

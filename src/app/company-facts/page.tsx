@@ -13,6 +13,7 @@ const facts = [
   `Contact phone: ${siteConfig.phoneDisplay}`,
   `Primary region: ${siteConfig.region}`,
   `Primary cities served: ${siteConfig.serviceArea.join(", ")}, South Carolina`,
+  `Operating counties: ${siteConfig.operatingCounties.join(", ")}, South Carolina; remote and scoped on-site work from Seneca`,
   `Core service categories: ${services.map((service) => service.shortLabel).join(", ")}`,
   `Primary industries: ${industries.map((industry) => industry.title).join(", ")}`,
   "Engagement model: project-led engagements across cloud, hybrid, on-prem, and local-first systems. Remote work and project travel are available",

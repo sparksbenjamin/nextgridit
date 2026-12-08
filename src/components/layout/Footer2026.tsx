@@ -15,6 +15,7 @@ const columns = [
     links: [
       ["All services", "/services/"],
       ["AI implementation", "/services/private-ai/"],
+      ["AI security & guardrails", "/services/ai-security/"],
       ["MSP transition", "/services/msp-transition/"],
       ["Security assessments", "/services/vulnerability-assessment/"],
       ["Microsoft 365", "/services/microsoft-365/"],

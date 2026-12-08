@@ -73,6 +73,8 @@ export default async function ServiceDetailPage({
     notFound();
   }
 
+  const aiSecurityLink = service?.aiSecurity?.link;
+
   const breadcrumbSchema = createBreadcrumbSchema([
     { name: "Home", path: "/" },
     { name: "Services", path: "/services/" },
@@ -249,6 +251,12 @@ export default async function ServiceDetailPage({
           <p className="theme-soft mt-4 text-xs">
             {service.aiSecurity.providerNote}
           </p>
+          {aiSecurityLink && (
+            <Link className="text-link mt-5" href={aiSecurityLink.href}>
+              {aiSecurityLink.label}
+              <IconArrowRight size={17} aria-hidden="true" />
+            </Link>
+          )}
         </section>
       )}
       {service.relatedCaseStudies.map((slug) => {
