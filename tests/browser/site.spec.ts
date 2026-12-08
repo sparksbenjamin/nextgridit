@@ -540,6 +540,55 @@ test("Aegis WAF media renders with captions, a poster and a storyboard fallback"
   ).toBe(true);
 });
 
+test("service-area copy and schema carry the five operating counties", async ({
+  page,
+}) => {
+  const counties = ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"];
+
+  for (const path of ["/contact/", "/service-areas/", "/company-facts/"]) {
+    await page.goto(path);
+    const state = await page.evaluate(() => {
+      const body = document.body.innerText;
+      const nodes: { type: string; names: string[] }[] = [];
+      for (const script of document.querySelectorAll(
+        'script[type="application/ld+json"]',
+      )) {
+        let parsed: unknown;
+        try {
+          parsed = JSON.parse(script.textContent ?? "{}");
+        } catch {
+          continue;
+        }
+        const list = Array.isArray(parsed) ? parsed : [parsed];
+        for (const node of list as Record<string, unknown>[]) {
+          const type = node["@type"];
+          if (type !== "ProfessionalService" && type !== "Service") continue;
+          const areas = (node.areaServed ?? []) as Record<string, string>[];
+          nodes.push({
+            type: String(type),
+            names: areas.map((area) => String(area.name ?? "")),
+          });
+        }
+      }
+      return { body, nodes, hasOld: body.includes("Seneca, Clemson, Anderson, Easley") };
+    });
+
+    expect(state.hasOld, `${path} has no old five-city sentence`).toBe(false);
+    for (const county of counties) {
+      expect(state.body, `${path} names ${county} County`).toContain(county);
+    }
+    expect(state.nodes.length, `${path} emits a location-aware node`).toBeGreaterThan(0);
+    for (const node of state.nodes) {
+      for (const county of counties) {
+        expect(
+          node.names.some((name) => name === `${county} County`),
+          `${path} ${node.type} areaServed includes ${county} County`,
+        ).toBe(true);
+      }
+    }
+  }
+});
+
 test("compliance panels hold at 200% text on small viewports", async ({
   page,
 }) => {

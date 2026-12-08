@@ -20,6 +20,7 @@ import {
   getService,
   getTechnology,
   services,
+  siteConfig,
 } from "@/lib/site-data";
 import { getAllGuides } from "@/lib/guides";
 
@@ -87,13 +88,11 @@ export default async function ServiceDetailPage({
     description: service.description,
     path: `/services/${service.slug}/`,
     areaServed:
-      service.serviceAreaSchema ?? [
-        "Seneca",
-        "Clemson",
-        "Anderson",
-        "Easley",
-        "Greenville",
-      ],
+      service.serviceAreaSchema ??
+      siteConfig.operatingCounties.map((county) => ({
+        type: "AdministrativeArea" as const,
+        name: `${county} County`,
+      })),
     serviceType: service.shortLabel,
   });
 

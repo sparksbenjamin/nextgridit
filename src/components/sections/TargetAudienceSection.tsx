@@ -18,7 +18,7 @@ const audiences = [
     href: "/services/hipaa-security-assessment/",
   },
   {
-    label: "Companies across Seneca, Clemson, Anderson, Easley, and Greenville that need IT help that actually shows up",
+    label: "Companies across Greenville, Spartanburg, Anderson, Pickens and Oconee counties that need IT help that actually shows up",
     href: "/service-areas/",
   },
 ]

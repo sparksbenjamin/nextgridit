@@ -64,7 +64,7 @@ export function ServiceAreaSection() {
                 ))}
               </div>
               <p className="theme-copy leading-relaxed">
-                Local on-site work centered around Seneca, Clemson, Anderson, Easley, and Greenville. Same-day or next-day availability for local businesses that need someone who actually shows up.
+                Remote and scoped on-site work from Seneca, serving Greenville, Spartanburg, Anderson, Pickens and Oconee counties. Scheduling is agreed in the scoping conversation, so you know when the work happens before it starts.
               </p>
             </section>
           </div>

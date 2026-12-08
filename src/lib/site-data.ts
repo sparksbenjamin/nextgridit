@@ -203,7 +203,7 @@ export const services: Service[] = [
     description:
       "Most small businesses know the usual model: a per-user monthly retainer where the provider picks the tools, holds the administrator credentials, and bills you for anything outside the agreement. NextGridIT provides ongoing IT support without a forced retainer. You buy planned work in scoped blocks — a quarterly health review, a patching and maintenance window, a project with a beginning and an end. Between engagements, you own your systems completely: every credential, every license, every document. Co-managed support means NextGridIT works alongside people you already have, with the division of labor written down before work starts so nobody is surprised by who owns what. Common setups: your internal person handles day-to-day requests while NextGridIT handles security reviews, infrastructure projects, and anything that needs a senior engineer; your existing provider keeps the help desk while NextGridIT provides an independent second opinion, project leadership, or vendor management; or you hired your first IT staff member and want a senior mentor and escalation path behind them — not a replacement. Many support relationships begin where an MSP transition ends.",
     audience:
-      "Best fit for businesses in Seneca, Clemson, Anderson, Easley, and Greenville with roughly 10 to 250 seats that want senior-level IT attention without hiring a senior full time or signing a retainer. Medical practices that need compliance-aware support. Manufacturers whose IT needs swing between quiet months and project-heavy quarters. Municipalities and small organizations that need real expertise on call without a full department. It is not for organizations that need 24/7 monitoring, a large help desk, or someone to answer the phone at 2 a.m.",
+      "Best fit for businesses across Greenville, Spartanburg, Anderson, Pickens and Oconee counties with roughly 10 to 250 seats that want senior-level IT attention without hiring a senior full time or signing a retainer. Medical practices that need compliance-aware support. Manufacturers whose IT needs swing between quiet months and project-heavy quarters. Municipalities and small organizations that need real expertise on call without a full department. It is not for organizations that need 24/7 monitoring, a large help desk, or someone to answer the phone at 2 a.m.",
     outcomes: [
       "You own every credential, license, and document between engagements — no retainer holds them",
       "Senior attention on your schedule — planned work in scoped blocks, documented well enough that you could hand it to anyone",
@@ -225,7 +225,7 @@ export const services: Service[] = [
     pricing:
       "Support is purchased as scoped work, agreed in writing up front with the deliverable written down. Engagement shapes and commercial terms — sizing, cadence, term, and cancellation — are confirmed with you in the scoping conversation before anything is signed.",
     delivery:
-      "One senior practitioner with 20+ years of experience — no 24/7 network operations center. On-site across Seneca, Clemson, Anderson, Easley, and Greenville; remote beyond.",
+      "One senior practitioner with 20+ years of experience — no 24/7 network operations center. Remote and scoped on-site work from Seneca, serving Greenville, Spartanburg, Anderson, Pickens and Oconee counties.",
     buyerPersonas: [
       "Businesses with roughly 10 to 250 seats that want senior-level IT attention without a full-time hire or a retainer",
       "Medical practices that need compliance-aware support",
@@ -440,7 +440,7 @@ export const services: Service[] = [
     pricing:
       "Scoped per engagement — assessments, testing, readiness, and hardening each carry their own project pricing, agreed before work begins (see the individual service pages). The scoping call is free.",
     delivery:
-      "Security assessments involve walking your space, interviewing your people, and understanding how work actually happens — not just scanning an IP range. On-site in Seneca, Clemson, Anderson, Easley, and Greenville, with remote work for analysis and follow-up. When the assessment is done, the person who wrote it is the person who answers the phone.",
+      "Security assessments involve walking your space, interviewing your people, and understanding how work actually happens — not just scanning an IP range. Remote and scoped on-site work from Seneca across Greenville, Spartanburg, Anderson, Pickens and Oconee counties, with remote work for analysis and follow-up. When the assessment is done, the person who wrote it is the person who answers the phone.",
     buyerPersonas: [
       "Medical practices with HIPAA obligations, audit pressure, and small teams",
       "Defense suppliers carrying DFARS 252.204-7012 flow-down requirements",
@@ -919,7 +919,7 @@ export const services: Service[] = [
     pricing:
       "Less than the event — that is the honest general answer, and specific numbers depend on environment. A readiness review scopes it: what you have, what survives encryption today, and the shortest list of changes that moves the odds most.",
     delivery:
-      "Readiness work — backups, identity, segmentation, planning, testing — is a core engagement, on-site in Seneca, Clemson, Anderson, Easley, and Greenville with remote follow-up. Active incident response at 3 a.m. with a staffed team is a different business; where NextGridIT fits in an event is coordination and judgment: technical containment decisions, clean-restore verification, credential reset, and the after-action that makes the next attempt fail.",
+      "Readiness work — backups, identity, segmentation, planning, testing — is a core engagement — remote and scoped on-site work from Seneca across Greenville, Spartanburg, Anderson, Pickens and Oconee counties, with remote follow-up. Active incident response at 3 a.m. with a staffed team is a different business; where NextGridIT fits in an event is coordination and judgment: technical containment decisions, clean-restore verification, credential reset, and the after-action that makes the next attempt fail.",
     buyerPersonas: [
       "Businesses that want backups verified before an event, not after",
       "Organizations whose cyber insurer has started asking ransomware questions",
@@ -1722,7 +1722,7 @@ export const faqs = [
   {
     question: "What geographic areas does NextGridIT serve?",
     answer:
-      "NextGridIT is based in Seneca, SC and provides on-site services across Seneca, Clemson, Anderson, Easley, and Greenville. Remote and project-based work is available throughout South Carolina and beyond — including travel when the project requires it.",
+      "NextGridIT is based in Seneca, SC and provides remote and scoped on-site work from Seneca, serving Greenville, Spartanburg, Anderson, Pickens and Oconee counties. Remote and project-based work is available throughout South Carolina and beyond — including travel when the project requires it.",
   },
   {
     question: "Does NextGridIT provide ongoing support contracts?",
