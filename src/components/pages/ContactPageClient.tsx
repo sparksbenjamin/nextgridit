@@ -165,8 +165,13 @@ export function ContactPageClient() {
   // True while the current hash change came from a door tab, so the scroll
   // assist skips that run (R-85).
   const doorSwitchRef = useRef(false);
-  // Tabs are a progressive enhancement: server HTML keeps every panel
-  // visible for no-JS visitors, then hydration applies tab behavior.
+  // Tabs are a progressive enhancement: the client is the only place the door
+  // hash is known, so `enhanced` gates the scroll alignment below. R-98: the
+  // panels themselves are hidden from the server render instead of at
+  // hydration — rendering the inactive door in flow and collapsing it after
+  // hydration moved every following section 368 px and cost /contact/ 0.11 CLS
+  // at 390. No-JS visitors keep the written-brief door plus the three booking
+  // links that live further down the page.
   const enhanced = useSyncExternalStore(
     emptySubscribe,
     getClientSnapshot,
@@ -369,7 +374,7 @@ export function ContactPageClient() {
             role="tabpanel"
             id="book-panel"
             aria-labelledby="book-tab"
-            hidden={enhanced && activeDoor !== "book"}
+            hidden={activeDoor !== "book"}
             className="contact-door"
           >
             <h2>Book a working session</h2>
@@ -389,7 +394,7 @@ export function ContactPageClient() {
             role="tabpanel"
             id="brief-panel"
             aria-labelledby="brief-tab"
-            hidden={enhanced && activeDoor !== "brief"}
+            hidden={activeDoor !== "brief"}
           >
             <p className="contact-door-intro">
               If you’d rather write than talk, this is the path. Tell us what

@@ -1032,6 +1032,88 @@ test("process and project fit carry the in-body journey links", async ({ page })
   }
 });
 
+test("the contact page keeps layout shift below the good boundary", async ({
+  page,
+  browserName,
+}, testInfo) => {
+  // R-98: the inactive door panel used to render in flow on the server and get
+  // hidden after hydration, moving every following section 368px at 390 and
+  // costing 0.11 CLS on the primary conversion page. The panels are now hidden
+  // in the server render, so the first paint is already the final layout.
+  testInfo.setTimeout(180_000);
+
+  const measure = async (width: number, height: number) => {
+    await page.setViewportSize({ width, height });
+    const session = await page.context().newCDPSession(page);
+    await session.send("Network.enable");
+    await session.send("Network.setCacheDisabled", { cacheDisabled: true });
+    await session.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 150,
+      downloadThroughput: (1.6 * 1024 * 1024) / 8,
+      uploadThroughput: (750 * 1024) / 8,
+    });
+    await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+    await page.goto("/contact/");
+    await page.evaluate(() => {
+      (window as unknown as { __cls: number }).__cls = 0;
+      new PerformanceObserver((list) => {
+        for (const entry of list.getEntries() as PerformanceEntry[]) {
+          const shift = entry as PerformanceEntry & {
+            hadRecentInput?: boolean;
+            value?: number;
+          };
+          if (shift.hadRecentInput) continue;
+          (window as unknown as { __cls: number }).__cls += Number(shift.value ?? 0);
+        }
+      }).observe({ type: "layout-shift", buffered: true });
+    });
+    await page.waitForTimeout(4000);
+    const cls = await page.evaluate(
+      () => (window as unknown as { __cls: number }).__cls,
+    );
+    const doc = await page.evaluate(
+      () => document.documentElement.scrollHeight,
+    );
+    await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+    await session.send("Network.emulateNetworkConditions", {
+      offline: false,
+      latency: 0,
+      downloadThroughput: -1,
+      uploadThroughput: -1,
+    });
+    await session.detach();
+    return { cls, doc };
+  };
+
+  // Two cold runs at 390 keeps the gate honest without tripling its runtime;
+  // the defected build read 0.11 on all three of Review's runs.
+  for (const run of [1, 2] as const) {
+    const { cls } = await measure(390, 844);
+    expect(
+      cls,
+      `CLS at 390x844 run ${run} (throttled, cold cache)`,
+    ).toBeLessThan(0.1);
+  }
+  const wide = await measure(1440, 900);
+  expect(wide.cls, "CLS at 1440x900 (throttled, cold cache)").toBeLessThanOrEqual(
+    0.1,
+  );
+
+  // Guard the cause, not just the symptom: the inactive door must already be
+  // hidden in the served HTML, otherwise hydration reintroduces the shift.
+  const served = await page.request.get("/contact/");
+  const html = await served.text();
+  expect(html, "#book-panel hidden in the server render").toContain(
+    'id="book-panel" aria-labelledby="book-tab" hidden=""',
+  );
+  expect(
+    /id="brief-panel" aria-labelledby="brief-tab"[^>]*hidden/
+      .test(html),
+    "#brief-panel visible in the server render",
+  ).toBe(false);
+});
+
 test("contact muted text and placeholders meet AA in both themes", async ({
   page,
 }) => {
@@ -2625,6 +2707,10 @@ test("shared header fits around the compact-laptop breakpoint", async ({
   for (const width of [390, 1280, 1319, 1320, 1366, 1440]) {
     await page.setViewportSize({ width, height: 800 });
     await page.goto("/products/aegis-ssh-mcp/");
+    // The header is tuned against the shipped webfont; the fallback face is
+    // ~70px wider across ten labels. Under a loaded preview server the font can
+    // still be in flight, so measure only after it settles (R-69).
+    await page.evaluate(() => document.fonts.ready);
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth,
