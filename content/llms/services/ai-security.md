@@ -1,6 +1,6 @@
 ---
 title: "AI Security & Agent Guardrails in Upstate South Carolina"
-summary: "Scoped AI security consulting for data flows, model routing, agent permissions, and guardrails — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments, based in Seneca, South Carolina."
+summary: "Scoped AI governance and agent guardrails consulting for data flows, model routing, agent permissions, and control validation — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments."
 ---
 
 NextGridIT treats AI security as a governance and engineering problem, not a product purchase. Engagements map how AI reaches the business, what an agent can touch, where approval and rollback sit, and which controls are validated on a scoped basis.

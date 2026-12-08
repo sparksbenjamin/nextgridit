@@ -177,6 +177,20 @@ test("llms generation emits the full file tree with site-derived links", () => {
         `sitemap URL missing from the llms surface: ${entry.url}`,
       );
     }
+
+    // R-108 positioning guard: wherever the surface names hosted model
+    // providers, the non-partnership positioning must be carried too - the
+    // index blockquote and the local-first section quote the same sentence
+    // the live home hero and /local-first/ page state (R-106/R-107), so the
+    // surface cannot name providers without the non-endorsement caveat.
+    assert.match(
+      index,
+      /Claude, OpenAI, and Grok are named as providers NextGridIT can work with; naming them does not imply a partnership or endorsement/,
+    );
+    assert.match(
+      full,
+      /naming them does not imply a partnership or endorsement/,
+    );
   } finally {
     rmSync(target, { recursive: true, force: true });
   }

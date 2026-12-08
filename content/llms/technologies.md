@@ -75,8 +75,8 @@ Relevant use cases include:
 - Reduced reliance on third-party cloud platforms.
 - Systems designed to continue operating during internet or external service disruptions.
 
-Local-first does not mean cloud-free in every situation. Architecture recommendations depend on the organization's security, availability, operational, and business requirements.
+Local-first does not mean cloud-free in every situation. Architecture recommendations depend on the organization's security, availability, operational, and business requirements. Model hosting follows the same principle: local and hybrid deployments, choosing per workload. Claude, OpenAI, and Grok are named as providers NextGridIT can work with; naming them does not imply a partnership or endorsement. Provider names describe integrations NextGridIT can implement; they do not imply a partnership, reseller relationship, or a blanket guarantee that hosted work stays free of external data transfer.
 
-[Learn about Local-First Systems](https://www.nextgridit.com/local-first/)
+[Local-First and Hybrid Systems](https://www.nextgridit.com/local-first/) — Learn how NextGridIT approaches local-first, hybrid, cloud, and on-prem infrastructure for practical environments.
 
 Technology expertise overview: https://www.nextgridit.com/technologies/

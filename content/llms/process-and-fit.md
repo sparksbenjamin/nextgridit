@@ -15,7 +15,7 @@ summary: "The project process, engagement boundaries and fit, practical resource
 
 ### Case Studies
 
-[NextGridIT Case Studies](https://www.nextgridit.com/case-studies/)
+[NextGridIT Case Studies](https://www.nextgridit.com/case-studies/) — Representative examples of the kinds of infrastructure, cloud, camera, and security outcomes NextGridIT works toward.
 
 Case studies describe representative project work and outcomes. Client identities and sensitive infrastructure details may be omitted to protect confidentiality.
 
