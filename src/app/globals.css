@@ -232,6 +232,12 @@ svg {
 .theme-link {
   text-decoration: underline;
 }
+/* Prose links can be longer than a 320px line at root 200% text — the /privacy/
+   mailto measured 385px wide and pushed the document to scrollWidth 432. Let
+   long tokens break inside copy; UI links keep their own rules. */
+.theme-copy a {
+  overflow-wrap: anywhere;
+}
 .theme-rule {
   background: var(--border-strong);
   height: 1px;
