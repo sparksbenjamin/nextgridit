@@ -37,6 +37,8 @@ const columns = [
   {
     title: "Resources",
     links: [
+      // The section index; without it /resources/ had no inbound link at all.
+      ["Resources overview", "/resources/"],
       ["Guides & field notes", "/guides/"],
       ["IT policy starter kit", "/resources/policy-starter-kit/"],
       ["Compliance", "/compliance/"],
