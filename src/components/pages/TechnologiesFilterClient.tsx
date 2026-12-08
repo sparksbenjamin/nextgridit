@@ -140,7 +140,6 @@ export function TechnologiesFilterClient() {
               {item.relatedServices
                 .map(getService)
                 .filter((entry) => entry !== undefined)
-                .slice(0, 2)
                 .map((entry) => (
                   <Link
                     className="theme-soft text-xs underline"

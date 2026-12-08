@@ -1689,6 +1689,153 @@ test("compliance panels hold at 200% text on small viewports", async ({
   }
 });
 
+test("technology finder lists the selected service on every result card", async ({
+  page,
+}) => {
+  // R-93: the filter matched the full relatedServices list while each card
+  // rendered only the first two entries, so a filtered card could omit the
+  // very service that selected it (e.g. microsoft-365 returned the Active
+  // Directory card, which listed only Infrastructure Hardening / MSP
+  // Transition).
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/technologies/");
+
+  const options = await page.evaluate(() =>
+    Array.from(
+      document.querySelectorAll<HTMLOptionElement>(
+        "#technology-service-filter option",
+      ),
+    )
+      .filter((option) => option.value !== "all")
+      .map((option) => ({ value: option.value, label: option.textContent?.trim() ?? "" })),
+  );
+  expect(options.length, "service options").toBeGreaterThanOrEqual(10);
+
+  const readState = () =>
+    page.evaluate(() => {
+      const normalise = (value: string | null | undefined) =>
+        (value ?? "").replace(/\s+/g, " ").trim();
+      const cards = Array.from(document.querySelectorAll(".resource-card")).map(
+        (card) => ({
+          name: normalise(card.querySelector("h2")?.textContent),
+          related: normalise(
+            card.querySelector(".resource-related-links")?.textContent,
+          ),
+          hrefs: Array.from(
+            card.querySelectorAll(".resource-related-links a"),
+          ).map((link) => link.getAttribute("href") ?? ""),
+        }),
+      );
+      return {
+        cards,
+        status: normalise(
+          document.querySelector(".filter-status [role=status]")?.textContent,
+        ),
+        empty: normalise(document.querySelector(".resource-grid + .detail-section h2")?.textContent),
+      };
+    });
+
+  for (const option of options) {
+    await page.selectOption("#technology-service-filter", option.value);
+    await page.waitForTimeout(30);
+    const state = await readState();
+
+    expect(
+      state.cards.length,
+      `${option.value}: rendered cards`,
+    ).toBeGreaterThan(0);
+    expect(
+      state.status,
+      `${option.value}: counter matches rendered cards`,
+    ).toBe(`Showing ${state.cards.length} of 22 technologies`);
+
+    const missing = state.cards.filter(
+      (card) => !card.related.includes(option.label),
+    );
+    expect(
+      missing.map((card) => card.name),
+      `${option.value} (${option.label}): cards that do not list the selected service`,
+    ).toEqual([]);
+
+    const unlinked = state.cards.filter(
+      (card) => !card.hrefs.includes(`/services/${option.value}/`),
+    );
+    expect(
+      unlinked.map((card) => card.name),
+      `${option.value}: cards without a link to the selected service`,
+    ).toEqual([]);
+  }
+
+  // The five cards Review measured, by name, with the service that selected them.
+  const named: Array<[string, string]> = [
+    ["microsoft-365", "Active Directory"],
+    ["infrastructure-hardening", "NIST 800-53"],
+    ["hipaa-security-assessment", "Microsoft 365"],
+    ["vendor-lockout-recovery", "Ubiquiti UniFi"],
+    ["nist-800-171-readiness", "Tenable.sc"],
+  ];
+  for (const [service, cardName] of named) {
+    await page.selectOption("#technology-service-filter", service);
+    await page.waitForTimeout(30);
+    const state = await readState();
+    const card = state.cards.find((entry) => entry.name === cardName);
+    expect(card, `${cardName} card rendered for ${service}`).toBeDefined();
+    expect(
+      card!.hrefs,
+      `${cardName} card links the service that selected it (${service})`,
+    ).toContain(`/services/${service}/`);
+  }
+
+  // Empty intersection keeps the zero state; Reset restores 22/22.
+  await page.selectOption("#technology-service-filter", "microsoft-365");
+  await page.selectOption("#technology-industry-filter", "medical-offices");
+  await page.getByRole("button", { name: "Cameras and Local AI" }).click();
+  await page.waitForTimeout(50);
+  const empty = await readState();
+  expect(empty.cards.length, "empty intersection cards").toBe(0);
+  expect(empty.empty).toBe("No direct matches.");
+
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await page.waitForTimeout(50);
+  const reset = await readState();
+  expect(reset.cards.length, "reset restores every card").toBe(22);
+  expect(reset.status).toBe("Showing 22 of 22 technologies");
+
+  // Containment does not regress now that the five three-service cards render
+  // their third link.
+  for (const width of [390, 320] as const) {
+    for (const zoom of [1, 2] as const) {
+      await page.setViewportSize({ width: 844, height: 900 });
+      await page.goto("/technologies/");
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "100%";
+      });
+      await page.setViewportSize({ width, height: 900 });
+      if (zoom === 2) {
+        await page.evaluate(() => {
+          document.documentElement.style.fontSize = "200%";
+        });
+      }
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(120);
+      const state = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        offenders: Array.from(document.querySelectorAll(".resource-card")).filter(
+          (card) => card.getBoundingClientRect().right > document.documentElement.clientWidth + 1,
+        ).length,
+      }));
+      expect(state.scrollWidth, `${width}px at ${zoom * 100}% text`).toBeLessThanOrEqual(
+        state.clientWidth,
+      );
+      expect(state.offenders, `cards inside at ${width}px ${zoom * 100}%`).toBe(0);
+    }
+  }
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "100%";
+  });
+});
+
 test("technology finder keyboard focus keeps the 3px ring", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/technologies/");
