@@ -3237,6 +3237,133 @@ test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", asyn
   ).toBe(true);
 });
 
+test("Aegis API-MCP walkthrough ships a first-party player, captions and transcript", async ({
+  page,
+  request,
+}) => {
+  // V-14: the API-MCP page carried no media while WAF, DNS, DLP and SSH-MCP did.
+  // Every asset must stay same-origin static, because the route CSP serves
+  // media-src 'self' and a third-party host would break the player silently.
+  const assetBases = "/media/products/aegis-api-mcp/";
+  const files: Array<[string, string]> = [
+    ["walkthrough.mp4", "video/mp4"],
+    ["walkthrough.vtt", "text/vtt"],
+    ["walkthrough-poster.png", "image/png"],
+  ];
+  for (const [file, type] of files) {
+    const response = await request.get(`${assetBases}${file}`);
+    expect(response.status(), `${file} status`).toBe(200);
+    expect(
+      response.headers()["content-type"],
+      `${file} content type`,
+    ).toContain(type);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /content security policy/i.test(message.text())
+    ) {
+      violations.push(message.text().slice(0, 140));
+    }
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { __v: string[] }).__v = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      (window as unknown as { __v: string[] }).__v.push(
+        `${event.violatedDirective} ${event.blockedURI}`,
+      );
+    });
+  });
+  await page.goto("/products/aegis-api-mcp/");
+
+  const video = page.locator("#walkthrough video");
+  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(video).toHaveAttribute("playsinline", "");
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/media/products/aegis-api-mcp/walkthrough-poster.png",
+  );
+  await expect(
+    page.locator('#walkthrough video source[type="video/mp4"]'),
+  ).toHaveAttribute("src", "/media/products/aegis-api-mcp/walkthrough.mp4");
+
+  const captions = page.locator('#walkthrough video track[kind="captions"]');
+  await expect(captions).toHaveAttribute(
+    "src",
+    "/media/products/aegis-api-mcp/walkthrough.vtt",
+  );
+  await expect(captions).toHaveAttribute("srclang", "en");
+  await expect(captions).toHaveAttribute("label", "English captions");
+  await expect(captions).toHaveAttribute("default", "");
+
+  await video.evaluate((element) => {
+    const media = element as HTMLVideoElement;
+    media.load();
+    const track = media.textTracks[0];
+    if (track) track.mode = "showing";
+  });
+  await expect
+    .poll(
+      () =>
+        video.evaluate(
+          (element) =>
+            (element as HTMLVideoElement).textTracks[0]?.cues?.length ?? 0,
+        ),
+      { timeout: 15000 },
+    )
+    .toBe(7);
+  await expect
+    .poll(
+      () =>
+        video.evaluate(
+          (element) => (element as HTMLVideoElement).readyState,
+        ),
+      { timeout: 15000 },
+    )
+    .toBeGreaterThanOrEqual(1);
+  expect(
+    await video.evaluate(
+      (element) => (element as HTMLVideoElement).duration,
+    ),
+  ).toBeCloseTo(64.24, 1);
+
+  // The transcript is the narration the captions carry, and the demo's fixture
+  // framing has to stay visible next to it.
+  const transcript = page.locator("#api-mcp-walkthrough-transcript");
+  await expect(transcript).toBeVisible();
+  await expect(transcript).toContainText("github_list_issues");
+  await expect(transcript).toContainText("synthetic fixture");
+  await expect(transcript).toContainText("MIT licensed");
+  await expect(
+    page.locator("#walkthrough figcaption"),
+  ).toContainText("synthetic");
+
+  // No claim the page must not make: no image-tag pullability, no response-time
+  // promise, no real token or repository.
+  const body = await page.locator("body").innerText();
+  expect(body).not.toMatch(/ghcr\.io[^\s]*:1\.0/);
+  expect(body).not.toMatch(/response time|turnkey/i);
+
+  // Client width, not innerWidth: an overlay scrollbar makes innerWidth a false
+  // reading on this harness (R-54, R-65).
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(overflow.scrollWidth, "no 390 overflow").toBeLessThanOrEqual(
+    overflow.clientWidth,
+  );
+
+  const fired = await page.evaluate(
+    () => (window as unknown as { __v: string[] }).__v,
+  );
+  expect(fired, "no securitypolicyviolation").toEqual([]);
+  expect(violations, "no CSP console errors").toEqual([]);
+});
+
 test("AI security service is discoverable from core routes and exposes guardrail scope", async ({
   page,
 }) => {

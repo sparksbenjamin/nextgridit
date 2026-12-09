@@ -117,6 +117,106 @@ export default function AegisApiMcpPage() {
           integration surface explicit, and keep the blast radius small.
         </p>
       </section>
+      <section className="detail-section" id="walkthrough">
+        <h2>A 64-second run on a synthetic fixture.</h2>
+        <p className="theme-copy max-w-prose">
+          A capture of the path above, against a local fixture service: the
+          config file, <code>docker compose up -d</code>, an MCP client
+          connecting to <code>/mcp/github/sse</code> with the key from{" "}
+          <code>api_keys</code>, then one call to{" "}
+          <code>github_list_issues</code> that returns the fixture&apos;s two
+          fictional issues. Everything on screen is synthetic — no real
+          repository, token, endpoint or customer data. It demonstrates one
+          configured read; it is not a coverage or performance claim.
+        </p>
+        <figure className="mt-6">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster="/media/products/aegis-api-mcp/walkthrough-poster.png"
+            width="1600"
+            height="900"
+            aria-label="Walkthrough: one scoped read through Aegis API-MCP"
+            aria-describedby="api-mcp-walkthrough-caption"
+            className="w-full rounded-xl bg-[#0d1117]"
+          >
+            <source
+              src="/media/products/aegis-api-mcp/walkthrough.mp4"
+              type="video/mp4"
+            />
+            <track
+              default
+              kind="captions"
+              src="/media/products/aegis-api-mcp/walkthrough.vtt"
+              srcLang="en"
+              label="English captions"
+            />
+            <p>
+              Your browser cannot play this video.{" "}
+              <a href="#api-mcp-walkthrough-transcript">Read the transcript</a>.
+            </p>
+          </video>
+          <figcaption
+            id="api-mcp-walkthrough-caption"
+            className="theme-copy mt-2 text-xs"
+          >
+            Lenore narrates each step. The recording includes English captions.
+            The upstream is the fixture service, the repository is
+            <code>acme/fixture</code>, and the key and token are synthetic.
+          </figcaption>
+        </figure>
+        <details
+          className="mt-4 rounded-xl border border-[var(--border)] p-4"
+          id="api-mcp-walkthrough-transcript"
+        >
+          <summary className="cursor-pointer font-medium">
+            Read the narrated transcript
+          </summary>
+          <ol className="plain-list mt-4">
+            <li>
+              <strong>00:00.000</strong> Aegis API-MCP. Everything here runs
+              against a synthetic fixture: no real repository, no real token, no
+              customer data.
+            </li>
+            <li>
+              <strong>00:10.550</strong> The config file does the scoping: the
+              upstream base URL, one bearer key for the MCP client, the upstream
+              token kept on the server, and exactly one read-only endpoint.
+            </li>
+            <li>
+              <strong>00:23.225</strong> <code>docker compose up</code> — one
+              config file becomes one MCP endpoint, one bearer-token boundary,
+              and one set of tools.
+            </li>
+            <li>
+              <strong>00:33.150</strong> The client connects to{" "}
+              <code>/mcp/github/sse</code> with the key from{" "}
+              <code>api_keys</code>, then asks what tools exist.
+            </li>
+            <li>
+              <strong>00:42.425</strong> One API tool —{" "}
+              <code>github_list_issues</code> — plus a status tool. Nothing else
+              was declared, so nothing else exists.
+            </li>
+            <li>
+              <strong>00:50.450</strong> One call, and the upstream body comes
+              back through the bridge — two fictional issues from the fixture
+              service.
+            </li>
+            <li>
+              <strong>00:57.275</strong> Aegis API-MCP, release 1.0. Free, open
+              source, MIT licensed.
+            </li>
+          </ol>
+          <p className="theme-copy mt-4 text-sm">
+            One config file, one bearer key, one declared endpoint, with the
+            upstream token kept server-side. The bridge does not replace the
+            upstream API&apos;s own authorization, rate limits or audit logging;
+            the upstream API stays authoritative.
+          </p>
+        </details>
+      </section>
       <section className="detail-section">
         <h2>A read-only endpoint, end to end.</h2>
         <p className="theme-copy max-w-prose mb-6">
