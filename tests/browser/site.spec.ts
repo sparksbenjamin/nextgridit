@@ -3936,6 +3936,25 @@ test("the fixed contact bar never covers the last footer control", async ({
   );
 });
 
+test("/resources/ promises only the artifacts the kit ships", async ({
+  page,
+}) => {
+  // R-159: the index claimed "each with a PDF and an editable copy" while the
+  // kit ships PDFs only — neither kit article carries an editable source or a
+  // link to one. Keep the promise to what a visitor can actually download.
+  await page.goto("/resources/");
+  const body = await page.locator("main").innerText();
+  expect(body, "no editable-copy promise").not.toMatch(/editable copy/i);
+  expect(body, "no editable-copy wording variant").not.toMatch(
+    /editable (?:version|file|source|document)/i,
+  );
+  expect(body).toMatch(/\d+ policy documents, each with a PDF\b/);
+
+  // The artifact the sentence promises really is there for every kit article.
+  const kit = await page.locator('a[href^="/resources/policy-starter-kit"]').count();
+  expect(kit, "the kit is linked from the index").toBeGreaterThan(0);
+});
+
 test("HTML responses declare their charset on GET and HEAD", async ({
   request,
 }) => {

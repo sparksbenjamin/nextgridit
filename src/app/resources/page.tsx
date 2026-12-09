@@ -76,8 +76,9 @@ export default function ResourcesPage() {
         <h2>{kitTitle}</h2>
         <p className="theme-copy max-w-prose mt-3">{kitDescription}</p>
         <p className="resource-meta mt-3">
-          {policies.length} policy documents, each with a PDF and an editable
-          copy
+          {/* R-159: the kit ships PDFs; "and an editable copy" promised an asset
+              that does not exist. State only the deliverable that is there. */}
+          {policies.length} policy documents, each with a PDF
         </p>
         <div className="intro-actions">
           <Link className="button-primary" href={kitPath}>
