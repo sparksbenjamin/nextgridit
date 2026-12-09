@@ -3364,6 +3364,129 @@ test("Aegis API-MCP walkthrough ships a first-party player, captions and transcr
   expect(violations, "no CSP console errors").toEqual([]);
 });
 
+test("Aegis exploit-detections walkthrough ships a first-party player and transcript", async ({
+  page,
+  request,
+}) => {
+  // V-15: the exploit-detections page carried no media. All three assets must
+  // stay same-origin static, because the route CSP serves media-src 'self'.
+  const assets: Array<[string, string]> = [
+    ["walkthrough.mp4", "video/mp4"],
+    ["walkthrough.vtt", "text/vtt"],
+    ["walkthrough-poster.png", "image/png"],
+  ];
+  for (const [file, type] of assets) {
+    const response = await request.get(
+      `/media/products/exploit-detections/${file}`,
+    );
+    expect(response.status(), `${file} status`).toBe(200);
+    expect(response.headers()["content-type"], `${file} type`).toContain(type);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /content security policy/i.test(message.text())
+    ) {
+      violations.push(message.text().slice(0, 140));
+    }
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { __v: string[] }).__v = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      (window as unknown as { __v: string[] }).__v.push(
+        `${event.violatedDirective} ${event.blockedURI}`,
+      );
+    });
+  });
+  await page.goto("/products/exploit-detections/");
+
+  const section = page.locator("#walkthrough");
+  await expect(section).toBeVisible();
+  const video = section.locator("video");
+  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(video).toHaveAttribute("playsinline", "");
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/media/products/exploit-detections/walkthrough-poster.png",
+  );
+  await expect(video.locator('source[type="video/mp4"]')).toHaveAttribute(
+    "src",
+    "/media/products/exploit-detections/walkthrough.mp4",
+  );
+
+  const captions = video.locator('track[kind="captions"]');
+  await expect(captions).toHaveAttribute(
+    "src",
+    "/media/products/exploit-detections/walkthrough.vtt",
+  );
+  await expect(captions).toHaveAttribute("srclang", "en");
+  await expect(captions).toHaveAttribute("default", "");
+
+  await video.evaluate((element) => {
+    const media = element as HTMLVideoElement;
+    media.load();
+    const track = media.textTracks[0];
+    if (track) track.mode = "showing";
+  });
+  await expect
+    .poll(
+      () =>
+        video.evaluate(
+          (element) =>
+            (element as HTMLVideoElement).textTracks[0]?.cues?.length ?? 0,
+        ),
+      { timeout: 15000 },
+    )
+    .toBe(6);
+  await expect
+    .poll(
+      () =>
+        video.evaluate((element) => (element as HTMLVideoElement).readyState),
+      { timeout: 15000 },
+    )
+    .toBeGreaterThanOrEqual(1);
+  expect(
+    await video.evaluate((element) => (element as HTMLVideoElement).duration),
+  ).toBeCloseTo(58.08, 1);
+
+  const transcript = section.locator(
+    "#exploit-detections-walkthrough-transcript",
+  );
+  await expect(transcript).toHaveCount(1);
+  await expect(transcript).toContainText("Documentation, not a product");
+  await expect(transcript).toContainText("CWE-59");
+  await expect(transcript).toContainText("MIT license");
+
+  // The research status line above the player must survive, and the page must
+  // not acquire a shipped-package or coverage claim (Marketing deliberately
+  // dropped the README's packaged-release line for this reason).
+  await expect(page.locator(".product-status")).toContainText(
+    "Status: Research methodology · documentation only",
+  );
+  const body = await page.locator("body").innerText();
+  expect(body).not.toMatch(/\bdetects? (?:\d|all|every)\b/i);
+  expect(body).not.toMatch(/coverage (?:of )?\d/);
+  expect(body).not.toMatch(/responds? in \d/);
+  expect(body).not.toMatch(/v1\.0\.0|one package shipped/i);
+
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(overflow.scrollWidth, "section holds at 390").toBeLessThanOrEqual(
+    overflow.clientWidth,
+  );
+
+  const fired = await page.evaluate(
+    () => (window as unknown as { __v: string[] }).__v,
+  );
+  expect(fired, "no securitypolicyviolation").toEqual([]);
+  expect(violations, "no CSP console errors").toEqual([]);
+});
+
 test("AI security service is discoverable from core routes and exposes guardrail scope", async ({
   page,
 }) => {
