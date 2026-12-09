@@ -2063,13 +2063,13 @@ html[data-agent="open"] .contact-agent-note > summary {
   }
   /* R-161: the ring used to sit 2px OUTSIDE the control, and the control is one
      pixel shorter than the bar, so the ring landed on the dark footer strip at
-     the bottom of the viewport — 2.17:1. Drawing it inside the control means
-     its adjacent surface is the control's own fill (bar surface for "Call us",
-     the accent for "Book a consultation"), which the ring clears comfortably in
-     both themes. No geometry or layout change. */
+     the bottom of the viewport — 2.17:1. It now sits fully inside the control
+     with a 3px gap to the edge, so every pixel immediately outside the ring is
+     the control's own fill in all four directions: the bar surface for "Call
+     us", the accent for "Book a consultation". No geometry or layout change. */
   .mobile-contact-bar a:focus-visible {
     outline: 3px solid var(--ring);
-    outline-offset: -3px;
+    outline-offset: -6px;
   }
   .mobile-contact-bar a:last-child:focus-visible {
     outline-color: var(--selection-text);

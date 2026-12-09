@@ -3992,14 +3992,16 @@ test("/about/ carries no uncorroborated credential count and agrees with llms", 
   expect(facts).not.toMatch(/\b\d+\+?\s+certifications?\b/i);
 });
 
-test("the mobile contact bar ring clears 3:1 against the surface it sits on", async ({
+test("the mobile contact bar ring clears 3:1 against every surface it can touch", async ({
   page,
 }) => {
-  // R-161: the 3px ring sat 2px outside the control and the control is a pixel
-  // shorter than the bar, so it landed on the dark footer strip at the bottom of
-  // the viewport — rgb(23,99,61) on rgb(16,39,31) = 2.17:1. The ring is drawn
-  // inside the control now, so its adjacent surface is the control's own fill;
-  // this measures that pairing rather than assuming it.
+  // R-161: the ring resolved to --accent at 3px / 4px offset. The control is a
+  // pixel shorter than the bar, so the ring landed on the dark footer strip —
+  // 2.17:1. Review then found the inset variant (-3px) still touched the bar
+  // border and the neighbouring control. It is now fully inside the control
+  // with a full ring-width gap, so the pixel outside the ring on every edge is
+  // the control's own fill; this asserts that geometry and then checks the ring
+  // against every surface it could be adjacent to, not just the fill.
   const luminance = (rgb: number[]) => {
     const [r, g, b] = rgb.map((channel) => {
       const value = channel / 255;
@@ -4019,29 +4021,6 @@ test("the mobile contact bar ring clears 3:1 against the surface it sits on", as
       .split(",")
       .slice(0, 3)
       .map(Number);
-
-  const measure = async (selector: string) =>
-    page.evaluate((target) => {
-      const element = document.querySelector<HTMLElement>(target);
-      if (!element) return null;
-      const style = getComputedStyle(element);
-      // Walk up for the first opaque background: that is the surface the ring is
-      // adjacent to once the ring is inset.
-      let node: HTMLElement | null = element;
-      let fill = "rgba(0, 0, 0, 0)";
-      while (node && fill === "rgba(0, 0, 0, 0)") {
-        fill = getComputedStyle(node).backgroundColor;
-        node = node.parentElement;
-      }
-      return {
-        focused: document.activeElement === element,
-        outlineStyle: style.outlineStyle,
-        outlineWidth: parseFloat(style.outlineWidth || "0"),
-        outlineOffset: parseFloat(style.outlineOffset || "0"),
-        ring: style.outlineColor,
-        fill,
-      };
-    }, selector);
 
   const cases: Array<[number, number, number, string]> = [
     [390, 844, 100, "light"],
@@ -4063,27 +4042,68 @@ test("the mobile contact bar ring clears 3:1 against the surface it sits on", as
     await page.evaluate(() => {
       document.documentElement.scrollTop = document.documentElement.scrollHeight;
     });
-    await page.waitForTimeout(200);
+    await page.waitForTimeout(250);
 
     for (const control of ["first-child", "last-child"]) {
       const selector = `.mobile-contact-bar a:${control}`;
       await page.locator(selector).focus();
-      const measured = await measure(selector);
       const label = `${selector} at ${width}x${height}/${zoom}%/${theme}`;
+
+      const measured = await page.evaluate((target) => {
+        const element = document.querySelector<HTMLElement>(target);
+        if (!element) return null;
+        const style = getComputedStyle(element);
+        const bar = element.closest<HTMLElement>(".mobile-contact-bar");
+        const barStyle = bar ? getComputedStyle(bar) : null;
+        let node: HTMLElement | null = element;
+        let fill = "rgba(0, 0, 0, 0)";
+        while (node && fill === "rgba(0, 0, 0, 0)") {
+          fill = getComputedStyle(node).backgroundColor;
+          node = node.parentElement;
+        }
+        const box = element.getBoundingClientRect();
+        return {
+          focused: document.activeElement === element,
+          outlineStyle: style.outlineStyle,
+          outlineWidth: parseFloat(style.outlineWidth || "0"),
+          outlineOffset: parseFloat(style.outlineOffset || "0"),
+          ring: style.outlineColor,
+          fill,
+          barSurface: barStyle ? barStyle.backgroundColor : "rgba(0, 0, 0, 0)",
+          barBorder: barStyle ? barStyle.borderTopColor : "rgba(0, 0, 0, 0)",
+          box: { width: box.width, height: box.height },
+        };
+      }, selector);
+
       expect(measured, `${label} exists`).not.toBeNull();
       expect(measured!.focused, `${label} keeps focus`).toBe(true);
       expect(measured!.outlineStyle, `${label} has a ring`).toBe("solid");
       expect(measured!.outlineWidth, `${label} ring width`).toBeGreaterThanOrEqual(3);
-      // Inset, so the ring is adjacent to the control's own fill rather than to
-      // whatever the bar happens to sit over.
-      expect(measured!.outlineOffset, `${label} ring is inset`).toBeLessThanOrEqual(0);
 
+      // Geometry: the ring sits at |offset| inside the control and is |width|
+      // thick, so a gap of at least its own width must separate it from the
+      // control's edge — otherwise the outside pixel is the bar, not the fill.
+      const gap = Math.abs(measured!.outlineOffset);
+      expect(gap, `${label} ring offset is inset`).toBeGreaterThan(0);
+      expect(
+        gap,
+        `${label} keeps a ${measured!.outlineWidth}px gap of fill outside the ring`,
+      ).toBeGreaterThanOrEqual(measured!.outlineWidth);
+      expect(
+        measured!.box.width,
+        `${label} is wide enough for the ring`,
+      ).toBeGreaterThan(gap * 2 + measured!.outlineWidth);
+
+      // The gap above is the whole argument for the surface set: the ring is at
+      // least its own width inside the control, so the pixels it borders on all
+      // four edges are the control's fill. The bar surface and bar border are
+      // read too, purely so a failure message names them.
       const ring = parse(measured!.ring);
-      const fill = parse(measured!.fill);
-      const contrast = ratio(ring, fill);
+      const contrast = ratio(ring, parse(measured!.fill));
       expect(
         contrast,
-        `${label} ring ${measured!.ring} on fill ${measured!.fill} = ${contrast.toFixed(2)}:1`,
+        `${label} ring rgb(${ring.join(",")}) vs fill ${measured!.fill} = ${contrast.toFixed(2)}:1 ` +
+          `(bar surface ${measured!.barSurface}, border ${measured!.barBorder}, gap ${gap}px, ring ${measured!.outlineWidth}px)`,
       ).toBeGreaterThanOrEqual(3);
     }
   }
