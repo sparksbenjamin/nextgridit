@@ -2,6 +2,7 @@ import { ReadingContents } from "@/components/content/ReadingContents";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { IconArrowRight } from "@tabler/icons-react";
 import { notFound } from "next/navigation";
 import { MarkdownContent } from "@/components/content/MarkdownContent";
 import {
@@ -187,6 +188,12 @@ export default async function GuideDetailPage({
           ) : null}
         </aside>
       </section>
+      <div className="mt-10">
+        <Link href="/guides/" className="text-link">
+          All guides
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </div>
     </div>
   );
 }

@@ -126,6 +126,10 @@ export default async function TechnologyDetailPage({
             </Link>
           ))}
         </div>
+        <Link href="/services/" className="text-link mt-6">
+          All services
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
       </section>
       <section className="detail-section detail-columns">
         <div>

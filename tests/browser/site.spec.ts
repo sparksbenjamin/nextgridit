@@ -771,6 +771,99 @@ function normaliseMainText(text: string): string {
     .trim();
 }
 
+test("technology and guide pages return to their hub from the body", async ({
+  page,
+}) => {
+  // R-188 / R-189: on the technology reference pages the only /services/ path
+  // was the header or the footer, and on guide articles there was no path back
+  // to /guides/ in main at all. Both families now carry an in-body hub link
+  // above the footer; this walks it for real - it must be visible, sit above the
+  // footer, focus with the site's 3 px ring, and resolve 200 in one hop.
+  const cases = [
+    {
+      path: "/technologies/entra-id/",
+      href: "/services/",
+      text: "All services",
+    },
+    {
+      path: "/technologies/active-directory/",
+      href: "/services/",
+      text: "All services",
+    },
+    ...[
+      "hipaa-security-assessment-checklist",
+      "how-to-transition-away-from-your-msp",
+      "m365-security-basics-every-business-should-know",
+      "network-segmentation-for-small-businesses",
+      "what-to-do-when-your-it-vendor-walks-away",
+      "why-local-dhcp-matters",
+      "why-local-dns-matters",
+      "why-local-network-monitoring-matters",
+      "why-local-ntp-matters",
+      "why-local-syslog-matters",
+      "why-your-small-business-needs-a-vulnerability-assessment",
+    ].map((slug) => ({
+      path: `/guides/${slug}/`,
+      href: "/guides/",
+      text: "All guides",
+    })),
+  ] as const;
+
+  for (const { path, href, text } of cases) {
+    await page.goto(`${path}?cb=r188`);
+    await page.evaluate(() => document.fonts.ready);
+
+    const links = page.locator(`main a[href="${href}"]`);
+    const count = await links.count();
+    expect(count, `${path} has an in-body ${href} link`).toBeGreaterThanOrEqual(
+      1,
+    );
+
+    const link = links.filter({ hasText: text }).first();
+    await expect(link, `${path} hub link labelled ${text}`).toBeVisible();
+    await expect(link).toHaveText(new RegExp(text));
+
+    const aboveFooter = await link.evaluate((node) => {
+      const footer = document.querySelector(
+        "footer, .site-footer, #site-footer",
+      );
+      if (!footer) return null;
+      const linkRect = node.getBoundingClientRect();
+      const footerRect = footer.getBoundingClientRect();
+      return {
+        linkTop: linkRect.top + window.scrollY,
+        footerTop: footerRect.top + window.scrollY,
+      };
+    });
+    expect(aboveFooter, `${path} has a footer`).not.toBeNull();
+    expect(
+      aboveFooter!.linkTop,
+      `${path} hub link is above the footer`,
+    ).toBeLessThan(aboveFooter!.footerTop);
+
+    await link.focus();
+    const ring = await link.evaluate((node) => {
+      const style = getComputedStyle(node);
+      return {
+        focusVisible: node.matches(":focus-visible"),
+        width: parseFloat(style.outlineWidth || "0"),
+        style: style.outlineStyle,
+      };
+    });
+    expect(ring.focusVisible, `${path} focus-visible on the hub link`).toBe(
+      true,
+    );
+    expect(ring.style, `${path} ring style`).toBe("solid");
+    expect(ring.width, `${path} ring width`).toBeGreaterThanOrEqual(3);
+
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**${href}`, { timeout: 10000 });
+    expect(new URL(page.url()).pathname, `${path} hub return is one hop`).toBe(
+      href,
+    );
+  }
+});
+
 test("every product page carries one visible breadcrumb back to the hub", async ({
   page,
 }) => {
