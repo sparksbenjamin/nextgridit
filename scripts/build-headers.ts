@@ -52,6 +52,11 @@ assert(
 // Next ships its RSC payload inline and per route, so the union of all hashes is
 // 1,171 values and a 63 KB header; each route carries only its own.
 const ANALYTICS = "https://fw-cdn.com";
+// Edge-injected by Cloudflare on every real response; the local preview does
+// not show it, so it has to be named from the live inventory (R-121).
+const EDGE_BEACON = "https://static.cloudflareinsights.com";
+// The beacon POSTs its RUM payload cross-origin, not to 'self'.
+const EDGE_BEACON_ENDPOINT = "https://cloudflareinsights.com";
 
 function htmlFiles(dir: string): string[] {
   const out: string[] = [];
@@ -93,6 +98,7 @@ function policyFor(hashes: string[]): string {
   const scriptSrc = [
     "'self'",
     ANALYTICS,
+    EDGE_BEACON,
     ...hashes.map((hash) => `'sha256-${hash}'`),
   ];
   return [
@@ -102,7 +108,7 @@ function policyFor(hashes: string[]): string {
     "img-src 'self' data:",
     "font-src 'self'",
     "media-src 'self'",
-    "connect-src 'self'",
+    `connect-src 'self' ${EDGE_BEACON_ENDPOINT}`,
     "object-src 'none'",
     "base-uri 'self'",
     "frame-ancestors 'none'",
@@ -132,6 +138,33 @@ for (const file of htmlPages) {
 assert(
   Object.keys(routes).length === htmlPages.length - 1,
   `${Object.keys(routes).length} routes carry a policy but ${htmlPages.length} HTML pages were exported`,
+);
+
+// Assert the shape of every generated policy here, in the same run that writes
+// them, so a missing directive or a wildcard host cannot reach a deploy. (A unit
+// test cannot do this: `npm run check` runs the tests before the build, so it
+// would read the previous export.)
+for (const [route, policy] of Object.entries(routes)) {
+  assert.match(policy, /frame-ancestors 'none'/, `${route} frame-ancestors`);
+  assert.match(policy, /object-src 'none'/, `${route} object-src`);
+  assert.match(policy, /base-uri 'self'/, `${route} base-uri`);
+  assert.match(policy, /form-action 'self'/, `${route} form-action`);
+  assert.match(
+    policy,
+    new RegExp(`script-src 'self' ${ANALYTICS} ${EDGE_BEACON} 'sha256-`),
+    `${route} names both script origins exactly`,
+  );
+  assert.match(
+    policy,
+    new RegExp(`connect-src 'self' ${EDGE_BEACON_ENDPOINT}`),
+    `${route} names the RUM endpoint`,
+  );
+  assert.ok(!policy.includes("unsafe-eval"), `${route} has no unsafe-eval`);
+  assert.ok(!/https:\/\/\*/.test(policy), `${route} names no wildcard host`);
+}
+assert.ok(
+  !fallbackPolicy.includes("script-src"),
+  "the fallback carries no script directive",
 );
 
 writeFileSync(

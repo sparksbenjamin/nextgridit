@@ -139,6 +139,14 @@ test("every route serves HSTS and its own content security policy", async ({
     expect(csp, `${path} analytics host named exactly`).toContain(
       "script-src 'self' https://fw-cdn.com",
     );
+    // Cloudflare injects its analytics beacon at the edge, which the local
+    // preview cannot show; it is named from the live inventory (R-121).
+    expect(csp, `${path} edge beacon host named exactly`).toContain(
+      "https://static.cloudflareinsights.com",
+    );
+    expect(csp, `${path} edge beacon endpoint`).toContain(
+      "connect-src 'self' https://cloudflareinsights.com",
+    );
     expect(csp, `${path} no wildcard host`).not.toMatch(/https:\/\/\*|\s\*;/);
     expect(csp, `${path} no unsafe-eval`).not.toContain("unsafe-eval");
 
