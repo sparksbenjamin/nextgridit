@@ -255,6 +255,58 @@ test("all sitemap destinations are served; missing routes and legacy redirects w
   expect(legacy.headers().location).toBe("/services/infrastructure-hardening/");
 });
 
+test("the about page portrait loads under the content security policy", async ({
+  page,
+}) => {
+  // R-128: the portrait was hot-linked to github.com, so the route CSP
+  // (img-src 'self' data:) blocked it and the founder image was broken live.
+  // It is now a first-party asset; this guard catches both a blocked image and
+  // a reintroduced third-party source.
+  await page.addInitScript(() => {
+    (window as unknown as { __imgViolations: string[] }).__imgViolations = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      (window as unknown as { __imgViolations: string[] }).__imgViolations.push(
+        `${event.violatedDirective} ${event.blockedURI}`,
+      );
+    });
+  });
+  const thirdParty: string[] = [];
+  page.on("request", (request) => {
+    const host = new URL(request.url()).hostname;
+    if (/github\.com$|githubusercontent\.com$/.test(host)) {
+      thirdParty.push(request.url());
+    }
+  });
+
+  await page.goto("/about/");
+  const portrait = page.locator(
+    'img[alt="Benjamin Sparks, IT consultant and senior security analyst"]',
+  );
+  await expect(portrait).toHaveCount(1);
+  await expect(portrait).toHaveJSProperty("complete", true);
+  const measured = await portrait.evaluate((element: HTMLImageElement) => {
+    const box = element.getBoundingClientRect();
+    return {
+      naturalWidth: element.naturalWidth,
+      naturalHeight: element.naturalHeight,
+      src: element.getAttribute("src"),
+      width: Math.round(box.width),
+      height: Math.round(box.height),
+    };
+  });
+  expect(measured.naturalWidth, "the portrait decoded").toBeGreaterThan(0);
+  expect(measured.src).toMatch(/^\/images\//);
+  expect(measured.width).toBe(170);
+  expect(measured.height).toBe(170);
+
+  const violations = await page.evaluate(
+    () =>
+      (window as unknown as { __imgViolations: string[] }).__imgViolations,
+  );
+  expect(violations, "no img-src violation").toEqual([]);
+  expect(thirdParty, "no request to github.com").toEqual([]);
+});
+
 test("mobile navigation supports Escape, resize, and route changes", async ({
   page,
 }) => {

@@ -47,7 +47,7 @@ export default function AboutPage() {
       <section className="detail-section founder-grid">
         <div className="founder-heading">
           <img
-            src="https://github.com/sparksbenjamin.png"
+            src="/images/benjamin-sparks.png"
             alt="Benjamin Sparks, IT consultant and senior security analyst"
             width="170"
             height="170"
