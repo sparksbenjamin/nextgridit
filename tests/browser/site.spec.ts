@@ -864,6 +864,132 @@ test("technology and guide pages return to their hub from the body", async ({
   }
 });
 
+test("the product BreadcrumbList matches the visible trail on every route", async ({
+  page,
+}) => {
+  // R-191 / the R-187 follow-up: /products/aegis-waf/ published Home -> Aegis WAF
+  // while every product route renders Products -> own name, so the one route's
+  // structured data disagreed with what the page shows. All eight now publish the
+  // same three-item trail, and this reads the JSON-LD back rather than trusting it.
+  const products = [
+    ["aegis-ai-dlp", "Aegis AI DLP"],
+    ["aegis-api-mcp", "Aegis API-MCP"],
+    ["aegis-dns", "Aegis DNS"],
+    ["aegis-ssh-mcp", "Aegis SSH-MCP"],
+    ["aegis-waf", "Aegis WAF"],
+    ["dns-blocking", "DNS Blocking"],
+    ["exploit-detections", "Exploit Detections"],
+    ["exposure-intelligence", "Exposure Intelligence"],
+  ] as const;
+
+  for (const [slug, name] of products) {
+    const label = `/products/${slug}/`;
+    await page.goto(`${label}?cb=r191`);
+    await page.evaluate(() => document.fonts.ready);
+
+    const schema = await page.evaluate(() => {
+      const blocks = [
+        ...document.querySelectorAll('script[type="application/ld+json"]'),
+      ];
+      for (const block of blocks) {
+        let data: unknown;
+        try {
+          data = JSON.parse(block.textContent ?? "");
+        } catch {
+          continue;
+        }
+        const nodes = Array.isArray(data) ? data : [data];
+        const match = nodes.find(
+          (node) =>
+            node &&
+            typeof node === "object" &&
+            (node as { "@type"?: string })["@type"] === "BreadcrumbList",
+        ) as
+          | {
+              itemListElement?: Array<{
+                position?: number;
+                name?: string;
+                item?: string;
+              }>;
+            }
+          | undefined;
+        if (match) {
+          return (match.itemListElement ?? []).map((item) => ({
+            position: item.position,
+            name: item.name ?? "",
+            item: item.item ?? "",
+          }));
+        }
+      }
+      return null;
+    });
+
+    expect(schema, `${label} publishes a BreadcrumbList`).not.toBeNull();
+    expect(
+      schema!.map((entry) => entry.name),
+      `${label} schema trail names`,
+    ).toEqual(["Home", "Products", name]);
+    expect(
+      schema!.map((entry) => entry.position),
+      `${label} schema positions`,
+    ).toEqual([1, 2, 3]);
+    expect(schema![0].item, `${label} home item`).toBe(
+      "https://www.nextgridit.com/",
+    );
+    expect(schema![1].item, `${label} products item`).toBe(
+      "https://www.nextgridit.com/products/",
+    );
+    expect(schema![2].item, `${label} own item`).toBe(
+      `https://www.nextgridit.com/products/${slug}/`,
+    );
+
+    // The visible trail must still be the two-hop one the R-187 fix shipped.
+    const visible = await page.evaluate(() => {
+      const nav = document.querySelector('main nav[aria-label="Breadcrumb"]');
+      if (!nav) return null;
+      const link = nav.querySelector("a");
+      const current = nav.querySelector('[aria-current="page"]');
+      return {
+        href: link?.getAttribute("href") ?? null,
+        linkText: (link?.textContent ?? "").trim(),
+        currentText: (current?.textContent ?? "").trim(),
+        currentIsLink: current?.tagName === "A",
+      };
+    });
+    expect(visible, `${label} visible breadcrumb`).not.toBeNull();
+    expect(visible!.href, `${label} visible hub href`).toBe("/products/");
+    expect(visible!.linkText, `${label} visible hub label`).toBe("Products");
+    expect(visible!.currentText, `${label} visible current name`).toBe(name);
+    expect(visible!.currentIsLink, `${label} visible current is text`).toBe(
+      false,
+    );
+  }
+
+  // The ring and the one-hop return are asserted for the route the defect named,
+  // so this test stands on its own even if the eight-route trail test changes.
+  await page.goto("/products/aegis-waf/?cb=r191-ring");
+  const hub = page
+    .locator('main nav[aria-label="Breadcrumb"] a[href="/products/"]')
+    .first();
+  await hub.focus();
+  const ring = await hub.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      focusVisible: node.matches(":focus-visible"),
+      width: parseFloat(style.outlineWidth || "0"),
+      style: style.outlineStyle,
+    };
+  });
+  expect(ring.focusVisible, "aegis-waf hub link focus-visible").toBe(true);
+  expect(ring.style, "aegis-waf hub link ring style").toBe("solid");
+  expect(ring.width, "aegis-waf hub link ring width").toBeGreaterThanOrEqual(3);
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/products/", { timeout: 10000 });
+  expect(new URL(page.url()).pathname, "aegis-waf hub return").toBe(
+    "/products/",
+  );
+});
+
 test("every product page carries one visible breadcrumb back to the hub", async ({
   page,
 }) => {
