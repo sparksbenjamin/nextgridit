@@ -1786,6 +1786,100 @@ test("each Aegis product page has one #quick-start with a real first step", asyn
   }
 });
 
+test("both Aegis product pages expose a keyboard-reachable in-page quick-start link", async ({
+  page,
+}) => {
+  // R-184: the only quick-start links on these pages pointed at the GitHub
+  // repo, so a keyboard visitor could not reach the install steps at all. Each
+  // page now carries one local anchor in main; this walks to it with Tab (so
+  // the modality is keyboard, and :focus-visible is honest), checks the ring,
+  // then activates it and measures the landing clearance.
+  const routes = [
+    { path: "/products/aegis-ssh-mcp/", label: "Jump to the quick start" },
+    { path: "/products/aegis-api-mcp/", label: "Jump to the quick start" },
+  ];
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const route of routes) {
+      const label = `${route.path} at ${width}px`;
+      await page.goto(`${route.path}?cb=r184-${width}`);
+      await page.evaluate(() => document.fonts.ready);
+
+      const localAnchors = page.locator('main a[href="#quick-start"]');
+      await expect(
+        localAnchors,
+        `${label} has exactly one in-page quick-start link`,
+      ).toHaveCount(1);
+      await expect(localAnchors, `${label} link visible`).toBeVisible();
+
+      // Walk the tab order to the anchor rather than focusing it directly.
+      let reached = false;
+      for (let stop = 0; stop < 120 && !reached; stop += 1) {
+        await page.keyboard.press("Tab");
+        reached = await page.evaluate(() => {
+          const active = document.activeElement as HTMLElement | null;
+          return Boolean(
+            active &&
+              active.tagName === "A" &&
+              active.getAttribute("href") === "#quick-start" &&
+              active.closest("main"),
+          );
+        });
+      }
+      expect(reached, `${label} link is reachable by Tab`).toBe(true);
+
+      const ring = await page.evaluate(() => {
+        const active = document.activeElement as HTMLElement;
+        const style = getComputedStyle(active);
+        return {
+          focusVisible: active.matches(":focus-visible"),
+          width: parseFloat(style.outlineWidth || "0"),
+          style: style.outlineStyle,
+          text: (active.textContent || "").trim(),
+        };
+      });
+      expect(ring.text, `${label} link label`).toContain(route.label);
+      expect(ring.focusVisible, `${label} shows focus-visible`).toBe(true);
+      expect(ring.style, `${label} ring style`).toBe("solid");
+      expect(ring.width, `${label} ring width`).toBeGreaterThanOrEqual(3);
+
+      await page.keyboard.press("Enter");
+      await page.evaluate(async () => {
+        let last = -1;
+        for (let i = 0; i < 40; i += 1) {
+          if (window.scrollY === last) return;
+          last = window.scrollY;
+          await new Promise((resolve) => setTimeout(resolve, 120));
+        }
+      });
+
+      const state = await page.evaluate(() => {
+        const header = document.querySelector(".site-header");
+        const target = document.getElementById("quick-start");
+        if (!header || !target) return null;
+        return {
+          count: document.querySelectorAll("#quick-start").length,
+          setItUp: document.querySelectorAll("#set-it-up").length,
+          gap: target.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
+          hash: window.location.hash,
+        };
+      });
+      expect(state, `${label} section present`).not.toBeNull();
+      expect(state!.count, `${label} one #quick-start`).toBe(1);
+      expect(state!.setItUp, `${label} no #set-it-up`).toBe(0);
+      expect(state!.hash, `${label} hash updated`).toBe("#quick-start");
+      expect(
+        state!.gap,
+        `${label} landing clearance below the sticky header`,
+      ).toBeGreaterThanOrEqual(15);
+    }
+  }
+});
+
 test("contact door tabs do not scroll the activated control offscreen", async ({
   page,
 }) => {

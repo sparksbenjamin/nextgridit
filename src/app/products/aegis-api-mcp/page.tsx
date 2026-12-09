@@ -97,6 +97,10 @@ export default function AegisApiMcpPage() {
           <IconBrandGithub size={18} aria-hidden="true" />
           Read the quick start
         </a>
+        <a className="text-link" href="#quick-start">
+          Jump to the quick start
+          <IconArrowRight size={17} aria-hidden="true" />
+        </a>
         <Link href="/products/" className="text-link">
           All NextGridIT products
           <IconArrowRight size={17} aria-hidden="true" />

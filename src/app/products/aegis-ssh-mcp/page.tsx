@@ -92,7 +92,12 @@ export default function AegisSshMcpPage() {
         title="Aegis"
         accent="SSH-MCP."
         description="SSH your AI agent can use — without giving it a shell."
-      />
+      >
+        <a className="text-link" href="#quick-start">
+          Jump to the quick start
+          <IconArrowRight size={17} aria-hidden="true" />
+        </a>
+      </PageIntro>
       <section className="detail-section">
         <h2>What it does.</h2>
         <p className="theme-copy max-w-prose">
