@@ -100,7 +100,7 @@ const research: ProductCard[] = [
     href: "/products/exploit-detections/",
     action: "Read the research",
     claim:
-      "Detection and mitigation research for defenders — published methodology, gaps and mitigations with limitations stated, as documentation rather than a packaged product.",
+      "Detection and mitigation research for defenders: a v1.0.0 detection package (detections/, catalog.json, schema/, tests/) plus published methodology, gaps and mitigations with limitations stated.",
   },
 ];
 
