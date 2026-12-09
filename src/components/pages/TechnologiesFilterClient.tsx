@@ -22,6 +22,19 @@ const industryOptions = [
   .map(getIndustry)
   .filter((item) => item !== undefined);
 
+// R-142: the three Wi-Fi technologies are named with a hyphen ("Wi-Fi Design",
+// "Public Wi-Fi"), so a literal substring test could not find them from the
+// spelling people actually type — "wifi" and "WiFi" both returned nothing.
+// Comparing hyphen-stripped, lowercased text on both sides makes the search
+// insensitive to case and to the hyphen, without changing what is displayed.
+function normalizeSearch(value: string): string {
+  return value
+    .toLowerCase()
+    .replace(/[-\u2010-\u2015]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 export function TechnologiesFilterClient() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("All");
@@ -34,9 +47,9 @@ export function TechnologiesFilterClient() {
           (category === "All" || item.category === category) &&
           (service === "all" || item.relatedServices.includes(service)) &&
           (industry === "all" || item.relatedIndustries.includes(industry)) &&
-          `${item.name} ${item.summary}`
-            .toLowerCase()
-            .includes(query.trim().toLowerCase()),
+          normalizeSearch(`${item.name} ${item.summary}`).includes(
+            normalizeSearch(query),
+          ),
       ),
     [query, category, service, industry],
   );

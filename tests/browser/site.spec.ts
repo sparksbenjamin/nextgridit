@@ -620,6 +620,80 @@ test("technology filters combine, expose an empty state, and reset", async ({
   await expect(page.getByRole("status")).not.toContainText("Showing 0");
 });
 
+test("the technology search finds Wi-Fi technologies from either spelling", async ({
+  page,
+}) => {
+  // R-142: the three Wi-Fi technologies are named with a hyphen, and the search
+  // was a literal substring test, so "wifi" and "WiFi" returned nothing at all
+  // while "Wi-Fi" returned three. Both spellings must agree, and the rendered
+  // card count must equal the role="status" count — a filter that claims a
+  // count it does not render is the failure mode this guards.
+  await page.goto("/technologies/");
+
+  const cardCount = () => page.locator("main .resource-card").count();
+  const statusCount = async () => {
+    const text = (await page.getByRole("status").textContent()) ?? "";
+    const match = /Showing (\d+) of (\d+)/.exec(text);
+    return match ? Number(match[1]) : -1;
+  };
+
+  for (const spelling of ["wifi", "WiFi", "Wi-Fi", "wi-fi"]) {
+    await page.locator("#technology-filter").fill(spelling);
+    await expect(page.getByRole("status")).toContainText(`Showing 3 of`, {
+      timeout: 5000,
+    });
+    await expect
+      .poll(async () => cardCount(), { timeout: 5000 })
+      .toBe(await statusCount());
+    const hrefs = await page
+      .locator('main a[href^="/technologies/"]')
+      .evaluateAll((links) =>
+        links.map((link) => link.getAttribute("href") ?? ""),
+      );
+    expect(hrefs, `${spelling} finds wifi-design`).toContain(
+      "/technologies/wifi-design/",
+    );
+    expect(hrefs, `${spelling} finds public-wifi`).toContain(
+      "/technologies/public-wifi/",
+    );
+  }
+
+  // Terms that already worked must keep working.
+  for (const [term, expected] of [
+    ["365", "Showing 1 of"],
+    ["firewall", "Showing 1 of"],
+    ["azure", "Showing 1 of"],
+  ] as const) {
+    await page.locator("#technology-filter").fill(term);
+    await expect(page.getByRole("status")).toContainText(expected);
+  }
+
+  // An absent term still explains itself and offers the written brief.
+  await page.locator("#technology-filter").fill("unmatched-platform-142");
+  await expect(
+    page.getByRole("heading", { name: "No direct matches." }),
+  ).toBeVisible();
+  // The header offers the written-brief next step; the drawer copy of the same
+  // link is display:none at this width, so assert a visible one.
+  await expect(
+    page.locator('a[href="/contact/#brief"]:visible').first(),
+  ).toBeVisible();
+
+  // Reset returns the full catalogue, with the All chip and both selects back
+  // at "all".
+  await page.getByRole("button", { name: "Reset filters" }).click();
+  await expect(page.getByRole("status")).toContainText("Showing 22 of 22");
+  await expect
+    .poll(async () => cardCount(), { timeout: 5000 })
+    .toBe(22);
+  await expect(
+    page.getByRole("button", { name: "All", exact: true }),
+  ).toHaveAttribute("aria-pressed", "true");
+  const selects = page.locator("main select");
+  await expect(selects.nth(0)).toHaveValue("all");
+  await expect(selects.nth(1)).toHaveValue("all");
+});
+
 test("article anchors, FAQ disclosures, and PDF downloads are available", async ({
   page,
   request,
