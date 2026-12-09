@@ -105,8 +105,11 @@ export default function AegisDnsPage() {
       </PageIntro>
       <section className="detail-section">
         <p className="product-status">
-          Status: In development · source public. There is no tag, no
-          release, and nothing to install from the default branch.
+          Status: In development · source public. There is no version tag and
+          no supported release. main is public, CI publishes commit-tagged
+          development images for the resolver and management planes, and the
+          local demo builds its own isolated fixture — development artifacts,
+          not a supported release.
         </p>
         <h2>Contain a domain, verify it, reverse it.</h2>
         <p className="theme-copy max-w-prose">
