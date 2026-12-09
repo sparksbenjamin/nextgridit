@@ -1,0 +1,18 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:08.175
+Exposure Intelligence is planned, not shipped. A hosted service from NextGridIT, in development, no date announced.
+
+2
+00:00:08.475 --> 00:00:24.825
+The planned design is a plain loop: your own asset and who owns it; the triage question — it is not a vulnerability scanner, it tells you where to point the scanner you already own; then a person decides what to fix first. No console, no scan output.
+
+3
+00:00:25.125 --> 00:00:33.975
+It is separate from the free and open-source Aegis WAF. Scope and pricing are not final, and there is nothing to try yet.
+
+4
+00:00:34.275 --> 00:00:43.375
+The only next step is a conversation: if public exposure is the problem you need to see clearly, email us about Exposure Intelligence.
+
