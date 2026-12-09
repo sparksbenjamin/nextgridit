@@ -17,14 +17,14 @@ const trustItems = [
   },
   {
     category: "Credentials",
-    items: ["100+ Certifications", "20+ Years Experience", "DHHS Medicaid Compliance"],
+    items: ["Microsoft MSRC Research", "20+ Years Experience", "DHHS Medicaid Compliance"],
   },
 ]
 
 const stats = [
   { value: "100+", label: "Medical offices assessed" },
   { value: "4,000+", label: "M365 accounts migrated" },
-  { value: "100+", label: "Certifications held" },
+  { value: "MSRC", label: "Security research acknowledgments" },
   { value: "20+", label: "Years in IT" },
 ]
 
@@ -38,7 +38,7 @@ export function TrustSignalsSection() {
           </h2>
           <div className="theme-rule mx-auto mb-6 h-1 w-24" />
           <p className="theme-copy font-sans text-lg">
-            Real certifications, real compliance experience, and active security research — not marketing claims.
+            Real compliance experience and active security research — not marketing claims.
           </p>
         </div>
 

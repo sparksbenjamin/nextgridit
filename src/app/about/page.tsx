@@ -96,9 +96,12 @@ export default function AboutPage() {
           </p>
           <div className="founder-name">
             <strong>20+ years of professional IT experience</strong>
+            {/* R-162: "100+ certifications" had no named issuer anywhere on the
+                site and is marked [VERIFY public] in the company vault, so it is
+                replaced with the research credential the page already states. */}
             <span>
-              100+ certifications across infrastructure, security, and
-              operations.
+              Active security research through Microsoft MSRC and HackerOne,
+              with public disclosure acknowledgments.
             </span>
           </div>
         </div>

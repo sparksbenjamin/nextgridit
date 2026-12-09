@@ -16,8 +16,8 @@ const statCards = [
     icon: <IconServerCog className="h-5 w-5 theme-accent-strong" />,
   },
   {
-    label: "Certifications",
-    value: "100+",
+    label: "Security research",
+    value: "MSRC",
     icon: <IconCertificate className="h-5 w-5 theme-accent-strong" />,
   },
   {

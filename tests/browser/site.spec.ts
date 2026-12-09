@@ -3955,6 +3955,43 @@ test("/resources/ promises only the artifacts the kit ships", async ({
   expect(kit, "the kit is linked from the index").toBeGreaterThan(0);
 });
 
+test("/about/ carries no uncorroborated credential count and agrees with llms", async ({
+  page,
+  request,
+}) => {
+  // R-162: "100+ certifications" had no issuer named anywhere on the site, so
+  // the page now states the research credential it can support. "20+ years"
+  // and "more than 100 medical offices" are legitimate and must survive.
+  await page.goto("/about/");
+  const body = await page.locator("main").innerText();
+  expect(body, "20+ years stays").toMatch(
+    /20\+ years of professional IT experience/i,
+  );
+  expect(body, "no bare certification count").not.toMatch(
+    /\b\d+\+?\s+certifications?\b/i,
+  );
+  expect(body, "the research credential is named").toMatch(/Microsoft MSRC/);
+  expect(body, "the medical-office record stays").toMatch(/100 medical offices/i);
+
+  // The generated llms twin must say the same thing, with no count.
+  const llms = await request.get("/llms/about.md");
+  expect(llms.status()).toBe(200);
+  const llmsText = await llms.text();
+  expect(llmsText, "llms has no certification count").not.toMatch(
+    /\b\d+\+?\s+(?:professional )?certifications?\b/i,
+  );
+  expect(llmsText).toMatch(
+    /Active security research through Microsoft MSRC and HackerOne/,
+  );
+
+  // /company-facts/ is the plain summary /about/ links to; it must agree.
+  await page.goto("/company-facts/");
+  const facts = await page.locator("main").innerText();
+  expect(facts).toMatch(/20\+ years of professional IT experience/);
+  expect(facts).toMatch(/Microsoft MSRC and HackerOne/);
+  expect(facts).not.toMatch(/\b\d+\+?\s+certifications?\b/i);
+});
+
 test("HTML responses declare their charset on GET and HEAD", async ({
   request,
 }) => {

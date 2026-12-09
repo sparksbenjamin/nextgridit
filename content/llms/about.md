@@ -37,7 +37,7 @@ NextGridIT is led by Benjamin Sparks, an IT infrastructure and cybersecurity pro
 Relevant experience and company credentials include:
 
 - 20+ years of IT and infrastructure experience.
-- 100+ professional certifications.
+- Active security research through Microsoft MSRC and HackerOne, with public disclosure acknowledgments.
 - Experience assessing more than 100 medical offices for HIPAA-related security and compliance requirements.
 - Enterprise security operations and vulnerability management experience.
 - Microsoft 365 and cloud infrastructure migrations, including a 4,000-account migration.
