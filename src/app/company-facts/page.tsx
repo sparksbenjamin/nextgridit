@@ -1,5 +1,6 @@
 import { JsonLd } from "@/components/content/JsonLd";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig, industries, services, technologies } from "@/lib/site-data";
 
@@ -67,6 +68,8 @@ export default function CompanyFactsPage() {
           ))}
         </div>
       </section>
+
+      <ProjectCTA title="Need the facts checked against your environment?" />
     </div>
   );
 }
