@@ -341,6 +341,42 @@ test("mobile navigation supports Escape, resize, and route changes", async ({
   await expect(page).toHaveURL(/\/services\/msp-transition\/$/);
 });
 
+test("navigation marks exactly the current page with aria-current", async ({
+  page,
+}) => {
+  const routes = [
+    "/services/cybersecurity-services/",
+    "/products/",
+    "/resources/",
+  ];
+  for (const route of routes) {
+    await page.setViewportSize({ width: 1440, height: 1000 });
+    await page.goto(route);
+    expect(
+      await page.locator('.desktop-nav a.nav-link[aria-current="page"]').count(),
+      `exactly one desktop current link on ${route}`,
+    ).toBe(1);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.locator(".menu-trigger").click();
+    await expect(page.locator("#mobile-navigation")).toBeVisible();
+    expect(
+      await page
+        .locator('#mobile-navigation a[aria-current="page"]')
+        .count(),
+      `exactly one drawer current link on ${route}`,
+    ).toBe(1);
+    await page.keyboard.press("Escape");
+  }
+
+  await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.goto("/guides/m365-security-basics-every-business-should-know/");
+  expect(
+    await page.locator('a[aria-current="page"]').count(),
+    "no aria-current on a non-nav guide page",
+  ).toBe(0);
+});
+
 test("services hub lists every service and the schema count matches the cards", async ({
   page,
 }) => {

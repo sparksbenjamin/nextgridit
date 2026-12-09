@@ -52,6 +52,15 @@ function active(path: string, href: string) {
   );
 }
 
+// R-179: aria-current="page" marks the link that IS the current page, so it is
+// exact-match only. active() above stays prefix-based for is-active styling
+// (a section highlights on its child pages); a prefix rule here would mark the
+// drawer's "Guides & field notes" current on every guide page and Home
+// current on every page.
+function current(path: string, href: string) {
+  return path.replace(/\/$/, "") === href.replace(/\/$/, "");
+}
+
 export function Navbar() {
   const pathname = usePathname();
   const [isOpen, setIsOpen] = useState(false);
@@ -183,6 +192,7 @@ export function Navbar() {
             <Link
               key={href}
               className={`nav-link ${active(pathname, href) ? "is-active" : ""}`}
+              aria-current={current(pathname, href) ? "page" : undefined}
               href={href}
               onClick={close}
               // R-69: a ninth top-level item does not fit the 1280px header row
@@ -230,7 +240,12 @@ export function Navbar() {
         inert={!isOpen}
       >
         <div className="mobile-nav-content">
-          <Link href="/" className="mobile-main-link" onClick={close}>
+          <Link
+            href="/"
+            className="mobile-main-link"
+            aria-current={current(pathname, "/") ? "page" : undefined}
+            onClick={close}
+          >
             Home
             <IconArrowRight size={18} />
           </Link>
@@ -239,6 +254,7 @@ export function Navbar() {
               key={href}
               href={href}
               className="mobile-main-link"
+              aria-current={current(pathname, href) ? "page" : undefined}
               onClick={close}
             >
               {label}
@@ -248,7 +264,12 @@ export function Navbar() {
           <div className="mobile-nav-secondary">
             <span>More</span>
             {secondaryNav.map(([label, href]) => (
-              <Link key={href} href={href} onClick={close}>
+              <Link
+                key={href}
+                href={href}
+                aria-current={current(pathname, href) ? "page" : undefined}
+                onClick={close}
+              >
                 {label}
               </Link>
             ))}
