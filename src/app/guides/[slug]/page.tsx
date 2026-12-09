@@ -48,6 +48,10 @@ export async function generateMetadata({
       modifiedTime: guide.updatedAt ?? guide.publishedAt,
       tags: guide.tags,
     },
+    socialImage: {
+      url: `/og/guides/${guide.slug}.png`,
+      alt: guide.title,
+    },
   });
 }
 

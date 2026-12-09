@@ -76,7 +76,7 @@ export function createMetadata({
       card: "summary_large_image",
       title: brandedTitle,
       description,
-      images: [image.url],
+      images: [{ url: image.url, alt: image.alt }],
     },
   };
 }
