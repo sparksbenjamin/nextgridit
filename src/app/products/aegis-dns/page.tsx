@@ -53,7 +53,7 @@ const observed = [
 // cannot drift from each other.
 const pageTitle = "Aegis DNS — Self-Hosted DNS Firewall in Development";
 const pageDescription =
-  "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is public on the default branch with docs, examples and deploy manifests; a public REST acceptance test verifies scoped apply, observe and reverse, while MCP remains in development.";
+  "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is public on the default branch with docs, examples and deploy manifests; a public REST acceptance test verifies scoped apply, observe and reverse, while the management API and MCP surface ship in main as development artifacts.";
 
 export const metadata: Metadata = createMetadata({
   title: pageTitle,
@@ -171,10 +171,11 @@ export default function AegisDnsPage() {
         <div className="product-aside">
           <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
           <p>
-            The REST test proves the loop with a programmatic client. It does
-            not prove an agent choosing an indicator and driving the API on its
-            own; MCP remains in development, and this page does not promise a
-            measured response time or a turnkey workflow.
+            The REST test proves the loop with a programmatic client. The
+            management API and MCP surface ship in main as development
+            artifacts, but this test does not prove an agent choosing an
+            indicator and driving the API on its own. This page does not promise
+            a measured response time or a turnkey workflow.
           </p>
         </div>
         <h2 className="mt-10">What it is.</h2>
@@ -190,7 +191,8 @@ export default function AegisDnsPage() {
           is that an authorized AI agent can change policy through a management
           API or MCP, so a response does not wait on a person opening a console.
           The REST management surface is exercised by the public acceptance
-          test above; MCP remains direction rather than a shipped endpoint.
+          test above. The management API and MCP surface ship in main as
+          development artifacts; neither is a released interface.
         </p>
       </section>
       <section className="detail-section">
@@ -258,9 +260,11 @@ export default function AegisDnsPage() {
         <div className="product-aside">
           <IconInfoCircle size={22} stroke={1.5} aria-hidden="true" />
           <p>
-            This proves the scoped REST loop with a programmatic client. It does
-            not prove an agent choosing an indicator on its own, and MCP remains
-            in development. No response time or turnkey outcome is promised.
+            This proves the scoped REST loop with a programmatic client. The
+            management API and MCP surface ship in main as development
+            artifacts, but this test does not prove an agent choosing an
+            indicator on its own. No response time or turnkey outcome is
+            promised.
           </p>
         </div>
         <div className="product-actions">
@@ -297,14 +301,16 @@ export default function AegisDnsPage() {
             synthetic test path.
           </li>
           <li>
-            There is no release, no published container image, and no date for
-            one.
+            There is no tagged or supported release and no date for one. CI
+            publishes commit-tagged development images for the resolver and
+            management planes; they are development artifacts, not a supported
+            release.
           </li>
           <li>
             The management API is exercised by the public acceptance test at
-            revision 7cb96f0e; it is not a released interface. MCP remains in
-            development, and this page does not promise a management console or
-            live monitoring.
+            revision 7cb96f0e; it is not a released interface. The management API
+            and MCP surface ship in main as development artifacts, and this page
+            does not promise a management console or live monitoring.
           </li>
         </ul>
         <div className="product-actions">
