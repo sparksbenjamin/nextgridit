@@ -1,0 +1,30 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:10.550
+Aegis API-MCP. Everything here runs against a synthetic fixture: no real repository, no real token, no customer data.
+
+2
+00:00:10.550 --> 00:00:23.225
+The config file does the scoping: the upstream base URL, one bearer key for the MCP client, the upstream token kept on the server, and exactly one read-only endpoint.
+
+3
+00:00:23.225 --> 00:00:33.150
+docker compose up — one config file becomes one MCP endpoint, one bearer-token boundary, and one set of tools.
+
+4
+00:00:33.150 --> 00:00:42.425
+The client connects to /mcp/github/sse with the key from api_keys, then asks what tools exist.
+
+5
+00:00:42.425 --> 00:00:50.450
+One API tool — github_list_issues — plus a status tool. Nothing else was declared, so nothing else exists.
+
+6
+00:00:50.450 --> 00:00:57.275
+One call, and the upstream body comes back through the bridge — two fictional issues from the fixture service.
+
+7
+00:00:57.275 --> 00:01:04.250
+Aegis API-MCP, release 1.0. Free, open source, MIT licensed.
+
