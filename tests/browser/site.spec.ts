@@ -1715,6 +1715,77 @@ test("contact muted text and placeholders meet AA in both themes", async ({
   }
 });
 
+test("each Aegis product page has one #quick-start with a real first step", async ({
+  page,
+}) => {
+  // R-182: neither product page served an element with id="quick-start", so the
+  // /labs/ -> product -> #quick-start path dead-ended at an off-site GitHub URL
+  // (SSH) or at id="set-it-up" (API). The fragment must also land clear of the
+  // sticky header, so the check measures the gap rather than assuming it.
+  const routes = [
+    {
+      path: "/products/aegis-ssh-mcp/",
+      firstStep: "docker compose pull",
+      sectionTitle: "Quick start.",
+    },
+    {
+      path: "/products/aegis-api-mcp/",
+      firstStep: "docker compose up -d",
+      sectionTitle: "Your first task: one file, one tool call.",
+    },
+  ];
+
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    for (const route of routes) {
+      const label = `${route.path} at ${width}px`;
+      const cacheBust = `?cb=r182-${width}`;
+      await page.goto(`${route.path}${cacheBust}#quick-start`);
+      await page.evaluate(() => document.fonts.ready);
+      // scroll-behavior is smooth, so wait until the fragment scroll has
+      // settled rather than sampling mid-animation.
+      await page.evaluate(async () => {
+        let last = -1;
+        for (let i = 0; i < 40; i += 1) {
+          if (window.scrollY === last) return;
+          last = window.scrollY;
+          await new Promise((resolve) => setTimeout(resolve, 120));
+        }
+      });
+
+      const count = await page.evaluate(
+        () => document.querySelectorAll("#quick-start").length,
+      );
+      expect(count, `${label} has exactly one #quick-start`).toBe(1);
+
+      const section = page.locator("#quick-start");
+      await expect(section, `${label} section visible`).toBeVisible();
+      await expect(
+        section.getByRole("heading", { name: route.sectionTitle }),
+      ).toBeVisible();
+      await expect(
+        section.getByText(route.firstStep, { exact: false }).first(),
+        `${label} first step "${route.firstStep}" visible`,
+      ).toBeVisible();
+
+      const gap = await page.evaluate(() => {
+        const header = document.querySelector(".site-header");
+        const target = document.getElementById("quick-start");
+        if (!header || !target) return null;
+        return target.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+      });
+      expect(gap, `${label} #quick-start clears the sticky header`).not.toBeNull();
+      expect(
+        gap!,
+        `${label} #quick-start clearance below the sticky header`,
+      ).toBeGreaterThanOrEqual(15);
+    }
+  }
+});
+
 test("contact door tabs do not scroll the activated control offscreen", async ({
   page,
 }) => {

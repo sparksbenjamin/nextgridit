@@ -280,6 +280,43 @@ export default function AegisSshMcpPage() {
           <IconArrowUpRight size={17} aria-hidden="true" />
         </Link>
       </section>
+      <section className="detail-section" id="quick-start">
+        <h2>Quick start.</h2>
+        <p className="theme-copy max-w-prose mb-4">
+          Aegis runs from the Compose file in the repository; the release image
+          is published to GitHub Container Registry. These are the same steps as
+          the repository README.
+        </p>
+        <ol className="plain-list">
+          <li>
+            Create <code>configs/</code> and <code>keys/</code> next to{" "}
+            <code>docker-compose.yml</code> — plus <code>certs/</code> only if
+            you enable TLS. The bundled <code>rules/</code> profiles are ready to
+            use.
+          </li>
+          <li>
+            Put the SSH private key for a dedicated, least-privileged user in{" "}
+            <code>keys/</code>, then add a host config such as{" "}
+            <code>configs/docker.json</code>: the alias, <code>ssh_user</code>,{" "}
+            <code>key_path</code>, one of the bundled read-only{" "}
+            <code>rule_profile</code> names, and the host&apos;s real{" "}
+            <code>SHA256:</code> fingerprint. A config whose fingerprint does not
+            match makes the gateway refuse to start.
+          </li>
+          <li>
+            Start it with <code>docker compose pull</code> and{" "}
+            <code>docker compose up -d</code>;{" "}
+            <code>docker compose logs -f aegis-ssh-mcp</code> follows the log.
+            The shipped Compose file publishes the SSE port on loopback only with
+            TLS disabled — enable TLS before publishing it further.
+          </li>
+          <li>
+            Point the MCP client at{" "}
+            <code>http://localhost:8443/mcp/&lt;alias&gt;/sse</code> with the
+            bearer token from that host&apos;s <code>api_keys</code>.
+          </li>
+        </ol>
+      </section>
       <section className="detail-section">
         <h2>Fit, plainly.</h2>
         <p className="theme-copy max-w-prose mb-4">

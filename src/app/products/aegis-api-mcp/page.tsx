@@ -262,7 +262,7 @@ export default function AegisApiMcpPage() {
           ))}
         </ul>
       </section>
-      <section className="detail-section" id="set-it-up">
+      <section className="detail-section" id="quick-start">
         <h2>Your first task: one file, one tool call.</h2>
         <ol className="plain-list">
           <li>
