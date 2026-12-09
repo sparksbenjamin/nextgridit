@@ -92,13 +92,23 @@ export default async function TechnologyDetailPage({
       >
         <BookingLink className="button-primary" />
       </PageIntro>
+      {technology.overview?.length ? (
+        <section className="detail-section">
+          <p className="eyebrow mb-3">In practice</p>
+          <h2>{technology.name} in your environment</h2>
+          <div className="theme-copy max-w-prose space-y-4">
+            {technology.overview.map((paragraph) => (
+              <p key={paragraph}>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+      ) : null}
       <section className="detail-section">
         <p className="eyebrow mb-3">Where it fits</p>
         <h2>How it fits</h2>
         <p>
-          {technology.name} is one part of the wider system. NextGridIT helps
-          plan, implement, and support it in the context of your infrastructure,
-          security, and day-to-day operations.
+          {technology.fit ??
+            `${technology.name} is one part of the wider system. NextGridIT helps plan, implement, and support it in the context of your infrastructure, security, and day-to-day operations.`}
         </p>
         <div className="resource-grid mt-8">
           {relatedServices.map((service) => (

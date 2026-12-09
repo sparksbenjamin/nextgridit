@@ -91,6 +91,8 @@ export type TechnologyEntry = {
     | "Security and Compliance"
     | "Cameras and Local AI";
   summary: string;
+  overview?: string[];
+  fit?: string;
   relatedServices: string[];
   relatedIndustries: string[];
 };
@@ -1569,6 +1571,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Entra ID",
     category: "Cloud and Identity",
     summary: "Identity, MFA, role cleanup, conditional access planning, and administration standards.",
+    overview: [
+      "Entra ID is the control plane most Microsoft shops touch every day: who can sign in, which device and network conditions are acceptable, and what a compromised account can reach. Work starts with an inventory of accounts, groups, roles, enterprise applications, and sign-in methods, then removes standing access that no longer has an owner.",
+      "Conditional access is treated as an operating policy, not a one-time wizard. We map the exceptions that keep a practice running \u2014 shared clinic devices, service accounts, guest collaborators, break-glass access \u2014 and document how each exception is reviewed. Hybrid identity gets the same treatment: directory sync, password hash or pass-through choices, and the failure modes when the link between on-premises AD and the cloud tenant breaks.",
+    ],
+    fit:
+      "Entra ID work is scoped to the tenant and the identities your staff actually use. It sits beside Microsoft 365 administration and infrastructure hardening; it does not replace endpoint management, licensing decisions, or Microsoft support.",
     relatedServices: ["microsoft-365", "infrastructure-hardening"],
     relatedIndustries: ["medical-offices", "small-business", "municipalities"],
   },
@@ -1577,6 +1585,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Azure",
     category: "Cloud and Identity",
     summary: "Azure-connected workloads, identity integration, migration planning, and administration support.",
+    overview: [
+      "Azure support starts with the boundary: which subscription owns the workload, who can change it, and what the network path looks like from users and from other systems. Resource groups, role assignments, service principals, private endpoints, and backup settings are reviewed as one operating picture rather than isolated portal screens.",
+      "The work is usually a mix of migration planning and cleanup after someone else built quickly: unused resources, public endpoints that should be private, inconsistent tagging, missing alerts, and access granted for a project that ended. Identity integration with Entra ID is checked alongside the workload, because most Azure risk is an access decision.",
+    ],
+    fit:
+      "Azure engagements are scoped to the workloads you run and the teams that support them. They do not include reselling cloud capacity or acting as your cloud provider; they are administration, review, and implementation support.",
     relatedServices: ["microsoft-365", "infrastructure-hardening"],
     relatedIndustries: ["medical-offices", "small-business", "multi-site-properties"],
   },
@@ -1585,6 +1599,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "AWS",
     category: "Cloud and Identity",
     summary: "Practical support for AWS workloads that are part of the broader client operating environment.",
+    overview: [
+      "AWS work is usually about account structure and the identity that reaches it. The review looks at organizations and accounts, IAM users and roles, access keys, bucket and security-group exposure, VPC routing, logging, and the backup plan for the services that matter.",
+      "The practical question is not whether a service is modern; it is whether the client can explain who can reach it and what happens when a key is lost or a region has a problem. Existing workloads get a cleanup pass and a short runbook, and new work gets a boundary that fits the rest of the environment.",
+    ],
+    fit:
+      "AWS support is for workloads that are part of a broader client environment, often alongside Microsoft 365 or on-premises systems. It is not a reseller relationship and does not include continuous managed cloud operations.",
     relatedServices: ["microsoft-365", "infrastructure-hardening"],
     relatedIndustries: ["small-business", "multi-site-properties"],
   },
@@ -1593,6 +1613,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Google Workspace",
     category: "Cloud and Identity",
     summary: "Email, collaboration, and account administration in mixed-platform environments.",
+    overview: [
+      "Google Workspace administration is mostly identity, mail, and sharing policy. The review looks at the domain and organizational units, admin roles, groups, SSO, mail authentication, Drive sharing defaults, and the devices that can reach company data.",
+      "The risky parts are usually exceptions: a shared mailbox with a weak recovery path, an outside collaborator with broad Drive access, or an admin role assigned to someone who does not need it. Each exception gets an owner and a review path, and the change is documented before it is applied.",
+    ],
+    fit:
+      "Google Workspace support is for organizations running Google alongside Microsoft or Apple environments. It is administration and security review, not a reseller or licensing arrangement.",
     relatedServices: ["microsoft-365", "infrastructure-hardening"],
     relatedIndustries: ["small-business", "campgrounds"],
   },
@@ -1601,6 +1627,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Apple Environments",
     category: "Infrastructure",
     summary: "Support for Apple devices and mixed-platform environments where local administration still matters.",
+    overview: [
+      "Apple environments need a different administration model from a Windows domain. The review covers device enrollment, Apple IDs and managed Apple IDs, FileVault recovery keys, software update policy, local admin rights, and the line-of-business apps that only run on macOS or iOS.",
+      "Mixed environments get a boundary map: which identity provider signs users in, which devices are trusted for email and file access, how company data is separated from personal data, and what happens when a device is lost or an employee leaves. The goal is a supportable Mac fleet, not a pile of one-off fixes.",
+    ],
+    fit:
+      "Apple support is for small and mid-sized fleets in mixed-platform environments. It does not include acting as an Apple reseller, and hardware purchasing decisions stay with the client.",
     relatedServices: ["microsoft-365", "infrastructure-hardening"],
     relatedIndustries: ["small-business", "medical-offices"],
   },
@@ -1617,6 +1649,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Active Directory",
     category: "Infrastructure",
     summary: "Directory cleanup, group policy review, account hygiene, and handoff documentation.",
+    overview: [
+      "Active Directory still carries the authoritative identity for many practices: domain joins, file shares, line-of-business logins, and the group policy that shapes desktops. The first pass is a map of domains, sites, domain controllers, replication health, DNS dependencies, and the privileged groups that control the rest.",
+      "Cleanup focuses on stale accounts, nested groups, service accounts with interactive logons, unnecessary domain admin rights, and GPOs nobody can explain. Before any migration or MSP transition, the directory gets a documented baseline: what exists, who owns it, what breaks if it changes, and how a domain controller is restored.",
+    ],
+    fit:
+      "Active Directory support is for on-premises and hybrid environments where the directory is still part of daily operations. It is separate from Entra ID cloud policy work, though the two are reviewed together when directory synchronization is in place.",
     relatedServices: ["infrastructure-hardening", "msp-transition", "microsoft-365"],
     relatedIndustries: ["medical-offices", "small-business", "municipalities"],
   },
@@ -1674,6 +1712,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "NIST 800-53",
     category: "Security and Compliance",
     summary: "Security control assessment and documentation aligned with NIST 800-53 requirements.",
+    overview: [
+      "NIST 800-53 work begins with the system boundary and the control baseline that applies to it. The useful output is not a stack of policy PDFs; it is a map from each selected control to the evidence the organization can actually produce \u2014 configuration, logs, tickets, training records, or a documented decision to accept risk.",
+      "Assessment preparation covers control families, inherited controls, implementation statements, and the gaps that need a remediation owner. Existing evidence is reused where it is valid, and missing evidence is named plainly instead of papered over with a policy statement.",
+    ],
+    fit:
+      "This is assessment and documentation support, not a certification. It fits organizations that need a defensible control narrative for a customer, auditor, or internal review, and it can be combined with vulnerability and infrastructure work.",
     relatedServices: ["hipaa-security-assessment", "vulnerability-assessment", "infrastructure-hardening"],
     relatedIndustries: ["medical-offices", "municipalities"],
   },
@@ -1682,6 +1726,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "HIPAA Compliance",
     category: "Security and Compliance",
     summary: "HIPAA Security Rule assessments, documentation, and remediation planning for medical practices.",
+    overview: [
+      "HIPAA work is organized around the Security Rule safeguards and the evidence a practice can show: risk analysis, policies, access control, audit logging, contingency planning, and the handling of business associates. The assessment looks at where protected health information actually lives, including the EMR, email, file shares, backups, and the vendors who touch them.",
+      "Remediation is prioritized by risk and operational disruption, not by a generic checklist. A small practice may need a cleaner access review and a tested restore before it needs another policy binder. The output is a documented plan with owners and dates the practice can maintain after the engagement.",
+    ],
+    fit:
+      "This is a security assessment and readiness engagement; it is not a certification and does not make a practice HIPAA-certified. Legal advice and the covered entity's final compliance decisions remain with the practice and its counsel.",
     relatedServices: ["hipaa-security-assessment", "infrastructure-hardening"],
     relatedIndustries: ["medical-offices"],
   },
@@ -1690,6 +1740,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     name: "Firewalls",
     category: "Security and Compliance",
     summary: "Policy review, segmentation coordination, ingress and egress cleanup, and practical rule hardening.",
+    overview: [
+      "Firewall work is rule lifecycle work. A review starts with the traffic the business actually needs \u2014 staff, guests, payment devices, cameras, remote users, and vendors \u2014 then compares that to the rules, NAT, and logging that exist today. Shadowed rules, any-any paths, and rules with no owner are the usual findings.",
+      "Changes are made in small, reversible steps with a before-and-after record. Ingress and egress are reviewed together, because an outbound rule can undo a careful inbound policy. Segmentation is coordinated with the switching and Wi-Fi design so a firewall rule matches the network it is meant to protect.",
+    ],
+    fit:
+      "Firewall support is vendor-neutral policy and configuration work. It does not include selling circuits or acting as an ISP, and it does not replace the vendor's own support contract.",
     relatedServices: ["network-wifi", "infrastructure-hardening"],
     relatedIndustries: ["medical-offices", "small-business", "municipalities"],
   },
@@ -1699,6 +1755,12 @@ export const technologyCatalog: TechnologyEntry[] = [
     category: "Security and Compliance",
     summary: "Identity hardening and role cleanup tied to practical administration rather than checkbox theater.",
     metaDescription: "Identity hardening and role cleanup tied to practical administration, not checkbox theater.",
+    overview: [
+      "MFA and access controls are where policy meets the help desk. Enrollment has to survive a lost phone, a new hire, a shared front-desk workstation, and a vendor who needs one narrow account. The review starts with the authentication methods in use, the recovery paths around them, and the privileged roles that can change those settings.",
+      "Access control also covers the unglamorous layer: local administrator rights, service accounts, group membership, remote access, and the accounts that exist only for a line-of-business application. Each one gets an owner, a purpose, and a removal path. The goal is fewer standing privileges and a clear answer when someone asks who can reach a system.",
+    ],
+    fit:
+      "This work is practical identity hardening, not a compliance badge. It pairs with Entra ID or Active Directory administration and infrastructure cleanup, and it stays inside the tools and licensing you already own.",
     relatedServices: ["infrastructure-hardening", "microsoft-365"],
     relatedIndustries: ["medical-offices", "small-business", "municipalities"],
   },
