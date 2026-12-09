@@ -12,6 +12,7 @@ import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
+import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 
 const repo = "https://github.com/nextgridit-team/DNS_Blocking";
 const readme = `${repo}#start-here`;
@@ -54,11 +55,12 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default function DnsBlockingPage() {
-  const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumb = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products/" },
     { name: "DNS Blocking", path: "/products/dns-blocking/" },
-  ]);
+  ];
+  const breadcrumbSchema = createBreadcrumbSchema(breadcrumb);
   const pageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -72,6 +74,7 @@ export default function DnsBlockingPage() {
     <div className="page-shell container">
       <JsonLd id="dns-blocking-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="dns-blocking-page-schema" data={pageSchema} />
+      <Breadcrumbs items={breadcrumb} />
       <PageIntro
         eyebrow="Feeds · continuously updated"
         title="DNS"

@@ -14,6 +14,7 @@ import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
+import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 
 const repo = "https://github.com/nextgridit-team/Aegis-DNS";
 const guide = `${repo}/blob/main/README.md`;
@@ -61,11 +62,12 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default function AegisDnsPage() {
-  const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumb = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products/" },
     { name: "Aegis DNS", path: "/products/aegis-dns/" },
-  ]);
+  ];
+  const breadcrumbSchema = createBreadcrumbSchema(breadcrumb);
   const pageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -78,6 +80,7 @@ export default function AegisDnsPage() {
     <div className="page-shell container">
       <JsonLd id="aegis-dns-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-dns-page-schema" data={pageSchema} />
+      <Breadcrumbs items={breadcrumb} />
       <PageIntro
         eyebrow="In development · source public"
         title="Aegis"
@@ -102,6 +105,10 @@ export default function AegisDnsPage() {
           <IconMail size={17} aria-hidden="true" />
           Ask to be told when it ships
         </a>
+        <Link className="text-link" href="/contact/">
+          Contact NextGridIT
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
       </PageIntro>
       <section className="detail-section">
         <p className="product-status">

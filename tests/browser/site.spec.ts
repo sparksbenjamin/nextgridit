@@ -300,8 +300,7 @@ test("the about page portrait loads under the content security policy", async ({
   expect(measured.height).toBe(170);
 
   const violations = await page.evaluate(
-    () =>
-      (window as unknown as { __imgViolations: string[] }).__imgViolations,
+    () => (window as unknown as { __imgViolations: string[] }).__imgViolations,
   );
   expect(violations, "no img-src violation").toEqual([]);
   expect(thirdParty, "no request to github.com").toEqual([]);
@@ -353,7 +352,9 @@ test("navigation marks exactly the current page with aria-current", async ({
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.goto(route);
     expect(
-      await page.locator('.desktop-nav a.nav-link[aria-current="page"]').count(),
+      await page
+        .locator('.desktop-nav a.nav-link[aria-current="page"]')
+        .count(),
       `exactly one desktop current link on ${route}`,
     ).toBe(1);
     expect(
@@ -365,9 +366,7 @@ test("navigation marks exactly the current page with aria-current", async ({
     await page.locator(".menu-trigger").click();
     await expect(page.locator("#mobile-navigation")).toBeVisible();
     expect(
-      await page
-        .locator('#mobile-navigation a[aria-current="page"]')
-        .count(),
+      await page.locator('#mobile-navigation a[aria-current="page"]').count(),
       `exactly one drawer current link on ${route}`,
     ).toBe(1);
     await page.keyboard.press("Escape");
@@ -499,7 +498,10 @@ test("contact deep links land below the sticky header at every viewport", async 
   ];
 
   for (const testCase of cases) {
-    await page.setViewportSize({ width: testCase.width, height: testCase.height });
+    await page.setViewportSize({
+      width: testCase.width,
+      height: testCase.height,
+    });
     await page.goto(`/contact/${testCase.hash}`);
     // Fresh document per case: a same-URL goto for a repeated hash would keep
     // the previous scroll position and not exercise the load path.
@@ -539,9 +541,7 @@ test("contact deep links land below the sticky header at every viewport", async 
   // form's top edge.
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/contact/#brief");
-  const labelBox = await page
-    .locator('label[for="problem"]')
-    .boundingBox();
+  const labelBox = await page.locator('label[for="problem"]').boundingBox();
   expect(labelBox).not.toBeNull();
   expect(labelBox!.y).toBeGreaterThanOrEqual(0);
   expect(labelBox!.y + labelBox!.height).toBeLessThanOrEqual(900);
@@ -771,6 +771,122 @@ function normaliseMainText(text: string): string {
     .trim();
 }
 
+test("every product page carries one visible breadcrumb back to the hub", async ({
+  page,
+}) => {
+  // R-187: the eight product routes shipped a BreadcrumbList in JSON-LD and no
+  // visible breadcrumb, so a keyboard visitor on a phone had no one-hop way back
+  // to /products/ — only the footer. Each route now renders one nav marked as a
+  // breadcrumb, Products -> its own name, with the current item as text.
+  const products = [
+    ["aegis-ai-dlp", "Aegis AI DLP"],
+    ["aegis-api-mcp", "Aegis API-MCP"],
+    ["aegis-dns", "Aegis DNS"],
+    ["aegis-ssh-mcp", "Aegis SSH-MCP"],
+    ["aegis-waf", "Aegis WAF"],
+    ["dns-blocking", "DNS Blocking"],
+    ["exploit-detections", "Exploit Detections"],
+    ["exposure-intelligence", "Exposure Intelligence"],
+  ] as const;
+
+  for (const width of [1440, 390] as const) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    for (const [slug, name] of products) {
+      const label = `/products/${slug}/ at ${width}px`;
+      await page.goto(`/products/${slug}/?cb=r187-${width}`);
+      await page.evaluate(() => document.fonts.ready);
+
+      const crumbs = page.locator('main nav[aria-label="Breadcrumb"]');
+      await expect(crumbs, `${label} has exactly one breadcrumb`).toHaveCount(
+        1,
+      );
+
+      const state = await page.evaluate(() => {
+        const nav = document.querySelector('main nav[aria-label="Breadcrumb"]');
+        if (!nav) return null;
+        const links = [...nav.querySelectorAll("a")] as HTMLAnchorElement[];
+        const current = nav.querySelector('[aria-current="page"]');
+        return {
+          linkCount: links.length,
+          linkHref: links[0]?.getAttribute("href") ?? null,
+          linkText: (links[0]?.textContent ?? "").trim(),
+          currentTag: current ? current.tagName : null,
+          currentText: (current?.textContent ?? "").trim(),
+          currentIsLink: current ? current.tagName === "A" : false,
+          text: (nav.textContent ?? "").replace(/\s+/g, " ").trim(),
+          legacy: [...nav.querySelectorAll("a")].filter((a) =>
+            (a.getAttribute("href") ?? "").startsWith("/aegis/"),
+          ).length,
+        };
+      });
+      expect(state, `${label} breadcrumb present`).not.toBeNull();
+      expect(state!.linkCount, `${label} one link (the hub)`).toBe(1);
+      expect(state!.linkHref, `${label} link target`).toBe("/products/");
+      expect(state!.linkText, `${label} link label`).toBe("Products");
+      expect(state!.currentText, `${label} current item name`).toBe(name);
+      expect(state!.currentIsLink, `${label} current item is not a link`).toBe(
+        false,
+      );
+      expect(state!.currentTag, `${label} current item element`).toBe("SPAN");
+      // The separator is a flex-gapped span, so textContent runs the three items
+      // together: link text, separator, current name, in that order.
+      expect(state!.text, `${label} trail order`).toBe(`Products/${name}`);
+      expect(state!.legacy, `${label} no legacy /aegis/ breadcrumb link`).toBe(
+        0,
+      );
+
+      // R-187 also asks for the two pages whose body CTA was mailto-only to have a
+      // real /contact/ route from main. Counted before we navigate away.
+      if (slug === "aegis-dns" || slug === "exposure-intelligence") {
+        const contact = await page.evaluate(
+          () => document.querySelectorAll('main a[href="/contact/"]').length,
+        );
+        expect(
+          contact,
+          `${label} has a visible /contact/ route in main`,
+        ).toBeGreaterThanOrEqual(1);
+      }
+
+      // Walk to the hub link with Tab so the modality is keyboard, check the ring,
+      // then take the one hop.
+      let reached = false;
+      for (let stop = 0; stop < 120 && !reached; stop += 1) {
+        await page.keyboard.press("Tab");
+        reached = await page.evaluate(() => {
+          const active = document.activeElement as HTMLAnchorElement | null;
+          return Boolean(
+            active &&
+            active.tagName === "A" &&
+            active.getAttribute("href") === "/products/" &&
+            active.closest('main nav[aria-label="Breadcrumb"]'),
+          );
+        });
+      }
+      expect(reached, `${label} breadcrumb link reachable by Tab`).toBe(true);
+
+      const ring = await page.evaluate(() => {
+        const active = document.activeElement as HTMLElement;
+        const style = getComputedStyle(active);
+        return {
+          focusVisible: active.matches(":focus-visible"),
+          width: parseFloat(style.outlineWidth || "0"),
+          style: style.outlineStyle,
+        };
+      });
+      expect(ring.focusVisible, `${label} focus-visible`).toBe(true);
+      expect(ring.style, `${label} ring style`).toBe("solid");
+      expect(ring.width, `${label} ring width`).toBeGreaterThanOrEqual(3);
+
+      await page.keyboard.press("Enter");
+      await page.waitForURL("**/products/", { timeout: 10000 });
+      expect(
+        new URL(page.url()).pathname,
+        `${label} hub return is one hop`,
+      ).toBe("/products/");
+    }
+  }
+});
+
 test("the ten flagged technology reference pairs keep distinct main copy", async ({
   page,
 }) => {
@@ -884,9 +1000,7 @@ test("the technology search finds Wi-Fi technologies from either spelling", asyn
   // at "all".
   await page.getByRole("button", { name: "Reset filters" }).click();
   await expect(page.getByRole("status")).toContainText("Showing 22 of 22");
-  await expect
-    .poll(async () => cardCount(), { timeout: 5000 })
-    .toBe(22);
+  await expect.poll(async () => cardCount(), { timeout: 5000 }).toBe(22);
   await expect(
     page.getByRole("button", { name: "All", exact: true }),
   ).toHaveAttribute("aria-pressed", "true");
@@ -1009,7 +1123,13 @@ test("the contact markdown alternate carries the same coverage", async ({
   expect(response.status()).toBe(200);
   const markdown = await response.text();
   expect(markdown).not.toContain("Seneca, Clemson, Anderson, Easley");
-  for (const county of ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"]) {
+  for (const county of [
+    "Greenville",
+    "Spartanburg",
+    "Anderson",
+    "Pickens",
+    "Oconee",
+  ]) {
     expect(markdown, `contact.md names ${county}`).toContain(county);
   }
 });
@@ -1017,7 +1137,13 @@ test("the contact markdown alternate carries the same coverage", async ({
 test("service-area copy and schema carry the five operating counties", async ({
   page,
 }) => {
-  const counties = ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"];
+  const counties = [
+    "Greenville",
+    "Spartanburg",
+    "Anderson",
+    "Pickens",
+    "Oconee",
+  ];
 
   for (const path of ["/contact/", "/service-areas/", "/company-facts/"]) {
     await page.goto(path);
@@ -1044,14 +1170,21 @@ test("service-area copy and schema carry the five operating counties", async ({
           });
         }
       }
-      return { body, nodes, hasOld: body.includes("Seneca, Clemson, Anderson, Easley") };
+      return {
+        body,
+        nodes,
+        hasOld: body.includes("Seneca, Clemson, Anderson, Easley"),
+      };
     });
 
     expect(state.hasOld, `${path} has no old five-city sentence`).toBe(false);
     for (const county of counties) {
       expect(state.body, `${path} names ${county} County`).toContain(county);
     }
-    expect(state.nodes.length, `${path} emits a location-aware node`).toBeGreaterThan(0);
+    expect(
+      state.nodes.length,
+      `${path} emits a location-aware node`,
+    ).toBeGreaterThan(0);
     for (const node of state.nodes) {
       for (const county of counties) {
         expect(
@@ -1099,19 +1232,24 @@ test("services hub cards hold at 200% text on small viewports", async ({
       };
     });
 
-    expect(state.cards, `services hub renders its cards at ${width}px`).toBe(17);
-    expect(state.scrollWidth, `services hub at ${width}px with 200% text`).toBeLessThanOrEqual(
-      state.clientWidth,
+    expect(state.cards, `services hub renders its cards at ${width}px`).toBe(
+      17,
     );
+    expect(
+      state.scrollWidth,
+      `services hub at ${width}px with 200% text`,
+    ).toBeLessThanOrEqual(state.clientWidth);
     for (const box of state.inside) {
-      expect(box.right, `${box.tag} right edge inside ${width}px`).toBeLessThanOrEqual(
-        state.clientWidth + 1,
-      );
+      expect(
+        box.right,
+        `${box.tag} right edge inside ${width}px`,
+      ).toBeLessThanOrEqual(state.clientWidth + 1);
     }
     if (state.barRight !== null) {
-      expect(state.barRight, `contact bar inside ${width}px`).toBeLessThanOrEqual(
-        state.clientWidth + 1,
-      );
+      expect(
+        state.barRight,
+        `contact bar inside ${width}px`,
+      ).toBeLessThanOrEqual(state.clientWidth + 1);
     }
   }
 });
@@ -1146,18 +1284,20 @@ test("privacy keeps its prose and contact bar inside the viewport", async ({
       };
     });
 
-    expect(state.scrollWidth, `privacy at ${width}px with 200% text`).toBeLessThanOrEqual(
-      state.clientWidth,
-    );
+    expect(
+      state.scrollWidth,
+      `privacy at ${width}px with 200% text`,
+    ).toBeLessThanOrEqual(state.clientWidth);
     expect(state.mailtoRight, "privacy mailto rendered").not.toBeNull();
     expect(
       state.mailtoRight,
       `mailto right edge inside ${width}px`,
     ).toBeLessThanOrEqual(state.clientWidth + 1);
     if (state.barRight !== null) {
-      expect(state.barRight, `contact bar inside ${width}px`).toBeLessThanOrEqual(
-        state.clientWidth + 1,
-      );
+      expect(
+        state.barRight,
+        `contact bar inside ${width}px`,
+      ).toBeLessThanOrEqual(state.clientWidth + 1);
     }
   }
 });
@@ -1178,7 +1318,8 @@ test("the desktop header gives the product catalogue a visible path", async ({
       // scrollbars; where the platform already insets the layout viewport,
       // subtracting again would double-count it (the first gate run did).
       await page.evaluate(() => {
-        const scrollbar = window.innerWidth - document.documentElement.clientWidth;
+        const scrollbar =
+          window.innerWidth - document.documentElement.clientWidth;
         if (scrollbar > 0) return;
         const style = document.createElement("style");
         style.textContent =
@@ -1214,7 +1355,10 @@ test("the desktop header gives the product catalogue a visible path", async ({
         overlapsCta:
           ctaBox && ctaVisible
             ? links
-                .filter((link) => link.getBoundingClientRect().right > ctaBox.left + 0.5)
+                .filter(
+                  (link) =>
+                    link.getBoundingClientRect().right > ctaBox.left + 0.5,
+                )
                 .map((link) => (link.textContent ?? "").trim())
             : [],
         ctaRight: ctaVisible && ctaBox ? ctaBox.right : null,
@@ -1229,7 +1373,9 @@ test("the desktop header gives the product catalogue a visible path", async ({
     wide.hrefs.filter((href) => href === "/products/").length,
     "1440 header carries /products/",
   ).toBeGreaterThanOrEqual(1);
-  expect(wide.overlapsCta, "no header link overlaps the CTA at 1440").toEqual([]);
+  expect(wide.overlapsCta, "no header link overlaps the CTA at 1440").toEqual(
+    [],
+  );
   const products = await request.get("/products/");
   expect(products.status(), "/products/ answers 200").toBe(200);
 
@@ -1328,28 +1474,33 @@ test("a real 1320px window keeps the desktop nav under a classic scrollbar", asy
       triggerVisible: trigger
         ? getComputedStyle(trigger).display !== "none"
         : null,
-      drawerHidden: getComputedStyle(
-        document.getElementById("mobile-navigation")!,
-      ).display === "none",
+      drawerHidden:
+        getComputedStyle(document.getElementById("mobile-navigation")!)
+          .display === "none",
       scrollWidth: root.scrollWidth,
       clientWidth: root.clientWidth,
       ctaRight: cta ? cta.getBoundingClientRect().right : null,
     };
   });
 
-  expect(state.container, "container is the scrollbar-inset width").toBeLessThan(1320);
+  expect(
+    state.container,
+    "container is the scrollbar-inset width",
+  ).toBeLessThan(1320);
   expect(state.navVisible, "desktop nav visible at a 1320 window").toBe(true);
   expect(state.linkCount, "eight desktop links").toBeGreaterThanOrEqual(6);
   expect(state.hasProjectFit, "desktop nav carries /project-fit/").toBe(true);
   expect(state.hasFaq, "desktop nav carries /faq/").toBe(true);
   expect(state.triggerVisible, "hamburger hidden at 1320").toBe(false);
   expect(state.drawerHidden, "#mobile-navigation hidden at 1320").toBe(true);
-  expect(state.scrollWidth, "no horizontal overflow at 1320").toBeLessThanOrEqual(
-    state.clientWidth,
-  );
-  expect(state.ctaRight, "header CTA inside the 1320 window").toBeLessThanOrEqual(
-    state.clientWidth + 1,
-  );
+  expect(
+    state.scrollWidth,
+    "no horizontal overflow at 1320",
+  ).toBeLessThanOrEqual(state.clientWidth);
+  expect(
+    state.ctaRight,
+    "header CTA inside the 1320 window",
+  ).toBeLessThanOrEqual(state.clientWidth + 1);
 
   // Below the breakpoint the compact header still runs.
   await page.setViewportSize({ width: 1280, height: 900 });
@@ -1405,9 +1556,13 @@ test("project fit and the FAQ are reachable from the header and drawer", async (
       const nav = document.querySelector(".desktop-nav");
       const visible = nav ? getComputedStyle(nav).display !== "none" : false;
       const hrefs = nav
-        ? [...nav.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+        ? [...nav.querySelectorAll("a")].map((link) =>
+            link.getAttribute("href"),
+          )
         : [];
-      const cta = document.querySelector(".header-cta")?.getBoundingClientRect();
+      const cta = document
+        .querySelector(".header-cta")
+        ?.getBoundingClientRect();
       return {
         scrollWidth: root.scrollWidth,
         innerWidth,
@@ -1417,16 +1572,23 @@ test("project fit and the FAQ are reachable from the header and drawer", async (
         ctaRight: cta ? cta.right : null,
       };
     });
-    expect(header.scrollWidth, `header row fits at ${width}px`).toBeLessThanOrEqual(
-      header.innerWidth,
-    );
+    expect(
+      header.scrollWidth,
+      `header row fits at ${width}px`,
+    ).toBeLessThanOrEqual(header.innerWidth);
     expect(header.ctaRight, `header CTA inside ${width}px`).toBeLessThanOrEqual(
       header.innerWidth,
     );
 
     if (header.visible) {
-      expect(header.projectFit, `header links /project-fit/ at ${width}px`).toBeGreaterThanOrEqual(1);
-      expect(header.faq, `header links /faq/ at ${width}px`).toBeGreaterThanOrEqual(1);
+      expect(
+        header.projectFit,
+        `header links /project-fit/ at ${width}px`,
+      ).toBeGreaterThanOrEqual(1);
+      expect(
+        header.faq,
+        `header links /faq/ at ${width}px`,
+      ).toBeGreaterThanOrEqual(1);
       continue;
     }
 
@@ -1435,15 +1597,23 @@ test("project fit and the FAQ are reachable from the header and drawer", async (
     const drawerAt = await page.evaluate(() => {
       const panel = document.getElementById("mobile-navigation");
       const hrefs = panel
-        ? [...panel.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+        ? [...panel.querySelectorAll("a")].map((link) =>
+            link.getAttribute("href"),
+          )
         : [];
       return {
         projectFit: hrefs.filter((href) => href === "/project-fit/").length,
         faq: hrefs.filter((href) => href === "/faq/").length,
       };
     });
-    expect(drawerAt.projectFit, `drawer links /project-fit/ at ${width}px`).toBeGreaterThanOrEqual(1);
-    expect(drawerAt.faq, `drawer links /faq/ at ${width}px`).toBeGreaterThanOrEqual(1);
+    expect(
+      drawerAt.projectFit,
+      `drawer links /project-fit/ at ${width}px`,
+    ).toBeGreaterThanOrEqual(1);
+    expect(
+      drawerAt.faq,
+      `drawer links /faq/ at ${width}px`,
+    ).toBeGreaterThanOrEqual(1);
     await page.keyboard.press("Escape");
   }
 
@@ -1453,7 +1623,9 @@ test("project fit and the FAQ are reachable from the header and drawer", async (
   const drawer = await page.evaluate(() => {
     const panel = document.getElementById("mobile-navigation");
     const hrefs = panel
-      ? [...panel.querySelectorAll("a")].map((link) => link.getAttribute("href"))
+      ? [...panel.querySelectorAll("a")].map((link) =>
+          link.getAttribute("href"),
+        )
       : [];
     return {
       scrollWidth: document.documentElement.scrollWidth,
@@ -1462,12 +1634,19 @@ test("project fit and the FAQ are reachable from the header and drawer", async (
       faq: hrefs.filter((href) => href === "/faq/").length,
     };
   });
-  expect(drawer.scrollWidth, "mobile drawer fits 390px").toBeLessThanOrEqual(drawer.innerWidth);
-  expect(drawer.projectFit, "drawer links /project-fit/").toBeGreaterThanOrEqual(1);
+  expect(drawer.scrollWidth, "mobile drawer fits 390px").toBeLessThanOrEqual(
+    drawer.innerWidth,
+  );
+  expect(
+    drawer.projectFit,
+    "drawer links /project-fit/",
+  ).toBeGreaterThanOrEqual(1);
   expect(drawer.faq, "drawer links /faq/").toBeGreaterThanOrEqual(1);
 });
 
-test("process and project fit carry the in-body journey links", async ({ page }) => {
+test("process and project fit carry the in-body journey links", async ({
+  page,
+}) => {
   for (const [width, height] of [
     [1440, 900],
     [390, 844],
@@ -1487,7 +1666,10 @@ test("process and project fit carry the in-body journey links", async ({ page })
             link.getBoundingClientRect().width > 0,
         ).length;
       }, href);
-      expect(inBody, `${path} links ${href} in the body at ${width}px`).toBeGreaterThanOrEqual(1);
+      expect(
+        inBody,
+        `${path} links ${href} in the body at ${width}px`,
+      ).toBeGreaterThanOrEqual(1);
     }
   }
 });
@@ -1529,7 +1711,9 @@ test("the agent disclosure opens before hydration", async ({ page }) => {
   await page.waitForTimeout(150);
   const closed = await read();
   expect(closed.open, "click closed the native disclosure").toBe(false);
-  expect(closed.attribute, "attribute followed the native state").toBe("closed");
+  expect(closed.attribute, "attribute followed the native state").toBe(
+    "closed",
+  );
   expect(closed.bodyVisible, "body stays hidden while closed").toBe(false);
 
   // Second click opens it, and the body must come with it before hydration.
@@ -1539,9 +1723,10 @@ test("the agent disclosure opens before hydration", async ({ page }) => {
   expect(opened.open, "click reopened the native disclosure").toBe(true);
   expect(opened.attribute, "attribute followed the native state").toBe("open");
   expect(opened.bodyVisible, "body is visible before hydration").toBe(true);
-  expect(opened.hash, "no React handler ran, so the page is still un-hydrated").toBe(
-    "",
-  );
+  expect(
+    opened.hash,
+    "no React handler ran, so the page is still un-hydrated",
+  ).toBe("");
 
   // The keyboard path takes the same route.
   await page.locator("#agent > summary").focus();
@@ -1626,7 +1811,11 @@ test("the contact page keeps layout shift below the good boundary", async ({
     ["/contact/#agent", 1440, 900],
   ];
   for (const [url, width, height] of cases) {
-    const { cls, loadHeight, settledHeight } = await measure(url, width, height);
+    const { cls, loadHeight, settledHeight } = await measure(
+      url,
+      width,
+      height,
+    );
     expect(cls, `CLS at ${url} ${width}x${height}`).toBeLessThan(0.1);
     expect(
       settledHeight,
@@ -1692,7 +1881,8 @@ test("the contact page keeps layout shift below the good boundary", async ({
       bookVisible: visible(document.getElementById("book-panel")),
       bookingLinks: bookingLinks.length,
       bookingVisible: bookingLinks.filter((link) => visible(link)).length,
-      detailsOpen: (document.getElementById("agent") as HTMLDetailsElement).open,
+      detailsOpen: (document.getElementById("agent") as HTMLDetailsElement)
+        .open,
       overflow:
         document.documentElement.scrollWidth >
         document.documentElement.clientWidth,
@@ -1736,7 +1926,11 @@ test("contact muted text and placeholders meet AA in both themes", async ({
   // colour transitions frozen inside the closed "Add context" disclosure made
   // optional-field placeholders and the provider note measure at the light
   // theme's values inside a dark page.
-  const ratioChecks = async (theme: "light" | "dark", width: number, height: number) => {
+  const ratioChecks = async (
+    theme: "light" | "dark",
+    width: number,
+    height: number,
+  ) => {
     await page.setViewportSize({ width, height });
     await page.goto("/contact/");
     await page.evaluate((value) => {
@@ -1770,16 +1964,18 @@ test("contact muted text and placeholders meet AA in both themes", async ({
           );
         };
         const ratio = (foreground: string, background: string) => {
-          const [high, low] = [luminance(foreground), luminance(background)].sort(
-            (left, right) => right - left,
-          );
+          const [high, low] = [
+            luminance(foreground),
+            luminance(background),
+          ].sort((left, right) => right - left);
           return (high + 0.05) / (low + 0.05);
         };
         const backgroundOf = (element: Element | null) => {
           let node: Element | null = element;
           while (node) {
             const colour = getComputedStyle(node).backgroundColor;
-            if (colour && !/rgba\(0, 0, 0, 0\)/.test(colour)) return toHex(colour);
+            if (colour && !/rgba\(0, 0, 0, 0\)/.test(colour))
+              return toHex(colour);
             node = node.parentElement;
           }
           return toHex(getComputedStyle(document.body).backgroundColor);
@@ -1825,7 +2021,10 @@ test("contact muted text and placeholders meet AA in both themes", async ({
             [`placeholder ${index + 1}`, entry] as [string, typeof entry],
         ),
       ] as const) {
-        expect(entry, `${theme} ${width}px ${state}: ${label} rendered`).not.toBeNull();
+        expect(
+          entry,
+          `${theme} ${width}px ${state}: ${label} rendered`,
+        ).not.toBeNull();
         expect(
           entry!.ratio,
           `${theme} ${width}px ${state}: ${label} ${entry!.colour} on ${entry!.background}`,
@@ -1849,7 +2048,9 @@ test("contact muted text and placeholders meet AA in both themes", async ({
   let reached = false;
   for (let press = 0; press < 25 && !reached; press += 1) {
     await page.keyboard.press("Tab");
-    reached = await page.evaluate(() => document.activeElement?.id === "brief-tab");
+    reached = await page.evaluate(
+      () => document.activeElement?.id === "brief-tab",
+    );
   }
   expect(reached, "#brief-tab reachable by Tab").toBe(true);
   const ring = await page.evaluate(() => {
@@ -1868,7 +2069,9 @@ test("contact muted text and placeholders meet AA in both themes", async ({
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(700);
     const gap = await page.evaluate(() => {
-      const header = document.querySelector(".site-header")!.getBoundingClientRect();
+      const header = document
+        .querySelector(".site-header")!
+        .getBoundingClientRect();
       const target = document.getElementById("brief")!.getBoundingClientRect();
       return target.top - header.bottom;
     });
@@ -1936,9 +2139,15 @@ test("each Aegis product page has one #quick-start with a real first step", asyn
         const header = document.querySelector(".site-header");
         const target = document.getElementById("quick-start");
         if (!header || !target) return null;
-        return target.getBoundingClientRect().top - header.getBoundingClientRect().bottom;
+        return (
+          target.getBoundingClientRect().top -
+          header.getBoundingClientRect().bottom
+        );
       });
-      expect(gap, `${label} #quick-start clears the sticky header`).not.toBeNull();
+      expect(
+        gap,
+        `${label} #quick-start clears the sticky header`,
+      ).not.toBeNull();
       expect(
         gap!,
         `${label} #quick-start clearance below the sticky header`,
@@ -1985,9 +2194,9 @@ test("both Aegis product pages expose a keyboard-reachable in-page quick-start l
           const active = document.activeElement as HTMLElement | null;
           return Boolean(
             active &&
-              active.tagName === "A" &&
-              active.getAttribute("href") === "#quick-start" &&
-              active.closest("main"),
+            active.tagName === "A" &&
+            active.getAttribute("href") === "#quick-start" &&
+            active.closest("main"),
           );
         });
       }
@@ -2025,7 +2234,9 @@ test("both Aegis product pages expose a keyboard-reachable in-page quick-start l
         return {
           count: document.querySelectorAll("#quick-start").length,
           setItUp: document.querySelectorAll("#set-it-up").length,
-          gap: target.getBoundingClientRect().top - header.getBoundingClientRect().bottom,
+          gap:
+            target.getBoundingClientRect().top -
+            header.getBoundingClientRect().bottom,
           hash: window.location.hash,
         };
       });
@@ -2061,7 +2272,10 @@ test("contact door tabs do not scroll the activated control offscreen", async ({
       tabTop: document.getElementById("book-tab")!.getBoundingClientRect().top,
     }));
     expect(before.y, `page starts at the top at ${width}px`).toBe(0);
-    expect(before.tabTop, `#book-tab visible at ${width}px`).toBeGreaterThanOrEqual(0);
+    expect(
+      before.tabTop,
+      `#book-tab visible at ${width}px`,
+    ).toBeGreaterThanOrEqual(0);
 
     await page.locator("#book-tab").click();
     await page.waitForTimeout(250);
@@ -2080,11 +2294,17 @@ test("contact door tabs do not scroll the activated control offscreen", async ({
       `no scroll after clicking #book-tab at ${width}px`,
     ).toBeLessThanOrEqual(1);
     expect(afterClick.hidden, `#book-panel opened at ${width}px`).toBe(false);
-    expect(afterClick.focus, `focus stays on the tab at ${width}px`).toBe("book-tab");
-    expect(afterClick.top, `#book-tab top on screen at ${width}px`).toBeGreaterThanOrEqual(0);
-    expect(afterClick.top, `#book-tab inside the viewport at ${width}px`).toBeLessThanOrEqual(
-      afterClick.innerHeight,
+    expect(afterClick.focus, `focus stays on the tab at ${width}px`).toBe(
+      "book-tab",
     );
+    expect(
+      afterClick.top,
+      `#book-tab top on screen at ${width}px`,
+    ).toBeGreaterThanOrEqual(0);
+    expect(
+      afterClick.top,
+      `#book-tab inside the viewport at ${width}px`,
+    ).toBeLessThanOrEqual(afterClick.innerHeight);
 
     // Keyboard activation takes the same path.
     await page.locator("#brief-tab").click();
@@ -2096,7 +2316,11 @@ test("contact door tabs do not scroll the activated control offscreen", async ({
     await page.waitForTimeout(250);
     const afterKey = await page.evaluate(() => {
       const box = document.getElementById("book-tab")!.getBoundingClientRect();
-      return { y: window.scrollY, top: box.top, innerHeight: window.innerHeight };
+      return {
+        y: window.scrollY,
+        top: box.top,
+        innerHeight: window.innerHeight,
+      };
     });
     expect(
       Math.abs(afterKey.y - yBeforeKey),
@@ -2112,7 +2336,9 @@ test("contact door tabs do not scroll the activated control offscreen", async ({
     await summary.click();
     await page.waitForTimeout(300);
     const afterAgent = await page.evaluate(() => {
-      const box = document.querySelector("#agent > summary")!.getBoundingClientRect();
+      const box = document
+        .querySelector("#agent > summary")!
+        .getBoundingClientRect();
       return {
         y: window.scrollY,
         open: (document.getElementById("agent") as HTMLDetailsElement).open,
@@ -2160,9 +2386,9 @@ test("contact form reports inline errors and never posts", async ({ page }) => {
   ).toBe("problem");
   expect(posts, "no /api/contact request on an invalid submit").toEqual([]);
   // Next injects its own route announcer with role=alert, so scope to the form.
-  await expect(
-    page.locator("#brief").getByRole("alert"),
-  ).toContainText("Check the highlighted fields");
+  await expect(page.locator("#brief").getByRole("alert")).toContainText(
+    "Check the highlighted fields",
+  );
 
   // Reflow: errors must not widen the page at either small viewport.
   for (const [width, height] of [
@@ -2173,20 +2399,27 @@ test("contact form reports inline errors and never posts", async ({ page }) => {
     await submit.click();
     const reflow = await page.evaluate(() => {
       const root = document.documentElement;
-      const errors = [...document.querySelectorAll("#problem-error, #name-error, #email-error")];
+      const errors = [
+        ...document.querySelectorAll(
+          "#problem-error, #name-error, #email-error",
+        ),
+      ];
       return {
         scrollWidth: root.scrollWidth,
         clientWidth: root.clientWidth,
-        visible: errors.filter((element) => element.getBoundingClientRect().width > 0).length,
+        visible: errors.filter(
+          (element) => element.getBoundingClientRect().width > 0,
+        ).length,
         maxRight: Math.max(
           ...errors.map((element) => element.getBoundingClientRect().right),
         ),
       };
     });
     expect(reflow.visible, `three errors visible at ${width}px`).toBe(3);
-    expect(reflow.scrollWidth, `no overflow with errors at ${width}px`).toBeLessThanOrEqual(
-      reflow.clientWidth,
-    );
+    expect(
+      reflow.scrollWidth,
+      `no overflow with errors at ${width}px`,
+    ).toBeLessThanOrEqual(reflow.clientWidth);
     expect(reflow.maxRight, `errors inside ${width}px`).toBeLessThanOrEqual(
       reflow.clientWidth + 1,
     );
@@ -2195,7 +2428,8 @@ test("contact form reports inline errors and never posts", async ({ page }) => {
   // Bad email only: one error, focus lands on the field, still no request.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/contact/#brief");
-  if (await page.locator("#brief-tab").count()) await page.locator("#brief-tab").click();
+  if (await page.locator("#brief-tab").count())
+    await page.locator("#brief-tab").click();
   await page.locator("#problem").fill("Inline validation check only.");
   await page.locator("#name").fill("Test Person");
   await page.locator("#email").fill("not-an-email");
@@ -2266,12 +2500,14 @@ test("contact booking panel holds at 320px with 200% text", async ({
 
     expect(state, "booking panel exists").not.toBeNull();
     expect(state!.hidden, `booking panel visible at ${width}px`).toBe(false);
-    expect(state!.scrollWidth, `contact at ${width}px with 200% text`).toBeLessThanOrEqual(
-      state!.clientWidth,
-    );
-    expect(state!.panel.right, `#book-panel ends inside ${width}px`).toBeLessThanOrEqual(
-      state!.clientWidth + 1,
-    );
+    expect(
+      state!.scrollWidth,
+      `contact at ${width}px with 200% text`,
+    ).toBeLessThanOrEqual(state!.clientWidth);
+    expect(
+      state!.panel.right,
+      `#book-panel ends inside ${width}px`,
+    ).toBeLessThanOrEqual(state!.clientWidth + 1);
     expect(state!.offenders, `nothing past ${width}px`).toEqual([]);
     for (const box of state!.inside) {
       expect(box.left).toBeGreaterThanOrEqual(0);
@@ -2300,8 +2536,7 @@ test("contact console and agent disclosure keep the 3px focus ring", async ({
         const active = document.activeElement;
         if (!active) return false;
         return id === "agent-summary"
-          ? active.tagName === "SUMMARY" &&
-              active.parentElement?.id === "agent"
+          ? active.tagName === "SUMMARY" && active.parentElement?.id === "agent"
           : active.id === id;
       }, stop.id);
     }
@@ -2351,10 +2586,14 @@ test("process and faq hold at 320px with 200% text", async ({ page }) => {
       };
     });
 
-    expect(state.targets.length, `${path} renders the reflowed blocks`).toBeGreaterThan(0);
-    expect(state.scrollWidth, `${path} at 320px with 200% text`).toBeLessThanOrEqual(
-      state.clientWidth,
-    );
+    expect(
+      state.targets.length,
+      `${path} renders the reflowed blocks`,
+    ).toBeGreaterThan(0);
+    expect(
+      state.scrollWidth,
+      `${path} at 320px with 200% text`,
+    ).toBeLessThanOrEqual(state.clientWidth);
     expect(state.offenders, `${path} has nothing past 320px`).toEqual([]);
     for (const box of state.targets) {
       expect(box.left).toBeGreaterThanOrEqual(0);
@@ -2363,7 +2602,9 @@ test("process and faq hold at 320px with 200% text", async ({ page }) => {
   }
 });
 
-test("labs research sections are not clipped at 200% text", async ({ page }) => {
+test("labs research sections are not clipped at 200% text", async ({
+  page,
+}) => {
   // scrollWidth == clientWidth on this page even while the sections are cut
   // off, so measure the element right edges themselves.
   for (const [width, height] of [
@@ -2380,18 +2621,24 @@ test("labs research sections are not clipped at 200% text", async ({ page }) => 
       const root = document.documentElement;
       return {
         clientWidth: root.clientWidth,
-        sections: [
-          ...document.querySelectorAll("section.rounded-xl"),
-        ].map((element) => {
-          const box = element.getBoundingClientRect();
-          return { left: box.left, right: box.right };
-        }),
+        sections: [...document.querySelectorAll("section.rounded-xl")].map(
+          (element) => {
+            const box = element.getBoundingClientRect();
+            return { left: box.left, right: box.right };
+          },
+        ),
       };
     });
 
-    expect(state.sections.length, "labs research sections render").toBeGreaterThanOrEqual(4);
+    expect(
+      state.sections.length,
+      "labs research sections render",
+    ).toBeGreaterThanOrEqual(4);
     for (const box of state.sections) {
-      expect(box.left, `section starts on screen at ${width}px`).toBeGreaterThanOrEqual(0);
+      expect(
+        box.left,
+        `section starts on screen at ${width}px`,
+      ).toBeGreaterThanOrEqual(0);
       expect(
         box.right,
         `research section ends inside ${width}px with 200% text`,
@@ -2438,14 +2685,22 @@ test("resource-card hubs hold at 200% text on small viewports", async ({
         };
       });
 
-      expect(state.cards.length, `${path} renders resource cards`).toBeGreaterThan(0);
+      expect(
+        state.cards.length,
+        `${path} renders resource cards`,
+      ).toBeGreaterThan(0);
       expect(
         state.scrollWidth,
         `${path} at ${width}px with 200% text`,
       ).toBeLessThanOrEqual(state.clientWidth);
-      expect(state.offenders, `${path} has nothing past ${width}px`).toEqual([]);
+      expect(state.offenders, `${path} has nothing past ${width}px`).toEqual(
+        [],
+      );
       for (const card of state.cards) {
-        expect(card.left, `${path} card starts on screen`).toBeGreaterThanOrEqual(0);
+        expect(
+          card.left,
+          `${path} card starts on screen`,
+        ).toBeGreaterThanOrEqual(0);
         expect(
           card.right,
           `${path} card ends inside ${width}px`,
@@ -2569,7 +2824,10 @@ test("technology finder lists the selected service on every result card", async 
       ),
     )
       .filter((option) => option.value !== "all")
-      .map((option) => ({ value: option.value, label: option.textContent?.trim() ?? "" })),
+      .map((option) => ({
+        value: option.value,
+        label: option.textContent?.trim() ?? "",
+      })),
   );
   expect(options.length, "service options").toBeGreaterThanOrEqual(10);
 
@@ -2593,7 +2851,10 @@ test("technology finder lists the selected service on every result card", async 
         status: normalise(
           document.querySelector(".filter-status [role=status]")?.textContent,
         ),
-        empty: normalise(document.querySelector(".resource-grid + .detail-section h2")?.textContent),
+        empty: normalise(
+          document.querySelector(".resource-grid + .detail-section h2")
+            ?.textContent,
+        ),
       };
     });
 
@@ -2683,14 +2944,21 @@ test("technology finder lists the selected service on every result card", async 
       const state = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
-        offenders: Array.from(document.querySelectorAll(".resource-card")).filter(
-          (card) => card.getBoundingClientRect().right > document.documentElement.clientWidth + 1,
+        offenders: Array.from(
+          document.querySelectorAll(".resource-card"),
+        ).filter(
+          (card) =>
+            card.getBoundingClientRect().right >
+            document.documentElement.clientWidth + 1,
         ).length,
       }));
-      expect(state.scrollWidth, `${width}px at ${zoom * 100}% text`).toBeLessThanOrEqual(
-        state.clientWidth,
+      expect(
+        state.scrollWidth,
+        `${width}px at ${zoom * 100}% text`,
+      ).toBeLessThanOrEqual(state.clientWidth);
+      expect(state.offenders, `cards inside at ${width}px ${zoom * 100}%`).toBe(
+        0,
       );
-      expect(state.offenders, `cards inside at ${width}px ${zoom * 100}%`).toBe(0);
     }
   }
   await page.evaluate(() => {
@@ -2698,7 +2966,9 @@ test("technology finder lists the selected service on every result card", async 
   });
 });
 
-test("technology finder keyboard focus keeps the 3px ring", async ({ page }) => {
+test("technology finder keyboard focus keeps the 3px ring", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/technologies/");
 
@@ -2777,13 +3047,15 @@ test("labs open-source cards open the product pages that own the quick start", a
     {
       heading: "Aegis SSH MCP",
       href: "/products/aegis-ssh-mcp/",
-      quickStart: "https://github.com/nextgridit-team/Aegis-SSH-MCP#quick-start",
+      quickStart:
+        "https://github.com/nextgridit-team/Aegis-SSH-MCP#quick-start",
       issues: "https://github.com/nextgridit-team/Aegis-SSH-MCP/issues",
     },
     {
       heading: "Aegis API MCP",
       href: "/products/aegis-api-mcp/",
-      quickStart: "https://github.com/nextgridit-team/Aegis-API-MCP#quick-start",
+      quickStart:
+        "https://github.com/nextgridit-team/Aegis-API-MCP#quick-start",
       issues: null,
     },
     {
@@ -2928,7 +3200,9 @@ test("product pages hold at 200% text and keep wide code scrollable", async ({
       ).toBeLessThanOrEqual(state.innerWidth);
       // A wide snippet must scroll inside its own container, never the page.
       if (state.wideCode > 0) {
-        expect(state.contained, `${path} code contained at ${width}`).toBe(true);
+        expect(state.contained, `${path} code contained at ${width}`).toBe(
+          true,
+        );
       }
     }
   }
@@ -2943,9 +3217,11 @@ test("service pages hold at 200% text on small viewports", async ({
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const hrefs = [
     ...new Set(
-      [...sitemap.matchAll(/<loc>https:\/\/www\.nextgridit\.com(\/services\/[^<]+)<\/loc>/g)].map(
-        (match) => match[1],
-      ),
+      [
+        ...sitemap.matchAll(
+          /<loc>https:\/\/www\.nextgridit\.com(\/services\/[^<]+)<\/loc>/g,
+        ),
+      ].map((match) => match[1]),
     ),
   ].sort();
   expect(hrefs.length).toBeGreaterThanOrEqual(16);
@@ -3338,9 +3614,7 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
     "Password reset",
   );
   await expect(card.locator(".finding-severity")).toHaveText("High");
-  await expect(card.locator(".finding-status")).toContainText(
-    "Verified fixed",
-  );
+  await expect(card.locator(".finding-status")).toContainText("Verified fixed");
   await expect(card.getByText("CWE-307")).toBeVisible();
   await expect(card).toContainText("Names and hosts redacted");
   const services = page.getByRole("link", {
@@ -3354,9 +3628,9 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   // is credited in MSRC's own advisory data for CVE-2025-33051.
   const wall = page.locator(".studio-ack-band");
   await expect(wall).toBeVisible();
-  await expect(
-    wall.getByRole("heading", { level: 2 }),
-  ).toContainText("acknowledged");
+  await expect(wall.getByRole("heading", { level: 2 })).toContainText(
+    "acknowledged",
+  );
   await expect(wall.getByRole("img", { name: "Microsoft" })).toHaveCount(1);
   await expect(
     wall.getByRole("link", { name: "Microsoft", exact: true }),
@@ -3392,9 +3666,7 @@ test("home page shows hosted and local AI choices and the service page names the
   await expect(choices).toContainText("Claude, OpenAI, Grok");
   await expect(choices).toContainText("Local");
   await expect(choices).toContainText("Models you run yourself");
-  await page
-    .getByRole("link", { name: "Compare hosted and local AI" })
-    .click();
+  await page.getByRole("link", { name: "Compare hosted and local AI" }).click();
   await expect(page).toHaveURL(/\/services\/private-ai\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Hosted and Local AI Implementation",
@@ -3470,12 +3742,8 @@ test("unknown routes return a real 404 with a descriptive title", async ({
   expect(response?.status()).toBe(404);
   await expect(page).toHaveTitle(/Page not found \| NextGridIT/);
   await expect(page.locator("h1")).toHaveCount(1);
-  await expect(
-    page.locator('main a[href="/services/"]'),
-  ).toBeVisible();
-  await expect(
-    page.locator('main a[href="/contact/"]'),
-  ).toBeVisible();
+  await expect(page.locator('main a[href="/services/"]')).toBeVisible();
+  await expect(page.locator('main a[href="/contact/"]')).toBeVisible();
 });
 
 test("shared header fits around the compact-laptop breakpoint", async ({
@@ -3502,9 +3770,10 @@ test("shared header fits around the compact-laptop breakpoint", async ({
       const right = await cta.evaluate(
         (element) => element.getBoundingClientRect().right,
       );
-      expect(right, `header CTA inside viewport at ${width}`).toBeLessThanOrEqual(
-        width,
-      );
+      expect(
+        right,
+        `header CTA inside viewport at ${width}`,
+      ).toBeLessThanOrEqual(width);
     }
 
     const header = await page.evaluate(() => {
@@ -3580,7 +3849,9 @@ test("the resources hub has a visible header and drawer entry", async ({
     "at least one visible /resources/ link outside the footer at 1440",
   ).toBeGreaterThanOrEqual(1);
   expect(
-    headerEntries.some((entry) => entry.inHeader && entry.href === "/resources/"),
+    headerEntries.some(
+      (entry) => entry.inHeader && entry.href === "/resources/",
+    ),
     "/resources/ is in the desktop header row",
   ).toBe(true);
 
@@ -3648,20 +3919,14 @@ test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", asyn
   await expect
     .poll(
       () =>
-        video.evaluate(
-          (element) => (element as HTMLVideoElement).readyState,
-        ),
+        video.evaluate((element) => (element as HTMLVideoElement).readyState),
       { timeout: 10000 },
     )
     .toBeGreaterThanOrEqual(1);
   expect(
-    await video.evaluate(
-      (element) => (element as HTMLVideoElement).duration,
-    ),
+    await video.evaluate((element) => (element as HTMLVideoElement).duration),
   ).toBeCloseTo(28, 1);
-  const flow = page.locator(
-    'img[src="/aegis/ssh-mcp-operator-flow.svg"]',
-  );
+  const flow = page.locator('img[src="/aegis/ssh-mcp-operator-flow.svg"]');
   await flow.scrollIntoViewIfNeeded();
   await expect
     .poll(
@@ -3758,16 +4023,12 @@ test("Aegis API-MCP walkthrough ships a first-party player, captions and transcr
   await expect
     .poll(
       () =>
-        video.evaluate(
-          (element) => (element as HTMLVideoElement).readyState,
-        ),
+        video.evaluate((element) => (element as HTMLVideoElement).readyState),
       { timeout: 15000 },
     )
     .toBeGreaterThanOrEqual(1);
   expect(
-    await video.evaluate(
-      (element) => (element as HTMLVideoElement).duration,
-    ),
+    await video.evaluate((element) => (element as HTMLVideoElement).duration),
   ).toBeCloseTo(64.24, 1);
 
   // The transcript is the narration the captions carry, and the demo's fixture
@@ -3777,9 +4038,9 @@ test("Aegis API-MCP walkthrough ships a first-party player, captions and transcr
   await expect(transcript).toContainText("github_list_issues");
   await expect(transcript).toContainText("synthetic fixture");
   await expect(transcript).toContainText("MIT licensed");
-  await expect(
-    page.locator("#walkthrough figcaption"),
-  ).toContainText("synthetic");
+  await expect(page.locator("#walkthrough figcaption")).toContainText(
+    "synthetic",
+  );
 
   // No claim the page must not make: no image-tag pullability, no response-time
   // promise, no real token or repository.
@@ -3968,8 +4229,9 @@ test("Exposure Intelligence explainer ships a labelled player, captions and tran
   await page.goto("/products/exposure-intelligence/");
 
   // The page's own status copy stays above the player.
-  await expect(page.locator("main p", { hasText: "Not available yet" }).first())
-    .toBeVisible();
+  await expect(
+    page.locator("main p", { hasText: "Not available yet" }).first(),
+  ).toBeVisible();
 
   const section = page.locator("#explainer");
   await expect(section).toBeVisible();
@@ -4049,10 +4311,14 @@ test("Exposure Intelligence explainer ships a labelled player, captions and tran
   // No console, dashboard, scan-result, coverage figure, price, date, customer
   // name or email-frequency promise may appear on the page.
   const body = await page.locator("main").innerText();
-  expect(body).not.toMatch(/\b(?:\d+)\s*(?:assets|findings|vulnerabilities)\b/i);
+  expect(body).not.toMatch(
+    /\b(?:\d+)\s*(?:assets|findings|vulnerabilities)\b/i,
+  );
   expect(body).not.toMatch(/\$\d|per month|\/month/i);
   expect(body).not.toMatch(/no spam|one email/i);
-  expect(body).not.toMatch(/available (?:in )?(?:q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|20\d\d)/i);
+  expect(body).not.toMatch(
+    /available (?:in )?(?:q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|20\d\d)/i,
+  );
 
   const overflow = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -4168,7 +4434,9 @@ test("city maps keep the decorative geography out of the tab order", async ({
       `${path} geography is not a tab stop`,
     ).toEqual([]);
     expect(
-      stops.filter((stop) => stop.width < 3).map((stop) => `${stop.tag}.${stop.cls}`),
+      stops
+        .filter((stop) => stop.width < 3)
+        .map((stop) => `${stop.tag}.${stop.cls}`),
       `${path} every focus stop shows a >= 3px ring`,
     ).toEqual([]);
   }
@@ -4177,9 +4445,7 @@ test("city maps keep the decorative geography out of the tab order", async ({
   // keyboard: focus one and press Enter.
   await page.goto("/service-areas/greenville-sc/");
   await page.waitForSelector(".rsm-geography", { timeout: 20000 });
-  const pinCount = await page
-    .locator('svg a[href^="/service-areas/"]')
-    .count();
+  const pinCount = await page.locator('svg a[href^="/service-areas/"]').count();
   expect(pinCount, "city pins are links").toBeGreaterThan(0);
   const target = page.locator('svg a[href^="/service-areas/"]').first();
   await target.focus();
@@ -4213,7 +4479,8 @@ test("the fixed contact bar never covers the last footer control", async ({
     await page.waitForTimeout(150);
     await page.evaluate(() => {
       document.documentElement.style.scrollBehavior = "auto";
-      document.documentElement.scrollTop = document.documentElement.scrollHeight;
+      document.documentElement.scrollTop =
+        document.documentElement.scrollHeight;
     });
     await page.waitForTimeout(150);
 
@@ -4221,14 +4488,17 @@ test("the fixed contact bar never covers the last footer control", async ({
       const bar = document.querySelector<HTMLElement>(".mobile-contact-bar");
       const barBox = bar?.getBoundingClientRect() ?? null;
       const barHidden = !bar || barBox === null || barBox.height === 0;
-      const last = [...document.querySelectorAll<HTMLElement>("footer a, footer button")]
+      const last = [
+        ...document.querySelectorAll<HTMLElement>("footer a, footer button"),
+      ]
         .filter(
           (element) =>
             element.getBoundingClientRect().height > 0 &&
             !(bar && bar.contains(element)),
         )
         .sort(
-          (a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom,
+          (a, b) =>
+            b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom,
         )[0];
       return {
         barHidden,
@@ -4250,9 +4520,10 @@ test("the fixed contact bar never covers the last footer control", async ({
         `${path} 320/200%: last control "${geometry.lastText}" bottom ${geometry.lastBottom} <= bar top ${geometry.barTop}`,
       ).toBeLessThanOrEqual(geometry.barTop);
     }
-    expect(geometry.scrollWidth, `${path} no horizontal overflow`).toBeLessThanOrEqual(
-      geometry.clientWidth,
-    );
+    expect(
+      geometry.scrollWidth,
+      `${path} no horizontal overflow`,
+    ).toBeLessThanOrEqual(geometry.clientWidth);
     expect(geometry.scale, `${path} not pinch-zoomed`).toBe(1);
 
     // The theme control must be fully visible and clickable above the bar.
@@ -4292,14 +4563,23 @@ test("the fixed contact bar never covers the last footer control", async ({
     const bar = document
       .querySelector<HTMLElement>(".mobile-contact-bar")
       ?.getBoundingClientRect();
-    const last = [...document.querySelectorAll<HTMLElement>("footer a, footer button")]
+    const last = [
+      ...document.querySelectorAll<HTMLElement>("footer a, footer button"),
+    ]
       .filter((element) => element.getBoundingClientRect().height > 0)
-      .sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
-    return { barTop: bar?.top ?? 0, lastBottom: last?.getBoundingClientRect().bottom ?? 0 };
+      .sort(
+        (a, b) =>
+          b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom,
+      )[0];
+    return {
+      barTop: bar?.top ?? 0,
+      lastBottom: last?.getBoundingClientRect().bottom ?? 0,
+    };
   });
-  expect(at390.lastBottom, "390x844 stays clear of the bar").toBeLessThanOrEqual(
-    at390.barTop,
-  );
+  expect(
+    at390.lastBottom,
+    "390x844 stays clear of the bar",
+  ).toBeLessThanOrEqual(at390.barTop);
 });
 
 test("/resources/ promises only the artifacts the kit ships", async ({
@@ -4317,7 +4597,9 @@ test("/resources/ promises only the artifacts the kit ships", async ({
   expect(body).toMatch(/\d+ policy documents, each with a PDF\b/);
 
   // The artifact the sentence promises really is there for every kit article.
-  const kit = await page.locator('a[href^="/resources/policy-starter-kit"]').count();
+  const kit = await page
+    .locator('a[href^="/resources/policy-starter-kit"]')
+    .count();
   expect(kit, "the kit is linked from the index").toBeGreaterThan(0);
 });
 
@@ -4337,7 +4619,9 @@ test("/about/ carries no uncorroborated credential count and agrees with llms", 
     /\b\d+\+?\s+certifications?\b/i,
   );
   expect(body, "the research credential is named").toMatch(/Microsoft MSRC/);
-  expect(body, "the medical-office record stays").toMatch(/100 medical offices/i);
+  expect(body, "the medical-office record stays").toMatch(
+    /100 medical offices/i,
+  );
 
   // The generated llms twin must say the same thing, with no count.
   const llms = await request.get("/llms/about.md");
@@ -4406,7 +4690,8 @@ test("the mobile contact bar ring clears 3:1 against every surface it can touch"
     );
     await page.waitForTimeout(200);
     await page.evaluate(() => {
-      document.documentElement.scrollTop = document.documentElement.scrollHeight;
+      document.documentElement.scrollTop =
+        document.documentElement.scrollHeight;
     });
     await page.waitForTimeout(250);
 
@@ -4444,7 +4729,10 @@ test("the mobile contact bar ring clears 3:1 against every surface it can touch"
       expect(measured, `${label} exists`).not.toBeNull();
       expect(measured!.focused, `${label} keeps focus`).toBe(true);
       expect(measured!.outlineStyle, `${label} has a ring`).toBe("solid");
-      expect(measured!.outlineWidth, `${label} ring width`).toBeGreaterThanOrEqual(3);
+      expect(
+        measured!.outlineWidth,
+        `${label} ring width`,
+      ).toBeGreaterThanOrEqual(3);
 
       // Geometry: the ring sits at |offset| inside the control and is |width|
       // thick, so a gap of at least its own width must separate it from the
@@ -4612,9 +4900,8 @@ test("AI security service is discoverable from core routes and exposes guardrail
     "AI Governance & Guardrails",
   );
   const serviceSchema = JSON.parse(
-    (await page
-      .locator("script#service-schema-ai-security")
-      .textContent()) ?? "{}",
+    (await page.locator("script#service-schema-ai-security").textContent()) ??
+      "{}",
   );
   expect(serviceSchema["@type"]).toBe("Service");
   expect(serviceSchema["@id"]).toBe(
@@ -4651,10 +4938,12 @@ test("AI security service is discoverable from core routes and exposes guardrail
   );
   const visibleFaqs = await main.locator(".faq-list details").count();
   expect(faqSchema.mainEntity).toHaveLength(visibleFaqs);
-  const visibleQuestions = await main.locator(".faq-list summary").allTextContents();
-  expect(faqSchema.mainEntity.map((item: { name: string }) => item.name)).toEqual(
-    visibleQuestions,
-  );
+  const visibleQuestions = await main
+    .locator(".faq-list summary")
+    .allTextContents();
+  expect(
+    faqSchema.mainEntity.map((item: { name: string }) => item.name),
+  ).toEqual(visibleQuestions);
   for (const deliverable of [
     "Data-flow and model-routing map",
     "Agent permissions and tool inventory",
@@ -4738,19 +5027,17 @@ test("technology and industry pages always link the Seneca base city", async ({
 
   for (const family of families) {
     await page.goto(family.hub);
-    const pages = await page
-      .locator(`a[href^="${family.prefix}"]`)
-      .evaluateAll(
-        (anchors, hub) => [
-          ...new Set(
-            anchors.flatMap((anchor) => {
-              const href = anchor.getAttribute("href");
-              return href && href !== hub && href.startsWith(hub) ? [href] : [];
-            }),
-          ),
-        ],
-        family.hub,
-      );
+    const pages = await page.locator(`a[href^="${family.prefix}"]`).evaluateAll(
+      (anchors, hub) => [
+        ...new Set(
+          anchors.flatMap((anchor) => {
+            const href = anchor.getAttribute("href");
+            return href && href !== hub && href.startsWith(hub) ? [href] : [];
+          }),
+        ),
+      ],
+      family.hub,
+    );
     expect(pages.length).toBeGreaterThan(0);
 
     for (const path of pages) {
@@ -4771,7 +5058,6 @@ test("technology and industry pages always link the Seneca base city", async ({
   }
 });
 
-
 test("DNS Blocking and Aegis DNS agree that the source is public", async ({
   page,
 }) => {
@@ -4783,7 +5069,6 @@ test("DNS Blocking and Aegis DNS agree that the source is public", async ({
   await expect(page.locator("body")).toContainText("source public");
   await expect(page.locator("body")).not.toContainText(/source in review/i);
 });
-
 
 test("guides hub links the resources hub in the body", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });

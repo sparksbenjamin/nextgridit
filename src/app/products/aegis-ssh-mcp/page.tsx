@@ -10,6 +10,7 @@ import {
 import { PageIntro } from "@/components/content/PageIntro";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
+import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 
 const repo = "https://github.com/nextgridit-team/Aegis-SSH-MCP";
 const docs = `${repo}/blob/main/docs`;
@@ -59,11 +60,12 @@ const limits = [
 ];
 
 export default function AegisSshMcpPage() {
-  const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumb = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products/" },
     { name: "Aegis SSH-MCP", path: "/products/aegis-ssh-mcp/" },
-  ]);
+  ];
+  const breadcrumbSchema = createBreadcrumbSchema(breadcrumb);
   const softwareSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -87,6 +89,7 @@ export default function AegisSshMcpPage() {
     <div className="page-shell container">
       <JsonLd id="aegis-ssh-mcp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-ssh-mcp-software-schema" data={softwareSchema} />
+      <Breadcrumbs items={breadcrumb} />
       <PageIntro
         eyebrow="1.00 · Free · Open source"
         title="Aegis"

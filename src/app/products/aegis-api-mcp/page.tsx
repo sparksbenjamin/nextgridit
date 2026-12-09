@@ -12,6 +12,7 @@ import { PageIntro } from "@/components/content/PageIntro";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
+import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 
 const repo = "https://github.com/nextgridit-team/Aegis-API-MCP";
 const quickStart = `${repo}#quick-start`;
@@ -53,11 +54,12 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default function AegisApiMcpPage() {
-  const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumb = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products/" },
     { name: "Aegis API-MCP", path: "/products/aegis-api-mcp/" },
-  ]);
+  ];
+  const breadcrumbSchema = createBreadcrumbSchema(breadcrumb);
   const softwareSchema = {
     "@context": "https://schema.org",
     "@type": "SoftwareApplication",
@@ -82,6 +84,7 @@ export default function AegisApiMcpPage() {
     <div className="page-shell container">
       <JsonLd id="aegis-api-mcp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-api-mcp-software-schema" data={softwareSchema} />
+      <Breadcrumbs items={breadcrumb} />
       <PageIntro
         eyebrow="1.0 · Free · Open source · MIT licensed"
         title="Aegis"

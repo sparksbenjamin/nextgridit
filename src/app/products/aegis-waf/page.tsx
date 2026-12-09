@@ -15,6 +15,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import { AegisShowcase } from "@/components/sections/AegisShowcase";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import "./aegis.css";
+import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 
 const repo = "https://github.com/nextgridit-team/Aegis-WAF";
 const docs = `${repo}/blob/main/docs`;
@@ -111,15 +112,16 @@ const faq = [
   ],
 ];
 export default function AegisWafPage() {
+  // The visible trail and the JSON-LD take the same list. The schema here has
+  // never carried a "Products" node; the component adds that hop visually, and
+  // the schema is left exactly as it shipped (no metadata change in this row).
+  const breadcrumb = [
+    { name: "Home", path: "/" },
+    { name: "Aegis WAF", path: "/products/aegis-waf/" },
+  ];
   return (
     <div className="aegis-page">
-      <JsonLd
-        id="aegis-breadcrumb-schema"
-        data={createBreadcrumbSchema([
-          { name: "Home", path: "/" },
-          { name: "Aegis WAF", path: "/products/aegis-waf/" },
-        ])}
-      />
+      <JsonLd id="aegis-breadcrumb-schema" data={createBreadcrumbSchema(breadcrumb)} />
       <JsonLd
         id="aegis-software-schema"
         data={{
@@ -142,6 +144,7 @@ export default function AegisWafPage() {
       />
       <section className="aegis-hero">
         <div className="site-shell">
+          <Breadcrumbs items={breadcrumb} />
           <div className="aegis-product-line">
             <span className="aegis-wordmark">
               <IconShieldCheck size={30} aria-hidden="true" />

@@ -5,6 +5,7 @@ import { IconArrowRight, IconMail } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
+import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 
 export const metadata: Metadata = createMetadata({
   title: "Exposure Intelligence — In Development",
@@ -14,11 +15,12 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default function ExposureIntelligencePage() {
-  const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumb = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products/" },
     { name: "Exposure Intelligence", path: "/products/exposure-intelligence/" },
-  ]);
+  ];
+  const breadcrumbSchema = createBreadcrumbSchema(breadcrumb);
   const webPageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -32,6 +34,7 @@ export default function ExposureIntelligencePage() {
     <div className="page-shell container">
       <JsonLd id="exposure-intelligence-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="exposure-intelligence-page-schema" data={webPageSchema} />
+      <Breadcrumbs items={breadcrumb} />
       <PageIntro
         eyebrow="In development"
         title="Exposure"
@@ -47,6 +50,10 @@ export default function ExposureIntelligencePage() {
           <IconMail size={18} aria-hidden="true" />
           Ask about Exposure Intelligence
         </a>
+        <Link className="text-link" href="/contact/">
+          Contact NextGridIT
+          <IconArrowRight size={18} aria-hidden="true" />
+        </Link>
       </PageIntro>
       <section className="detail-section">
         <p className="theme-copy max-w-prose">

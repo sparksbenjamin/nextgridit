@@ -13,6 +13,7 @@ import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
+import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 
 const flow = [
   {
@@ -41,11 +42,12 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default function AegisAiDlpPage() {
-  const breadcrumbSchema = createBreadcrumbSchema([
+  const breadcrumb = [
     { name: "Home", path: "/" },
     { name: "Products", path: "/products/" },
     { name: "Aegis AI DLP", path: "/products/aegis-ai-dlp/" },
-  ]);
+  ];
+  const breadcrumbSchema = createBreadcrumbSchema(breadcrumb);
   const pageSchema = {
     "@context": "https://schema.org",
     "@type": "WebPage",
@@ -59,6 +61,7 @@ export default function AegisAiDlpPage() {
     <div className="page-shell container">
       <JsonLd id="aegis-ai-dlp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-ai-dlp-page-schema" data={pageSchema} />
+      <Breadcrumbs items={breadcrumb} />
       <PageIntro
         eyebrow="In development · private preview"
         title="Aegis"
