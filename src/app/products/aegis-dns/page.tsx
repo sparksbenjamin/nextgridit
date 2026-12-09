@@ -196,6 +196,13 @@ export default function AegisDnsPage() {
       <section className="detail-section">
         <h2>How a question travels.</h2>
         <FlowSteps label="How a DNS question is answered by Aegis DNS" steps={flow} />
+        <p className="theme-copy max-w-prose mt-4">
+          To run both outcomes yourself, use the{" "}
+          <a className="text-link" href="#quick-start">
+            developer quick start
+          </a>
+          .
+        </p>
       </section>
       <section className="detail-section">
         <h2>The synthetic test, on video.</h2>
@@ -280,6 +287,49 @@ export default function AegisDnsPage() {
             rel="noopener noreferrer"
           >
             Read the exact test at revision {restProofRevision.slice(0, 7)}
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
+      </section>
+      <section className="detail-section" id="quick-start">
+        <h2>Run the local demo.</h2>
+        <p className="theme-copy max-w-prose">
+          The public repository&apos;s local example builds its own isolated
+          fixture: one rule and a synthetic upstream, bound to{" "}
+          <code>127.0.0.1</code> on port <code>15353</code>, so it does not
+          answer queries from your network or change your device&apos;s DNS
+          settings. It is a development build from <code>main</code>; there is
+          no version tag and no supported release.
+        </p>
+        <pre className="product-code">
+          <code>{`git clone --branch main https://github.com/nextgridit-team/Aegis-DNS.git
+cd Aegis-DNS
+docker compose -f examples/local-demo/compose.yaml up --build -d
+
+# The permitted name is answered by the synthetic upstream.
+dig @127.0.0.1 -p 15353 ok.test A +short
+
+# The blocked name is refused locally with NXDOMAIN.
+dig @127.0.0.1 -p 15353 blocked.test A +noall +comments
+
+# Tear the fixture down when you are done.
+docker compose -f examples/local-demo/compose.yaml down`}</code>
+        </pre>
+        <p className="theme-copy max-w-prose">
+          You should see <code>192.0.2.7</code> for <code>ok.test</code> and{" "}
+          <code>status: NXDOMAIN</code> for <code>blocked.test</code>. Append{" "}
+          <code>+tcp</code> to either query to check the TCP listener. The
+          acceptance test in the repository covers the scoped policy change and
+          its reversal; this demo proves the blocking and allowing paths.
+        </p>
+        <div className="product-actions">
+          <a
+            className="text-link"
+            href={`${guide}#quick-start`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Read the repository quick start
             <IconArrowUpRight size={17} aria-hidden="true" />
           </a>
         </div>

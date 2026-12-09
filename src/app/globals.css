@@ -78,6 +78,11 @@
 #agent {
   scroll-margin-top: 7rem;
 }
+/* Developer quick start on the Aegis DNS page. Same clearance as #brief so a
+   direct #quick-start load clears the sticky header. */
+#quick-start {
+  scroll-margin-top: 7rem;
+}
 
 html {
   background: var(--background);

@@ -2190,6 +2190,11 @@ test("each Aegis product page has one #quick-start with a real first step", asyn
       firstStep: "docker compose up -d",
       sectionTitle: "Your first task: one file, one tool call.",
     },
+    {
+      path: "/products/aegis-dns/",
+      firstStep: "docker compose -f examples/local-demo/compose.yaml up --build -d",
+      sectionTitle: "Run the local demo.",
+    },
   ];
 
   for (const [width, height] of [
@@ -2249,7 +2254,7 @@ test("each Aegis product page has one #quick-start with a real first step", asyn
   }
 });
 
-test("both Aegis product pages expose a keyboard-reachable in-page quick-start link", async ({
+test("each Aegis product page exposes a keyboard-reachable in-page quick-start link", async ({
   page,
 }) => {
   // R-184: the only quick-start links on these pages pointed at the GitHub
@@ -2260,6 +2265,7 @@ test("both Aegis product pages expose a keyboard-reachable in-page quick-start l
   const routes = [
     { path: "/products/aegis-ssh-mcp/", label: "Jump to the quick start" },
     { path: "/products/aegis-api-mcp/", label: "Jump to the quick start" },
+    { path: "/products/aegis-dns/", label: "developer quick start" },
   ];
 
   for (const [width, height] of [
