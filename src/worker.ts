@@ -814,6 +814,30 @@ async function proxyUmami(request: Request, env: WorkerEnv, path: string): Promi
   return new Response(response.body, response);
 }
 
+// R-135: the ASSETS binding returns the whole object for a Range request, so a
+// proxied video answered 200 with the full body and no Accept-Ranges — Safari
+// and iOS cannot start or seek a progressive MP4 without 206. The Worker now
+// resolves the range itself. Every first-party asset we ship is under 2 MB, so
+// buffering the body to slice it is cheaper than the failed seeks it replaces.
+type ByteRange = { start: number; end: number } | "unsatisfiable" | null;
+
+function parseByteRange(header: string, size: number): ByteRange {
+  const match = /^bytes=(\d*)-(\d*)$/.exec(header.trim());
+  if (!match) return null; // multi-range or malformed: serve the full body
+  const [, rawStart, rawEnd] = match;
+  if (!rawStart && !rawEnd) return null;
+  if (!rawStart) {
+    const suffix = Number(rawEnd);
+    if (!Number.isFinite(suffix) || suffix <= 0) return "unsatisfiable";
+    return { start: Math.max(size - suffix, 0), end: size - 1 };
+  }
+  const start = Number(rawStart);
+  if (!Number.isFinite(start) || start >= size) return "unsatisfiable";
+  const end = rawEnd ? Math.min(Number(rawEnd), size - 1) : size - 1;
+  if (end < start) return "unsatisfiable";
+  return { start, end };
+}
+
 const worker = {
   async fetch(request: Request, env: WorkerEnv) {
     const url = new URL(request.url);
@@ -912,6 +936,45 @@ const worker = {
         ? manifest.routes[cspRouteKey(url.pathname)] ?? manifest.fallback
         : null;
       if (policy) described.headers.set("Content-Security-Policy", policy);
+    }
+    // R-135: honour Range ourselves. The asset layer ignores it, so a player
+    // had to re-download the whole file to seek and iOS refused to start.
+    if (["GET", "HEAD"].includes(request.method) && described.status === 200) {
+      described.headers.set("Accept-Ranges", "bytes");
+      const rangeHeader = request.headers.get("range");
+      if (rangeHeader) {
+        // The asset response carries the body as a stream without a readable
+        // content-length header, so the size comes from the bytes themselves.
+        const bytes = new Uint8Array(await described.arrayBuffer());
+        let size = bytes.byteLength;
+        if (size === 0 && request.method === "HEAD") {
+          // A HEAD carries no body to measure. RFC 9110 says a HEAD must mirror
+          // the GET, so resolve the length with one probe rather than answer
+          // 416 with "bytes */0".
+          const probe = await env.ASSETS.fetch(
+            new Request(url.toString(), { method: "GET" }),
+          );
+          size = new Uint8Array(await probe.arrayBuffer()).byteLength;
+        }
+        if (size === 0) return described;
+        const range = parseByteRange(rangeHeader, size);
+        if (range === "unsatisfiable") {
+          const headers = new Headers(described.headers);
+          headers.set("Content-Range", `bytes */${size}`);
+          headers.delete("Content-Length");
+          return new Response(null, { status: 416, headers });
+        }
+        if (range) {
+          const headers = new Headers(described.headers);
+          const slice = bytes.subarray(range.start, range.end + 1);
+          headers.set("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
+          headers.set("Content-Length", String(slice.byteLength));
+          return new Response(request.method === "HEAD" ? null : slice, {
+            status: 206,
+            headers,
+          });
+        }
+      }
     }
     return described;
   },

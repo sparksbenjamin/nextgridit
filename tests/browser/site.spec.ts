@@ -3659,6 +3659,71 @@ test("the footer links the live YouTube channel and the schema keeps the clean U
   ).toBe(0);
 });
 
+test("first-party video assets answer byte ranges so players can seek", async ({
+  request,
+}) => {
+  // R-135: the asset layer returns the whole object for a Range request, so a
+  // proxied MP4 answered 200 with the full body and no Accept-Ranges. Seeking
+  // re-downloaded the file and Safari/iOS would not start at all. The Worker
+  // resolves the range itself; this guards both halves.
+  const videos: Array<[string, number]> = [
+    ["/media/products/exploit-detections/walkthrough.mp4", 1600226],
+    ["/media/products/aegis-api-mcp/walkthrough.mp4", 1568147],
+    ["/media/products/exposure-intelligence/explainer.mp4", 1002971],
+    ["/aegis/waf-request-path-walkthrough.mp4", 548664],
+    ["/aegis/ssh-mcp-walkthrough.mp4", 510278],
+    ["/media/products/aegis-ai-dlp/walkthrough.mp4", 299479],
+    ["/media/products/aegis-dns/walkthrough.mp4", 298198],
+    ["/media/products/dns-blocking/walkthrough.mp4", 236338],
+  ];
+
+  for (const [path, size] of videos) {
+    const bounded = await request.get(path, {
+      headers: { Range: "bytes=0-1023" },
+    });
+    expect(bounded.status(), `${path} bounded status`).toBe(206);
+    expect(bounded.headers()["content-range"], `${path} content-range`).toBe(
+      `bytes 0-1023/${size}`,
+    );
+    expect(bounded.headers()["accept-ranges"], `${path} accept-ranges`).toBe(
+      "bytes",
+    );
+    expect((await bounded.body()).byteLength, `${path} bounded bytes`).toBe(
+      1024,
+    );
+
+    const whole = await request.get(path);
+    expect(whole.status(), `${path} unbounded status`).toBe(200);
+    expect(whole.headers()["content-type"], `${path} type`).toContain(
+      "video/mp4",
+    );
+    expect(whole.headers()["content-length"], `${path} full length`).toBe(
+      String(size),
+    );
+    expect(whole.headers()["accept-ranges"], `${path} advertises ranges`).toBe(
+      "bytes",
+    );
+
+    const past = await request.get(path, {
+      headers: { Range: `bytes=${size + 1000}-` },
+    });
+    expect(past.status(), `${path} past EOF status`).toBe(416);
+    expect(past.headers()["content-range"], `${path} past EOF range`).toBe(
+      `bytes */${size}`,
+    );
+
+    // A HEAD has no body to measure, so it must still report the same range
+    // instead of "bytes */0".
+    const head = await request.head(path, {
+      headers: { Range: "bytes=0-1023" },
+    });
+    expect(head.status(), `${path} HEAD range status`).toBe(206);
+    expect(head.headers()["content-range"], `${path} HEAD range`).toBe(
+      `bytes 0-1023/${size}`,
+    );
+  }
+});
+
 test("AI security service is discoverable from core routes and exposes guardrail scope", async ({
   page,
 }) => {
