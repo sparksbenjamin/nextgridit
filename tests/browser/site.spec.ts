@@ -3822,6 +3822,120 @@ test("city maps keep the decorative geography out of the tab order", async ({
   await expect(page).toHaveURL(new RegExp(`${targetHref}$`));
 });
 
+test("the fixed contact bar never covers the last footer control", async ({
+  page,
+}) => {
+  // R-152: the bar is fixed, so the document must end above it. At 320px wide
+  // with root text at 200% the bar grows to ~237px and covered the footer's
+  // theme button by 57px. The footer now reserves the bar's measured height.
+  const pages = [
+    "/process/",
+    "/project-fit/",
+    "/faq/",
+    "/about/",
+    "/resources/",
+    "/resources/policy-starter-kit/",
+    "/resources/policy-starter-kit/ai-acceptable-use-policy/",
+  ];
+
+  for (const path of pages) {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto(path);
+    await page.evaluate(() => {
+      document.documentElement.style.fontSize = "200%";
+    });
+    await page.waitForTimeout(150);
+    await page.evaluate(() => {
+      document.documentElement.style.scrollBehavior = "auto";
+      document.documentElement.scrollTop = document.documentElement.scrollHeight;
+    });
+    await page.waitForTimeout(150);
+
+    const geometry = await page.evaluate(() => {
+      const bar = document.querySelector<HTMLElement>(".mobile-contact-bar");
+      const barBox = bar?.getBoundingClientRect() ?? null;
+      const barHidden = !bar || barBox === null || barBox.height === 0;
+      const last = [...document.querySelectorAll<HTMLElement>("footer a, footer button")]
+        .filter(
+          (element) =>
+            element.getBoundingClientRect().height > 0 &&
+            !(bar && bar.contains(element)),
+        )
+        .sort(
+          (a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom,
+        )[0];
+      return {
+        barHidden,
+        barTop: barBox ? barBox.top : 0,
+        barHeight: barBox ? barBox.height : 0,
+        lastBottom: last ? last.getBoundingClientRect().bottom : 0,
+        lastText: last ? (last.textContent ?? "").trim().slice(0, 24) : "",
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        scale: window.visualViewport?.scale ?? 1,
+      };
+    });
+
+    // The bar is allowed to be suppressed; what it may never do is cover the
+    // last interactive element while it is on screen.
+    if (!geometry.barHidden) {
+      expect(
+        geometry.lastBottom,
+        `${path} 320/200%: last control "${geometry.lastText}" bottom ${geometry.lastBottom} <= bar top ${geometry.barTop}`,
+      ).toBeLessThanOrEqual(geometry.barTop);
+    }
+    expect(geometry.scrollWidth, `${path} no horizontal overflow`).toBeLessThanOrEqual(
+      geometry.clientWidth,
+    );
+    expect(geometry.scale, `${path} not pinch-zoomed`).toBe(1);
+
+    // The theme control must be fully visible and clickable above the bar.
+    const themeButton = page
+      .locator("footer button", { hasText: "Light" })
+      .first();
+    await expect(themeButton).toBeVisible();
+    const buttonBox = await themeButton.boundingBox();
+    expect(buttonBox, `${path} theme control has a box`).not.toBeNull();
+    if (!geometry.barHidden) {
+      expect(buttonBox!.y + buttonBox!.height).toBeLessThanOrEqual(
+        geometry.barTop,
+      );
+    }
+    // Click through both stored themes: a control hidden under the bar would
+    // receive neither click.
+    for (const mode of ["dark", "light"]) {
+      const control = page.locator("footer button", { hasText: mode }).first();
+      await control.click();
+      await expect
+        .poll(() =>
+          page.evaluate(() => document.documentElement.dataset.theme ?? ""),
+        )
+        .toBe(mode);
+    }
+  }
+
+  // The 390x844 case stays clean.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/process/");
+  await page.evaluate(() => {
+    document.documentElement.style.scrollBehavior = "auto";
+    document.documentElement.scrollTop = document.documentElement.scrollHeight;
+  });
+  await page.waitForTimeout(150);
+  const at390 = await page.evaluate(() => {
+    const bar = document
+      .querySelector<HTMLElement>(".mobile-contact-bar")
+      ?.getBoundingClientRect();
+    const last = [...document.querySelectorAll<HTMLElement>("footer a, footer button")]
+      .filter((element) => element.getBoundingClientRect().height > 0)
+      .sort((a, b) => b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom)[0];
+    return { barTop: bar?.top ?? 0, lastBottom: last?.getBoundingClientRect().bottom ?? 0 };
+  });
+  expect(at390.lastBottom, "390x844 stays clear of the bar").toBeLessThanOrEqual(
+    at390.barTop,
+  );
+});
+
 test("HTML responses declare their charset on GET and HEAD", async ({
   request,
 }) => {

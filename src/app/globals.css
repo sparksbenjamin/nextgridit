@@ -2056,6 +2056,14 @@ html[data-agent="open"] .contact-agent-note > summary {
     color: var(--selection-text);
     background: var(--accent);
   }
+  /* R-152: the bar is fixed, so the document has to end above it. At 320px with
+     root text at 200% the bar grows to ~237px and covered the footer's theme
+     button. The height is measured on the bar itself (ResizeObserver in
+     MobileStickyBar) because it scales with text and is 0 when the bar is
+     suppressed; a fixed value would be wrong at every other zoom. */
+  footer {
+    padding-bottom: calc(var(--mobile-contact-bar-height, 0px) + 0.5rem);
+  }
   main {
     padding-bottom: 1rem;
   }

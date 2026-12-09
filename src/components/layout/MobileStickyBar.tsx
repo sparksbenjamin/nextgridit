@@ -45,6 +45,32 @@ export function MobileStickyBar() {
     };
   }, [path, suppressed]);
 
+  // R-152: publish the bar's rendered height so the stylesheet can reserve
+  // exactly that much room at the end of the document. The bar is fixed and
+  // grows with text size (237px at 320px wide with root text at 200%), so a
+  // hard-coded padding would leave it covering the footer controls.
+  useEffect(() => {
+    if (suppressed) return;
+    const bar = document.querySelector<HTMLElement>(".mobile-contact-bar");
+    const root = document.documentElement;
+    if (!bar) return;
+    const apply = () => {
+      const height = Math.ceil(bar.getBoundingClientRect().height);
+      if (height > 0) {
+        root.style.setProperty("--mobile-contact-bar-height", `${height}px`);
+      } else {
+        root.style.removeProperty("--mobile-contact-bar-height");
+      }
+    };
+    apply();
+    const observer = new ResizeObserver(apply);
+    observer.observe(bar);
+    return () => {
+      observer.disconnect();
+      root.style.removeProperty("--mobile-contact-bar-height");
+    };
+  }, [path, suppressed]);
+
   if (suppressed) return null;
   return (
     <div className="mobile-contact-bar">
