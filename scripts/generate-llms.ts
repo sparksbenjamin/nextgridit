@@ -66,7 +66,13 @@ const INDEX_SECTIONS: Array<{
       `- [Full version](${siteConfig.url}/llms-full.txt): Every topic file in this index concatenated into a single fetch.`,
     ],
   },
-  { heading: "Contact", topics: ["contact-and-intake.md"] },
+  {
+    heading: "Contact",
+    topics: ["contact-and-intake.md"],
+    // Ben, 2026-12-07: the channel is live. Emitted from site config rather
+    // than hand-copied into prose so the URL cannot drift.
+    extraLines: () => [`- NextGridIT on YouTube: ${siteConfig.youtube}`],
+  },
 ];
 
 // Markdown page alternates (llmstxt.org v2.1): a clean .md version of a page,

@@ -45,6 +45,10 @@ test("llms generation emits the full file tree with site-derived links", () => {
       new RegExp(`\\[Full version\\]\\(${siteConfig.url}/llms-full\\.txt\\)`),
     );
     assert.ok(index.split("\n").length <= 60, "index stays within 1-2 screens");
+    assert.ok(
+      index.includes(`- NextGridIT on YouTube: ${siteConfig.youtube}`),
+      "the channel is emitted from site config into the Contact section",
+    );
 
     // The security-first service order (index.md service_order) is honored
     // by the index: offensive and compliance security services lead.

@@ -3,6 +3,7 @@ import {
   IconBrandGithub,
   IconBrandGoogle,
   IconBrandLinkedin,
+  IconBrandYoutube,
   IconMail,
   IconPhone,
 } from "@tabler/icons-react";
@@ -97,6 +98,14 @@ export function Footer2026() {
                 aria-label="NextGridIT on GitHub"
               >
                 <IconBrandGithub size={19} />
+              </a>
+              <a
+                href={`${siteConfig.youtube}?utm_source=nextgridit.com&utm_medium=social&utm_campaign=consulting-local`}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="NextGridIT on YouTube"
+              >
+                <IconBrandYoutube size={19} />
               </a>
               {siteConfig.googleBusinessUrl && (
                 <a

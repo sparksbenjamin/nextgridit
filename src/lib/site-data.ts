@@ -13,9 +13,13 @@ export const siteConfig = {
   operatingCounties: ["Greenville", "Spartanburg", "Anderson", "Pickens", "Oconee"],
   tagline:
     "Helping Upstate South Carolina businesses take back control of cloud, hybrid, and on-prem IT — with hosted and local AI implementation, MSP transitions, vendor lockout recovery, HIPAA security assessments, and vulnerability remediation.",
+  // Ben, 2026-12-07: the YouTube channel is live. The clean URL is the entity
+  // anchor (schema sameAs); the footer appends the media plan's UTM tags.
+  youtube: "https://www.youtube.com/@NextGridIT",
   sameAs: [
     "https://github.com/nextgridit-team",
     "https://www.linkedin.com/company/next-grid-it",
+    "https://www.youtube.com/@NextGridIT",
   ],
   // GBP readiness (SEO-33): once Ben verifies the Google Business Profile, the
   // one-line change is to set these two values — schema sameAs, the footer

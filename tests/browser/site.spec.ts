@@ -3629,6 +3629,36 @@ test("Exposure Intelligence explainer ships a labelled player, captions and tran
   expect(violations, "no CSP console errors").toEqual([]);
 });
 
+test("the footer links the live YouTube channel and the schema keeps the clean URL", async ({
+  page,
+}) => {
+  // Ben, 2026-12-07: the channel is live at @NextGridIT. The footer link carries
+  // the media plan's UTM tags; the schema sameAs carries the untagged URL so
+  // Google consolidates the entity rather than a campaign variant.
+  await page.goto("/");
+  const link = page.locator('footer a[aria-label="NextGridIT on YouTube"]');
+  await expect(link).toHaveCount(1);
+  await expect(link).toBeVisible();
+  const href = await link.getAttribute("href");
+  expect(href).toContain("https://www.youtube.com/@NextGridIT");
+  expect(href).toContain("utm_source=nextgridit.com");
+  expect(href).toContain("utm_medium=social");
+  expect(href).toContain("utm_campaign=consulting-local");
+  await expect(link).toHaveAttribute("target", "_blank");
+  await expect(link).toHaveAttribute("rel", "noopener noreferrer");
+
+  const organization = await page
+    .locator("#organization-schema")
+    .evaluate((node) => JSON.parse(node.textContent ?? "{}"));
+  expect(organization.sameAs).toContain(
+    "https://www.linkedin.com/company/next-grid-it",
+  );
+  expect(organization.sameAs).toContain("https://www.youtube.com/@NextGridIT");
+  expect(
+    organization.sameAs.filter((url: string) => url.includes("utm_")).length,
+  ).toBe(0);
+});
+
 test("AI security service is discoverable from core routes and exposes guardrail scope", async ({
   page,
 }) => {
