@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { expect, test } from "@playwright/test";
 import { services, siteConfig } from "../../src/lib/site-data";
 
@@ -85,14 +86,19 @@ for (const width of [320, 390, 768, 1024, 1100, 1440]) {
   });
 }
 
-test("every route serves HSTS and no content security policy violation", async ({
+test("every route serves HSTS and its own content security policy", async ({
   page,
+  request,
 }) => {
-  // R-102. HSTS ships in public/_headers for every route at max-age 30 days with
-  // no includeSubDomains and no preload, so a rollback is a normal release. The
-  // CSP half is not shipped yet; this assertion is written so the day it lands
-  // any blocked resource or missing frame-ancestors fails here rather than in a
-  // browser console somewhere.
+  // R-102 shipped HSTS in public/_headers. R-116 attaches the CSP in the Worker,
+  // because Cloudflare Pages caps a _headers file at 100 rules and 2,000
+  // characters per line and rejects an over-limit file silently — which is how
+  // an earlier per-route attempt shipped and served nothing.
+  //
+  // Next ships its RSC payload inline and per route, so the policy is generated
+  // per route from that route's own inline script hashes. This assertion checks
+  // the served header against the served HTML, so a stale or missing route
+  // policy fails here rather than in a visitor's console.
   const matrix = [
     "/",
     "/products/",
@@ -104,23 +110,66 @@ test("every route serves HSTS and no content security policy violation", async (
     "/technologies/",
   ];
 
+  const inlineHashes = (html: string) => {
+    const hashes = new Set<string>();
+    const pattern = /<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script>/g;
+    let match: RegExpExecArray | null;
+    while ((match = pattern.exec(html)) !== null) {
+      const [, attrs, body] = match;
+      if (/application\/ld\+json/.test(attrs)) continue;
+      hashes.add(createHash("sha256").update(body, "utf8").digest("base64"));
+    }
+    return hashes;
+  };
+
   for (const path of matrix) {
-    const response = await page.request.get(path);
+    const response = await request.get(path);
     expect(response.status(), `${path} status`).toBeLessThan(400);
     const headers = response.headers();
-    expect(
-      headers["strict-transport-security"],
-      `${path} HSTS`,
-    ).toBe("max-age=2592000");
+    expect(headers["strict-transport-security"], `${path} HSTS`).toBe(
+      "max-age=2592000",
+    );
 
     const csp = headers["content-security-policy"];
-    if (csp) {
-      expect(csp, `${path} frame-ancestors`).toContain("frame-ancestors 'none'");
-      expect(csp, `${path} no unsafe-eval`).not.toContain("unsafe-eval");
-    }
+    expect(csp, `${path} carries a content security policy`).toBeTruthy();
+    expect(csp, `${path} frame-ancestors`).toContain("frame-ancestors 'none'");
+    expect(csp, `${path} object-src`).toContain("object-src 'none'");
+    expect(csp, `${path} base-uri`).toContain("base-uri 'self'");
+    expect(csp, `${path} form-action`).toContain("form-action 'self'");
+    expect(csp, `${path} analytics host named exactly`).toContain(
+      "script-src 'self' https://fw-cdn.com",
+    );
+    expect(csp, `${path} no wildcard host`).not.toMatch(/https:\/\/\*|\s\*;/);
+    expect(csp, `${path} no unsafe-eval`).not.toContain("unsafe-eval");
+
+    // Every inline script the page actually serves must be hashed in the header,
+    // and the header must not carry hashes for scripts that are no longer there.
+    const served = inlineHashes(await response.text());
+    const declared = new Set(
+      [...csp!.matchAll(/'sha256-([^']+)'/g)].map((match) => match[1]),
+    );
+    expect(declared.size, `${path} declares hashes`).toBeGreaterThan(5);
+    expect(
+      [...served].filter((hash) => !declared.has(hash)),
+      `${path} inline scripts missing from the policy`,
+    ).toEqual([]);
+    expect(
+      [...declared].filter((hash) => !served.has(hash)),
+      `${path} policy hashes that no longer match a script`,
+    ).toEqual([]);
   }
 
-  // No policy violation and no policy console error while the matrix renders.
+  // An unknown path is served the 404 document, which matches no route, so it
+  // gets the fallback policy only — deliberately without a script directive.
+  const notFound = await request.get("/definitely-not-a-page-r116/");
+  expect(notFound.status()).toBe(404);
+  const fallback = notFound.headers()["content-security-policy"] ?? "";
+  expect(fallback, "404 frame-ancestors").toContain("frame-ancestors 'none'");
+  expect(fallback, "404 object-src").toContain("object-src 'none'");
+  expect(fallback, "404 has no script directive").not.toContain("script-src");
+
+  // No policy violation and no policy console error while the page matrix,
+  // including the contact page in all four states, actually renders.
   const violations: string[] = [];
   page.on("console", (message) => {
     if (
@@ -138,11 +187,23 @@ test("every route serves HSTS and no content security policy violation", async (
       );
     });
   });
-  for (const path of matrix) {
-    await page.goto(path);
-    await page.waitForTimeout(150);
+  const states = [
+    "/",
+    "/services/",
+    "/products/aegis-waf/",
+    "/contact/",
+    "/contact/#brief",
+    "/contact/#book",
+    "/contact/#agent",
+  ];
+  for (const path of states) {
+    const pathname = path.split("#")[0];
+    const fragment = path.includes("#") ? `#${path.split("#")[1]}` : "";
+    await page.goto(`${pathname}${fragment}`);
+    await page.waitForTimeout(400);
     const fired = await page.evaluate(
-      () => (window as unknown as { __cspViolations: string[] }).__cspViolations,
+      () =>
+        (window as unknown as { __cspViolations: string[] }).__cspViolations,
     );
     expect(fired, `${path} securitypolicyviolation events`).toEqual([]);
   }

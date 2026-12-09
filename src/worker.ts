@@ -4,6 +4,46 @@ type AssetBinding = {
   fetch(input: Request | URL | string, init?: RequestInit): Promise<Response>;
 };
 
+type CspManifest = {
+  fallback: string;
+  routes: Record<string, string>;
+};
+
+// R-116: the policy lives in the Worker, not in public/_headers, because
+// Cloudflare Pages caps that file at 100 rules and 2,000 characters per line and
+// rejects an over-limit file silently. The manifest is generated at build from
+// each route's own inline script hashes and fetched once per isolate.
+let cspManifest: CspManifest | null | undefined;
+
+async function loadCspManifest(
+  env: WorkerEnv,
+  origin: string,
+): Promise<CspManifest | null> {
+  if (cspManifest !== undefined) return cspManifest;
+  try {
+    const response = await env.ASSETS.fetch(
+      new URL("/_csp-manifest.json", origin).toString(),
+    );
+    cspManifest = response.ok
+      ? ((await response.json()) as CspManifest)
+      : null;
+  } catch {
+    cspManifest = null;
+  }
+  return cspManifest;
+}
+
+// The asset layer serves /x/, /x and /x/index.html for the same document; the
+// manifest keys pages by their canonical trailing-slash path.
+function cspRouteKey(pathname: string): string {
+  if (pathname === "" || pathname === "/") return "/";
+  if (pathname.endsWith("/index.html")) {
+    return pathname.slice(0, -"index.html".length);
+  }
+  if (pathname.endsWith(".html")) return pathname;
+  return pathname.endsWith("/") ? pathname : `${pathname}/`;
+}
+
 type WorkerEnv = {
   ASSETS: AssetBinding;
   UMAMI_ORIGIN?: string;
@@ -858,6 +898,20 @@ const worker = {
     }
     if (!productionHosts.has(url.hostname)) {
       described.headers.set("X-Robots-Tag", "noindex, nofollow");
+    }
+    // R-116: per-route CSP on the HTML response. Unknown paths and the 404
+    // document get the manifest's fallback, which carries no script or default
+    // directive so it cannot break a page it was not computed for.
+    if (
+      ["GET", "HEAD"].includes(request.method) &&
+      contentType &&
+      contentType.split(";")[0].trim().toLowerCase() === "text/html"
+    ) {
+      const manifest = await loadCspManifest(env, url.origin);
+      const policy = manifest
+        ? manifest.routes[cspRouteKey(url.pathname)] ?? manifest.fallback
+        : null;
+      if (policy) described.headers.set("Content-Security-Policy", policy);
     }
     return described;
   },
