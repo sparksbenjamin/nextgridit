@@ -3992,6 +3992,103 @@ test("/about/ carries no uncorroborated credential count and agrees with llms", 
   expect(facts).not.toMatch(/\b\d+\+?\s+certifications?\b/i);
 });
 
+test("the mobile contact bar ring clears 3:1 against the surface it sits on", async ({
+  page,
+}) => {
+  // R-161: the 3px ring sat 2px outside the control and the control is a pixel
+  // shorter than the bar, so it landed on the dark footer strip at the bottom of
+  // the viewport — rgb(23,99,61) on rgb(16,39,31) = 2.17:1. The ring is drawn
+  // inside the control now, so its adjacent surface is the control's own fill;
+  // this measures that pairing rather than assuming it.
+  const luminance = (rgb: number[]) => {
+    const [r, g, b] = rgb.map((channel) => {
+      const value = channel / 255;
+      return value <= 0.03928
+        ? value / 12.92
+        : ((value + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  const ratio = (a: number[], b: number[]) => {
+    const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+    return (light + 0.05) / (dark + 0.05);
+  };
+  const parse = (value: string) =>
+    value
+      .replace(/[^0-9.,]/g, "")
+      .split(",")
+      .slice(0, 3)
+      .map(Number);
+
+  const measure = async (selector: string) =>
+    page.evaluate((target) => {
+      const element = document.querySelector<HTMLElement>(target);
+      if (!element) return null;
+      const style = getComputedStyle(element);
+      // Walk up for the first opaque background: that is the surface the ring is
+      // adjacent to once the ring is inset.
+      let node: HTMLElement | null = element;
+      let fill = "rgba(0, 0, 0, 0)";
+      while (node && fill === "rgba(0, 0, 0, 0)") {
+        fill = getComputedStyle(node).backgroundColor;
+        node = node.parentElement;
+      }
+      return {
+        focused: document.activeElement === element,
+        outlineStyle: style.outlineStyle,
+        outlineWidth: parseFloat(style.outlineWidth || "0"),
+        outlineOffset: parseFloat(style.outlineOffset || "0"),
+        ring: style.outlineColor,
+        fill,
+      };
+    }, selector);
+
+  const cases: Array<[number, number, number, string]> = [
+    [390, 844, 100, "light"],
+    [320, 568, 200, "light"],
+    [390, 844, 100, "dark"],
+  ];
+
+  for (const [width, height, zoom, theme] of cases) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/process/");
+    await page.evaluate(
+      ({ zoomValue, themeName }) => {
+        document.documentElement.style.fontSize = `${zoomValue}%`;
+        document.documentElement.dataset.theme = themeName;
+      },
+      { zoomValue: zoom, themeName: theme },
+    );
+    await page.waitForTimeout(200);
+    await page.evaluate(() => {
+      document.documentElement.scrollTop = document.documentElement.scrollHeight;
+    });
+    await page.waitForTimeout(200);
+
+    for (const control of ["first-child", "last-child"]) {
+      const selector = `.mobile-contact-bar a:${control}`;
+      await page.locator(selector).focus();
+      const measured = await measure(selector);
+      const label = `${selector} at ${width}x${height}/${zoom}%/${theme}`;
+      expect(measured, `${label} exists`).not.toBeNull();
+      expect(measured!.focused, `${label} keeps focus`).toBe(true);
+      expect(measured!.outlineStyle, `${label} has a ring`).toBe("solid");
+      expect(measured!.outlineWidth, `${label} ring width`).toBeGreaterThanOrEqual(3);
+      // Inset, so the ring is adjacent to the control's own fill rather than to
+      // whatever the bar happens to sit over.
+      expect(measured!.outlineOffset, `${label} ring is inset`).toBeLessThanOrEqual(0);
+
+      const ring = parse(measured!.ring);
+      const fill = parse(measured!.fill);
+      const contrast = ratio(ring, fill);
+      expect(
+        contrast,
+        `${label} ring ${measured!.ring} on fill ${measured!.fill} = ${contrast.toFixed(2)}:1`,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  }
+});
+
 test("HTML responses declare their charset on GET and HEAD", async ({
   request,
 }) => {

@@ -20,6 +20,10 @@
     --border-strong: #b4c2b4;
     --control-border: #819281;
     --accent: #17633d;
+    /* R-161: the focus ring needs its own token. It resolved to --accent, which
+       is 7.27:1 on the light page but 2.17:1 when the same ring landed on the
+       dark footer strip the fixed mobile bar sits over. */
+    --ring: #17633d;
     --accent-strong: #124f31;
     --accent-soft: #e7eee3;
     --accent-alt: #46634e;
@@ -51,6 +55,7 @@
     --border-strong: #6d816c;
     --control-border: #7e917d;
     --accent: #c3d695;
+    --ring: #c3d695;
     --accent-strong: #d5e4b4;
     --accent-soft: #2c3e2c;
     --accent-alt: #b8c9ae;
@@ -2055,6 +2060,19 @@ html[data-agent="open"] .contact-agent-note > summary {
   .mobile-contact-bar a:last-child {
     color: var(--selection-text);
     background: var(--accent);
+  }
+  /* R-161: the ring used to sit 2px OUTSIDE the control, and the control is one
+     pixel shorter than the bar, so the ring landed on the dark footer strip at
+     the bottom of the viewport — 2.17:1. Drawing it inside the control means
+     its adjacent surface is the control's own fill (bar surface for "Call us",
+     the accent for "Book a consultation"), which the ring clears comfortably in
+     both themes. No geometry or layout change. */
+  .mobile-contact-bar a:focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: -3px;
+  }
+  .mobile-contact-bar a:last-child:focus-visible {
+    outline-color: var(--selection-text);
   }
   /* R-152: the bar is fixed, so the document has to end above it. At 320px with
      root text at 200% the bar grows to ~237px and covered the footer's theme
