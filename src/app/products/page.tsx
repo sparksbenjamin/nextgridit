@@ -96,7 +96,7 @@ const inDevelopment: ProductCard[] = [
 const research: ProductCard[] = [
   {
     name: "Exploit Detections",
-    status: "Research methodology · documentation only",
+    status: "v1.0.0 · detection content",
     href: "/products/exploit-detections/",
     action: "Read the research",
     claim:
