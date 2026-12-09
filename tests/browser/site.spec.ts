@@ -3487,6 +3487,148 @@ test("Aegis exploit-detections walkthrough ships a first-party player and transc
   expect(violations, "no CSP console errors").toEqual([]);
 });
 
+test("Exposure Intelligence explainer ships a labelled player, captions and transcript", async ({
+  page,
+  request,
+}) => {
+  // V-16: this page is design intent, not a shipped product. The media must
+  // stay first-party (route CSP serves media-src 'self'), and the in-development
+  // label has to stay above the player rather than being replaced by the video.
+  const assets: Array<[string, string]> = [
+    ["explainer.mp4", "video/mp4"],
+    ["explainer.vtt", "text/vtt"],
+    ["explainer-poster.png", "image/png"],
+  ];
+  for (const [file, type] of assets) {
+    const response = await request.get(
+      `/media/products/exposure-intelligence/${file}`,
+    );
+    expect(response.status(), `${file} status`).toBe(200);
+    expect(response.headers()["content-type"], `${file} type`).toContain(type);
+  }
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const violations: string[] = [];
+  page.on("console", (message) => {
+    if (
+      message.type() === "error" &&
+      /content security policy/i.test(message.text())
+    ) {
+      violations.push(message.text().slice(0, 140));
+    }
+  });
+  await page.addInitScript(() => {
+    (window as unknown as { __v: string[] }).__v = [];
+    document.addEventListener("securitypolicyviolation", (event) => {
+      (window as unknown as { __v: string[] }).__v.push(
+        `${event.violatedDirective} ${event.blockedURI}`,
+      );
+    });
+  });
+  await page.goto("/products/exposure-intelligence/");
+
+  // The page's own status copy stays above the player.
+  await expect(page.locator("main p", { hasText: "Not available yet" }).first())
+    .toBeVisible();
+
+  const section = page.locator("#explainer");
+  await expect(section).toBeVisible();
+  const label = section.locator("p", {
+    hasText: "IN DEVELOPMENT — NOT AVAILABLE TODAY",
+  });
+  await expect(label).toBeVisible();
+
+  const video = section.locator("video");
+  await expect(video).toHaveAttribute("preload", "metadata");
+  await expect(video).toHaveAttribute("playsinline", "");
+  await expect(video).toHaveAttribute(
+    "poster",
+    "/media/products/exposure-intelligence/explainer-poster.png",
+  );
+  await expect(video.locator('source[type="video/mp4"]')).toHaveAttribute(
+    "src",
+    "/media/products/exposure-intelligence/explainer.mp4",
+  );
+  const captions = video.locator('track[kind="captions"]');
+  await expect(captions).toHaveCount(1);
+  await expect(captions).toHaveAttribute(
+    "src",
+    "/media/products/exposure-intelligence/explainer.vtt",
+  );
+  await expect(captions).toHaveAttribute("srclang", "en");
+  await expect(captions).toHaveAttribute("default", "");
+
+  // The label must precede the player in the document, not follow it.
+  const order = await section.evaluate((element) => {
+    const labelEl = [...element.querySelectorAll("p")].find((p) =>
+      p.textContent?.includes("IN DEVELOPMENT"),
+    );
+    const videoEl = element.querySelector("video");
+    if (!labelEl || !videoEl) return "missing";
+    return labelEl.compareDocumentPosition(videoEl) &
+      Node.DOCUMENT_POSITION_FOLLOWING
+      ? "label-first"
+      : "video-first";
+  });
+  expect(order, "label sits above the player").toBe("label-first");
+
+  await video.evaluate((element) => {
+    const media = element as HTMLVideoElement;
+    media.load();
+    const track = media.textTracks[0];
+    if (track) track.mode = "showing";
+  });
+  await expect
+    .poll(
+      () =>
+        video.evaluate(
+          (element) =>
+            (element as HTMLVideoElement).textTracks[0]?.cues?.length ?? 0,
+        ),
+      { timeout: 15000 },
+    )
+    .toBe(4);
+  await expect
+    .poll(
+      () =>
+        video.evaluate((element) => (element as HTMLVideoElement).readyState),
+      { timeout: 15000 },
+    )
+    .toBeGreaterThanOrEqual(1);
+  expect(
+    await video.evaluate((element) => (element as HTMLVideoElement).duration),
+  ).toBeCloseTo(43.68, 1);
+
+  const transcript = section.locator(
+    "#exposure-intelligence-explainer-transcript",
+  );
+  await expect(transcript).toHaveCount(1);
+  await expect(transcript).toContainText("planned, not shipped");
+  await expect(transcript).toContainText("not a vulnerability scanner");
+
+  // No console, dashboard, scan-result, coverage figure, price, date, customer
+  // name or email-frequency promise may appear on the page.
+  const body = await page.locator("main").innerText();
+  expect(body).not.toMatch(/\b(?:\d+)\s*(?:assets|findings|vulnerabilities)\b/i);
+  expect(body).not.toMatch(/\$\d|per month|\/month/i);
+  expect(body).not.toMatch(/no spam|one email/i);
+  expect(body).not.toMatch(/available (?:in )?(?:q[1-4]|january|february|march|april|may|june|july|august|september|october|november|december|20\d\d)/i);
+
+  const overflow = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+  }));
+  expect(overflow.scrollWidth, "explainer holds at 390").toBeLessThanOrEqual(
+    overflow.clientWidth,
+  );
+
+  const fired = await page.evaluate(
+    () => (window as unknown as { __v: string[] }).__v,
+  );
+  expect(fired, "no securitypolicyviolation").toEqual([]);
+  expect(violations, "no CSP console errors").toEqual([]);
+});
+
 test("AI security service is discoverable from core routes and exposes guardrail scope", async ({
   page,
 }) => {

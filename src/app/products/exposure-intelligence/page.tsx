@@ -73,6 +73,87 @@ export default function ExposureIntelligencePage() {
           <IconArrowRight size={17} aria-hidden="true" />
         </Link>
       </section>
+      <section className="detail-section" id="explainer">
+        <h2>Planned design, explained.</h2>
+        <p className="product-status">IN DEVELOPMENT — NOT AVAILABLE TODAY</p>
+        <p className="theme-copy max-w-prose mt-4">
+          This is a design-intent explainer, not a product demonstration.
+          Exposure Intelligence is in development and not available today; there
+          is no interface, console, scan or report to show, and none is
+          depicted.
+        </p>
+        <figure className="mt-6">
+          <video
+            controls
+            playsInline
+            preload="metadata"
+            poster="/media/products/exposure-intelligence/explainer-poster.png"
+            width="1600"
+            height="900"
+            aria-label="Explainer: the planned design of Exposure Intelligence"
+            aria-describedby="exposure-intelligence-explainer-caption"
+            className="w-full rounded-xl bg-[#0d1117]"
+          >
+            <source
+              src="/media/products/exposure-intelligence/explainer.mp4"
+              type="video/mp4"
+            />
+            <track
+              default
+              kind="captions"
+              src="/media/products/exposure-intelligence/explainer.vtt"
+              srcLang="en"
+              label="English captions"
+            />
+            <p>
+              Your browser cannot play this video.{" "}
+              <a href="#exposure-intelligence-explainer-transcript">
+                Read the transcript
+              </a>
+              .
+            </p>
+          </video>
+          <figcaption
+            id="exposure-intelligence-explainer-caption"
+            className="theme-copy mt-2 text-xs"
+          >
+            Every frame carries the label IN DEVELOPMENT — NOT AVAILABLE TODAY.
+            No interface, scan output or report is depicted.
+          </figcaption>
+        </figure>
+        <details
+          className="mt-4 rounded-xl border border-[var(--border)] p-4"
+          id="exposure-intelligence-explainer-transcript"
+        >
+          <summary className="cursor-pointer font-medium">
+            Read the narrated transcript
+          </summary>
+          <ol className="plain-list mt-4">
+            <li>
+              <strong>00:00.000</strong> Exposure Intelligence is planned, not
+              shipped. A hosted service from NextGridIT, in development, no date
+              announced.
+            </li>
+            <li>
+              <strong>00:08.475</strong> The planned design is a plain loop: your
+              own asset and who owns it; the triage question — it is not a
+              vulnerability scanner, it tells you where to point the scanner you
+              already own; then a person decides what to fix first. No console,
+              no scan output.
+            </li>
+            <li>
+              <strong>00:25.125</strong> It is separate from the free and
+              open-source Aegis WAF. Scope and pricing are not final, and there
+              is nothing to try yet.
+            </li>
+            <li>
+              <strong>00:34.275</strong> The only next step is a conversation: if
+              public exposure is the problem you need to see clearly, email us
+              about Exposure Intelligence.
+            </li>
+          </ol>
+        </details>
+      </section>
     </div>
   );
 }
