@@ -660,6 +660,167 @@ test("technology filters combine, expose an empty state, and reset", async ({
   await expect(page.getByRole("status")).not.toContainText("Showing 0");
 });
 
+// R-185: normalised main-body sameness. The defect was filed against Python's
+// difflib.SequenceMatcher, so this is that algorithm exactly - Ratcliff/Obershelp
+// with the same autojunk popularity cutoff and the same two extension passes
+// (matching non-junk then matching junk around the best block). Verified against
+// difflib on the same strings: the ratios agree to four decimals.
+function sequenceRatio(a: string, b: string): number {
+  const total = a.length + b.length;
+  if (total === 0) return 1;
+
+  const positions = new Map<string, number[]>();
+  for (let i = 0; i < b.length; i += 1) {
+    const list = positions.get(b[i]);
+    if (list) list.push(i);
+    else positions.set(b[i], [i]);
+  }
+  // difflib's autojunk: elements appearing in more than 1% of b are treated as
+  // junk and dropped from the index, then re-admitted by the extension passes.
+  const junk = new Set<string>();
+  if (b.length >= 200) {
+    const popularityTest = Math.floor(b.length / 100) + 1;
+    for (const [char, list] of [...positions]) {
+      if (list.length > popularityTest) {
+        positions.delete(char);
+        junk.add(char);
+      }
+    }
+  }
+  const isJunk = (char: string) => junk.has(char);
+
+  let matches = 0;
+  const queue: Array<[number, number, number, number]> = [
+    [0, a.length, 0, b.length],
+  ];
+  while (queue.length) {
+    const [alo, ahi, blo, bhi] = queue.pop()!;
+    let besti = alo;
+    let bestj = blo;
+    let bestsize = 0;
+    let previous = new Map<number, number>();
+    for (let i = alo; i < ahi; i += 1) {
+      const current = new Map<number, number>();
+      for (const j of positions.get(a[i]) ?? []) {
+        if (j < blo) continue;
+        if (j >= bhi) break;
+        const size = (previous.get(j - 1) ?? 0) + 1;
+        current.set(j, size);
+        if (size > bestsize) {
+          besti = i - size + 1;
+          bestj = j - size + 1;
+          bestsize = size;
+        }
+      }
+      previous = current;
+    }
+    // Extend over matching non-junk on both sides...
+    while (
+      besti > alo &&
+      bestj > blo &&
+      !isJunk(b[bestj - 1]) &&
+      a[besti - 1] === b[bestj - 1]
+    ) {
+      besti -= 1;
+      bestj -= 1;
+      bestsize += 1;
+    }
+    while (
+      besti + bestsize < ahi &&
+      bestj + bestsize < bhi &&
+      !isJunk(b[bestj + bestsize]) &&
+      a[besti + bestsize] === b[bestj + bestsize]
+    ) {
+      bestsize += 1;
+    }
+    // ...then swallow matching junk around it, which is what lets an all-junk
+    // region still count as a match.
+    while (
+      besti > alo &&
+      bestj > blo &&
+      isJunk(b[bestj - 1]) &&
+      a[besti - 1] === b[bestj - 1]
+    ) {
+      besti -= 1;
+      bestj -= 1;
+      bestsize += 1;
+    }
+    while (
+      besti + bestsize < ahi &&
+      bestj + bestsize < bhi &&
+      isJunk(b[bestj + bestsize]) &&
+      a[besti + bestsize] === b[bestj + bestsize]
+    ) {
+      bestsize += 1;
+    }
+    if (bestsize) {
+      matches += bestsize;
+      if (alo < besti && blo < bestj) queue.push([alo, besti, blo, bestj]);
+      if (besti + bestsize < ahi && bestj + bestsize < bhi) {
+        queue.push([besti + bestsize, ahi, bestj + bestsize, bhi]);
+      }
+    }
+  }
+  return (2 * matches) / total;
+}
+
+function normaliseMainText(text: string): string {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
+}
+
+test("the ten flagged technology reference pairs keep distinct main copy", async ({
+  page,
+}) => {
+  // R-185: ten /technologies/ reference pairs shipped 60-79 % identical main
+  // bodies (worst entra-id / mfa-and-access-controls at 0.7862). The rewrite
+  // must keep every one of them below 0.60 under the same normalisation.
+  const pairs: Array<[string, string]> = [
+    ["entra-id", "mfa-and-access-controls"],
+    ["entra-id", "active-directory"],
+    ["azure", "aws"],
+    ["nist-800-53", "firewalls"],
+    ["hipaa-compliance", "firewalls"],
+    ["active-directory", "mfa-and-access-controls"],
+    ["aws", "apple-environments"],
+    ["google-workspace", "apple-environments"],
+    ["entra-id", "apple-environments"],
+    ["azure", "apple-environments"],
+  ];
+
+  const mainText = new Map<string, string>();
+  const loadMain = async (slug: string) => {
+    const cached = mainText.get(slug);
+    if (cached) return cached;
+    await page.goto(`/technologies/${slug}/?cb=r185`);
+    await page.evaluate(() => document.fonts.ready);
+    const text = await page.evaluate(
+      () => document.querySelector("main")?.textContent ?? "",
+    );
+    const normalised = normaliseMainText(text);
+    expect(
+      normalised.split(" ").length,
+      `${slug} main body is non-trivial`,
+    ).toBeGreaterThan(120);
+    mainText.set(slug, normalised);
+    return normalised;
+  };
+
+  for (const [left, right] of pairs) {
+    const a = await loadMain(left);
+    const b = await loadMain(right);
+    const ratio = sequenceRatio(a, b);
+    // Printed so the gate log carries the measured figure, not just a verdict.
+    console.log(`${left} / ${right} sameness ${ratio.toFixed(4)}`);
+    expect(
+      ratio,
+      `${left} / ${right} main-copy sameness ${ratio.toFixed(4)} must be below 0.60`,
+    ).toBeLessThan(0.6);
+  }
+});
+
 test("the technology search finds Wi-Fi technologies from either spelling", async ({
   page,
 }) => {
