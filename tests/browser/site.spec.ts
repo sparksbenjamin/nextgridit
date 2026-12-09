@@ -3659,6 +3659,49 @@ test("the footer links the live YouTube channel and the schema keeps the clean U
   ).toBe(0);
 });
 
+test("HTML responses declare their charset on GET and HEAD", async ({
+  request,
+}) => {
+  // R-140: the asset layer served every page as bare `text/html`. Rendering was
+  // correct because each head carries <meta charSet>, but a machine reading the
+  // header had no encoding. The Worker now appends it for every HTML response,
+  // so this guards the header rather than a hand-listed set of pages.
+  const routes = [
+    "/",
+    "/products/",
+    "/services/",
+    "/contact/",
+    "/products/exploit-detections/",
+    "/products/exposure-intelligence/",
+  ];
+  for (const path of routes) {
+    const get = await request.get(path);
+    expect(get.status(), `${path} GET status`).toBe(200);
+    expect(get.headers()["content-type"], `${path} GET content-type`).toBe(
+      "text/html; charset=utf-8",
+    );
+
+    const head = await request.head(path);
+    expect(head.status(), `${path} HEAD status`).toBe(200);
+    expect(head.headers()["content-type"], `${path} HEAD content-type`).toBe(
+      "text/html; charset=utf-8",
+    );
+  }
+
+  // The text surfaces keep the parameter they already had.
+  const llms = await request.get("/llms.txt");
+  expect(llms.headers()["content-type"]).toBe("text/plain; charset=utf-8");
+
+  // And the R-135 range branch is untouched by the charset work.
+  const ranged = await request.get(
+    "/media/products/exploit-detections/walkthrough.mp4",
+    { headers: { Range: "bytes=0-1023" } },
+  );
+  expect(ranged.status()).toBe(206);
+  expect(ranged.headers()["content-range"]).toBe("bytes 0-1023/1600226");
+  expect(ranged.headers()["content-type"]).toBe("video/mp4");
+});
+
 test("first-party video assets answer byte ranges so players can seek", async ({
   request,
 }) => {
