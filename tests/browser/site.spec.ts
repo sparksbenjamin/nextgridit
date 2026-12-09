@@ -3733,6 +3733,95 @@ test("the footer links the live YouTube channel and the schema keeps the clean U
   ).toBe(0);
 });
 
+test("city maps keep the decorative geography out of the tab order", async ({
+  page,
+}) => {
+  // R-144: react-simple-maps puts tabIndex="0" on every geography <path>, so the
+  // state outline was a keyboard stop with no role, no name, no handler and no
+  // focus ring — the inline `outline: none` in its style map killed the site's
+  // 3px :focus-visible ring. Only the pin links should be focusable.
+  const cities = [
+    "/service-areas/seneca-sc/",
+    "/service-areas/clemson-sc/",
+    "/service-areas/anderson-sc/",
+    "/service-areas/easley-sc/",
+    "/service-areas/greenville-sc/",
+  ];
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  for (const path of cities) {
+    await page.goto(path);
+    await page.waitForSelector(".rsm-geography", { timeout: 20000 });
+
+    const geography = await page.evaluate(() => {
+      const element = document.querySelector(".rsm-geography");
+      if (!element) return null;
+      return {
+        tabIndex: element.getAttribute("tabindex"),
+        ariaHidden: element.getAttribute("aria-hidden"),
+        focusable: element.getAttribute("focusable"),
+      };
+    });
+    expect(geography, `${path} renders a geography`).not.toBeNull();
+    expect(geography!.tabIndex, `${path} geography tabIndex`).toBe("-1");
+    expect(geography!.ariaHidden, `${path} geography aria-hidden`).toBe("true");
+    expect(geography!.focusable, `${path} geography focusable`).toBe("false");
+
+    // Walk the whole tab order. Every stop must show at least the site's 3px
+    // ring, and the geography must never be one of them.
+    await page.evaluate(() => (document.activeElement as HTMLElement)?.blur());
+    const stops: Array<{ cls: string; tag: string; width: number }> = [];
+    let firstKey = "";
+    for (let step = 0; step < 120; step += 1) {
+      await page.keyboard.press("Tab");
+      const stop = await page.evaluate(() => {
+        const element = document.activeElement as HTMLElement | null;
+        if (!element || element === document.body) return null;
+        const style = getComputedStyle(element);
+        return {
+          tag: element.tagName,
+          cls: element.getAttribute("class") ?? "",
+          key: `${element.tagName}:${element.getAttribute("href") ?? ""}:${(
+            element.textContent ?? ""
+          ).slice(0, 24)}`,
+          width:
+            style.outlineStyle === "none"
+              ? 0
+              : parseFloat(style.outlineWidth || "0"),
+        };
+      });
+      if (!stop) break;
+      if (step === 0) firstKey = stop.key;
+      else if (stop.key === firstKey) break; // full cycle, back at the start
+      stops.push(stop);
+    }
+
+    expect(stops.length, `${path} has a real tab order`).toBeGreaterThan(10);
+    expect(
+      stops.filter((stop) => stop.cls.includes("rsm-geography")),
+      `${path} geography is not a tab stop`,
+    ).toEqual([]);
+    expect(
+      stops.filter((stop) => stop.width < 3).map((stop) => `${stop.tag}.${stop.cls}`),
+      `${path} every focus stop shows a >= 3px ring`,
+    ).toEqual([]);
+  }
+
+  // The pins are the interactive part of the map and must still work from the
+  // keyboard: focus one and press Enter.
+  await page.goto("/service-areas/greenville-sc/");
+  await page.waitForSelector(".rsm-geography", { timeout: 20000 });
+  const pinCount = await page
+    .locator('svg a[href^="/service-areas/"]')
+    .count();
+  expect(pinCount, "city pins are links").toBeGreaterThan(0);
+  const target = page.locator('svg a[href^="/service-areas/"]').first();
+  await target.focus();
+  const targetHref = await target.getAttribute("href");
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`${targetHref}$`));
+});
+
 test("HTML responses declare their charset on GET and HEAD", async ({
   request,
 }) => {

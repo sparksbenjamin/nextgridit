@@ -65,6 +65,13 @@ export const LocationAreaMap = memo(function LocationAreaMap({
                   <Geography
                     key={geo.rsmKey}
                     geography={geo}
+                    // R-144: the state outline is decoration. react-simple-maps
+                    // gives every <path> tabIndex="0", which made it a keyboard
+                    // stop with no role, no name, no handler and no focus ring.
+                    // Pins are the only interactive elements on the map.
+                    tabIndex={-1}
+                    focusable="false"
+                    aria-hidden="true"
                     fill="var(--accent-alt-soft)"
                     stroke="var(--accent-strong)"
                     strokeWidth={2}

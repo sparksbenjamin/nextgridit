@@ -59,6 +59,13 @@ declare module "react-simple-maps" {
         fill?: string;
         stroke?: string;
         strokeWidth?: number;
+        // Rest props are spread onto the rendered <path> after the library's
+        // own tabIndex="0", so these override it. R-144 needs that: the
+        // decorative geography was a dead keyboard stop.
+        tabIndex?: number;
+        focusable?: boolean | "true" | "false";
+        "aria-hidden"?: boolean | "true" | "false";
+        role?: string;
     }
 
     export const Geography: React.FC<GeographyProps>;
