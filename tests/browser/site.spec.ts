@@ -356,6 +356,10 @@ test("navigation marks exactly the current page with aria-current", async ({
       await page.locator('.desktop-nav a.nav-link[aria-current="page"]').count(),
       `exactly one desktop current link on ${route}`,
     ).toBe(1);
+    expect(
+      await page.locator('a[aria-current="page"]').count(),
+      `exactly one current link document-wide on ${route}`,
+    ).toBe(1);
 
     await page.setViewportSize({ width: 390, height: 844 });
     await page.locator(".menu-trigger").click();

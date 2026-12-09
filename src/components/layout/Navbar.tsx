@@ -46,19 +46,18 @@ const secondaryNav = [
   ["Service areas", "/service-areas/"],
 ] as const;
 
-function active(path: string, href: string) {
-  return (
-    path.replace(/\/$/, "") === href.replace(/\/$/, "") || path.startsWith(href)
-  );
-}
-
-// R-179: aria-current="page" marks the link that IS the current page, so it is
-// exact-match only. active() above stays prefix-based for is-active styling
-// (a section highlights on its child pages); a prefix rule here would mark the
-// drawer's "Guides & field notes" current on every guide page and Home
-// current on every page.
-function current(path: string, href: string) {
-  return path.replace(/\/$/, "") === href.replace(/\/$/, "");
+// R-179: one source of truth for how the served path relates to a nav href.
+// `active` keeps the historical prefix rule for is-active styling (a section
+// stays highlighted on its child pages); `current` is the exact match that
+// aria-current="page" requires — a prefix rule would mark the drawer's
+// "Guides & field notes" current on every guide page and Home current on
+// every page.
+function navState(path: string, href: string) {
+  const current = path.replace(/\/$/, "") === href.replace(/\/$/, "");
+  return {
+    current,
+    active: current || path.startsWith(href),
+  };
 }
 
 export function Navbar() {
@@ -188,23 +187,26 @@ export function Navbar() {
           aria-label="Primary"
           style={{ gap: "0.05rem" }}
         >
-          {[...primaryNav, ...catalogueNav].map(([label, href]) => (
-            <Link
-              key={href}
-              className={`nav-link ${active(pathname, href) ? "is-active" : ""}`}
-              aria-current={current(pathname, href) ? "page" : undefined}
-              href={href}
-              onClick={close}
-              // R-69: a ninth top-level item does not fit the 1280px header row
-              // at the previous type size — the eight links already overlapped
-              // the CTA by 47px at a 1320 window. The desktop nav and CTA are
-              // trimmed here (labels unchanged) so every label clears the CTA
-              // from 1320 up; the drawer is untouched.
-              style={{ fontSize: "0.65rem" }}
-            >
-              {label}
-            </Link>
-          ))}
+          {[...primaryNav, ...catalogueNav].map(([label, href]) => {
+            const state = navState(pathname, href);
+            return (
+              <Link
+                key={href}
+                className={`nav-link ${state.active ? "is-active" : ""}`}
+                aria-current={state.current ? "page" : undefined}
+                href={href}
+                onClick={close}
+                // R-69: a ninth top-level item does not fit the 1280px header row
+                // at the previous type size — the eight links already overlapped
+                // the CTA by 47px at a 1320 window. The desktop nav and CTA are
+                // trimmed here (labels unchanged) so every label clears the CTA
+                // from 1320 up; the drawer is untouched.
+                style={{ fontSize: "0.65rem" }}
+              >
+                {label}
+              </Link>
+            );
+          })}
         </nav>
         <a className="header-phone" href={`tel:${siteConfig.phone}`}>
           <IconPhone size={16} aria-hidden="true" />
@@ -243,7 +245,12 @@ export function Navbar() {
           <Link
             href="/"
             className="mobile-main-link"
-            aria-current={current(pathname, "/") ? "page" : undefined}
+            // R-179: drawer items are marked only while the drawer is open
+            // (client-side), so the static export carries exactly one
+            // aria-current="page" per route — the desktop link's.
+            aria-current={
+              isOpen && navState(pathname, "/").current ? "page" : undefined
+            }
             onClick={close}
           >
             Home
@@ -254,7 +261,9 @@ export function Navbar() {
               key={href}
               href={href}
               className="mobile-main-link"
-              aria-current={current(pathname, href) ? "page" : undefined}
+              aria-current={
+                isOpen && navState(pathname, href).current ? "page" : undefined
+              }
               onClick={close}
             >
               {label}
@@ -267,7 +276,11 @@ export function Navbar() {
               <Link
                 key={href}
                 href={href}
-                aria-current={current(pathname, href) ? "page" : undefined}
+                aria-current={
+                  isOpen && navState(pathname, href).current
+                    ? "page"
+                    : undefined
+                }
                 onClick={close}
               >
                 {label}
