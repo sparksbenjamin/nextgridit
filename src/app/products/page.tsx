@@ -210,7 +210,7 @@ export default function ProductsPage() {
       {
         name: "Exploit Detections",
         description:
-          "Detection and mitigation research documentation for defenders.",
+          "Detection and mitigation research for defenders: a v1.0.0 detection package (detections/, catalog.json, schema/, tests/) plus published methodology, gaps and mitigations with limitations stated.",
         path: "/products/exploit-detections/",
       },
     ],
