@@ -1759,6 +1759,9 @@ html[data-agent="open"] .contact-agent-note > summary {
 }
 .footer-socials {
   display: flex;
+  /* Up to five icons at 44px touch targets plus rem gaps exceed a 320px
+     viewport at 200% text, so the row wraps instead of pushing the page wide. */
+  flex-wrap: wrap;
   gap: 1rem;
   margin-top: 1.5rem;
   color: var(--muted);
