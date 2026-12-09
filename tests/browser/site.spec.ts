@@ -3721,6 +3721,22 @@ test("first-party video assets answer byte ranges so players can seek", async ({
     expect(head.headers()["content-range"], `${path} HEAD range`).toBe(
       `bytes 0-1023/${size}`,
     );
+
+    // A range we do not implement must degrade to the whole object, not to a
+    // 500: the body is read once, so an unparsed range has to reply from the
+    // buffer it already holds.
+    for (const header of ["bytes=0-1023,2048-3071", "items=0-1023"]) {
+      const fallback = await request.get(path, { headers: { Range: header } });
+      expect(fallback.status(), `${path} ${header} status`).toBe(200);
+      expect(
+        fallback.headers()["content-length"],
+        `${path} ${header} keeps the full length`,
+      ).toBe(String(size));
+      expect(
+        (await fallback.body()).byteLength,
+        `${path} ${header} full body`,
+      ).toBe(size);
+    }
   }
 });
 

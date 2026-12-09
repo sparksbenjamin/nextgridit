@@ -945,6 +945,8 @@ const worker = {
       if (rangeHeader) {
         // The asset response carries the body as a stream without a readable
         // content-length header, so the size comes from the bytes themselves.
+        // The body is read exactly once; every path below replies from this
+        // buffer, because a consumed response cannot be returned again.
         const bytes = new Uint8Array(await described.arrayBuffer());
         let size = bytes.byteLength;
         if (size === 0 && request.method === "HEAD") {
@@ -956,16 +958,15 @@ const worker = {
           );
           size = new Uint8Array(await probe.arrayBuffer()).byteLength;
         }
-        if (size === 0) return described;
+        const headers = new Headers(described.headers);
+        if (size === 0) return new Response(null, { status: 200, headers });
         const range = parseByteRange(rangeHeader, size);
         if (range === "unsatisfiable") {
-          const headers = new Headers(described.headers);
           headers.set("Content-Range", `bytes */${size}`);
           headers.delete("Content-Length");
           return new Response(null, { status: 416, headers });
         }
         if (range) {
-          const headers = new Headers(described.headers);
           const slice = bytes.subarray(range.start, range.end + 1);
           headers.set("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
           headers.set("Content-Length", String(slice.byteLength));
@@ -974,6 +975,12 @@ const worker = {
             headers,
           });
         }
+        // Multi-range or malformed: serve the whole object from the buffer.
+        headers.set("Content-Length", String(size));
+        return new Response(request.method === "HEAD" ? null : bytes, {
+          status: 200,
+          headers,
+        });
       }
     }
     return described;
