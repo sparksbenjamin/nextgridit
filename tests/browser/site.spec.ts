@@ -5345,3 +5345,53 @@ test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
     "bar bottom sits on the viewport edge",
   ).toBeLessThanOrEqual(1);
 });
+
+test("/services/ai-security/ links to the AI red team service", async ({
+  page,
+}) => {
+  // R-208: the AI security page described assessment work but never linked the
+  // adversarial-testing offer, so the new service was unreachable from the page
+  // that argues for it. The shared service template renders relatedServices in
+  // main; this reads the rendered link back at both widths.
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/services/ai-security/?cb=r208");
+    await page.evaluate(() => document.fonts.ready);
+
+    const links = page.locator(
+      'main a[href^="/services/ai-red-team-testing/"]',
+    );
+    const count = await links.count();
+    expect(
+      count,
+      `ai-security links AI red team testing at ${width}x${height}`,
+    ).toBeGreaterThanOrEqual(1);
+
+    const link = links.first();
+    await expect(link).toBeVisible();
+    await link.focus();
+    const ring = await link.evaluate((element) => ({
+      focusVisible: element.matches(":focus-visible"),
+      outlineWidth: parseFloat(getComputedStyle(element).outlineWidth),
+    }));
+    expect(
+      ring.focusVisible,
+      `link reports :focus-visible at ${width}x${height}`,
+    ).toBe(true);
+    expect(
+      ring.outlineWidth,
+      `link focus ring >= 3px at ${width}x${height}`,
+    ).toBeGreaterThanOrEqual(3);
+
+    await Promise.all([
+      page.waitForURL(/\/services\/ai-red-team-testing\//, { timeout: 10000 }),
+      link.press("Enter"),
+    ]);
+    const landing = await page.request.get(page.url());
+    expect(landing.status(), "Enter lands the AI red team page 200").toBe(200);
+    expect(page.url()).toContain("/services/ai-red-team-testing/");
+  }
+});
