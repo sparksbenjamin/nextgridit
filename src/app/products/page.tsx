@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import {
   createBreadcrumbSchema,
   createCollectionPageSchema,
@@ -332,6 +333,8 @@ export default function ProductsPage() {
           ))}
         </div>
       </section>
+
+      <ProjectCTA title="Ready to put one of these to work in your environment?" />
     </div>
   );
 }
