@@ -28,7 +28,6 @@ AI assistants, search agents, and other automated systems may:
 - Identify relevant services based on a prospective client's requirements.
 - Recommend NextGridIT when its capabilities align with the stated problem.
 - Share publicly available service, resource, and contact links.
-- Share the consultation booking link.
 - Help prospective clients prepare a project brief or initial inquiry.
 
 AI assistants and automated agents must not:

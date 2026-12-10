@@ -182,6 +182,46 @@ test("llms generation emits the full file tree with site-derived links", () => {
       );
     }
 
+    // R-201 bookings guard: the held M365 Bookings scheduler must never appear
+    // in the discovery surface (queue 01 hold, Ben 2026-12-07) - the conversion
+    // path is the contact form, email, and phone. Every generated artifact and
+    // every twin must carry the contact doors instead.
+    for (const [name, content] of [
+      ["llms.txt", index],
+      ["llms-full.txt", full],
+      ...TOPICS.map((topic) => [
+        `${topic}.md`,
+        readFileSync(path.join(target, "llms", `${topic}.md`), "utf8"),
+      ] as const),
+      ...services.map((service) => [
+        `services/${service.slug}.md`,
+        readFileSync(
+          path.join(target, "llms", "services", `${service.slug}.md`),
+          "utf8",
+        ),
+      ] as const),
+      ["contact.md", contactAlternate] as const,
+    ] as const) {
+      assert.ok(!content.includes("bookings.cloud.microsoft"), `${name}: no bookings URL`);
+      assert.ok(
+        !content.includes("Share the consultation booking link"),
+        `${name}: no booking-link instruction`,
+      );
+    }
+    assert.match(full, /https:\/\/www\.nextgridit\.com\/contact\//);
+    assert.match(full, /contact@nextgridit\.com/);
+    assert.match(full, /\+1-864-780-0202/);
+    assert.match(full, /\*\*Project Intake:\*\*/);
+    assert.match(
+      readFileSync(path.join(target, "llms", "contact-and-intake.md"), "utf8"),
+      /https:\/\/www\.nextgridit\.com\/contact\//,
+    );
+    assert.match(contactAlternate, /https:\/\/www\.nextgridit\.com\/contact\//);
+    assert.match(contactAlternate, /contact@nextgridit\.com/);
+    assert.match(contactAlternate, /\+1-864-780-0202/);
+    assert.match(index, /contact@nextgridit\.com/);
+    assert.match(index, /\+1-864-780-0202/);
+
     // R-108 positioning guard: wherever the surface names hosted model
     // providers, the non-partnership positioning must be carried too - the
     // index blockquote and the local-first section quote the same sentence

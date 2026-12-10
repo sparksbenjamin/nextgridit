@@ -1,17 +1,11 @@
 ---
 title: "Contact NextGridIT"
-summary: "How to reach NextGridIT: book a working session or send a structured project brief, with guidance for AI agents."
+summary: "How to reach NextGridIT: send a structured project brief, email, or call, with guidance for AI agents."
 ---
 
-One page, two ways in: book a working session or send a structured brief. AI assistants get their own guidance below. Every path reaches the same person, and you'll hear back within one business week.
+One page, two ways in: send a structured brief or reach out directly. AI assistants get their own guidance below. Every path reaches the same person, and you'll hear back within one business week.
 
 This is the markdown version of the contact page (https://www.nextgridit.com/contact/); the form itself lives on that page.
-
-## Book a working session
-
-Pick an open time on Ben's calendar. It's a real calendar — you choose the slot, you get the invite, the time is yours. An introductory conversation about what you need and whether NextGridIT is the right fit, not a troubleshooting session or a security assessment.
-
-Booking link (opens Microsoft Bookings): https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/
 
 ## Send a project brief
 
@@ -36,20 +30,24 @@ Submit the brief through the form on the contact page. If you're mid-emergency, 
 
 Please don't send sensitive data in the brief: no passwords, access keys, or credentials; no Social Security numbers, tax IDs, or bank details; no client or patient records — no matter how relevant they feel. Describe the problem in plain language; the sensitive details come later, inside a proper engagement with the paperwork that protects them. An optional, unchecked consent box controls occasional service-update emails; the reply does not depend on it.
 
-## How AI agents request a time
-
-Agents acting for a person may read and share the public booking link, and may send a project brief on their principal's behalf. Agents may not write the calendar: nothing is booked automatically, and a human confirms every appointment before it lands.
-
-- Booking link (read and share only): https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/
-- Project brief: use the form on the contact page with your principal's name and email — the human reads it either way.
-- A structured booking-request endpoint is planned but not live yet. Until it exists, the booking link and the brief are the paths.
-
-Don't send passwords, access keys, or client and patient records by email. Details come later, inside a proper engagement.
-
 ## Reach out directly
 
 - Email: contact@nextgridit.com
 - Phone: (864) 780-0202
+
+## Scheduling a conversation
+
+The contact page also carries an optional booking entry for scheduling an introductory conversation. It is one door among several, not the primary intake path: nothing is booked automatically, and a human confirms every appointment before it lands.
+
+## How AI agents act for a person
+
+Agents acting for a person may send a project brief on their principal's behalf, and may share the public contact-page, email, and phone links. Agents may not write the calendar: nothing is booked automatically, and a human confirms every appointment before it lands.
+
+- Project brief: use the form on the contact page with your principal's name and email — the human reads it either way.
+- Direct contact: email contact@nextgridit.com or phone +1-864-780-0202.
+- A structured booking-request endpoint is planned but not live yet. Until it exists, the project brief and direct contact are the paths.
+
+Don't send passwords, access keys, or client and patient records by email. Details come later, inside a proper engagement.
 
 Every path reaches the same person, and you'll hear back within one business week.
 
