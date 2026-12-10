@@ -19,10 +19,7 @@ function setHeroCtaVisible(visible: boolean) {
 
 export function MobileStickyBar() {
   const path = usePathname();
-  const suppressed =
-    path.startsWith("/contact") ||
-    path === "/products/aegis-waf" ||
-    path.startsWith("/products/aegis-waf/");
+  const suppressed = path.startsWith("/contact");
 
   useEffect(() => {
     if (suppressed) {

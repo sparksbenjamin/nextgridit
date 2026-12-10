@@ -5302,3 +5302,46 @@ test("guides hub links the resources hub in the body", async ({ page }) => {
     );
   expect(visibleInBody).toBe(true);
 });
+
+test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
+  page,
+}) => {
+  // R-206: the WAF page was the only product route that rendered no sticky
+  // contact bar — a hard suppression in MobileStickyBar with no page element
+  // occupying the band. A phone visitor arriving from the repo had no call or
+  // booking path without hunting. The bar is the sitewide answer; this reads
+  // it back at the viewport the survey used.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/products/aegis-waf/?cb=r206");
+  await page.evaluate(() => document.fonts.ready);
+
+  const bar = page.locator(".mobile-contact-bar");
+  await expect(bar, "WAF page renders the contact bar").toHaveCount(1);
+  await expect(bar).toBeVisible();
+  await expect(
+    bar.locator('a[href="tel:+1-864-780-0202"]'),
+    "bar carries the one phone number",
+  ).toHaveCount(1);
+  await expect(
+    bar.locator(
+      'a[href="https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/"]',
+    ),
+    "bar carries the one booking URL",
+  ).toHaveCount(1);
+
+  const geometry = await bar.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      display: getComputedStyle(element).display,
+      height: box.height,
+      bottom: box.bottom,
+      innerHeight: window.innerHeight,
+    };
+  });
+  expect(geometry.display).not.toBe("none");
+  expect(geometry.height, "bar has a rendered height").toBeGreaterThan(0);
+  expect(
+    Math.abs(geometry.bottom - geometry.innerHeight),
+    "bar bottom sits on the viewport edge",
+  ).toBeLessThanOrEqual(1);
+});
