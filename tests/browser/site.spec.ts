@@ -5745,18 +5745,24 @@ test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
       };
       return [...document.querySelectorAll(target)].map((element) => {
         const style = getComputedStyle(element);
-        const widths = [
-          "borderTopWidth",
-          "borderRightWidth",
-          "borderBottomWidth",
-          "borderLeftWidth",
-        ].map((key) => parseFloat(style[key as keyof CSSStyleDeclaration] as string) || 0);
-        const hasBorder = widths.some((width) => width > 0);
+        // Pick the side that actually has a border: cards may only carry a
+        // bottom rule (the services catalogue does), and borderTopColor is
+        // always a colour string even when the top width is 0 — reading it
+        // unconditionally would pass on currentColor rather than the token.
+        const sides = [
+          { width: "borderTopWidth", color: "borderTopColor" },
+          { width: "borderRightWidth", color: "borderRightColor" },
+          { width: "borderBottomWidth", color: "borderBottomColor" },
+          { width: "borderLeftWidth", color: "borderLeftColor" },
+        ];
+        const painted = sides.find(
+          (side) =>
+            (parseFloat(style[side.width as keyof CSSStyleDeclaration] as string) ||
+              0) > 0,
+        );
         const boundary =
-          (hasBorder
-            ? parse(style.borderTopColor) ??
-              parse(style.borderBottomColor) ??
-              parse(style.borderLeftColor)
+          (painted
+            ? parse(style[painted.color as keyof CSSStyleDeclaration] as string)
             : parse(style.backgroundColor)) ?? null;
         const background = backgroundOf(element);
         if (!boundary) return { ratio: 0, detail: "no resolvable boundary" };
