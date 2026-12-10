@@ -504,7 +504,7 @@ export const services: Service[] = [
         "Provider choice is an architecture decision, not a partnership claim.",
       ],
       providerNote:
-        "Anthropic, OpenAI, and xAI are named as model providers we can work with. Naming them does not imply a partnership, reseller relationship, or endorsement.",
+        "Provider names describe integrations NextGridIT can implement; they do not imply a partnership, reseller relationship, or a blanket guarantee that hosted work stays free of external data transfer.",
       link: {
         href: "/services/ai-security/",
         label: "Scope AI security and agent guardrails",
@@ -1082,7 +1082,7 @@ export const services: Service[] = [
     summary:
       "Scoped AI governance and agent guardrails consulting for data flows, model routing, agent permissions, and control validation — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments.",
     description:
-      "NextGridIT treats AI security as a governance and engineering problem, not a product purchase. The engagement starts with a written model of how AI actually reaches the business: which hosted, private, or hybrid models are in use; what data each workflow sends; which accounts, tools, and systems an agent can reach; and where a human approval or rollback belongs. We then validate the controls that matter on a scoped basis — prompt injection and untrusted input handling, tool-permission boundaries, retrieval sources, logging, and failure behavior — and hand over a policy your team can operate. Recommendations are informed by public Aegis engineering: the WAF's request handling, SSH-MCP's rule-checked command scope, API-MCP's declared endpoint tools, and DNS policy enforcement. This is scoped consulting. There is no Aegis managed service SKU, and no guarantee that a tool or a policy eliminates AI risk.",
+      "NextGridIT treats AI security as a governance and engineering problem, not a product purchase. The engagement starts with a written model of how AI actually reaches the business: which hosted, private, or hybrid models are in use; what data each workflow sends; which accounts, tools, and systems an agent can reach; and where a human approval or rollback belongs. We then validate the controls that matter on a scoped basis — prompt injection and untrusted input handling, tool-permission boundaries, retrieval sources, logging, and failure behavior — and hand over a policy your team can operate. Recommendations are informed by public Aegis engineering: the WAF's request handling, SSH-MCP's rule-checked command scope, API-MCP's declared endpoint tools, and DNS policy enforcement. This is scoped consulting. There is no Aegis managed service SKU, and no guarantee that a tool or a policy eliminates AI risk. Provider names describe integrations NextGridIT can implement; they do not imply a partnership, reseller relationship, or a blanket guarantee that hosted work stays free of external data transfer.",
     audience:
       "For organizations already using AI, or about to give an agent access to real systems — Microsoft 365, line-of-business APIs, servers, or network devices. It also fits leaders who need a defensible acceptable-use and agent-permission policy before adoption expands, and security teams that need evidence rather than a vendor slide.",
     outcomes: [
