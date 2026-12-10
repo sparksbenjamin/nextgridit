@@ -2036,6 +2036,15 @@ html[data-agent="open"] .contact-agent-note > summary {
     min-width: 44px;
     min-height: 44px;
   }
+}
+
+/* R-236: the 640–1099px landscape-phone band had neither contact affordance —
+   the sticky bar was grid only up to 639px and the header CTA is hidden below
+   89em — so `/` showed no contact path in the first viewport at 844×390 or
+   667×375. The bar (and the footer clearance it needs) now also covers short
+   viewports in that band. 390/414/600px keep their exact behaviour, taller
+   viewports are untouched, and `/contact/` still renders no bar at all. */
+@media (max-width: 639px), (min-width: 640px) and (max-width: 1099px) and (max-height: 500px) {
   .mobile-contact-bar {
     display: grid;
     position: fixed;

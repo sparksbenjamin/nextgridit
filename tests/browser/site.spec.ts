@@ -5835,3 +5835,91 @@ test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
     }
   }
 });
+
+test("landscape phones keep a contact affordance in the first viewport", async ({
+  page,
+}) => {
+  // R-236: at 844x390 and 667x375 the sticky bar was display:none (grid only
+  // up to 639px) and .header-cta is hidden below 89em, so `/` had no contact
+  // path above the fold — 0 of 3 CTAs were fully visible. At least one of the
+  // three affordances must be reachable without scrolling.
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/?cb=r236-landscape");
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(200);
+
+    const state = await page.evaluate(() => {
+      const bar = document.querySelector(".mobile-contact-bar");
+      const barStyle = bar ? getComputedStyle(bar) : null;
+      const barRect = bar?.getBoundingClientRect();
+      const headerCtas = [
+        ...document.querySelectorAll<HTMLElement>(".header-cta"),
+      ].filter((element) => {
+        const style = getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return (
+          style.display !== "none" &&
+          style.visibility !== "hidden" &&
+          rect.width > 1 &&
+          rect.height > 1
+        );
+      });
+      const inBodyContactLinks = [
+        ...document.querySelectorAll<HTMLAnchorElement>(
+          'main a[href^="/contact"]',
+        ),
+      ].filter((link) => {
+        const rect = link.getBoundingClientRect();
+        return (
+          rect.width > 1 &&
+          rect.height > 1 &&
+          rect.top >= 0 &&
+          rect.bottom <= window.innerHeight
+        );
+      });
+      return {
+        barVisible: Boolean(barStyle && barStyle.display !== "none"),
+        barPinned:
+          barRect !== undefined &&
+          Math.abs(barRect.bottom - window.innerHeight) <= 1,
+        headerCtaVisible: headerCtas.length > 0,
+        inViewportContactLinks: inBodyContactLinks.length,
+        label: `${viewport.width}x${viewport.height}`,
+      };
+    });
+
+    const affordance =
+      (state.barVisible && state.barPinned) ||
+      state.headerCtaVisible ||
+      state.inViewportContactLinks >= 1;
+    expect(
+      affordance,
+      `${viewport.width}x${viewport.height}: bar=${state.barVisible}/${state.barPinned} headerCta=${state.headerCtaVisible} inViewportLinks=${state.inViewportContactLinks}`,
+    ).toBe(true);
+  }
+});
+
+test("short landscape viewports do not scroll horizontally", async ({ page }) => {
+  // R-236 guard: the bar may not introduce a wide fixed element or reflow.
+  for (const viewport of [
+    { width: 844, height: 390 },
+    { width: 812, height: 375 },
+    { width: 667, height: 375 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const path of ["/", "/services/", "/contact/", "/case-studies/"]) {
+      await page.goto(`${path}?cb=r236-width`);
+      const overflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - window.innerWidth,
+      );
+      expect(
+        overflow,
+        `${path} at ${viewport.width}x${viewport.height} scrolls ${overflow}px`,
+      ).toBeLessThanOrEqual(0);
+    }
+  }
+});
