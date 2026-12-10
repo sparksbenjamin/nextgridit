@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import Link from "next/link";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { SurfaceScanModule } from "@/components/scan/SurfaceScanModule";
 
 type DnsProfile = {
@@ -394,6 +395,8 @@ export function LabsPageClient() {
         sectionTitle="Look Up Your Mail Provider"
         sectionDescription="Identify public mail routing from MX records and start a conversation about your security assessment."
       />
+
+      <ProjectCTA title="Ready to apply any of this to your environment?" />
     </div>
   );
 }
