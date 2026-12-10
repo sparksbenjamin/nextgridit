@@ -263,6 +263,12 @@ export default async function ServiceDetailPage({
               <IconArrowRight size={17} aria-hidden="true" />
             </Link>
           )}
+          {service.aiSecurity.links?.map((link) => (
+            <Link className="text-link mt-5" href={link.href} key={link.href}>
+              {link.label}
+              <IconArrowRight size={17} aria-hidden="true" />
+            </Link>
+          ))}
         </section>
       )}
       {service.relatedCaseStudies.map((slug) => {

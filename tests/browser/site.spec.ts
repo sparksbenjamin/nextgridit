@@ -1452,7 +1452,7 @@ test("services hub cards hold at 200% text on small viewports", async ({
     });
 
     expect(state.cards, `services hub renders its cards at ${width}px`).toBe(
-      17,
+      18,
     );
     expect(
       state.scrollWidth,
