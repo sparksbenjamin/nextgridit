@@ -160,6 +160,14 @@ export default function ExposureIntelligencePage() {
             </li>
           </ol>
         </details>
+        <p className="theme-copy max-w-prose mt-4">
+          See how the engineering work behind the rest of this portfolio is
+          written up in the{" "}
+          <Link href="/case-studies/" className="text-link">
+            sanitized case studies
+          </Link>
+          .
+        </p>
       </section>
     </div>
   );

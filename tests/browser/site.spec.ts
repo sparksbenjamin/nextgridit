@@ -1236,6 +1236,54 @@ test("the ten flagged technology reference pairs keep distinct main copy", async
   }
 });
 
+test("every product page links the case studies from its own body", async ({
+  page,
+}) => {
+  // R-232: on e81fb995 all eight /products/* pages carried zero in-body links to
+  // /case-studies/ — a body link exists nowhere on the page, only footer or the
+  // sitewide CTA (which is excluded here, as in the research graph).
+  const products = [
+    "aegis-ai-dlp",
+    "aegis-api-mcp",
+    "aegis-dns",
+    "aegis-ssh-mcp",
+    "aegis-waf",
+    "dns-blocking",
+    "exploit-detections",
+    "exposure-intelligence",
+  ];
+
+  for (const slug of products) {
+    const label = `/products/${slug}/`;
+    await page.goto(`${label}?cb=r232-body`);
+    await page.evaluate(() => document.fonts.ready);
+
+    const inBody = await page.evaluate(() => {
+      const links = [
+        ...document.querySelectorAll<HTMLAnchorElement>(
+          'main a[href="/case-studies/"], main a[href^="/case-studies/#"]',
+        ),
+      ];
+      return links
+        .filter(
+          (link) =>
+            !link.closest(".project-cta") &&
+            !link.closest("header") &&
+            !link.closest("footer"),
+        )
+        .map((link) => link.getAttribute("href") ?? "");
+    });
+
+    expect(
+      inBody.length,
+      `${label} carries an in-body case-studies link`,
+    ).toBeGreaterThanOrEqual(1);
+    for (const href of inBody) {
+      expect(href, `${label} case-studies href`).toMatch(/^\/case-studies\//);
+    }
+  }
+});
+
 test("the technology search finds Wi-Fi technologies from either spelling", async ({
   page,
 }) => {

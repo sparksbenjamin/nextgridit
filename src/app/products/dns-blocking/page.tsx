@@ -278,6 +278,13 @@ export default function DnsBlockingPage() {
           How to request a domain change
           <IconArrowUpRight size={17} aria-hidden="true" />
         </a>
+        <p className="theme-copy max-w-prose mt-4">
+          See how enforcement work like this is written up in the{" "}
+          <Link href="/case-studies/" className="text-link">
+            sanitized case studies
+          </Link>
+          .
+        </p>
       </section>
       <section className="detail-section">
         <h2>Related product.</h2>

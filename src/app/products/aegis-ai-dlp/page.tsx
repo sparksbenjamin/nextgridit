@@ -186,6 +186,13 @@ export default function AegisAiDlpPage() {
           <li>Broader desktop coverage is a future direction, not a shipped or
             committed feature.</li>
         </ul>
+        <p className="theme-copy max-w-prose mt-4">
+          See how scoped control work like this is written up in the{" "}
+          <Link href="/case-studies/" className="text-link">
+            sanitized case studies
+          </Link>
+          .
+        </p>
       </section>
       <section className="detail-section">
         <h2>Talk to us.</h2>

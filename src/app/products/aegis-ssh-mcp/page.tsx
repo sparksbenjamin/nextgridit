@@ -377,6 +377,13 @@ export default function AegisSshMcpPage() {
             <li key={item}>{item}</li>
           ))}
         </ul>
+        <p className="theme-copy max-w-prose mt-4">
+          See how scoped access work like this runs in the{" "}
+          <Link href="/case-studies/" className="text-link">
+            sanitized case studies
+          </Link>
+          .
+        </p>
       </section>
       <section className="detail-section">
         <div className="product-actions">

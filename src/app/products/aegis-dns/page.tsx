@@ -385,6 +385,13 @@ docker compose -f examples/local-demo/compose.yaml down`}</code>
             <IconArrowUpRight size={17} aria-hidden="true" />
           </a>
         </div>
+        <p className="theme-copy max-w-prose mt-4">
+          See how a scoped policy change like this is written up in the{" "}
+          <Link href="/case-studies/" className="text-link">
+            sanitized case studies
+          </Link>
+          .
+        </p>
       </section>
       <section className="detail-section">
         <h2>Independent layers, not one platform.</h2>

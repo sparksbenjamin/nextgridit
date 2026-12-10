@@ -522,6 +522,13 @@ export default function AegisWafPage() {
           outages or crashes; administrative changes use transactional audits
           that fail when the audit cannot commit.
         </p>
+        <p className="theme-copy max-w-prose mt-4">
+          See how application-edge work like this is written up in the{" "}
+          <Link href="/case-studies/" className="text-link">
+            sanitized case studies
+          </Link>
+          .
+        </p>
       </section>
       <section className="aegis-section site-shell aegis-faq">
         <div>

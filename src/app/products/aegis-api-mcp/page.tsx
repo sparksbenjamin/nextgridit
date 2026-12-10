@@ -268,6 +268,13 @@ export default function AegisApiMcpPage() {
             <li key={item}>{item}</li>
           ))}
         </ul>
+        <p className="theme-copy max-w-prose mt-4">
+          See how scoped access work like this runs in the{" "}
+          <Link href="/case-studies/" className="text-link">
+            sanitized case studies
+          </Link>
+          .
+        </p>
       </section>
       <section className="detail-section" id="quick-start">
         <h2>Your first task: one file, one tool call.</h2>
