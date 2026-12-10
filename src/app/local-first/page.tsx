@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 
 const principles = [
@@ -143,6 +144,8 @@ export default function LocalFirstPage() {
           ))}
         </div>
       </section>
+
+      <ProjectCTA title="Planning a system that has to run on-site?" />
     </div>
   );
 }
