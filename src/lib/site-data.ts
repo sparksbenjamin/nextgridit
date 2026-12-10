@@ -1131,7 +1131,7 @@ export const services: Service[] = [
       "Aegis API-MCP",
       "MCP",
     ],
-    relatedServices: ["private-ai", "cybersecurity-services", "security-audits-pentesting", "vciso-security-leadership"],
+    relatedServices: ["private-ai", "cybersecurity-services", "security-audits-pentesting", "vciso-security-leadership", "ai-red-team-testing"],
     relatedPages: [
       { href: "/case-studies/#aegis-dns-policy-enforcement", label: "Aegis DNS policy enforcement engineering case" },
       { href: "/labs/", label: "NextGrid Labs" },
