@@ -208,7 +208,7 @@ test("every route serves HSTS and its own content security policy", async ({
     const pathname = path.split("#")[0];
     const fragment = path.includes("#") ? `#${path.split("#")[1]}` : "";
     await page.goto(`${pathname}${fragment}`);
-    await page.waitForTimeout(400);
+    await page.waitForTimeout(700);
     const fired = await page.evaluate(
       () =>
         (window as unknown as { __cspViolations: string[] }).__cspViolations,
@@ -5662,4 +5662,122 @@ test("the drawer links the services hub once and Escape restores focus", async (
   await page.keyboard.press("Escape");
   await expect(trigger).toHaveAttribute("aria-expanded", "false");
   await expect(trigger).toBeFocused();
+});
+
+test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
+  page,
+}) => {
+  // R-194 / R-226: the dark token --border was rgb(52,69,57) = 1.72:1 against
+  // the page background, so card outlines, resource rules, glass panels and
+  // the theme toggle were effectively invisible boundaries. The token is now
+  // consolidated onto --border-strong (#6d816c). This reads the effective
+  // boundary of every component that uses it back from the rendered page.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?cb=r194-dark");
+  await page
+    .locator("footer")
+    .getByRole("button", { name: "Dark", exact: true })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+
+  const cases: Array<[string, string, number | null]> = [
+    ["/", ".theme-toggle", null],
+    ["/products/", ".product-card", 8],
+    ["/services/", ".service-card", 18],
+    ["/compliance/", ".glass-panel", 5],
+    ["/resources/", ".resource-card", null],
+    ["/guides/", ".resource-card", null],
+  ];
+
+  for (const [path, selector, expected] of cases) {
+    await page.goto(`${path}?cb=r194-boundaries`);
+    await page.evaluate(() => document.fonts.ready);
+    // border-color transitions restart around hydration; measure the settled
+    // token, not a frame of the theme change (R-226's census caught the same
+    // mid-transition value and read it as the palette).
+    await page.addStyleTag({
+      content: "*,*::before,*::after{transition:none !important}",
+    });
+    await page.waitForTimeout(100);
+    const measured = await page.evaluate((target) => {
+      type Rgba = { r: number; g: number; b: number; a: number };
+      const parse = (value: string): Rgba | null => {
+        const match = value.match(/rgba?\(([^)]+)\)/);
+        if (!match) return null;
+        const parts = match[1].split(",").map((part) => Number(part));
+        return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 };
+      };
+      const luminance = (color: Rgba) => {
+        const channel = (value: number) => {
+          const v = value / 255;
+          return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        };
+        return (
+          0.2126 * channel(color.r) +
+          0.7152 * channel(color.g) +
+          0.0722 * channel(color.b)
+        );
+      };
+      const ratio = (a: Rgba, b: Rgba) => {
+        const la = luminance(a);
+        const lb = luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+      };
+      const composite = (over: Rgba, base: Rgba): Rgba => ({
+        r: over.r * over.a + base.r * (1 - over.a),
+        g: over.g * over.a + base.g * (1 - over.a),
+        b: over.b * over.a + base.b * (1 - over.a),
+        a: 1,
+      });
+      const backgroundOf = (element: Element): Rgba => {
+        let node = element.parentElement;
+        while (node) {
+          const color = parse(getComputedStyle(node).backgroundColor);
+          if (color && color.a >= 0.999) return color;
+          node = node.parentElement;
+        }
+        return parse(getComputedStyle(document.body).backgroundColor) ?? {
+          r: 17,
+          g: 27,
+          b: 22,
+          a: 1,
+        };
+      };
+      return [...document.querySelectorAll(target)].map((element) => {
+        const style = getComputedStyle(element);
+        const widths = [
+          "borderTopWidth",
+          "borderRightWidth",
+          "borderBottomWidth",
+          "borderLeftWidth",
+        ].map((key) => parseFloat(style[key as keyof CSSStyleDeclaration] as string) || 0);
+        const hasBorder = widths.some((width) => width > 0);
+        const boundary =
+          (hasBorder
+            ? parse(style.borderTopColor) ??
+              parse(style.borderBottomColor) ??
+              parse(style.borderLeftColor)
+            : parse(style.backgroundColor)) ?? null;
+        const background = backgroundOf(element);
+        if (!boundary) return { ratio: 0, detail: "no resolvable boundary" };
+        const solid =
+          boundary.a < 1 ? composite(boundary, background) : boundary;
+        return {
+          ratio: ratio(solid, background),
+          detail: `${style.borderTopWidth} ${style.borderTopColor} on rgb(${background.r},${background.g},${background.b})`,
+        };
+      });
+    }, selector);
+
+    expect(measured.length, `${selector} exists on ${path}`).toBeGreaterThan(0);
+    if (expected !== null) {
+      expect(measured.length, `${selector} count on ${path}`).toBe(expected);
+    }
+    for (const entry of measured) {
+      expect(
+        entry.ratio,
+        `${selector} on ${path} >= 3:1 (${entry.detail})`,
+      ).toBeGreaterThanOrEqual(3);
+    }
+  }
 });
