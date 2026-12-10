@@ -33,12 +33,17 @@ const primaryNav = [
 // label already public in the footer, drawer, breadcrumbs and hub title.
 // R-94: /resources/ was footer-only on desktop. "Resources" is the label already
 // public as the footer column heading, the hub breadcrumb and its eyebrow.
+// R-195: /services/ had no visible desktop header path either — the header's two
+// service links are named buyer paths, not the hub. "Services" is the footer
+// column heading and hub label, unchanged.
 const catalogueNav = [
+  ["Services", "/services/"],
   ["Products", "/products/"],
   ["Resources", "/resources/"],
 ] as const;
 
 const secondaryNav = [
+  ["Services", "/services/"],
   ["Case studies", "/case-studies/"],
   ["Products", "/products/"],
   ["Guides & field notes", "/guides/"],
@@ -185,7 +190,7 @@ export function Navbar() {
         <nav
           className="desktop-nav"
           aria-label="Primary"
-          style={{ gap: "0.05rem" }}
+          style={{ gap: "0" }}
         >
           {[...primaryNav, ...catalogueNav].map(([label, href]) => {
             const state = navState(pathname, href);
@@ -201,7 +206,9 @@ export function Navbar() {
                 // the CTA by 47px at a 1320 window. The desktop nav and CTA are
                 // trimmed here (labels unchanged) so every label clears the CTA
                 // from 1320 up; the drawer is untouched.
-                style={{ fontSize: "0.65rem" }}
+                // R-195: the eleventh label needs a little more; measured at
+                // 1424/1440/1600 the row now clears the CTA by 13px.
+                style={{ fontSize: "0.64rem" }}
               >
                 {label}
               </Link>
@@ -216,7 +223,7 @@ export function Navbar() {
           href="/contact/#brief"
           className="button-primary header-cta"
           onClick={close}
-          style={{ fontSize: "0.66rem", paddingInline: "0.5rem" }}
+          style={{ fontSize: "0.60rem", paddingInline: "0.35rem" }}
         >
           Request a Security &amp; AI Readiness Review
           <IconArrowRight size={17} aria-hidden="true" />

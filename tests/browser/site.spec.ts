@@ -3719,10 +3719,11 @@ test("navigation transitions keep short landscape menus usable", async ({
   await expect(panel).toBeHidden();
   // Every top-level destination is a real link in the desktop nav. Six, then
   // eight when R-51 added project fit and the FAQ, nine when R-69 gave the
-  // product catalogue a visible desktop path, ten with R-94's resources hub.
+  // product catalogue a visible desktop path, ten with R-94's resources hub,
+  // eleven with R-195's services hub.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(10);
+  await expect(desktopLinks).toHaveCount(11);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
@@ -4128,7 +4129,7 @@ test("shared header fits around the compact-laptop breakpoint", async ({
     });
 
     if (header.links.length > 0) {
-      expect(header.links.length, `desktop nav links at ${width}`).toBe(10);
+      expect(header.links.length, `desktop nav links at ${width}`).toBe(11);
       expect(
         header.links.map((link) => link.href),
         `desktop nav carries /resources/ at ${width}`,
@@ -5504,4 +5505,161 @@ test("/services/ai-security/ links to the AI red team service", async ({
     expect(landing.status(), "Enter lands the AI red team page 200").toBe(200);
     expect(page.url()).toContain("/services/ai-red-team-testing/");
   }
+});
+
+test("the header links the services hub and clears the CTA at every desktop width", async ({
+  page,
+}) => {
+  // R-195: /services/ was reachable from body copy and the footer only — the
+  // header's two service links are named buyer paths, not the hub. The entry
+  // now sits in catalogueNav; this reads the row back at the widths where the
+  // pieces appear (CTA returns at 1424, the phone at 1600) rather than trusting
+  // the source array.
+  for (const [width, height] of [
+    [1320, 800],
+    [1424, 900],
+    [1440, 900],
+    [1600, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/services/?cb=r195-header");
+    await page.evaluate(() => document.fonts.ready);
+
+    const state = await page.evaluate(() => {
+      const root = document.documentElement;
+      const nav = document.querySelector(".desktop-nav");
+      const cta = document.querySelector(".header-cta");
+      const links = nav
+        ? [...nav.querySelectorAll('a[href="/services/"]')].filter((a) => {
+            const rect = a.getBoundingClientRect();
+            const style = getComputedStyle(a);
+            return (
+              rect.width > 1 &&
+              rect.height > 1 &&
+              style.display !== "none" &&
+              style.visibility !== "hidden"
+            );
+          })
+        : [];
+      const navBox =
+        nav && getComputedStyle(nav).display !== "none"
+          ? nav.getBoundingClientRect()
+          : null;
+      const ctaBox =
+        cta && getComputedStyle(cta).display !== "none"
+          ? cta.getBoundingClientRect()
+          : null;
+      return {
+        scrollWidth: root.scrollWidth,
+        innerWidth: window.innerWidth,
+        links: links.length,
+        navRight: navBox ? navBox.right : null,
+        ctaLeft: ctaBox ? ctaBox.left : null,
+        ctaShown: ctaBox !== null,
+      };
+    });
+
+    expect(
+      state.scrollWidth,
+      `no horizontal overflow at ${width}px`,
+    ).toBeLessThanOrEqual(state.innerWidth);
+    expect(
+      state.links,
+      `one visible header services link at ${width}px`,
+    ).toBe(1);
+    if (state.ctaShown) {
+      expect(
+        state.navRight!,
+        `nav clears the header CTA by 8px at ${width}px`,
+      ).toBeLessThanOrEqual(state.ctaLeft! - 8);
+    }
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/services/?cb=r195-enter");
+  await page.evaluate(() => document.fonts.ready);
+  const link = page.locator('.desktop-nav a[href="/services/"]').first();
+  await expect(link).toBeVisible();
+  await link.focus();
+  const ring = await link.evaluate((element) => ({
+    focusVisible: element.matches(":focus-visible"),
+    outlineWidth: parseFloat(getComputedStyle(element).outlineWidth),
+  }));
+  expect(ring.focusVisible, "header services link is keyboard-visible").toBe(
+    true,
+  );
+  expect(ring.outlineWidth, "header services link ring >= 3px").toBeGreaterThanOrEqual(
+    3,
+  );
+  await Promise.all([
+    page.waitForURL(/\/services\/$/, { timeout: 10000 }),
+    link.press("Enter"),
+  ]);
+  const landing = await page.request.get(page.url());
+  expect(landing.status(), "Enter lands the services hub 200").toBe(200);
+  expect(
+    await page.locator(".service-card").count(),
+    "hub renders 18 service cards",
+  ).toBe(18);
+  const numberOfItems = await page.evaluate(() => {
+    const blocks = [
+      ...document.querySelectorAll('script[type="application/ld+json"]'),
+    ];
+    type Json = Record<string, unknown> | unknown[];
+    const walk = (node: unknown): Record<string, unknown> | null => {
+      if (Array.isArray(node)) {
+        for (const child of node) {
+          const found = walk(child);
+          if (found) return found;
+        }
+        return null;
+      }
+      if (!node || typeof node !== "object") return null;
+      const record = node as Record<string, unknown>;
+      if (record["@type"] === "ItemList" && typeof record.numberOfItems === "number") {
+        return record;
+      }
+      for (const value of Object.values(record)) {
+        const found = walk(value as Json);
+        if (found) return found;
+      }
+      return null;
+    };
+    for (const block of blocks) {
+      let data: unknown;
+      try {
+        data = JSON.parse(block.textContent ?? "");
+      } catch {
+        continue;
+      }
+      const found = walk(data);
+      if (found) return found.numberOfItems as number;
+    }
+    return null;
+  });
+  expect(numberOfItems, "hub ItemList numberOfItems").toBe(18);
+});
+
+test("the drawer links the services hub once and Escape restores focus", async ({
+  page,
+}) => {
+  // Below 1320 the desktop nav is display:none; the secondaryNav entry is the
+  // drawer's path to the hub, and the close behaviour must stay intact.
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto("/services/?cb=r195-drawer");
+  await page.evaluate(() => document.fonts.ready);
+
+  const trigger = page.locator('button[aria-controls="mobile-navigation"]');
+  await expect(trigger).toBeVisible();
+  await trigger.click();
+  const drawerLinks = page.locator(
+    '#mobile-navigation a[href="/services/"]',
+  );
+  await expect(drawerLinks, "drawer has exactly one services link").toHaveCount(
+    1,
+  );
+  await expect(drawerLinks).toHaveText(/^Services$/);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(trigger).toBeFocused();
 });
