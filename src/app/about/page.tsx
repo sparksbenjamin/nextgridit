@@ -127,10 +127,13 @@ export default function AboutPage() {
           <p className="eyebrow mb-3">How that translates into work</p>
           <h2>Clear outcomes. Accountable delivery.</h2>
           <p className="theme-copy max-w-prose">
-            Projects include helping businesses transition away from an MSP,
-            recovering municipal infrastructure access after a vendor departure,
-            strengthening Microsoft 365 environments, and prioritizing security
-            findings for medical practices.
+            Projects include helping businesses{" "}
+            <Link href="/services/msp-transition/" className="text-link">
+              transition away from an MSP
+            </Link>
+            , recovering municipal infrastructure access after a vendor
+            departure, strengthening Microsoft 365 environments, and
+            prioritizing security findings for medical practices.
           </p>
           <Link href="/case-studies/" className="text-link mt-4">
             Read the sanitized case studies

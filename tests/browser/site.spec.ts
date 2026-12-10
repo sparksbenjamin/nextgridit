@@ -306,6 +306,86 @@ test("the about page portrait loads under the content security policy", async ({
   expect(thirdParty, "no request to github.com").toEqual([]);
 });
 
+test("the about page body links into the service pages", async ({
+  page,
+  request,
+}) => {
+  // R-215: the documented /about/ -> service -> /contact/#brief journey had no
+  // in-body service link, so the body copy named four service areas with no way
+  // to act on any of them. This guards the visible, keyboard-reachable link.
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/about/");
+
+    const links = page.locator('main a[href^="/services/"]');
+    expect(
+      await links.count(),
+      `about service links at ${viewport.width}px`,
+    ).toBeGreaterThanOrEqual(1);
+
+    const first = links.first();
+    await expect(first, `about service link visible at ${viewport.width}px`).toBeVisible();
+    const href = await first.getAttribute("href");
+    expect(href, "about service link target").toMatch(/^\/services\/[a-z0-9-]+\/$/);
+
+    // Tab from the top of the document instead of focusing programmatically, so
+    // the assertion covers the keyboard path a visitor actually uses.
+    let reached = false;
+    for (let press = 0; press < 120; press += 1) {
+      await page.keyboard.press("Tab");
+      reached = await page.evaluate(() => {
+        const active = document.activeElement as HTMLAnchorElement | null;
+        return Boolean(
+          active &&
+            active.tagName === "A" &&
+            active.closest("main") &&
+            (active.getAttribute("href") ?? "").startsWith("/services/"),
+        );
+      });
+      if (reached) break;
+    }
+    expect(
+      reached,
+      `about service link is Tab-reachable at ${viewport.width}px`,
+    ).toBe(true);
+
+    const ring = await page.evaluate(() => {
+      const node = document.activeElement as HTMLElement;
+      const style = getComputedStyle(node);
+      return {
+        focusVisible: node.matches(":focus-visible"),
+        width: parseFloat(style.outlineWidth || "0"),
+        style: style.outlineStyle,
+      };
+    });
+    expect(ring.focusVisible, `about service link focus-visible at ${viewport.width}px`).toBe(true);
+    expect(ring.style, "about service link ring style").toBe("solid");
+    expect(ring.width, "about service link ring width").toBeGreaterThanOrEqual(3);
+
+    const focusedHref = await page.evaluate(
+      () =>
+        (document.activeElement as HTMLAnchorElement | null)?.getAttribute(
+          "href",
+        ) ?? null,
+    );
+    expect(focusedHref, "the focused link is the body service link").toBe(href);
+
+    // One hop: the target answers 200 with no redirect in front of it.
+    const direct = await request.get(href!, { maxRedirects: 0 });
+    expect(direct.status(), `${href} serves 200 in one hop`).toBe(200);
+
+    await page.keyboard.press("Enter");
+    await page.waitForURL(`**${href}`, { timeout: 10000 });
+    expect(
+      new URL(page.url()).pathname,
+      `about service link lands ${href} in one hop`,
+    ).toBe(href);
+  }
+});
+
 test("mobile navigation supports Escape, resize, and route changes", async ({
   page,
 }) => {
