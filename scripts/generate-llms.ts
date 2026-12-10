@@ -269,6 +269,8 @@ function buildIndex(
     "",
     `> ${index.summary}`,
     "",
+    `- Last updated: ${lastUpdatedDate()}`,
+    "",
     sections[0],
     "",
     servicesSection,

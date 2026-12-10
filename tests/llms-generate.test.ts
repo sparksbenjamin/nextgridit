@@ -222,6 +222,47 @@ test("llms generation emits the full file tree with site-derived links", () => {
     assert.match(index, /contact@nextgridit\.com/);
     assert.match(index, /\+1-864-780-0202/);
 
+    // R-228 discovery-currency guard: llms.txt must carry a generated freshness
+    // stamp in its first 20 lines (same source as llms-full.txt), and every
+    // product entry must state the maturity label the live /products/ chips
+    // carry, so an answer engine cannot present a release candidate as shipped.
+    const indexLines = index.split("\n");
+    const stampLine = indexLines.findIndex((line: string) =>
+      /^- Last updated: \d{4}-\d{2}-\d{2}$/.test(line),
+    );
+    assert.ok(stampLine >= 0 && stampLine < 20, "llms.txt: Last updated stamp in the first 20 lines");
+    assert.equal(index.match(/- Last updated: /g)?.length, 1, "llms.txt: exactly one stamp");
+    assert.match(full, /- Last updated: \d{4}-\d{2}-\d{2}\n$/);
+
+    const productsTwin = readFileSync(path.join(target, "llms", "aegis-waf.md"), "utf8");
+    const productStatus = [
+      ["Aegis WAF", /v0\.1\.0-rc1 · release candidate/],
+      ["Aegis SSH-MCP", /1\.00 · free, open source/],
+      ["Aegis API-MCP", /public release at tag 1\.0/],
+      ["DNS Blocking", /continuously updated, with no release version/],
+      ["Aegis DNS", /Status: in development · source public/],
+      ["Aegis AI DLP", /service in development/],
+      ["Exposure Intelligence", /hosted SaaS in development/],
+      ["Exploit Detections", /v1\.0\.0 · detection content/],
+    ] as const;
+    for (const [product, label] of productStatus) {
+      assert.match(productsTwin, label, `${product}: status label in the products twin`);
+      assert.match(full, new RegExp(label.source), `${product}: status label in llms-full`);
+    }
+
+    // R-201 regression (R-228 clause 3): the scheduler must stay out of both
+    // entry points - the count is exactly zero.
+    for (const [name, content] of [
+      ["llms.txt", index],
+      ["llms-full.txt", full],
+    ] as const) {
+      assert.equal(
+        content.split("bookings.cloud.microsoft").length - 1,
+        0,
+        `${name}: zero bookings.cloud.microsoft occurrences`,
+      );
+    }
+
     // R-108 positioning guard: wherever the surface names hosted model
     // providers, the non-partnership positioning must be carried too - the
     // index blockquote and the local-first section quote the same sentence

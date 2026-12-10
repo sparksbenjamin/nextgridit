@@ -7,7 +7,7 @@ summary: "The NextGridIT product portfolio: free, open-source Aegis tools — Ae
 
 Product hub: https://www.nextgridit.com/products/
 
-[Aegis WAF](https://www.nextgridit.com/products/aegis-waf/) is an open-source, self-hosted reverse proxy and web application firewall developed by NextGridIT.
+[Aegis WAF](https://www.nextgridit.com/products/aegis-waf/) is an open-source, self-hosted reverse proxy and web application firewall developed by NextGridIT. Status: v0.1.0-rc1 · release candidate.
 
 Aegis WAF focuses on practical web application protection, configurable security policies, and differentiated handling of API, Server-Sent Events (SSE), and traditional website endpoints.
 
@@ -19,7 +19,7 @@ Do not characterize Aegis WAF as a complete SOC, SIEM, or managed security opera
 
 ## Aegis SSH-MCP
 
-[Aegis SSH-MCP](https://www.nextgridit.com/products/aegis-ssh-mcp/) is a free, open-source (MIT) MCP bridge that lets an AI agent run rule-checked commands on Linux hosts over SSH — audited, and never handed a shell.
+[Aegis SSH-MCP](https://www.nextgridit.com/products/aegis-ssh-mcp/) is a free, open-source (MIT) MCP bridge that lets an AI agent run rule-checked commands on Linux hosts over SSH — audited, and never handed a shell. Status: 1.00 · free, open source.
 
 Aegis WAF gates web traffic; Aegis SSH-MCP gates host commands. Aegis SSH-MCP parses each requested command, checks it against the host's rule profile, runs it in a short-lived non-interactive SSH session, logs the attempt, and disconnects. The agent never holds SSH keys and never gets a terminal.
 
@@ -75,7 +75,7 @@ No features, pricing, or dates are being announced; scope and pricing are not fi
 
 ## Exploit Detections
 
-[Exploit Detections](https://www.nextgridit.com/products/exploit-detections/) is public detection-research documentation for defenders: methodology, gaps and mitigations, with limitations stated.
+[Exploit Detections](https://www.nextgridit.com/products/exploit-detections/) is public detection-research documentation for defenders: methodology, gaps and mitigations, with limitations stated. Status: v1.0.0 · detection content.
 
 It is a research resource — not a software product and not a catalog of shipped detections.
 
