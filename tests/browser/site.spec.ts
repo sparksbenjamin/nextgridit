@@ -2172,6 +2172,30 @@ test("contact muted text and placeholders meet AA in both themes", async ({
   }
 });
 
+test("the Aegis DNS operator scenario carries the owner-directed sentence", async ({
+  page,
+}) => {
+  // R-192 copy half: PROCESS.md directs the Aegis DNS surface to say that
+  // automated threats compress response time and programmable controls can
+  // shorten the path from decision to enforcement. It must reach the visible
+  // page copy, not only the llms twin.
+  await page.goto("/products/aegis-dns/?cb=r192-scenario");
+  await page.evaluate(() => document.fonts.ready);
+  const occurrences = await page.evaluate(() => {
+    const text = document.querySelector("main")?.textContent ?? "";
+    return text.split("compress response time").length - 1;
+  });
+  expect(
+    occurrences,
+    "the owner-directed sentence appears once in main copy",
+  ).toBe(1);
+  const scenario = page.locator("main").getByText(
+    "programmable controls can shorten the path from decision to enforcement",
+    { exact: false },
+  );
+  await expect(scenario.first()).toBeVisible();
+});
+
 test("each Aegis product page has one #quick-start with a real first step", async ({
   page,
 }) => {

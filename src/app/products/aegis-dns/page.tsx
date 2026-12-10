@@ -124,7 +124,9 @@ export default function AegisDnsPage() {
           domain, confirm the answer, and reverse the change if the indicator
           was wrong. The public REST acceptance test below exercises that loop
           through the authenticated management API, with the tested result and
-          its limit stated plainly.
+          its limit stated plainly. Automated threats compress response time;
+          programmable controls can shorten the path from decision to
+          enforcement.
         </p>
         <FlowSteps
           label="A scoped DNS policy change: contain, verify, reverse"
