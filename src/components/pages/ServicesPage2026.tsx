@@ -12,7 +12,7 @@ const definedGroups = [
     id: "ai",
     label: "AI implementation & security",
     title: "Choose the deployment and the guardrails.",
-    slugs: ["private-ai", "ai-security"],
+    slugs: ["private-ai", "ai-security", "ai-red-team-testing"],
   },
   {
     id: "networks",

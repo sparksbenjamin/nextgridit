@@ -112,11 +112,11 @@ const faq = [
   ],
 ];
 export default function AegisWafPage() {
-  // The visible trail and the JSON-LD take the same list. The schema here has
-  // never carried a "Products" node; the component adds that hop visually, and
-  // the schema is left exactly as it shipped (no metadata change in this row).
+  // The visible trail and the JSON-LD take the same list, so the schema now
+  // carries the same Products hop the rest of the product family publishes.
   const breadcrumb = [
     { name: "Home", path: "/" },
+    { name: "Products", path: "/products/" },
     { name: "Aegis WAF", path: "/products/aegis-waf/" },
   ];
   return (

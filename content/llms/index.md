@@ -19,6 +19,7 @@ service_order:
   - camera-systems
   - private-ai
   - ai-security
+  - ai-red-team-testing
 ---
 
 - [All Services](https://www.nextgridit.com/services/): Overview of NextGridIT consulting and engineering services.

@@ -34,7 +34,9 @@ test("Aegis screenshot explorer supports keyboard selection and real image desti
     tabs.getByRole("tab", { name: "Traffic visibility" }),
   ).toHaveAttribute("aria-selected", "true");
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.locator(".mobile-contact-bar")).toHaveCount(0);
+  // R-206: the WAF page now carries the sitewide mobile contact bar, so this
+  // route is no longer the exception among product pages.
+  await expect(page.locator(".mobile-contact-bar")).toHaveCount(1);
   await tabs.getByRole("tab", { name: "Policy control" }).click();
   await expect(page.getByRole("tabpanel").getByRole("img")).toBeVisible();
   await expect

@@ -76,6 +76,7 @@ export type Service = {
     deployment: string[];
     providerNote: string;
     link?: { href: string; label: string };
+    links?: { href: string; label: string }[];
   };
   faq: { question: string; answer: string }[];
 };
@@ -457,6 +458,7 @@ export const services: Service[] = [
     technologies: ["Tenable.sc", "Microsoft 365", "NIST 800-171", "HIPAA Security Rule"],
     relatedServices: [
       "ai-security",
+      "ai-red-team-testing",
       "hipaa-security-assessment",
       "vulnerability-assessment",
       "security-audits-pentesting",
@@ -476,7 +478,7 @@ export const services: Service[] = [
     aiSecurity: {
       title: "AI security assessments, without the vendor story.",
       intro:
-        "AI is already in the business — in a chat window, a Microsoft 365 copilot, a local model on a workstation, or an agent with API access. We assess how it is used, what it can reach, and where the data goes, then give you a deployment and control plan that fits the work. Hosted frontier models, local models, and hybrid designs are all in scope.",
+        "AI is already in the business — in a chat window, a Microsoft 365 copilot, a local model on a workstation, or an agent with API access. We assess how it is used, what it can reach, and where the data goes, then give you a deployment and control plan that fits the work. Hosted frontier models, local models, and hybrid designs are all in scope. This section covers the assessment: it finds and prioritizes what is exposed. AI red team testing is the separate adversarial engagement that actively attempts the abuse a real attacker would use against the same surface.",
       areas: [
         {
           title: "AI use and data flow review",
@@ -507,6 +509,12 @@ export const services: Service[] = [
         href: "/services/ai-security/",
         label: "Scope AI security and agent guardrails",
       },
+      links: [
+        {
+          href: "/services/ai-red-team-testing/",
+          label: "See AI red team testing",
+        },
+      ],
     },
     faq: [
       {
@@ -778,7 +786,7 @@ export const services: Service[] = [
     summary:
       "Black box and trusted-access penetration testing with remediation help and real-world risk review for each finding.",
     description:
-      "NextGridIT provides scoped security audits and penetration testing for organizations that need more than a vulnerability dump. Engagements can include black box testing, trusted-access pentests, targeted exposure review, and follow-up remediation support. Each finding is written with practical business context so the client understands what is actually risky, what is mostly noise, and what to fix first. As an active bug bounty researcher on Microsoft and HackerOne platforms, the testing methodology reflects real-world attack techniques — not just scanner output.",
+      "NextGridIT provides scoped security audits and penetration testing for organizations that need more than a vulnerability dump. Engagements can include black box testing, trusted-access pentests, targeted exposure review, and follow-up remediation support. Each finding is written with practical business context so the client understands what is actually risky, what is mostly noise, and what to fix first. As an active bug bounty researcher on Microsoft and HackerOne platforms, the testing methodology reflects real-world attack techniques — not just scanner output. AI-specific testing — LLM applications, retrieval pipelines, and agent tool boundaries — is the AI counterpart to this work, offered as AI red team testing.",
     audience:
       "Best fit for organizations that need a clearer picture of real exposure before a project, after a major change, before outside review, or as part of a broader security improvement effort.",
     outcomes: [
@@ -813,7 +821,7 @@ export const services: Service[] = [
       "Identity and access review",
       "Remediation validation",
     ],
-    relatedServices: ["vulnerability-assessment"],
+    relatedServices: ["vulnerability-assessment", "ai-red-team-testing"],
     faq: [
       {
         question: "What is the difference between a black box and a trusted-access pentest?",
@@ -1015,7 +1023,7 @@ export const services: Service[] = [
     description:
       "NextGridIT implements AI where the work actually runs best. We configure hosted frontier models — Anthropic's Claude, OpenAI's models, and xAI's Grok — alongside models you can run locally on your own infrastructure. Engagements begin with a workflow: try representative tasks, compare quality, data-handling requirements, latency, and operating budget, then choose a combination that fits. A high-capability hosted model can help with a complex analysis when the organization permits that data to be sent. A local model can classify or extract information from sensitive records close to the source. A hybrid workflow can keep originals on-premises and send only an approved excerpt to a hosted model where appropriate. Provider names describe integrations NextGridIT can implement; they do not imply a partnership, reseller relationship, or a blanket guarantee that hosted work stays free of external data transfer.",
     audience:
-      "Best fit for organizations that want to put AI to work on a real workflow and need a clear answer on hosted versus local deployment. That includes teams with sensitive data that should not leave the environment by default, and teams whose priority is capability, latency, or operating cost.",
+      "Best fit for organizations that want to put AI to work on a real workflow and need a clear answer on hosted versus local deployment. That includes teams with sensitive data that should not leave the environment by default, and teams whose priority is capability, latency, or operating cost. Implementation and adversarial testing are separate engagements: this work configures the deployment, and AI red team testing probes how the deployed system behaves under pressure.",
     outcomes: [
       "A tested recommendation for hosted, local, or hybrid deployment on a real workflow",
       "Model and infrastructure configuration matched to data handling, latency, and budget",
@@ -1045,7 +1053,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc", "clemson-sc", "anderson-sc"],
     technologies: ["Anthropic Claude", "OpenAI models", "xAI Grok", "Local LLM deployment", "Hybrid inference workflows"],
     relatedTechnologies: ["backup-systems"],
-    relatedServices: ["ai-security"],
+    relatedServices: ["ai-security", "ai-red-team-testing"],
     relatedPages: [{ href: "/local-first/", label: "Local-first systems" }],
     faq: [
       {
@@ -1123,7 +1131,7 @@ export const services: Service[] = [
       "Aegis API-MCP",
       "MCP",
     ],
-    relatedServices: ["private-ai", "cybersecurity-services", "security-audits-pentesting", "vciso-security-leadership"],
+    relatedServices: ["private-ai", "cybersecurity-services", "security-audits-pentesting", "vciso-security-leadership", "ai-red-team-testing"],
     relatedPages: [
       { href: "/case-studies/#aegis-dns-policy-enforcement", label: "Aegis DNS policy enforcement engineering case" },
       { href: "/labs/", label: "NextGrid Labs" },
@@ -1156,6 +1164,91 @@ export const services: Service[] = [
         question: "Where do you provide AI security consulting?",
         answer:
           "NextGridIT is based in Seneca, South Carolina, and provides remote and scoped on-site work across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote work is available for mapping, policy, and evidence review, with project travel when the engagement requires it. There are no branch offices.",
+      },
+    ],
+  },
+  {
+    slug: "ai-red-team-testing",
+    shortLabel: "AI Red Team Testing",
+    title: "AI Red Team Testing in Upstate SC",
+    metaTitle: "AI Red Team Testing in Upstate SC",
+    kicker: "Adversarial AI Testing",
+    summary:
+      "Adversarial testing of your own AI systems — LLM applications, retrieval pipelines, and agent tool boundaries — with evidence-linked, prioritized fixes.",
+    description:
+      "Red teaming means authorized, adversarial testing: someone plays the attacker against your own system, on agreed terms, to find the weaknesses a real attacker would use. For AI, that means probing what a normal review cannot prove — how an application handles a crafted prompt, whether a retrieval pipeline returns documents it should not, what an agent does when a tool call is manipulated, and how far a model can reach once it holds a credential. NextGridIT scopes the work to your own deployment, agrees rules of engagement in writing, and tests only what you have authorized and scheduled. Findings are evidence-linked and ranked by business impact, so the first fixes are the ones that matter.",
+    audience:
+      "Best fit for organizations that already run an AI feature, retrieval pipeline, or agent and need proof of how it behaves under pressure: medical practices putting assistants near patient records, manufacturers and defense suppliers with controlled information in the workflow, municipalities answering to a council or auditor, and any regulated or high-consequence environment where a wrong answer or a leaked record carries real cost. The target is always your deployment — never a provider's own systems.",
+    outcomes: [
+      "Evidence-linked findings showing which AI weaknesses are real in your deployment, not which ones are theoretical",
+      "A prioritized remediation list ranked by business impact, with the first fixes named",
+      "Findings mapped to OWASP LLM Top 10 and NIST AI RMF, with MARS-E controls added for medical clients",
+    ],
+    deliverables: [
+      "Scope and rules of engagement: systems in scope, test windows, abort conditions, named contacts, and what is explicitly out of bounds",
+      "Adversarial test record: the scenario run, the input used, the response observed, and why it matters in business terms",
+      "Prioritized remediation plan covering prompt and input handling, retrieval and document pipelines, agent tool and MCP boundaries, logging, and approval points",
+      "Framework mapping for each finding — OWASP LLM Top 10 and NIST AI RMF, plus MARS-E where the client is medical; mapping only, with no certification, endorsement, or partnership implied",
+    ],
+    process: [
+      { title: "Scoping and rules of engagement", description: "We agree what is tested — LLM applications, retrieval and document pipelines, agentic workflows, and their tool/MCP boundaries — along with the test window, abort conditions, and who is reachable while the work runs. Nothing outside that scope is touched.", duration: "3-5 days" },
+      { title: "Adversarial testing", description: "On the agreed scope, we attempt the abuse a real attacker would try: crafted input and prompt injection, poisoned retrieval, manipulated tool calls, credential and permission reach, and data-exfiltration paths. Every attempt is recorded with the input, the response, and the evidence.", duration: "1-2 weeks" },
+      { title: "Analysis and reporting", description: "Findings are ranked by business impact and written for two readers — the owner or practice manager who needs the decision, and the engineer who needs the reproduction. Each item is mapped to the framework it sits under.", duration: "3-5 days" },
+      { title: "Remediation and optional re-test", description: "You receive a prioritized plan your team or IT provider can execute. A re-test is optional and separately scoped: when you ship a fix or a new AI feature, the scope and rules of engagement can be agreed in advance so the re-check is quick.", duration: "As scoped" },
+    ],
+    pricing:
+      "Project-based and scoped per engagement — the scope, deliverables, and rate are agreed in writing before testing begins. An optional re-test or activation engagement is quoted on its own and is never a retainer requirement. The scoping call is free.",
+    delivery:
+      "Remote-first for scenario design, testing, and evidence review. A staging or isolated copy of the deployment is preferred; if the work has to run against production, it happens inside the agreed window with rate limits and abort conditions set in advance. Scoped on-site work from Seneca across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties when the engagement requires it.",
+    buyerPersonas: [
+      "Organizations running an LLM application or agent that handles regulated or high-consequence data",
+      "Teams that need evidence of how their AI behaves under an attempted attack, not another policy document",
+      "Security and compliance owners who need findings mapped to a framework their auditor or customer recognizes",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "manufacturing-defense", "municipalities", "small-business"],
+    relatedLocations: ["greenville-sc", "clemson-sc", "anderson-sc", "seneca-sc"],
+    technologies: [
+      "LLM applications",
+      "RAG and document pipelines",
+      "Agentic workflows",
+      "Tool and MCP boundaries",
+      "OWASP LLM Top 10",
+      "NIST AI RMF",
+      "MARS-E",
+    ],
+    relatedServices: [
+      "ai-security",
+      "private-ai",
+      "security-audits-pentesting",
+      "cybersecurity-services",
+    ],
+    relatedPages: [{ href: "/process/", label: "How we work" }],
+    faq: [
+      {
+        question: "Do you need access to our AI provider accounts?",
+        answer:
+          "Only what the agreed scope requires. Testing targets your application and the boundaries around it: the prompts it receives, the documents it retrieves, the tools it can call, and the accounts it can reach. Where the scope includes provider configuration, we review settings and key handling with access you grant. NextGridIT does not test a provider's own systems and does not act as an authorized tester for any AI provider.",
+      },
+      {
+        question: "Is this safe for a production system?",
+        answer:
+          "The preferred path is a staging or isolated copy of the deployment. If the work has to run against production, it happens in an agreed window with rate limits, abort conditions, and a named contact, and destructive actions stay out of scope. Any test that could change data is agreed before it runs, not improvised during the engagement.",
+      },
+      {
+        question: "How is this different from your cybersecurity assessment?",
+        answer:
+          "The assessment reviews how AI is used, where data goes, and which controls exist, then prioritizes the gaps. AI red team testing is the adversarial counterpart: we actively try to make the application fail — through crafted input, poisoned retrieval, or manipulated tool calls — and bring back evidence of what happened. Many organizations start with the assessment and test the highest-risk surface afterward.",
+      },
+      {
+        question: "What do the findings map to?",
+        answer:
+          "OWASP LLM Top 10 and NIST AI RMF by default, with MARS-E controls added for medical and Medicaid environments. Mapping shows where a finding sits in a framework your auditor or customer already recognizes. It is not a certification, attestation, or endorsement of your program.",
+      },
+      {
+        question: "Do we have to keep you on retainer for a re-test?",
+        answer:
+          "No. The re-test or activation engagement is optional and separately scoped. If you expect to ship AI changes regularly, the scope and rules of engagement can be agreed in advance so a re-check is quick — but there is no retainer requirement and no ongoing commitment.",
       },
     ],
   },

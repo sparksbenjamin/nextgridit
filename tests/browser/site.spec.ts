@@ -864,6 +864,132 @@ test("technology and guide pages return to their hub from the body", async ({
   }
 });
 
+test("the product BreadcrumbList matches the visible trail on every route", async ({
+  page,
+}) => {
+  // R-191 / the R-187 follow-up: /products/aegis-waf/ published Home -> Aegis WAF
+  // while every product route renders Products -> own name, so the one route's
+  // structured data disagreed with what the page shows. All eight now publish the
+  // same three-item trail, and this reads the JSON-LD back rather than trusting it.
+  const products = [
+    ["aegis-ai-dlp", "Aegis AI DLP"],
+    ["aegis-api-mcp", "Aegis API-MCP"],
+    ["aegis-dns", "Aegis DNS"],
+    ["aegis-ssh-mcp", "Aegis SSH-MCP"],
+    ["aegis-waf", "Aegis WAF"],
+    ["dns-blocking", "DNS Blocking"],
+    ["exploit-detections", "Exploit Detections"],
+    ["exposure-intelligence", "Exposure Intelligence"],
+  ] as const;
+
+  for (const [slug, name] of products) {
+    const label = `/products/${slug}/`;
+    await page.goto(`${label}?cb=r191`);
+    await page.evaluate(() => document.fonts.ready);
+
+    const schema = await page.evaluate(() => {
+      const blocks = [
+        ...document.querySelectorAll('script[type="application/ld+json"]'),
+      ];
+      for (const block of blocks) {
+        let data: unknown;
+        try {
+          data = JSON.parse(block.textContent ?? "");
+        } catch {
+          continue;
+        }
+        const nodes = Array.isArray(data) ? data : [data];
+        const match = nodes.find(
+          (node) =>
+            node &&
+            typeof node === "object" &&
+            (node as { "@type"?: string })["@type"] === "BreadcrumbList",
+        ) as
+          | {
+              itemListElement?: Array<{
+                position?: number;
+                name?: string;
+                item?: string;
+              }>;
+            }
+          | undefined;
+        if (match) {
+          return (match.itemListElement ?? []).map((item) => ({
+            position: item.position,
+            name: item.name ?? "",
+            item: item.item ?? "",
+          }));
+        }
+      }
+      return null;
+    });
+
+    expect(schema, `${label} publishes a BreadcrumbList`).not.toBeNull();
+    expect(
+      schema!.map((entry) => entry.name),
+      `${label} schema trail names`,
+    ).toEqual(["Home", "Products", name]);
+    expect(
+      schema!.map((entry) => entry.position),
+      `${label} schema positions`,
+    ).toEqual([1, 2, 3]);
+    expect(schema![0].item, `${label} home item`).toBe(
+      "https://www.nextgridit.com/",
+    );
+    expect(schema![1].item, `${label} products item`).toBe(
+      "https://www.nextgridit.com/products/",
+    );
+    expect(schema![2].item, `${label} own item`).toBe(
+      `https://www.nextgridit.com/products/${slug}/`,
+    );
+
+    // The visible trail must still be the two-hop one the R-187 fix shipped.
+    const visible = await page.evaluate(() => {
+      const nav = document.querySelector('main nav[aria-label="Breadcrumb"]');
+      if (!nav) return null;
+      const link = nav.querySelector("a");
+      const current = nav.querySelector('[aria-current="page"]');
+      return {
+        href: link?.getAttribute("href") ?? null,
+        linkText: (link?.textContent ?? "").trim(),
+        currentText: (current?.textContent ?? "").trim(),
+        currentIsLink: current?.tagName === "A",
+      };
+    });
+    expect(visible, `${label} visible breadcrumb`).not.toBeNull();
+    expect(visible!.href, `${label} visible hub href`).toBe("/products/");
+    expect(visible!.linkText, `${label} visible hub label`).toBe("Products");
+    expect(visible!.currentText, `${label} visible current name`).toBe(name);
+    expect(visible!.currentIsLink, `${label} visible current is text`).toBe(
+      false,
+    );
+  }
+
+  // The ring and the one-hop return are asserted for the route the defect named,
+  // so this test stands on its own even if the eight-route trail test changes.
+  await page.goto("/products/aegis-waf/?cb=r191-ring");
+  const hub = page
+    .locator('main nav[aria-label="Breadcrumb"] a[href="/products/"]')
+    .first();
+  await hub.focus();
+  const ring = await hub.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      focusVisible: node.matches(":focus-visible"),
+      width: parseFloat(style.outlineWidth || "0"),
+      style: style.outlineStyle,
+    };
+  });
+  expect(ring.focusVisible, "aegis-waf hub link focus-visible").toBe(true);
+  expect(ring.style, "aegis-waf hub link ring style").toBe("solid");
+  expect(ring.width, "aegis-waf hub link ring width").toBeGreaterThanOrEqual(3);
+  await page.keyboard.press("Enter");
+  await page.waitForURL("**/products/", { timeout: 10000 });
+  expect(new URL(page.url()).pathname, "aegis-waf hub return").toBe(
+    "/products/",
+  );
+});
+
 test("every product page carries one visible breadcrumb back to the hub", async ({
   page,
 }) => {
@@ -1326,7 +1452,7 @@ test("services hub cards hold at 200% text on small viewports", async ({
     });
 
     expect(state.cards, `services hub renders its cards at ${width}px`).toBe(
-      17,
+      18,
     );
     expect(
       state.scrollWidth,
@@ -4254,17 +4380,17 @@ test("Aegis exploit-detections walkthrough ships a first-party player and transc
   await expect(transcript).toContainText("CWE-59");
   await expect(transcript).toContainText("MIT license");
 
-  // The research status line above the player must survive, and the page must
-  // not acquire a shipped-package or coverage claim (Marketing deliberately
-  // dropped the README's packaged-release line for this reason).
+  // The status line above the player now carries the shipped v1.0.0 package
+  // status (R-196); the page must still not acquire a detection-count or
+  // coverage claim, and the video transcript stays methodology.
   await expect(page.locator(".product-status")).toContainText(
-    "Status: Research methodology · documentation only",
+    "Status: Versioned detection content · v1.0.0",
   );
   const body = await page.locator("body").innerText();
   expect(body).not.toMatch(/\bdetects? (?:\d|all|every)\b/i);
   expect(body).not.toMatch(/coverage (?:of )?\d/);
   expect(body).not.toMatch(/responds? in \d/);
-  expect(body).not.toMatch(/v1\.0\.0|one package shipped/i);
+  expect(body).not.toMatch(/one package shipped/i);
 
   const overflow = await page.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
@@ -5175,4 +5301,97 @@ test("guides hub links the resources hub in the body", async ({ page }) => {
       }),
     );
   expect(visibleInBody).toBe(true);
+});
+
+test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
+  page,
+}) => {
+  // R-206: the WAF page was the only product route that rendered no sticky
+  // contact bar — a hard suppression in MobileStickyBar with no page element
+  // occupying the band. A phone visitor arriving from the repo had no call or
+  // booking path without hunting. The bar is the sitewide answer; this reads
+  // it back at the viewport the survey used.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/products/aegis-waf/?cb=r206");
+  await page.evaluate(() => document.fonts.ready);
+
+  const bar = page.locator(".mobile-contact-bar");
+  await expect(bar, "WAF page renders the contact bar").toHaveCount(1);
+  await expect(bar).toBeVisible();
+  await expect(
+    bar.locator('a[href="tel:+1-864-780-0202"]'),
+    "bar carries the one phone number",
+  ).toHaveCount(1);
+  await expect(
+    bar.locator(
+      'a[href="https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/"]',
+    ),
+    "bar carries the one booking URL",
+  ).toHaveCount(1);
+
+  const geometry = await bar.evaluate((element) => {
+    const box = element.getBoundingClientRect();
+    return {
+      display: getComputedStyle(element).display,
+      height: box.height,
+      bottom: box.bottom,
+      innerHeight: window.innerHeight,
+    };
+  });
+  expect(geometry.display).not.toBe("none");
+  expect(geometry.height, "bar has a rendered height").toBeGreaterThan(0);
+  expect(
+    Math.abs(geometry.bottom - geometry.innerHeight),
+    "bar bottom sits on the viewport edge",
+  ).toBeLessThanOrEqual(1);
+});
+
+test("/services/ai-security/ links to the AI red team service", async ({
+  page,
+}) => {
+  // R-208: the AI security page described assessment work but never linked the
+  // adversarial-testing offer, so the new service was unreachable from the page
+  // that argues for it. The shared service template renders relatedServices in
+  // main; this reads the rendered link back at both widths.
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/services/ai-security/?cb=r208");
+    await page.evaluate(() => document.fonts.ready);
+
+    const links = page.locator(
+      'main a[href^="/services/ai-red-team-testing/"]',
+    );
+    const count = await links.count();
+    expect(
+      count,
+      `ai-security links AI red team testing at ${width}x${height}`,
+    ).toBeGreaterThanOrEqual(1);
+
+    const link = links.first();
+    await expect(link).toBeVisible();
+    await link.focus();
+    const ring = await link.evaluate((element) => ({
+      focusVisible: element.matches(":focus-visible"),
+      outlineWidth: parseFloat(getComputedStyle(element).outlineWidth),
+    }));
+    expect(
+      ring.focusVisible,
+      `link reports :focus-visible at ${width}x${height}`,
+    ).toBe(true);
+    expect(
+      ring.outlineWidth,
+      `link focus ring >= 3px at ${width}x${height}`,
+    ).toBeGreaterThanOrEqual(3);
+
+    await Promise.all([
+      page.waitForURL(/\/services\/ai-red-team-testing\//, { timeout: 10000 }),
+      link.press("Enter"),
+    ]);
+    const landing = await page.request.get(page.url());
+    expect(landing.status(), "Enter lands the AI red team page 200").toBe(200);
+    expect(page.url()).toContain("/services/ai-red-team-testing/");
+  }
 });
