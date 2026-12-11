@@ -2326,3 +2326,68 @@ html[data-agent="open"] .contact-agent-note > summary {
     gap: 1rem;
   }
 }
+
+/* Print output. Paper has no theme: flatten the on-screen palette to dark ink on the
+   unpainted white sheet so no printed text lands below 3:1 (the dark bands otherwise
+   print their light text onto white), print every disclosure open so an FAQ keeps its
+   answers, and expose the destinations that are only links on screen (booking, email,
+   phone, repository) as text the reader can type. */
+@media print {
+  html,
+  html[data-theme="dark"],
+  html[data-theme="hacker"] {
+    color-scheme: light !important;
+    background: #fff !important;
+  }
+
+  body {
+    background: #fff !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    background: transparent !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    text-shadow: none !important;
+    color: #111 !important;
+    border-color: #6b6b6b !important;
+  }
+
+  header.site-header,
+  .mobile-contact-bar,
+  .skip-link {
+    display: none !important;
+  }
+
+  details > *:not(summary) {
+    display: block !important;
+  }
+
+  details::details-content {
+    content-visibility: visible !important;
+    display: block !important;
+  }
+
+  details summary {
+    list-style: none !important;
+  }
+
+  details summary::marker {
+    content: "" !important;
+  }
+
+  details summary::-webkit-details-marker {
+    display: none !important;
+  }
+
+  a[href^="https://bookings.cloud.microsoft"]::after,
+  a[href^="mailto:"]::after,
+  a[href^="tel:"]::after,
+  a[href*="github.com/nextgridit"]::after {
+    content: " (" attr(href) ")";
+    font-weight: 400;
+    word-break: break-all;
+  }
+}

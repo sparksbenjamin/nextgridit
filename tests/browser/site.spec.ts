@@ -1,6 +1,32 @@
+import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
+import { unlinkSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 import { services, siteConfig } from "../../src/lib/site-data";
+
+const PRINT_PDF_TEXT = [
+  "import sys",
+  "from pypdf import PdfReader",
+  "print(chr(10).join((p.extract_text() or '') for p in PdfReader(sys.argv[1]).pages))",
+].join("\n");
+
+function printPdfText(buffer: Buffer): string {
+  const file = join(tmpdir(), `ng-print-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`);
+  writeFileSync(file, buffer);
+  try {
+    return execFileSync("python3", ["-c", PRINT_PDF_TEXT, file], {
+      encoding: "utf8",
+      maxBuffer: 32 * 1024 * 1024,
+    });
+  } finally {
+    unlinkSync(file);
+  }
+}
+
+const squash = (value: string) =>
+  value.replace(/[\u00ad\u2010-\u2015]/g, "-").replace(/\s+/g, "");
 
 const representativePages = [
   "/",
@@ -6614,4 +6640,93 @@ test("guide landmarks have distinct accessible names", async ({ page }) => {
     const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
     expect(duplicates, `duplicate nav names at ${viewport.width}`).toEqual([]);
   }
+});
+
+test("print output keeps answers, contrast and destinations", async ({
+  page,
+}) => {
+  // R-304: with no @media print rules the closed details printed only their
+  // summaries, light-on-dark text landed on the unpainted white sheet at
+  // 1.10-1.62:1, and no booking/repo URL was recoverable. Print now forces a
+  // light sheet, opens every disclosure and appends the destinations.
+  const answerPages: Array<{ path: string; details: number }> = [
+    { path: "/faq/", details: 11 },
+    { path: "/contact/", details: 2 },
+    { path: "/services/hipaa-security-assessment/", details: 2 },
+  ];
+
+  for (const { path, details } of answerPages) {
+    await page.goto(`${path}?cb=r304-print`);
+    await page.emulateMedia({ media: "print" });
+    await page.waitForTimeout(150);
+    const bodies = await page.evaluate(() =>
+      [...document.querySelectorAll("details")]
+        .filter((element) => element.getClientRects().length > 0)
+        .map((element) => {
+          const body = [...element.children].find(
+            (child) => child.tagName.toLowerCase() !== "summary",
+          );
+          if (!body) return "";
+          const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+          let longest = "";
+          while (walker.nextNode()) {
+            const text = (walker.currentNode.textContent ?? "").trim();
+            if (text.length > longest.length) longest = text;
+          }
+          return longest;
+        })
+        .filter((text) => text.length >= 20),
+    );
+    expect(bodies.length, `${path} printed detail bodies`).toBe(details);
+
+    const pdf = await page.pdf({ format: "A4", printBackground: false });
+    const text = squash(printPdfText(pdf));
+    for (const body of bodies) {
+      expect(
+        text.includes(squash(body).slice(0, 40)),
+        `${path}: "${body.slice(0, 40)}" in the PDF text layer`,
+      ).toBe(true);
+    }
+  }
+
+  await page.goto("/?cb=r304-print");
+  await page.emulateMedia({ media: "print" });
+  await page.waitForTimeout(150);
+  const ratios = await page.evaluate(() => {
+    const luminance = ([red, green, blue]: number[]) => {
+      const channel = (value: number) => {
+        const scaled = value / 255;
+        return scaled <= 0.03928
+          ? scaled / 12.92
+          : ((scaled + 0.055) / 1.055) ** 2.4;
+      };
+      return 0.2126 * channel(red) + 0.7152 * channel(green) + 0.0722 * channel(blue);
+    };
+    const out: number[] = [];
+    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+    while (walker.nextNode()) {
+      const node = walker.currentNode;
+      const element = node.parentElement;
+      if (!element || !node.textContent?.trim()) continue;
+      if (element.closest("[hidden],[aria-hidden='true']")) continue;
+      const rect = element.getBoundingClientRect();
+      if (!rect.width || !rect.height) continue;
+      const style = getComputedStyle(element);
+      if (style.visibility === "hidden" || Number(style.opacity) === 0) continue;
+      const match = style.color.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)/);
+      if (!match) continue;
+      const foreground = luminance(match.slice(1, 4).map(Number));
+      const background = luminance([255, 255, 255]);
+      const [lighter, darker] = [foreground, background].sort((a, b) => b - a);
+      out.push((lighter + 0.05) / (darker + 0.05));
+    }
+    return out;
+  });
+  expect(ratios.length, "printed text runs measured").toBeGreaterThan(50);
+  expect(Math.min(...ratios), "lightest printed text against white").toBeGreaterThanOrEqual(3);
+
+  const homePdf = await page.pdf({ format: "A4", printBackground: false });
+  const homeText = printPdfText(homePdf);
+  expect(homeText, "booking URL in print").toContain("bookings.cloud.microsoft");
+  expect(homeText, "repository URL in print").toMatch(/github\.com\/nextgridit[^\s)]*/i);
 });
