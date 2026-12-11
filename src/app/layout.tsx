@@ -13,6 +13,7 @@ import { Navbar } from "@/components/layout/Navbar";
 import { Footer2026 } from "@/components/layout/Footer2026";
 import { MobileStickyBar } from "@/components/layout/MobileStickyBar";
 import { SiteMotion } from "@/components/layout/SiteMotion";
+import { SoftNavigationReset } from "@/components/layout/SoftNavigationReset";
 import { locations, services, siteConfig } from "@/lib/site-data";
 
 const themeInitScript = `
@@ -407,6 +408,7 @@ export default function RootLayout({
         <div className="relative z-10 flex flex-col min-h-screen">
           <Navbar />
           <SiteMotion />
+          <SoftNavigationReset />
           <main id="main-content" className="flex-grow">
             {children}
           </main>
