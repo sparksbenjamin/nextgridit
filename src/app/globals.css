@@ -2391,3 +2391,25 @@ html[data-agent="open"] .contact-agent-note > summary {
     word-break: break-all;
   }
 }
+
+/* Forced colours (Windows High Contrast and friends) flatten every background tint to
+   Canvas, which erased the selected yet visually identical chips, tabs and toggle. Give
+   the selected state a shape cue the mode cannot flatten: an outline ring plus an
+   underline on the selected label. State is already exposed through aria-pressed /
+   aria-selected / aria-current; this adds the sighted affordance. */
+@media (forced-colors: active) {
+  .category-filters button[aria-pressed="true"],
+  [role="tab"][aria-selected="true"],
+  .theme-toggle-button[aria-pressed="true"] {
+    outline: 2px solid;
+    outline-offset: 2px;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  a.nav-link.is-active,
+  a[aria-current="page"] {
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+}

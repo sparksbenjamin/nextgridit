@@ -6730,3 +6730,96 @@ test("print output keeps answers, contrast and destinations", async ({
   expect(homeText, "booking URL in print").toContain("bookings.cloud.microsoft");
   expect(homeText, "repository URL in print").toMatch(/github\.com\/nextgridit[^\s)]*/i);
 });
+
+test("forced colours keep a non-colour selected cue", async ({ page }) => {
+  // R-305: in forced-colors mode every selected/pressed state was carried by a
+  // background tint the mode flattens to Canvas, so the /technologies/ chip,
+  // the /contact/ tab, the home tab group and the theme toggle looked
+  // identical to their unselected siblings. The selected state now has an
+  // outline ring and an underline, which survive the mode.
+  type Cue = { outline: string; border: string; underline: string };
+  const readCue = (selectedSelector: string, unselectedSelector: string) =>
+    page.evaluate(
+      ([selectedSel, unselectedSel]) => {
+        const cue = (element: Element | null): Cue | null => {
+          if (!element) return null;
+          const style = getComputedStyle(element);
+          return {
+            outline: `${style.outlineStyle} ${style.outlineWidth}`,
+            border: `${style.borderStyle} ${style.borderWidth}`,
+            underline: style.textDecorationLine,
+          };
+        };
+        const selected = document.querySelector(selectedSel);
+        const unselected = document.querySelector(unselectedSel);
+        return {
+          selected: cue(selected),
+          unselected: cue(unselected),
+          state: [
+            selected?.getAttribute("aria-pressed") ?? selected?.getAttribute("aria-selected"),
+            unselected?.getAttribute("aria-pressed") ?? unselected?.getAttribute("aria-selected"),
+          ] as Array<string | null>,
+        };
+      },
+      [selectedSelector, unselectedSelector],
+    );
+
+  const diff = (selected: Cue | null, unselected: Cue | null) => {
+    if (!selected || !unselected) return [];
+    const keys: Array<keyof Cue> = ["outline", "border", "underline"];
+    return keys.filter((key) => selected[key] !== unselected[key]);
+  };
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.emulateMedia({ media: "screen", forcedColors: "active" });
+
+    await page.goto("/technologies/?cb=r305-fc");
+    await page.waitForTimeout(250);
+    const chips = await readCue(
+      '.category-filters button[aria-pressed="true"]',
+      '.category-filters button[aria-pressed="false"]',
+    );
+    expect(
+      diff(chips.selected, chips.unselected).length,
+      `/technologies/ selected chip at ${viewport.width}: non-colour cue`,
+    ).toBeGreaterThan(0);
+    expect(chips.state).toEqual(["true", "false"]);
+
+    await page.goto("/contact/?cb=r305-fc");
+    await page.waitForTimeout(400);
+    const tabs = await readCue(
+      '.contact-tab[aria-selected="true"]',
+      '.contact-tab[aria-selected="false"]',
+    );
+    expect(
+      diff(tabs.selected, tabs.unselected).length,
+      `/contact/ selected tab at ${viewport.width}: non-colour cue`,
+    ).toBeGreaterThan(0);
+    expect(tabs.state).toEqual(["true", "false"]);
+
+    await page.goto("/?cb=r305-fc");
+    await page.waitForTimeout(400);
+    const home = await readCue(
+      '[role="tab"][aria-selected="true"]',
+      '[role="tab"][aria-selected="false"]',
+    );
+    const toggle = await readCue(
+      '.theme-toggle-button[aria-pressed="true"]',
+      '.theme-toggle-button[aria-pressed="false"]',
+    );
+    expect(
+      diff(home.selected, home.unselected).length,
+      `home tab group at ${viewport.width}: non-colour cue`,
+    ).toBeGreaterThan(0);
+    expect(
+      diff(toggle.selected, toggle.unselected).length,
+      `theme toggle at ${viewport.width}: non-colour cue`,
+    ).toBeGreaterThan(0);
+
+    await page.emulateMedia({ forcedColors: "none" });
+  }
+});
