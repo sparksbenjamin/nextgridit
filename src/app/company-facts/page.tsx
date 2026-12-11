@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { JsonLd } from "@/components/content/JsonLd";
 import { PageIntro } from "@/components/content/PageIntro";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
@@ -6,7 +7,11 @@ import { siteConfig, industries, services, technologies } from "@/lib/site-data"
 
 // Derived from the same service and industry records the site navigation
 // uses, so the facts page cannot drift from the live offering.
-const facts = [
+type FactRow =
+  | string
+  | { prefix: string; links: Array<{ label: string; href: string }> };
+
+const facts: FactRow[] = [
   `Business name: ${siteConfig.name}`,
   `Legal name: ${siteConfig.legalName}`,
   `Website: ${siteConfig.url}`,
@@ -15,8 +20,22 @@ const facts = [
   `Primary region: ${siteConfig.region}`,
   `City service-area pages: ${[...siteConfig.serviceArea].sort().join(", ")}, South Carolina`,
   `Operating counties: ${siteConfig.operatingCounties.join(", ")}, South Carolina; remote and scoped on-site work from Seneca`,
-  `Core service categories: ${services.map((service) => service.shortLabel).join(", ")}`,
-  `Primary industries: ${industries.map((industry) => industry.title).join(", ")}`,
+  // R-335: the inventory rows link to the catalogue records they name. Both
+  // lists are derived from site-data, so they cannot drift from the offering.
+  {
+    prefix: "Core service categories:",
+    links: services.map((service) => ({
+      label: service.shortLabel,
+      href: `/services/${service.slug}/`,
+    })),
+  },
+  {
+    prefix: "Primary industries:",
+    links: industries.map((industry) => ({
+      label: industry.title,
+      href: `/industries/${industry.slug}/`,
+    })),
+  },
   "Engagement model: project-led engagements across cloud, hybrid, on-prem, and local-first systems. Remote work and project travel are available",
   // R-162: the plain summary /about/ links must agree with /about/'s founder
   // credentials line, including the absence of an uncorroborated count.
@@ -48,9 +67,23 @@ export default function CompanyFactsPage() {
 
       <section className="glass-panel border border-[var(--border)] p-8">
         <div className="space-y-4">
-          {facts.map((fact) => (
-            <p key={fact} className="theme-copy leading-relaxed">
-              {fact}
+          {facts.map((fact, index) => (
+            <p key={index} className="theme-copy leading-relaxed">
+              {typeof fact === "string" ? (
+                fact
+              ) : (
+                <>
+                  {fact.prefix}{" "}
+                  {fact.links.map((link, linkIndex) => (
+                    <span key={link.href}>
+                      {linkIndex > 0 ? ", " : ""}
+                      <Link href={link.href} className="text-link">
+                        {link.label}
+                      </Link>
+                    </span>
+                  ))}
+                </>
+              )}
             </p>
           ))}
         </div>
