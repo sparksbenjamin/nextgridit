@@ -8,6 +8,7 @@ import {
   IconShieldCheck,
 } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
@@ -406,6 +407,8 @@ export default function AegisSshMcpPage() {
           </a>
         </div>
       </section>
+
+      <ProjectCTA title="Ready to try rule-checked access on one host?" />
     </div>
   );
 }

@@ -8,6 +8,7 @@ import {
   IconInfoCircle,
 } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -302,6 +303,8 @@ export default function DnsBlockingPage() {
         <h2>All product pages.</h2>
         <ProductDirectory current="/products/dns-blocking/" />
       </section>
+
+      <ProjectCTA title="Ready to apply these feeds to your own resolver?" />
     </div>
   );
 }

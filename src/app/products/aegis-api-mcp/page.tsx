@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { FlowSteps } from "@/components/content/FlowSteps";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
@@ -342,6 +343,8 @@ export default function AegisApiMcpPage() {
         <h2>All product pages.</h2>
         <ProductDirectory current="/products/aegis-api-mcp/" />
       </section>
+
+      <ProjectCTA title="Ready to scope a read-only endpoint for your own API?" />
     </div>
   );
 }
