@@ -2019,7 +2019,7 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "aegis-dns-policy-enforcement",
     kind: "engineering",
-    title: "A scoped DNS policy change, proven end to end",
+    title: "A scoped DNS policy change, tested end to end",
     challenge:
       "An operator wants an AI-assisted workflow to contain a domain quickly without handing the agent broad resolver control. The open question is whether a narrowly scoped policy change can be applied, observed and reversed — and whether a refused request leaves policy untouched.",
     approach:
