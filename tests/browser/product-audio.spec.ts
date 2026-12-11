@@ -10,6 +10,7 @@ test("product walkthroughs have audible audio and English captions", async ({ pa
     await page.goto(path);
     for (const video of await page.locator("main video").all()) {
       await expect(video, path).toHaveJSProperty("muted", false);
+      await expect(video, path).toHaveJSProperty("playsInline", true);
       await expect(video.locator('track[kind="captions"][srclang="en"]'), path).toHaveCount(1);
       const fractionWithAudio = await video.evaluate(async (element) => {
         const source = element.querySelector("source")?.src || (element as HTMLVideoElement).src;
