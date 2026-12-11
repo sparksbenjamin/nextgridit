@@ -5923,3 +5923,133 @@ test("short landscape viewports do not scroll horizontally", async ({ page }) =>
     }
   }
 });
+
+test("contact tablist selected tab carries a >=3:1 non-text indicator", async ({
+  page,
+}) => {
+  // R-265: selection was carried by text colour only — the selected surface
+  // measured 1.1:1 (dark) / 1.17:1 (light) against the unselected tab and the
+  // 1px border stayed identical, so the review criterion (3:1 non-text
+  // selected-state indicator) failed in both themes. The selected tab now
+  // paints an accent bar; this reads it back and requires 3:1 against both the
+  // selected and the unselected tab surfaces, in dark and light, at both sizes.
+  const measure = (label: string) =>
+    page.evaluate((where) => {
+      type Rgba = { r: number; g: number; b: number };
+      const parse = (value: string): Rgba | null => {
+        const match = value.match(/rgba?\(([^)]+)\)/);
+        if (!match) return null;
+        const parts = match[1].split(",").map((part) => Number(part));
+        return { r: parts[0], g: parts[1], b: parts[2] };
+      };
+      const luminance = (color: Rgba) => {
+        const channel = (value: number) => {
+          const v = value / 255;
+          return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        };
+        return (
+          0.2126 * channel(color.r) +
+          0.7152 * channel(color.g) +
+          0.0722 * channel(color.b)
+        );
+      };
+      const ratio = (a: Rgba, b: Rgba) => {
+        const la = luminance(a);
+        const lb = luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+      };
+      const selected = document.querySelector<HTMLElement>(
+        '[role="tab"][aria-selected="true"]',
+      );
+      const unselected = [
+        ...document.querySelectorAll<HTMLElement>(
+          '[role="tab"][aria-selected="false"]',
+        ),
+      ];
+      if (!selected || unselected.length === 0) {
+        return { where, error: "tab pair not found" };
+      }
+      const selectedStyle = getComputedStyle(selected);
+      const unselectedStyle = getComputedStyle(unselected[0]);
+      // The indicator is the accent bar in box-shadow; fall back to the bottom
+      // border if a future implementation paints a border instead.
+      const indicator =
+        parse(selectedStyle.boxShadow) ??
+        parse(selectedStyle.borderBottomColor);
+      const selectedBackground = parse(selectedStyle.backgroundColor);
+      const unselectedBackground = parse(unselectedStyle.backgroundColor);
+      if (!indicator || !selectedBackground || !unselectedBackground) {
+        return { where, error: "unresolved colours" };
+      }
+      return {
+        where,
+        theme: document.documentElement.getAttribute("data-theme") ?? "light",
+        boxShadow: selectedStyle.boxShadow,
+        indicator,
+        selectedBackground,
+        unselectedBackground,
+        vsSelected: ratio(indicator, selectedBackground),
+        vsUnselected: ratio(indicator, unselectedBackground),
+        // Selection must be *distinguishable*: the selected tab needs an
+        // indicator the unselected tab does not have. In dark the shared 1px
+        // border already measured 3.27:1 on its own, which is why contrast
+        // alone would have passed the broken build.
+        distinct:
+          selectedStyle.boxShadow !== unselectedStyle.boxShadow ||
+          selectedStyle.borderBottomColor !==
+            unselectedStyle.borderBottomColor,
+        ratioOk:
+          ratio(indicator, selectedBackground) >= 3 &&
+          ratio(indicator, unselectedBackground) >= 3,
+        unselectedIndicator: unselectedStyle.boxShadow,
+      };
+    }, label);
+
+  type TabIndicatorResult = {
+    where?: string;
+    error?: string;
+    distinct?: boolean;
+    ratioOk?: boolean;
+    vsSelected?: number;
+    vsUnselected?: number;
+    indicator?: unknown;
+  };
+  const results: TabIndicatorResult[] = [];
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/contact/?cb=r265-tab-light");
+    await page.evaluate(() => document.fonts.ready);
+    results.push(await measure(`light ${viewport.width}`));
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/contact/?cb=r265-tab-dark");
+  await page
+    .locator("footer")
+    .getByRole("button", { name: "Dark", exact: true })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/contact/?cb=r265-tab-dark");
+    results.push(await measure(`dark ${viewport.width}`));
+  }
+
+  for (const result of results) {
+    expect(result.error, JSON.stringify(result)).toBeUndefined();
+    expect(
+      result.distinct,
+      `${result.where}: selected tab needs an indicator the unselected tab does not have`,
+    ).toBe(true);
+    expect(
+      result.ratioOk,
+      `${result.where}: indicator ${JSON.stringify(result.indicator)} vs selected ${result.vsSelected?.toFixed(2)} / unselected ${result.vsUnselected?.toFixed(2)}`,
+    ).toBe(true);
+  }
+});

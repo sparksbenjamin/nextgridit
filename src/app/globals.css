@@ -1444,6 +1444,12 @@ svg {
   border-color: var(--border-strong);
   background: var(--surface-muted);
   color: var(--foreground);
+  /* R-265: the selected tab was distinguished by text colour only — the
+     surface shift measured 1.1:1 (dark) / 1.17:1 (light) and the shared 1px
+     border stayed identical, below the 3:1 non-text criterion. This accent
+     bar is the selected-state indicator: it exists only on the selected tab
+     and is 7.27:1 on the light tab surface, 9.65:1 on the dark one. */
+  box-shadow: inset 0 -3px 0 var(--accent);
 }
 .contact-tab-text {
   display: grid;
