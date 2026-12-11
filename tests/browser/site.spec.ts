@@ -3222,6 +3222,57 @@ test("the compliance page links the case studies from its body", async ({
   }
 });
 
+test("the HIPAA assessment page states the assessment-is-not-a-certification limit", async ({
+  page,
+}) => {
+  // R-288: the page promised "Assessment documentation suitable for compliance
+  // records and audit support" with no limit sentence anywhere in its text or
+  // HTML, while the sibling /technologies/hipaa-compliance/ page already carried
+  // one. The same sentence now renders in this page's body; it must stay visible
+  // and must not introduce horizontal overflow at 390.
+  const limit =
+    "it is not a certification and does not make a practice HIPAA-certified";
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/services/hipaa-security-assessment/?cb=r288-limit");
+    await page.evaluate(() => document.fonts.ready);
+
+    const state = await page.evaluate((needle) => {
+      const main = document.querySelector("main");
+      // Count in rendered copy only: the page carries JSON-LD/RSC scripts inside
+      // main whose textContent repeats the sentence.
+      const clone = main?.cloneNode(true) as HTMLElement | null;
+      clone?.querySelectorAll("script, style").forEach((node) => node.remove());
+      const text = clone?.textContent ?? "";
+      const probe = [...(main?.querySelectorAll("p") ?? [])].find((node) =>
+        (node.textContent ?? "").includes(needle),
+      );
+      return {
+        count: text.split(needle).length - 1,
+        visible: probe
+          ? probe.getBoundingClientRect().width > 0 &&
+            getComputedStyle(probe).visibility !== "hidden"
+          : false,
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    }, limit);
+
+    expect(state.count, `limit sentence at ${viewport.width}px`).toBe(1);
+    expect(state.visible, `limit sentence visible at ${viewport.width}px`).toBe(
+      true,
+    );
+    expect(
+      state.scrollWidth,
+      `no horizontal overflow on /services/hipaa-security-assessment/ at ${viewport.width}px`,
+    ).toBeLessThanOrEqual(state.innerWidth);
+  }
+});
+
 test("technology finder lists the selected service on every result card", async ({
   page,
 }) => {

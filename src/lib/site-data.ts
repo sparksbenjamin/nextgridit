@@ -265,7 +265,7 @@ export const services: Service[] = [
     summary:
       "Security assessments for medical offices and healthcare-adjacent practices that need to demonstrate compliance — not just check boxes.",
     description:
-      "NextGridIT conducts HIPAA security assessments grounded in real-world healthcare experience. With professional experience assessing over 100 medical offices and working in Medicaid compliance operations under MARS-E and NIST 800-53, the assessment process focuses on what actually reduces risk — not what looks good on a compliance shelf. Findings are prioritized by real exploitability and business impact, with a remediation plan your practice can actually execute.",
+      "NextGridIT conducts HIPAA security assessments grounded in real-world healthcare experience. With professional experience assessing over 100 medical offices and working in Medicaid compliance operations under MARS-E and NIST 800-53, the assessment process focuses on what actually reduces risk — not what looks good on a compliance shelf. Findings are prioritized by real exploitability and business impact, with a remediation plan your practice can actually execute. This is a security assessment and readiness engagement; it is not a certification and does not make a practice HIPAA-certified. Legal advice and the covered entity's final compliance decisions remain with the practice and its counsel.",
     audience:
       "Best fit for independent medical practices, dental offices, specialty clinics, and healthcare-adjacent organizations in Upstate SC that need a real HIPAA security assessment — not a form letter.",
     outcomes: [
