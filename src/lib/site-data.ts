@@ -1272,7 +1272,7 @@ export const industries: Industry[] = [
     summary:
       "HIPAA security assessments, Microsoft 365 cleanup, and compliance-aware support for independent medical practices.",
     description:
-      "Medical offices often need cleaner Microsoft 365 administration, better access controls, more dependable backups, and better operational documentation — without adding enterprise overhead. NextGridIT supports the technical side of these environments with practical, confidentiality-aware execution grounded in real healthcare compliance experience, including daily Medicaid operations under MARS-E and NIST 800-53.",
+      "Medical offices often need cleaner Microsoft 365 administration, better access controls, more dependable backups, and better operational documentation — without adding enterprise overhead. NextGridIT supports the technical side of these environments with practical, confidentiality-aware execution grounded in real healthcare compliance experience, including daily Medicaid operations under MARS-E and NIST 800-53. This is a security assessment and readiness engagement; it is not a certification and does not make a practice HIPAA-certified. Legal advice and the covered entity's final compliance decisions remain with the practice and its counsel.",
     needs: [
       "HIPAA security assessments that find real risks, not just check boxes",
       "Safer identity and email administration",
@@ -1291,7 +1291,7 @@ export const industries: Industry[] = [
     summary:
       "NIST 800-171 readiness, DFARS flow-down obligations, and dependable infrastructure for Upstate SC manufacturers.",
     description:
-      "Oconee County runs on manufacturing — machine shops, fabricators, and tier-2 suppliers feeding BMW Spartanburg, Michelin, and the region's defense primes. When those customers flow DFARS clauses down, small shops are suddenly accountable for NIST SP 800-171 controls and SPRS scores designed for much larger organizations. NextGridIT works with manufacturers on the security side — gap assessments, remediation planning, and the SPRS score preparation your customers ask for — plus the dependable networks and infrastructure a production floor depends on, without enterprise pricing or a bloated toolchain.",
+      "Oconee County runs on manufacturing — machine shops, fabricators, and tier-2 suppliers feeding BMW Spartanburg, Michelin, and the region's defense primes. When those customers flow DFARS clauses down, small shops are suddenly accountable for NIST SP 800-171 controls and SPRS scores designed for much larger organizations. NextGridIT works with manufacturers on the security side — gap assessments, remediation planning, and the SPRS score preparation your customers ask for — plus the dependable networks and infrastructure a production floor depends on, without enterprise pricing or a bloated toolchain. This is assessment and documentation support, not a certification.",
     needs: [
       "NIST 800-171 gap assessments and SPRS score preparation without enterprise overhead",
       "Networks and Wi-Fi that hold up across shop floors, offices, and outbuildings",

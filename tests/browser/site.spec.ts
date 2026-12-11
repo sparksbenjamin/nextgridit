@@ -3273,6 +3273,74 @@ test("the HIPAA assessment page states the assessment-is-not-a-certification lim
   }
 });
 
+test("the industry pages state the assessment-is-not-a-certification limit", async ({
+  page,
+}) => {
+  // R-299: /industries/medical-offices/ sold "HIPAA security assessments that
+  // find real risks" and "documentation ... for audit readiness" with no limit
+  // sentence, and /industries/manufacturing-defense/ sold NIST 800-171 gap
+  // assessments and SPRS preparation with none either — while the sibling
+  // service and technology pages already carried the wording.
+  const pages = [
+    {
+      path: "/industries/medical-offices/",
+      limit:
+        "it is not a certification and does not make a practice HIPAA-certified",
+    },
+    {
+      path: "/industries/manufacturing-defense/",
+      limit: "assessment and documentation support, not a certification",
+    },
+  ];
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const entry of pages) {
+      await page.goto(`${entry.path}?cb=r299-limit`);
+      await page.evaluate(() => document.fonts.ready);
+
+      const state = await page.evaluate((needle) => {
+        const main = document.querySelector("main");
+        // Count in rendered copy only: the page carries JSON-LD/RSC scripts
+        // inside main whose textContent repeats the sentence.
+        const clone = main?.cloneNode(true) as HTMLElement | null;
+        clone
+          ?.querySelectorAll("script, style")
+          .forEach((node) => node.remove());
+        const text = clone?.textContent ?? "";
+        const probe = [...(main?.querySelectorAll("p") ?? [])].find((node) =>
+          (node.textContent ?? "").includes(needle),
+        );
+        return {
+          count: text.split(needle).length - 1,
+          visible: probe
+            ? probe.getBoundingClientRect().width > 0 &&
+              getComputedStyle(probe).visibility !== "hidden"
+            : false,
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
+        };
+      }, entry.limit);
+
+      expect(
+        state.count,
+        `${entry.path} limit sentence at ${viewport.width}px`,
+      ).toBe(1);
+      expect(
+        state.visible,
+        `${entry.path} limit sentence visible at ${viewport.width}px`,
+      ).toBe(true);
+      expect(
+        state.scrollWidth,
+        `${entry.path} horizontal overflow at ${viewport.width}px`,
+      ).toBeLessThanOrEqual(state.innerWidth);
+    }
+  }
+});
+
 test("technology finder lists the selected service on every result card", async ({
   page,
 }) => {
