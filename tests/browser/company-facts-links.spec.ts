@@ -62,29 +62,48 @@ test("company facts links its service and industry catalogue", async ({
     innerWidth: 390,
   });
 
-  // Keyboard: the new anchors are reachable in DOM order with a >=3 px ring.
+  // Keyboard: every one of the 24 catalogue anchors is reachable in DOM order
+  // (18 services then 6 industries) with a >=3 px ring, and focus never falls
+  // out to the document while the walk is in progress.
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "";
   });
   await page.goto("/company-facts/?cb=r335-focus");
-  const rings: number[] = [];
-  for (let step = 0; step < 80; step += 1) {
+  const expectedOrder = [
+    ...services.map((service) => `/services/${service.slug}/`),
+    ...industries.map((industry) => `/industries/${industry.slug}/`),
+  ];
+  const reached: string[] = [];
+  let focusLosses = 0;
+  for (let step = 0; step < 300 && reached.length < expectedOrder.length; step += 1) {
     await page.keyboard.press("Tab");
-    const ring = await page.evaluate(() => {
+    const current = await page.evaluate(() => {
       const element = document.activeElement as HTMLElement | null;
-      if (!element) return null;
-      const href = element.getAttribute?.("href") ?? "";
-      if (!href.startsWith("/services/") && !href.startsWith("/industries/"))
-        return null;
-      const style = getComputedStyle(element);
+      const style = element ? getComputedStyle(element) : null;
       return {
-        width: Number.parseFloat(style.outlineWidth) || 0,
-        style: style.outlineStyle,
+        tag: element?.tagName.toLowerCase() ?? "",
+        href: element?.getAttribute?.("href") ?? "",
+        outlineWidth: style ? Number.parseFloat(style.outlineWidth) || 0 : 0,
       };
     });
-    if (ring) rings.push(ring.width);
-    if (rings.length === 4) break;
+    if (current.tag === "body" || current.tag === "html") {
+      focusLosses += 1;
+      continue;
+    }
+    if (
+      current.href.startsWith("/services/") ||
+      current.href.startsWith("/industries/")
+    ) {
+      expect(
+        current.href,
+        `catalogue anchor ${reached.length + 1} in DOM order`,
+      ).toBe(expectedOrder[reached.length]);
+      expect(current.outlineWidth, `${current.href} focus ring`).toBeGreaterThanOrEqual(3);
+      reached.push(current.href);
+    }
   }
-  expect(rings.length, "catalogue links reached by keyboard").toBeGreaterThan(0);
-  for (const width of rings) expect(width, "focus ring width").toBeGreaterThanOrEqual(3);
+  expect(reached, "all 24 catalogue anchors reached in order").toEqual(
+    expectedOrder,
+  );
+  expect(focusLosses, "no focus loss during the catalogue walk").toBe(0);
 });
