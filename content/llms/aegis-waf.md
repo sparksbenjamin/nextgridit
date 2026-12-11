@@ -77,7 +77,7 @@ No features, pricing, or dates are being announced; scope and pricing are not fi
 
 [Exploit Detections](https://www.nextgridit.com/products/exploit-detections/) is public detection-research documentation for defenders: methodology, gaps and mitigations, with limitations stated. Status: v1.0.0 · detection content.
 
-It is a research resource — not a software product and not a catalog of shipped detections.
+It is a research resource — not a general-purpose detection product, and not a replacement for vendor signatures or a claim of complete coverage. The repository publishes a v1.0.0 detection package, with methodology, gaps, and mitigations stated.
 
 Repository: https://github.com/nextgridit-team/exploit-detections
 
