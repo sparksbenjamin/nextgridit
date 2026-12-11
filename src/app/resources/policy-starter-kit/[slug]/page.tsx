@@ -129,7 +129,7 @@ export default async function PolicyDetailPage({
       </div>
 
       <section className="reading-layout">
-        <ReadingContents headings={policy.headings} title="In this document" label="Policy sections" mobile />
+        <ReadingContents headings={policy.headings} title="In this document" label="Policy sections — compact" mobile />
         <article className="glass-panel border border-[var(--border)] p-8">
           <MarkdownContent content={policy.content} />
         </article>

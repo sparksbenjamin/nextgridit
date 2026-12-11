@@ -6619,26 +6619,49 @@ test("decorative icons are hidden from the accessibility tree", async ({
   }
 });
 
-test("guide landmarks have distinct accessible names", async ({ page }) => {
+test("guide and kit landmarks have distinct accessible names", async ({
+  page,
+}) => {
   // R-300: the compact and full ReadingContents both rendered
-  // <nav aria-label="Guide sections">. The mobile copy is now named
-  // "Guide sections — compact"; no two nav landmarks may share a name.
+  // <nav aria-label="Guide sections">; R-310: the policy-kit article had the
+  // same collision with "Policy sections". Each mobile copy is now named
+  // "<section> — compact"; no two nav landmarks may share a name.
+  const cases: Array<{ path: string; names: string[]; label: string }> = [
+    {
+      path: "/guides/hipaa-security-assessment-checklist/",
+      names: ["Guide sections", "Guide sections — compact"],
+      label: "guide",
+    },
+    {
+      path: "/resources/policy-starter-kit/ai-acceptable-use-policy/",
+      names: ["Policy sections", "Policy sections — compact"],
+      label: "kit article",
+    },
+  ];
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 390, height: 844 },
   ]) {
     await page.setViewportSize(viewport);
-    await page.goto("/guides/hipaa-security-assessment-checklist/?cb=r300-nav");
-    const names = await page.evaluate(() =>
-      [...document.querySelectorAll("nav[aria-label]")].map(
-        (nav) => nav.getAttribute("aria-label") ?? "",
-      ),
-    );
-    expect(names, "both guide contents present").toEqual(
-      expect.arrayContaining(["Guide sections", "Guide sections — compact"]),
-    );
-    const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
-    expect(duplicates, `duplicate nav names at ${viewport.width}`).toEqual([]);
+    for (const item of cases) {
+      await page.goto(`${item.path}?cb=r310-nav`);
+      const names = await page.evaluate(() =>
+        [...document.querySelectorAll("nav[aria-label]")].map(
+          (nav) => nav.getAttribute("aria-label") ?? "",
+        ),
+      );
+      expect(
+        names,
+        `${item.label}: both contents present at ${viewport.width}`,
+      ).toEqual(expect.arrayContaining(item.names));
+      const duplicates = names.filter(
+        (name, index) => names.indexOf(name) !== index,
+      );
+      expect(
+        duplicates,
+        `${item.label}: duplicate nav names at ${viewport.width}`,
+      ).toEqual([]);
+    }
   }
 });
 
