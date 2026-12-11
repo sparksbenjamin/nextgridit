@@ -133,6 +133,10 @@ export default function LocalFirstPage() {
             { label: "Technologies", href: "/technologies/" },
             { label: "Compliance", href: "/compliance/" },
             { label: "AI Implementation", href: "/services/private-ai/" },
+            {
+              label: "AI Security & Guardrails",
+              href: "/services/ai-security/",
+            },
           ].map((item) => (
             <Link
               key={item.href}
