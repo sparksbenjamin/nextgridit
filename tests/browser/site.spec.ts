@@ -7055,3 +7055,50 @@ test("mobile header navigation works without JavaScript", async ({
   ).toBe(true);
   await jsOn.close();
 });
+
+test("contact required fields announce an inline error on blur", async ({
+  page,
+}) => {
+  // R-326: an empty required #problem blurred to #name produced no
+  // aria-invalid, no announcement and no visible error — the form is noValidate
+  // and its submit handler posts directly, so the only feedback was the native
+  // validationMessage. Validation now runs on blur and announces through a
+  // polite live region; nothing may be submitted.
+  const posts: string[] = [];
+  page.on("request", (request) => {
+    if (request.url().includes("/api/contact") && request.method() === "POST")
+      posts.push(request.url());
+  });
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/contact/?cb=r326-validation#brief");
+    const problem = page.locator("#problem");
+    await problem.focus();
+    await page.keyboard.press("Tab");
+
+    await expect(
+      problem,
+      `#problem invalid at ${viewport.width}`,
+    ).toHaveAttribute("aria-invalid", "true");
+    const error = page.locator("#problem-error");
+    await expect(error, `visible error at ${viewport.width}`).toBeVisible();
+    await expect(error).not.toBeEmpty();
+    expect(
+      await problem.getAttribute("aria-describedby"),
+      `error linked at ${viewport.width}`,
+    ).toContain("problem-error");
+    const live = await page
+      .locator(".form-live[aria-live]")
+      .first()
+      .textContent();
+    expect(
+      (live ?? "").trim().length,
+      `live announcement at ${viewport.width}`,
+    ).toBeGreaterThan(0);
+  }
+  expect(posts, "no contact POST during validation").toEqual([]);
+});

@@ -161,6 +161,11 @@ export function ContactPageClient() {
   // no announcement. Errors are now owned by the component so each one can be
   // associated with its field and focused.
   const [errors, setErrors] = useState<FormErrors>({});
+  // R-326: an error that only appears after submit leaves a blurred empty
+  // required field silent. Validation now also runs on blur and announces the
+  // message through a polite live region, so a keyboard or screen-reader pass
+  // hears it without submitting.
+  const [announcement, setAnnouncement] = useState("");
   const [sentAt, setSentAt] = useState("");
   // True while the current hash change came from a door tab, so the scroll
   // assist skips that run (R-85).
@@ -287,6 +292,47 @@ export function ContactPageClient() {
     return `mailto:contact@nextgridit.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
   }
 
+  function requiredMessage(field: "problem" | "name" | "email"): string {
+    if (field === "problem")
+      return form.problem.trim()
+        ? ""
+        : "Add a sentence about what you’re trying to fix.";
+    if (field === "name")
+      return form.name.trim()
+        ? ""
+        : "Your name goes here — it’s how the reply gets addressed.";
+    const email = form.email.trim();
+    if (!email) return "Add the email address the reply should go to.";
+    if (!EMAIL_PATTERN.test(email))
+      return "Check the email address — the reply goes there and it needs an @.";
+    return "";
+  }
+
+  // Focusing the submit button blurs the current field; validating then would
+  // insert an error line under the pointer and move the button out from under
+  // the click. The submit handler already validates and focuses the first
+  // invalid field, so a blur onto submit is left to it.
+  function handleRequiredBlur(
+    field: "problem" | "name" | "email",
+    related: EventTarget | null,
+  ) {
+    const next = related as HTMLButtonElement | null;
+    if (next && next.tagName === "BUTTON" && next.type === "submit") return;
+    validateField(field);
+  }
+
+  function validateField(field: "problem" | "name" | "email") {
+    const message = requiredMessage(field);
+    setErrors((current) => {
+      const next = { ...current };
+      if (message) next[field] = message;
+      else delete next[field];
+      return next;
+    });
+    setAnnouncement(message);
+    return message;
+  }
+
   function clearFieldError(field: keyof FormErrors) {
     setErrors((current) => {
       if (!current[field]) return current;
@@ -317,9 +363,11 @@ export function ContactPageClient() {
       const firstInvalid = (["problem", "name", "email"] as const).find(
         (field) => nextErrors[field],
       );
+      setAnnouncement(firstInvalid ? nextErrors[firstInvalid] ?? "" : "");
       if (firstInvalid) document.getElementById(firstInvalid)?.focus();
       return;
     }
+    setAnnouncement("");
 
     setStatus("sending");
 
@@ -442,6 +490,9 @@ export function ContactPageClient() {
               aria-busy={status === "sending"}
               noValidate
             >
+              <p className="form-live" aria-live="polite" aria-atomic="true">
+                {announcement}
+              </p>
               <p>
                 Tell us what you’re trying to fix and a bit about the
                 environment - that’s enough to start. Required fields are
@@ -488,6 +539,7 @@ export function ContactPageClient() {
                       setForm({ ...form, problem: event.target.value });
                       clearFieldError("problem");
                     }}
+                    onBlur={(event) => handleRequiredBlur("problem", event.relatedTarget)}
                     className="theme-input"
                     aria-describedby={
                       errors.problem ? "problem-help problem-error" : "problem-help"
@@ -521,6 +573,7 @@ export function ContactPageClient() {
                       setForm({ ...form, name: event.target.value });
                       clearFieldError("name");
                     }}
+                    onBlur={(event) => handleRequiredBlur("name", event.relatedTarget)}
                     className="theme-input"
                     placeholder="Your name"
                     aria-describedby={errors.name ? "name-error" : undefined}
@@ -548,6 +601,7 @@ export function ContactPageClient() {
                       setForm({ ...form, email: event.target.value });
                       clearFieldError("email");
                     }}
+                    onBlur={(event) => handleRequiredBlur("email", event.relatedTarget)}
                     className="theme-input"
                     placeholder="you@yourcompany.com"
                     aria-describedby={errors.email ? "email-error" : undefined}
