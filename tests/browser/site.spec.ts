@@ -6053,3 +6053,141 @@ test("contact tablist selected tab carries a >=3:1 non-text indicator", async ({
     ).toBe(true);
   }
 });
+
+test("aegis WAF hero breadcrumb clears 4.5:1 in both themes", async ({ page }) => {
+  // R-277: section.aegis-hero is a hard-coded dark surface even in the light
+  // theme, but the shared breadcrumb kept the light-theme muted colour and
+  // measured 3.22:1 on rgb(14,27,33). The hero-scoped rule must clear 4.5:1
+  // for both the "Products" link and the current-page span, keep the two
+  // distinguishable, and leave light-surface breadcrumbs alone.
+  type Reading = {
+    where?: string;
+    error?: string;
+    linkRatio?: number;
+    currentRatio?: number;
+    linkColor?: string;
+    currentColor?: string;
+    heroBackground?: string;
+    distinguishable?: boolean;
+  };
+
+  const read = (label: string): Promise<Reading> =>
+    page.evaluate((where) => {
+      type Rgba = { r: number; g: number; b: number };
+      const parse = (value: string): Rgba | null => {
+        const match = value.match(/rgba?\(([^)]+)\)/);
+        if (!match) return null;
+        const parts = match[1].split(",").map((part) => Number(part));
+        return { r: parts[0], g: parts[1], b: parts[2] };
+      };
+      const luminance = (color: Rgba) => {
+        const channel = (value: number) => {
+          const v = value / 255;
+          return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+        };
+        return (
+          0.2126 * channel(color.r) +
+          0.7152 * channel(color.g) +
+          0.0722 * channel(color.b)
+        );
+      };
+      const ratio = (a: Rgba, b: Rgba) => {
+        const la = luminance(a);
+        const lb = luminance(b);
+        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+      };
+      const hero = document.querySelector(".aegis-hero");
+      const link = document.querySelector<HTMLAnchorElement>(
+        'nav.breadcrumbs a[href="/products/"]',
+      );
+      const current = document.querySelector<HTMLElement>(
+        'nav.breadcrumbs span[aria-current="page"]',
+      );
+      if (!hero || !link || !current) return { where, error: "nodes missing" };
+      const heroBackground = getComputedStyle(hero).backgroundColor;
+      const background = parse(heroBackground);
+      const linkColor = getComputedStyle(link).color;
+      const currentColor = getComputedStyle(current).color;
+      const linkRgba = parse(linkColor);
+      const currentRgba = parse(currentColor);
+      if (!background || !linkRgba || !currentRgba) {
+        return { where, error: "colours unresolved" };
+      }
+      return {
+        where,
+        heroBackground,
+        linkColor,
+        currentColor,
+        linkRatio: ratio(linkRgba, background),
+        currentRatio: ratio(currentRgba, background),
+        distinguishable: linkColor !== currentColor,
+      };
+    }, label);
+
+  const readings: Reading[] = [];
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/products/aegis-waf/?cb=r277-light");
+    await page.evaluate(() => document.fonts.ready);
+    readings.push(await read(`light ${viewport.width}`));
+  }
+
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-waf/?cb=r277-dark");
+  await page
+    .locator("footer")
+    .getByRole("button", { name: "Dark", exact: true })
+    .click();
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/products/aegis-waf/?cb=r277-dark");
+    readings.push(await read(`dark ${viewport.width}`));
+  }
+
+  for (const reading of readings) {
+    expect(reading.error, JSON.stringify(reading)).toBeUndefined();
+    expect(
+      reading.linkRatio,
+      `${reading.where}: link ${reading.linkColor} on ${reading.heroBackground} = ${reading.linkRatio?.toFixed(2)}`,
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      reading.currentRatio,
+      `${reading.where}: current ${reading.currentColor} on ${reading.heroBackground} = ${reading.currentRatio?.toFixed(2)}`,
+    ).toBeGreaterThanOrEqual(4.5);
+    expect(
+      reading.distinguishable,
+      `${reading.where}: link and current page share one colour`,
+    ).toBe(true);
+  }
+
+  // Scope: a light-surface breadcrumb keeps the shared muted colour. Switch
+  // back to light first — the dark click above persists in localStorage.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-waf/?cb=r277-scope-reset");
+  await page
+    .locator("footer")
+    .getByRole("button", { name: "Light", exact: true })
+    .click();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
+  await page.goto("/services/security-audits-pentesting/?cb=r277-scope");
+  await page.evaluate(() => document.fonts.ready);
+  const scoped = await page.evaluate(() => {
+    const link = document.querySelector<HTMLAnchorElement>(
+      'nav.breadcrumbs a[href="/services/"]',
+    );
+    if (!link) return null;
+    return getComputedStyle(link).color;
+  });
+  expect(scoped, "light-surface breadcrumb link present").not.toBeNull();
+  // Unchanged shared token (pre-fix value on every light-surface breadcrumb),
+  // and emphatically not either of the hero-scoped colours.
+  expect(scoped).toBe("rgb(95, 109, 99)");
+  expect(["rgb(237, 245, 244)", "rgb(184, 202, 208)"]).not.toContain(scoped);
+});

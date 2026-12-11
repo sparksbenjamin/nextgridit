@@ -641,3 +641,16 @@
   max-width: 100%;
   overflow-x: auto;
 }
+
+/* R-277: the hero is a hard-coded dark surface (`--aegis-ink`) even in the
+   default light theme, but the shared breadcrumb kept the light-theme
+   `--muted-soft` (#5f6d63) and measured 3.22:1 on rgb(14,27,33) — below the
+   4.5:1 normal-text bar. The hero already declares dark-surface tokens, so
+   scope them to its own breadcrumb; the current page stays quieter than the
+   link (10.35:1 vs 15.84:1 on the hero) so the two remain distinguishable. */
+.aegis-hero .breadcrumbs {
+  color: var(--muted);
+}
+.aegis-hero .breadcrumbs a {
+  color: var(--foreground);
+}
