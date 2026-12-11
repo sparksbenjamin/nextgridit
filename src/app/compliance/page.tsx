@@ -166,6 +166,13 @@ export default function CompliancePage() {
               systems, and NIST-informed security programs without burying the
               project in enterprise theater.
             </p>
+            <p>
+              The sanitized case studies show how that work is written up: the
+              problem, the approach, and the limits stated plainly.{" "}
+              <Link href="/case-studies/" className="theme-accent underline">
+                Read the case studies
+              </Link>
+            </p>
           </div>
         </div>
 

@@ -3189,6 +3189,39 @@ test("compliance panels hold at 200% text on small viewports", async ({
   }
 });
 
+test("the compliance page links the case studies from its body", async ({
+  page,
+  request,
+}) => {
+  // R-289: /compliance/ had no in-body link to the proof surface, so the
+  // about -> compliance -> case study -> contact path could only reach it from
+  // the footer (1440) or the drawer's More section (390).
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/compliance/?cb=r289-casestudies");
+
+    const links = page.locator('main a[href^="/case-studies/"]');
+    expect(
+      await links.count(),
+      `compliance case-studies links at ${viewport.width}px`,
+    ).toBeGreaterThanOrEqual(1);
+
+    const first = links.first();
+    await expect(
+      first,
+      `compliance case-studies link visible at ${viewport.width}px`,
+    ).toBeVisible();
+    const href = (await first.getAttribute("href")) ?? "";
+    expect(href).toMatch(/^\/case-studies\//);
+
+    const direct = await request.get(href, { maxRedirects: 0 });
+    expect(direct.status(), `${href} serves 200 in one hop`).toBe(200);
+  }
+});
+
 test("technology finder lists the selected service on every result card", async ({
   page,
 }) => {
