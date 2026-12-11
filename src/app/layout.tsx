@@ -71,6 +71,25 @@ const doorInitScript = `
       };
       document.addEventListener("pointerdown", arm, true);
       document.addEventListener("keydown", arm, true);
+
+      // R-282: the markup renders <details id="agent" open> so the no-JS
+      // fallback and R-98's first layout work, but the collapsed state was
+      // carried only by CSS while the real open property stayed true — a
+      // screen reader announced "expanded" with the body display:none and
+      // absent from the accessibility tree (WCAG 2.1 SC 4.1.2). Clear the
+      // property as soon as the disclosure is parsed so exposed state and
+      // visible body agree; the attribute stays in the markup.
+      const syncOpen = () => {
+        const el = document.getElementById("agent");
+        if (el instanceof HTMLDetailsElement) {
+          el.open = document.documentElement.dataset.agent === "open";
+        }
+      };
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", syncOpen, { once: true });
+      } else {
+        syncOpen();
+      }
     } catch (error) {
       document.documentElement.dataset.door = "brief";
       document.documentElement.dataset.agent = "closed";

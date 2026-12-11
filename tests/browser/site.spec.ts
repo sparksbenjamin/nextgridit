@@ -2048,13 +2048,27 @@ test("the agent disclosure opens before hydration", async ({ page }) => {
 
   expect((await read()).hash, "page is still un-hydrated").toBe("");
   const initial = await read();
-  expect(initial.open, "markup ships the disclosure open").toBe(true);
+  // R-282: the markup still carries open="" for the no-JS fallback, but the
+  // door-init script now clears the DOM property after parse so the exposed
+  // state matches the hidden body (WCAG 2.1 SC 4.1.2) — the closed disclosure
+  // no longer claims to be expanded.
+  expect(initial.open, "pre-paint state matches the hidden body").toBe(false);
+  expect(initial.attribute, "attribute is the closed door").toBe("closed");
   expect(initial.bodyVisible, "closed state hides the body").toBe(false);
 
-  // First click closes the native disclosure; nothing should become visible.
+  // First click is the native disclosure opening (React has not hydrated);
+  // the body must come with it, and the attribute must follow.
   await page.locator("#agent > summary").click();
   // The browser queues the native toggle event, which is what the door-init
   // script mirrors, so give it a tick before measuring.
+  await page.waitForTimeout(150);
+  const opened = await read();
+  expect(opened.open, "click opened the native disclosure").toBe(true);
+  expect(opened.attribute, "attribute followed the native state").toBe("open");
+  expect(opened.bodyVisible, "body is visible before hydration").toBe(true);
+
+  // Second click closes it again.
+  await page.locator("#agent > summary").click();
   await page.waitForTimeout(150);
   const closed = await read();
   expect(closed.open, "click closed the native disclosure").toBe(false);
@@ -2063,28 +2077,20 @@ test("the agent disclosure opens before hydration", async ({ page }) => {
   );
   expect(closed.bodyVisible, "body stays hidden while closed").toBe(false);
 
-  // Second click opens it, and the body must come with it before hydration.
-  await page.locator("#agent > summary").click();
-  await page.waitForTimeout(150);
-  const opened = await read();
-  expect(opened.open, "click reopened the native disclosure").toBe(true);
-  expect(opened.attribute, "attribute followed the native state").toBe("open");
-  expect(opened.bodyVisible, "body is visible before hydration").toBe(true);
-  expect(
-    opened.hash,
-    "no React handler ran, so the page is still un-hydrated",
-  ).toBe("");
-
   // The keyboard path takes the same route.
   await page.locator("#agent > summary").focus();
   await page.keyboard.press("Enter");
   await page.waitForTimeout(150);
-  expect((await read()).bodyVisible, "Enter closed it").toBe(false);
+  const enterOpened = await read();
+  expect(enterOpened.open, "Enter opened the native disclosure").toBe(true);
+  expect(enterOpened.bodyVisible, "Enter opened it with the body").toBe(true);
+  expect(enterOpened.attribute).toBe("open");
   await page.keyboard.press("Enter");
   await page.waitForTimeout(150);
   const afterEnter = await read();
-  expect(afterEnter.bodyVisible, "Enter reopened it with the body").toBe(true);
-  expect(afterEnter.attribute).toBe("open");
+  expect(afterEnter.open, "Enter closed the native disclosure").toBe(false);
+  expect(afterEnter.bodyVisible, "Enter closed the body too").toBe(false);
+  expect(afterEnter.attribute).toBe("closed");
 });
 
 test("the contact page keeps layout shift below the good boundary", async ({
@@ -6190,4 +6196,120 @@ test("aegis WAF hero breadcrumb clears 4.5:1 in both themes", async ({ page }) =
   // and emphatically not either of the hero-scoped colours.
   expect(scoped).toBe("rgb(95, 109, 99)");
   expect(["rgb(237, 245, 244)", "rgb(184, 202, 208)"]).not.toContain(scoped);
+});
+
+test("contact agent disclosure exposes the state it shows", async ({
+  page,
+  browser,
+}) => {
+  // R-282: <details id="agent" open> is server-rendered for the no-JS fallback,
+  // but the collapsed state was CSS-only (`display:none` body) while the real
+  // `open` property stayed true — AT announced "expanded" over nothing
+  // (WCAG 2.1 SC 4.1.2). The DOM property, the visible body and the AX
+  // DisclosureTriangle state must always agree.
+  const axExpanded = async (): Promise<boolean | null> => {
+    const client = await page.context().newCDPSession(page);
+    const { nodes } = await client.send("Accessibility.getFullAXTree");
+    await client.detach();
+    const node = nodes.find(
+      (entry: { role?: { value?: string }; name?: { value?: string } }) =>
+        entry.role?.value === "DisclosureTriangle" &&
+        (entry.name?.value ?? "").includes("Using an AI assistant"),
+    );
+    if (!node) return null;
+    const properties = (node as unknown as { properties?: Array<{ name: string; value: { value: unknown } }> }).properties;
+    const expanded = properties?.find((p) => p.name === "expanded");
+    return expanded ? Boolean(expanded.value.value) : false;
+  };
+
+  const state = () =>
+    page.evaluate(() => {
+      const details = document.getElementById("agent") as HTMLDetailsElement | null;
+      const body = details?.querySelector<HTMLElement>(".contact-agent-body");
+      const rect = body?.getBoundingClientRect();
+      return {
+        open: details?.open ?? null,
+        bodyDisplay: body ? getComputedStyle(body).display : null,
+        bodyVisible: Boolean(rect && rect.height > 1),
+      };
+    });
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/contact/?cb=r282-default");
+    await page.waitForTimeout(400);
+    const closed = await state();
+    expect(closed, `${viewport.width} default DOM`).toEqual({
+      open: false,
+      bodyDisplay: "none",
+      bodyVisible: false,
+    });
+    expect(
+      await axExpanded(),
+      `${viewport.width} default AX expanded`,
+    ).toBe(false);
+
+    const summary = page.locator("#agent > summary");
+    await summary.focus();
+    await summary.press("Enter");
+    await page.waitForTimeout(250);
+    const opened = await state();
+    expect(opened, `${viewport.width} after Enter DOM`).toEqual({
+      open: true,
+      bodyDisplay: "grid",
+      bodyVisible: true,
+    });
+    expect(await axExpanded(), `${viewport.width} after Enter AX`).toBe(true);
+
+    await summary.press("Enter");
+    await page.waitForTimeout(250);
+    const reclosed = await state();
+    expect(reclosed.open, `${viewport.width} after second Enter`).toBe(false);
+    expect(await axExpanded(), `${viewport.width} after second Enter AX`).toBe(
+      false,
+    );
+  }
+
+  // Space must drive the same real state, not just the CSS flag.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/contact/?cb=r282-space");
+  await page.waitForTimeout(400);
+  const summary = page.locator("#agent > summary");
+  await summary.focus();
+  await summary.press("Space");
+  await page.waitForTimeout(250);
+  const spaced = await state();
+  expect(spaced.open).toBe(true);
+  expect(spaced.bodyDisplay).toBe("grid");
+  expect(await axExpanded()).toBe(true);
+
+  // A direct #agent load opens the disclosure for real (R-98 layout kept).
+  await page.goto("/contact/?cb=r282-hash#agent");
+  await page.waitForTimeout(600);
+  const hashed = await state();
+  expect(hashed.open).toBe(true);
+  expect(hashed.bodyDisplay).toBe("grid");
+
+  // No JS: the server-rendered open disclosure still shows the guidance.
+  const origin = new URL(page.url()).origin;
+  const noJs = await browser.newContext({ javaScriptEnabled: false });
+  const noJsPage = await noJs.newPage();
+  await noJsPage.goto(`${origin}/contact/?cb=r282-nojs`);
+  const guidance = await noJsPage.evaluate(() => {
+    const details = document.getElementById("agent") as HTMLDetailsElement | null;
+    const body = details?.querySelector<HTMLElement>(".contact-agent-body");
+    const rect = body?.getBoundingClientRect();
+    return {
+      open: details?.open ?? null,
+      bodyVisible: Boolean(rect && rect.height > 1),
+      text: body?.textContent ?? "",
+    };
+  });
+  expect(guidance.open).toBe(true);
+  expect(guidance.bodyVisible).toBe(true);
+  expect(guidance.text).toContain("Agents acting for a person");
+  await noJs.close();
 });

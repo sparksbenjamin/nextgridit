@@ -236,6 +236,13 @@ export function ContactPageClient() {
     if (!enhanced) return;
     document.documentElement.dataset.door = activeDoor;
     document.documentElement.dataset.agent = agentOpen ? "open" : "closed";
+    // R-282: keep the real disclosure state in step with the body the CSS
+    // shows. Without this the server-rendered `open` attribute stayed true
+    // forever, so AT announced "expanded" over a display:none body.
+    const details = document.getElementById("agent");
+    if (details instanceof HTMLDetailsElement) {
+      details.open = agentOpen;
+    }
   }, [activeDoor, agentOpen, enhanced]);
 
   function selectDoor(door: DoorId) {
