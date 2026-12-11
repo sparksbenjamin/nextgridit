@@ -152,6 +152,9 @@ export default async function ServiceAreaDetailPage({
               </Link>
             ))}
         </div>
+        <Link className="text-link mt-4" href="/services/">
+          See all services
+        </Link>
       </section>
       <section className="detail-section detail-columns">
         <div>
