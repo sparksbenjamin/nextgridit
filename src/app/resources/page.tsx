@@ -116,6 +116,12 @@ export default function ResourcesPage() {
             </article>
           ))}
         </div>
+        {/* R-338: the hub that indexes these articles was unreachable from the
+            resources index; mirror the technology section's browse link. */}
+        <Link className="text-link mt-3" href="/guides/">
+          Browse all guides
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
       </section>
 
       <section aria-label="Technology reference" className="detail-section">
