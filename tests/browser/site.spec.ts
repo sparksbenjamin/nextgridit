@@ -3858,10 +3858,10 @@ test("navigation transitions keep short landscape menus usable", async ({
   // Every top-level destination is a real link in the desktop nav. Six, then
   // eight when R-51 added project fit and the FAQ, nine when R-69 gave the
   // product catalogue a visible desktop path, ten with R-94's resources hub,
-  // eleven with R-195's services hub.
+  // eleven with R-195's services hub, twelve with R-290's industries hub.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(11);
+  await expect(desktopLinks).toHaveCount(12);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
@@ -4267,11 +4267,16 @@ test("shared header fits around the compact-laptop breakpoint", async ({
     });
 
     if (header.links.length > 0) {
-      expect(header.links.length, `desktop nav links at ${width}`).toBe(11);
+      // R-290: the desktop row carries twelve labels (Industries added).
+      expect(header.links.length, `desktop nav links at ${width}`).toBe(12);
       expect(
         header.links.map((link) => link.href),
         `desktop nav carries /resources/ at ${width}`,
       ).toContain("/resources/");
+      expect(
+        header.links.map((link) => link.href),
+        `desktop nav carries /industries/ at ${width}`,
+      ).toContain("/industries/");
       expect(header.triggerVisible, `hamburger hidden at ${width}`).toBe(false);
       if (header.ctaLeft !== null) {
         const overlapping = header.links
@@ -6396,4 +6401,84 @@ test("contact agent disclosure exposes the state it shows", async ({
   expect(guidance.bodyVisible).toBe(true);
   expect(guidance.text).toContain("Agents acting for a person");
   await noJs.close();
+});
+
+test("industries is in both primary navs and the header row still fits", async ({
+  page,
+  request,
+}) => {
+  // R-290: /industries/ was the only top-level route in neither primary nav
+  // (footer-only from the homepage). It is now the twelfth desktop label and
+  // the seventh drawer link; the row must still fit without overlap at every
+  // desktop width that renders it.
+  const target = await request.get("/industries/", { maxRedirects: 0 });
+  expect(target.status(), "/industries/ serves 200 in one hop").toBe(200);
+
+  for (const viewport of [
+    { width: 1320, height: 900 },
+    { width: 1366, height: 900 },
+    { width: 1438, height: 900 },
+    { width: 1440, height: 900 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/?cb=r290-nav");
+    await page.evaluate(() => document.fonts.ready);
+
+    const state = await page.evaluate(() => {
+      const nav = document.querySelector(".desktop-nav");
+      const link = document.querySelector<HTMLAnchorElement>(
+        '.desktop-nav a[href="/industries/"]',
+      );
+      const cta = document.querySelector<HTMLElement>(".header-cta");
+      const links = nav ? [...nav.querySelectorAll("a")] : [];
+      const last = links[links.length - 1];
+      const linkRect = link?.getBoundingClientRect();
+      const ctaStyle = cta ? getComputedStyle(cta) : null;
+      const ctaRect = cta?.getBoundingClientRect();
+      return {
+        hasIndustries: Boolean(
+          linkRect && linkRect.width > 0 && getComputedStyle(link!).display !== "none",
+        ),
+        linkCount: links.length,
+        lastRight: last ? Math.round(last.getBoundingClientRect().right) : null,
+        ctaVisible: Boolean(
+          ctaStyle && ctaStyle.display !== "none" && ctaRect && ctaRect.width > 0,
+        ),
+        ctaLeft: ctaRect ? Math.round(ctaRect.left) : null,
+        ctaRight: ctaRect ? Math.round(ctaRect.right) : null,
+        innerWidth: window.innerWidth,
+        scrollWidth: document.documentElement.scrollWidth,
+      };
+    });
+
+    expect(state.hasIndustries, `industries in desktop nav at ${viewport.width}`).toBe(true);
+    expect(state.linkCount, `all twelve desktop labels at ${viewport.width}`).toBe(12);
+    expect(
+      state.scrollWidth,
+      `no horizontal overflow at ${viewport.width}`,
+    ).toBeLessThanOrEqual(state.innerWidth);
+    if (state.ctaVisible) {
+      expect(state.ctaRight!, `CTA inside the viewport at ${viewport.width}`).toBeLessThanOrEqual(state.innerWidth);
+      expect(
+        state.lastRight!,
+        `nav labels clear the CTA at ${viewport.width}`,
+      ).toBeLessThanOrEqual(state.ctaLeft! - 8);
+    }
+  }
+
+  // Drawer at 390: the same component, so the label must be there too.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?cb=r290-drawer");
+  const trigger = page.locator(".menu-trigger");
+  await trigger.focus();
+  await trigger.press("Enter");
+  const drawer = page.locator('#mobile-navigation a[href="/industries/"]');
+  await expect(drawer, "industries in the drawer").toBeVisible();
+  await expect(drawer).toHaveText(/^Industries$/);
+  await page.keyboard.press("Escape");
+  await expect(trigger).toBeFocused();
+  const overflow = await page.evaluate(
+    () => document.documentElement.scrollWidth - window.innerWidth,
+  );
+  expect(overflow, "no horizontal overflow at 390").toBeLessThanOrEqual(0);
 });

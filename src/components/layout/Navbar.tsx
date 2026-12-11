@@ -36,9 +36,13 @@ const primaryNav = [
 // R-195: /services/ had no visible desktop header path either — the header's two
 // service links are named buyer paths, not the hub. "Services" is the footer
 // column heading and hub label, unchanged.
+// R-290: /industries/ was the only top-level route in neither primary nav —
+// footer-only from the homepage. "Industries" is the hub's own breadcrumb/schema
+// label (the footer keeps "Who we help"), no new copy.
 const catalogueNav = [
   ["Services", "/services/"],
   ["Products", "/products/"],
+  ["Industries", "/industries/"],
   ["Resources", "/resources/"],
 ] as const;
 
@@ -46,6 +50,7 @@ const secondaryNav = [
   ["Services", "/services/"],
   ["Case studies", "/case-studies/"],
   ["Products", "/products/"],
+  ["Industries", "/industries/"],
   ["Guides & field notes", "/guides/"],
   ["Resources", "/resources/"],
   ["Service areas", "/service-areas/"],
@@ -208,7 +213,10 @@ export function Navbar() {
                 // from 1320 up; the drawer is untouched.
                 // R-195: the eleventh label needs a little more; measured at
                 // 1424/1440/1600 the row now clears the CTA by 13px.
-                style={{ fontSize: "0.64rem" }}
+                // R-290: the twelfth label needs another step down — at 0.64rem
+                // the row overlapped the CTA by 41px at 1438-1440; 0.60rem
+                // clears it by 13px and keeps every label and href.
+                style={{ fontSize: "0.60rem" }}
               >
                 {label}
               </Link>
