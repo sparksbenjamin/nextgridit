@@ -56,6 +56,17 @@ const secondaryNav = [
   ["Service areas", "/service-areas/"],
 ] as const;
 
+// R-317: with JavaScript off the drawer's trigger cannot open anything and the
+// 12 header destinations have no reachable path at mobile widths. This is the
+// static copy rendered inside <noscript>; it is not the JS drawer and never
+// becomes focusable for JS users.
+const noScriptNavHtml = `<nav class="noscript-nav site-shell" aria-label="Primary — no JavaScript"><ul>${[
+  ...primaryNav,
+  ...catalogueNav,
+]
+  .map(([label, href]) => `<li><a href="${href}">${label}</a></li>`)
+  .join("")}</ul></nav>`;
+
 // R-179: one source of truth for how the served path relates to a nav href.
 // `active` keeps the historical prefix rule for is-active styling (a section
 // stays highlighted on its child pages); `current` is the exact match that
@@ -325,6 +336,7 @@ export function Navbar() {
           </div>
         </div>
       </nav>
+      <noscript dangerouslySetInnerHTML={{ __html: noScriptNavHtml }} />
     </header>
   );
 }

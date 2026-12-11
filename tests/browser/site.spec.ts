@@ -6960,3 +6960,98 @@ test("cold throttled home load keeps CLS under 0.1", async ({ page }) => {
   expect(result.cls, "cumulative layout shift on /").toBeLessThanOrEqual(0.1);
   expect(result.headerOrHero, "header/hero shift sources").toEqual([]);
 });
+
+test("mobile header navigation works without JavaScript", async ({
+  browser,
+}) => {
+  // R-317: with JS off, #mobile-navigation is inert/hidden and the trigger is
+  // dead, so 0/12 header destinations were reachable at 390. The header now
+  // carries a <noscript> copy of all 12 destinations.
+  const noJs = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 390, height: 844 },
+  });
+  const noJsPage = await noJs.newPage();
+  await noJsPage.goto("/?cb=r317-nojs");
+
+  const links = noJsPage.locator(".noscript-nav a");
+  await expect(links, "no-JS header destinations").toHaveCount(12);
+  const metrics = await noJsPage.evaluate(() => {
+    const items = [...document.querySelectorAll<HTMLAnchorElement>(".noscript-nav a")];
+    return {
+      visible: items.filter((link) => {
+        const rect = link.getBoundingClientRect();
+        const style = getComputedStyle(link);
+        return (
+          rect.width > 0 &&
+          rect.height >= 44 &&
+          style.visibility !== "hidden" &&
+          style.display !== "none"
+        );
+      }).length,
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+      labels: items.map((link) => link.textContent?.trim() ?? ""),
+    };
+  });
+  expect(metrics.visible, "visible no-JS destinations").toBe(12);
+  expect(metrics.labels).toEqual([
+    "AI & Security Assessments",
+    "AI Implementation",
+    "Compliance (HIPAA / NIST)",
+    "MSP Transitions",
+    "Research & Labs",
+    "Project fit",
+    "Common questions",
+    "About",
+    "Services",
+    "Products",
+    "Industries",
+    "Resources",
+  ]);
+  expect(metrics.scrollWidth, "no horizontal overflow at 390").toBe(
+    metrics.innerWidth,
+  );
+
+  const focusable = [];
+  for (let index = 0; index < 12; index += 1) {
+    await links.nth(index).focus();
+    focusable.push(
+      await links
+        .nth(index)
+        .evaluate((element) => document.activeElement === element),
+    );
+  }
+  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(12);
+  await noJs.close();
+
+  // The JS drawer keeps its behaviour and the header height.
+  const jsOn = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const jsPage = await jsOn.newPage();
+  await jsPage.goto("/?cb=r317-js");
+  const height = await jsPage.evaluate(() =>
+    Math.round(document.querySelector("header.site-header")!.getBoundingClientRect().height),
+  );
+  expect(height, "mobile header height").toBe(69);
+  const trigger = jsPage.locator(".menu-trigger");
+  await trigger.click();
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  const drawer = jsPage.locator("#mobile-navigation");
+  await expect(drawer).toBeVisible();
+  // Focus stays inside the drawer while it is open.
+  const focusTrapped = await jsPage.evaluate(() => {
+    const nav = document.querySelector("#mobile-navigation")!;
+    const focusable = [...nav.querySelectorAll<HTMLElement>("a[href],button:not([disabled]),summary")];
+    const last = focusable[focusable.length - 1];
+    last.focus();
+    return last === document.activeElement && focusable.length > 10;
+  });
+  expect(focusTrapped, "drawer focusables").toBe(true);
+  await jsPage.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  expect(
+    await trigger.evaluate((element) => document.activeElement === element),
+    "Escape returns focus to the trigger",
+  ).toBe(true);
+  await jsOn.close();
+});

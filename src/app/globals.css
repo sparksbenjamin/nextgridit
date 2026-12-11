@@ -2431,3 +2431,36 @@ html[data-agent="open"] .contact-agent-note > summary {
     min-inline-size: 15rem;
   }
 }
+
+/* R-317: without JavaScript the drawer cannot open, so the mobile header needs
+   a static navigation. It renders only inside <noscript>, i.e. only when
+   scripting is off; it is never part of the JS header and cannot be focused
+   for JS users. Desktop keeps the normal header row. */
+.noscript-nav {
+  border-top: 1px solid var(--border);
+  background: var(--background-elevated);
+}
+.noscript-nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1.1rem;
+  margin: 0;
+  padding: 0.35rem 0 0.6rem;
+  list-style: none;
+}
+.noscript-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 0.15rem;
+  color: var(--foreground);
+  font-size: 0.8rem;
+  font-weight: 500;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+@media (min-width: 1320px) {
+  .noscript-nav {
+    display: none;
+  }
+}
