@@ -2413,3 +2413,21 @@ html[data-agent="open"] .contact-agent-note > summary {
     text-underline-offset: 0.25em;
   }
 }
+
+/* R-307: the document is streamed, so a paint can land while the CTA text and
+   the last nav labels are still arriving. On a cold throttled load that made
+   the first painted header reflow (nav 397->813 px, the CTA 13->240 px) and
+   dragged the hero with it. Reserve the CTA's settled width and let the nav
+   own the remaining track, so the header's geometry is fixed by the layout
+   the first time it paints. Scoped to the widths where the CTA is shown in
+   full (>=1438): the compact 1320-1437 header keeps its current behaviour. */
+@media (min-width: 1438px) {
+  .desktop-nav {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+  .header-cta {
+    flex: 0 0 auto;
+    min-inline-size: 15rem;
+  }
+}

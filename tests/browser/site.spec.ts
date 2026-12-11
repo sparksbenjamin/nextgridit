@@ -6823,3 +6823,117 @@ test("forced colours keep a non-colour selected cue", async ({ page }) => {
     await page.emulateMedia({ forcedColors: "none" });
   }
 });
+
+test("header geometry does not depend on late-arriving content", async ({
+  page,
+}) => {
+  // R-307: on a cold throttled load the streamed document painted the header
+  // before the CTA text and the last nav labels arrived, so NAV.desktop-nav
+  // jumped 397->813 px and the CTA grew 13->240 px after first paint. The
+  // header now reserves the CTA's settled width and gives the nav the whole
+  // remaining track, so removing that late content cannot move anything.
+  const boxes = async () => {
+    const box = (selector: string) => {
+      const element = document.querySelector(selector);
+      if (!element) return null;
+      const rect = element.getBoundingClientRect();
+      if (!rect.width && !rect.height) return null;
+      return [Math.round(rect.x), Math.round(rect.y), Math.round(rect.width), Math.round(rect.height)];
+    };
+    return {
+      nav: box(".desktop-nav"),
+      cta: box(".header-cta"),
+      hero: box(".connected-hero-layout"),
+      shell: box("section.connected-hero"),
+    } as Record<string, number[] | null>;
+  };
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/?cb=r307-geometry");
+    const before = await page.evaluate(boxes);
+
+    // Reproduce the partial-parse state: an empty CTA anchor and a header
+    // that has received only the first half of its nav links.
+    await page.evaluate(() => {
+      const cta = document.querySelector(".header-cta");
+      if (cta) cta.innerHTML = "";
+      const links = [...document.querySelectorAll(".desktop-nav .nav-link")];
+      links.slice(-6).forEach((link) => link.remove());
+    });
+    await page.waitForTimeout(100);
+    const after = await page.evaluate(boxes);
+
+    expect(before.hero, `hero present at ${viewport.width}`).not.toBeNull();
+    expect(after.hero, `hero stable at ${viewport.width}`).toEqual(before.hero);
+    expect(after.shell, `hero shell stable at ${viewport.width}`).toEqual(
+      before.shell,
+    );
+    if (before.nav && before.cta) {
+      expect(after.nav, `nav box stable at ${viewport.width}`).toEqual(
+        before.nav,
+      );
+      expect(after.cta, `CTA box stable at ${viewport.width}`).toEqual(
+        before.cta,
+      );
+    }
+    await page.goto("about:blank");
+  }
+});
+
+test("cold throttled home load keeps CLS under 0.1", async ({ page }) => {
+  // R-307 acceptance profile: 400 ms / 400 kbit network, 4x CPU, fresh
+  // context, visible tab. The measured pre-fix run was 0.3128.
+  test.setTimeout(120_000);
+  const session = await page.context().newCDPSession(page);
+  await session.send("Network.emulateNetworkConditions", {
+    offline: false,
+    latency: 400,
+    downloadThroughput: 50_000,
+    uploadThroughput: 50_000,
+  });
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  await page.addInitScript(() => {
+    const shifts: Array<{ value: number; sources: string[] }> = [];
+    new PerformanceObserver((list) => {
+      for (const entry of list.getEntries() as Array<
+        PerformanceEntry & {
+          value: number;
+          hadRecentInput: boolean;
+          sources?: Array<{ node?: Node | null }>;
+        }
+      >) {
+        if (entry.hadRecentInput) continue;
+        shifts.push({
+          value: entry.value,
+          sources: (entry.sources ?? []).map(
+            (source) =>
+              `${source.node?.nodeName}.${(source.node as Element | null)?.className ?? ""}`,
+          ),
+        });
+      }
+    }).observe({ type: "layout-shift", buffered: true });
+    (window as unknown as { __shifts: typeof shifts }).__shifts = shifts;
+  });
+
+  await page.goto("/?cb=r307-cls", { waitUntil: "load", timeout: 90_000 });
+  await page.waitForTimeout(2500);
+  const result = await page.evaluate(() => {
+    const shifts = (window as unknown as {
+      __shifts: Array<{ value: number; sources: string[] }>;
+    }).__shifts;
+    return {
+      cls: shifts.reduce((sum, shift) => sum + shift.value, 0),
+      headerOrHero: shifts
+        .flatMap((shift) => shift.sources)
+        .filter((source) => /desktop-nav|header-cta|site-shell|connected-hero/.test(source)),
+    };
+  });
+  await session.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+
+  expect(result.cls, "cumulative layout shift on /").toBeLessThanOrEqual(0.1);
+  expect(result.headerOrHero, "header/hero shift sources").toEqual([]);
+});
