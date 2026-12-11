@@ -68,7 +68,7 @@ export function CaseStudiesSection() {
             className="button-primary inline-flex items-center gap-2 rounded-full px-6 py-3 font-mono text-sm font-bold uppercase tracking-[0.2em]"
           >
             <span>Start Your Project</span>
-            <IconArrowRight className="h-4 w-4" />
+            <IconArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </div>

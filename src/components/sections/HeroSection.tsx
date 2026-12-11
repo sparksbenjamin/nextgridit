@@ -129,7 +129,7 @@ export function HeroSection() {
                 href="/services/"
                 className="button-secondary inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 font-mono text-sm font-bold uppercase tracking-[0.2em]"
               >
-                <IconArrowRight className="h-5 w-5 theme-accent" />
+                <IconArrowRight className="h-5 w-5 theme-accent" aria-hidden="true" />
                 <span>View Our Services</span>
               </Link>
             </motion.div>

@@ -78,10 +78,10 @@ export function Footer2026() {
                 href={`mailto:${siteConfig.email}`}
                 aria-label="Email NextGridIT"
               >
-                <IconMail size={19} />
+                <IconMail size={19} aria-hidden="true" />
               </a>
               <a href={`tel:${siteConfig.phone}`} aria-label="Call NextGridIT">
-                <IconPhone size={19} />
+                <IconPhone size={19} aria-hidden="true" />
               </a>
               <a
                 href={siteConfig.sameAs[1]}
@@ -89,7 +89,7 @@ export function Footer2026() {
                 rel="noopener noreferrer"
                 aria-label="NextGridIT on LinkedIn"
               >
-                <IconBrandLinkedin size={19} />
+                <IconBrandLinkedin size={19} aria-hidden="true" />
               </a>
               <a
                 href={siteConfig.sameAs[0]}
@@ -97,7 +97,7 @@ export function Footer2026() {
                 rel="noopener noreferrer"
                 aria-label="NextGridIT on GitHub"
               >
-                <IconBrandGithub size={19} />
+                <IconBrandGithub size={19} aria-hidden="true" />
               </a>
               <a
                 href={`${siteConfig.youtube}?utm_source=nextgridit.com&utm_medium=social&utm_campaign=consulting-local`}
@@ -105,7 +105,7 @@ export function Footer2026() {
                 rel="noopener noreferrer"
                 aria-label="NextGridIT on YouTube"
               >
-                <IconBrandYoutube size={19} />
+                <IconBrandYoutube size={19} aria-hidden="true" />
               </a>
               {siteConfig.googleBusinessUrl && (
                 <a
@@ -114,7 +114,7 @@ export function Footer2026() {
                   rel="noopener noreferrer"
                   aria-label="Find us on Google"
                 >
-                  <IconBrandGoogle size={19} />
+                  <IconBrandGoogle size={19} aria-hidden="true" />
                 </a>
               )}
             </div>

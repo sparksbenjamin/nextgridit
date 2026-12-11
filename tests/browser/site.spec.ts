@@ -6550,3 +6550,68 @@ test("industries is in both primary navs and the header row still fits", async (
   );
   expect(overflow, "no horizontal overflow at 390").toBeLessThanOrEqual(0);
 });
+
+test("decorative icons are hidden from the accessibility tree", async ({
+  page,
+}) => {
+  // R-300: every decorative Tabler icon inside a link or button that already
+  // carries text was exposed as an unnamed `image` node (7-10 per page). The
+  // icons now carry aria-hidden="true"; the AX tree must have no non-ignored
+  // unnamed image nodes on these six pages at either width.
+  const pages = [
+    "/",
+    "/services/",
+    "/products/",
+    "/contact/",
+    "/resources/",
+    "/guides/hipaa-security-assessment-checklist/",
+  ];
+
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const path of pages) {
+      await page.goto(`${path}?cb=r300-ax`);
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(200);
+      const client = await page.context().newCDPSession(page);
+      const { nodes } = await client.send("Accessibility.getFullAXTree");
+      await client.detach();
+      const unnamed = nodes.filter(
+        (node: { role?: { value?: string }; ignored?: boolean; name?: { value?: string } }) =>
+          node.role?.value === "image" &&
+          !node.ignored &&
+          !(node.name?.value ?? "").trim(),
+      );
+      expect(
+        unnamed.length,
+        `${path} at ${viewport.width}: unnamed AX image nodes`,
+      ).toBe(0);
+    }
+  }
+});
+
+test("guide landmarks have distinct accessible names", async ({ page }) => {
+  // R-300: the compact and full ReadingContents both rendered
+  // <nav aria-label="Guide sections">. The mobile copy is now named
+  // "Guide sections — compact"; no two nav landmarks may share a name.
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/guides/hipaa-security-assessment-checklist/?cb=r300-nav");
+    const names = await page.evaluate(() =>
+      [...document.querySelectorAll("nav[aria-label]")].map(
+        (nav) => nav.getAttribute("aria-label") ?? "",
+      ),
+    );
+    expect(names, "both guide contents present").toEqual(
+      expect.arrayContaining(["Guide sections", "Guide sections — compact"]),
+    );
+    const duplicates = names.filter((name, index) => names.indexOf(name) !== index);
+    expect(duplicates, `duplicate nav names at ${viewport.width}`).toEqual([]);
+  }
+});

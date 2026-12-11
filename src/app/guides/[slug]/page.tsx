@@ -117,7 +117,7 @@ export default async function GuideDetailPage({
       </div>
 
       <section className="reading-layout">
-        <ReadingContents headings={guide.headings} title="In this guide" label="Guide sections" mobile />
+        <ReadingContents headings={guide.headings} title="In this guide" label="Guide sections — compact" mobile />
         <article className="glass-panel break-words border border-[var(--border)] p-8">
           <MarkdownContent content={guide.content} />
         </article>

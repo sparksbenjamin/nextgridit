@@ -853,7 +853,7 @@ export function ContactPageClient() {
             </ol>
             <Link className="text-link" href="/process/">
               More about our approach
-              <IconArrowRight size={16} />
+              <IconArrowRight size={16} aria-hidden="true" />
             </Link>
           </section>
           <section>
@@ -867,7 +867,7 @@ export function ContactPageClient() {
             </p>
             <Link className="text-link" href="/service-areas/">
               Explore our service areas
-              <IconArrowRight size={16} />
+              <IconArrowRight size={16} aria-hidden="true" />
             </Link>
           </section>
         </aside>

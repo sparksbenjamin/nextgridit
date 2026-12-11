@@ -95,12 +95,12 @@ export function ThemeToggle({ className }: { className?: string }) {
   }
 
   const options: Array<{ mode: ThemeMode; label: string; icon: React.ReactNode }> = [
-    { mode: "dark", label: "Dark", icon: <IconMoon className="h-4 w-4" /> },
-    { mode: "light", label: "Light", icon: <IconSun className="h-4 w-4" /> },
+    { mode: "dark", label: "Dark", icon: <IconMoon className="h-4 w-4" aria-hidden="true" /> },
+    { mode: "light", label: "Light", icon: <IconSun className="h-4 w-4" aria-hidden="true" /> },
   ];
 
   if (hackerUnlocked) {
-    options.push({ mode: "hacker", label: "Hacker", icon: <IconTerminal2 className="h-4 w-4" /> });
+    options.push({ mode: "hacker", label: "Hacker", icon: <IconTerminal2 className="h-4 w-4" aria-hidden="true" /> });
   }
 
   return (

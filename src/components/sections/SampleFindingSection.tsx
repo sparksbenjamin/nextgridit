@@ -69,7 +69,7 @@ export function SampleFindingSection() {
         href="/services/security-audits-pentesting/"
       >
         Penetration testing
-        <IconArrowRight />
+        <IconArrowRight aria-hidden="true" />
       </Link>
     </section>
   );

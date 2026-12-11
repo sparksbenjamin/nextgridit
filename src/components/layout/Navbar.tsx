@@ -245,7 +245,7 @@ export function Navbar() {
           aria-controls="mobile-navigation"
           onClick={() => setIsOpen(!isOpen)}
         >
-          {isOpen ? <IconX size={22} /> : <IconMenu2 size={22} />}
+          {isOpen ? <IconX size={22} aria-hidden="true" /> : <IconMenu2 size={22} aria-hidden="true" />}
         </button>
       </div>
       <nav
@@ -269,7 +269,7 @@ export function Navbar() {
             onClick={close}
           >
             Home
-            <IconArrowRight size={18} />
+            <IconArrowRight size={18} aria-hidden="true" />
           </Link>
           {primaryNav.map(([label, href]) => (
             <Link
@@ -282,7 +282,7 @@ export function Navbar() {
               onClick={close}
             >
               {label}
-              <IconArrowRight size={18} />
+              <IconArrowRight size={18} aria-hidden="true" />
             </Link>
           ))}
           <div className="mobile-nav-secondary">
