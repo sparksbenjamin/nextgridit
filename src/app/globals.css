@@ -1895,6 +1895,25 @@ html[data-agent="open"] .contact-agent-note > summary {
     display: none;
   }
 }
+/* R-393: between the drawer handoff and the container width where the CTA
+   returns, the header rendered neither control - 1320-1438px windows (a 1366
+   laptop) had no contact path at all. The CTA cannot fill that band: at 1320 it
+   overlaps the nav ("Resources" runs under it, and the nav/CTA clearance tests
+   rightly fail). The drawer trigger can, so it and its panel stay live in the
+   seam: the panel is the same one the 1280/1319 branch opens, and it carries
+   the contact entry. At >= 89em the CTA returns and this block no longer
+   applies, so 1280/1319 (trigger) and 1439/1440 (CTA) are untouched. */
+@media (min-width: 1320px) {
+  @container site-navigation (width < 89em) {
+    .menu-trigger {
+      display: flex;
+      margin-left: 0;
+    }
+    .mobile-navigation {
+      display: block;
+    }
+  }
+}
 @media (max-width: 850px) {
   .reading-contents-desktop {
     display: none;

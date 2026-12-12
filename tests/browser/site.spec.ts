@@ -1900,9 +1900,9 @@ test("a real 1320px window keeps the desktop nav under a classic scrollbar", asy
       triggerVisible: trigger
         ? getComputedStyle(trigger).display !== "none"
         : null,
-      drawerHidden:
-        getComputedStyle(document.getElementById("mobile-navigation")!)
-          .display === "none",
+      drawerOpen:
+        document.getElementById("mobile-navigation")!.getAttribute("data-open") ===
+        "true",
       scrollWidth: root.scrollWidth,
       clientWidth: root.clientWidth,
       ctaRight: cta ? cta.getBoundingClientRect().right : null,
@@ -1917,8 +1917,13 @@ test("a real 1320px window keeps the desktop nav under a classic scrollbar", asy
   expect(state.linkCount, "eight desktop links").toBeGreaterThanOrEqual(6);
   expect(state.hasProjectFit, "desktop nav carries /project-fit/").toBe(true);
   expect(state.hasFaq, "desktop nav carries /faq/").toBe(true);
-  expect(state.triggerVisible, "hamburger hidden at 1320").toBe(false);
-  expect(state.drawerHidden, "#mobile-navigation hidden at 1320").toBe(true);
+  // R-393: the row cannot fit the CTA at 1320, so the drawer trigger is the
+  // header's contact path in the 1320-1438 seam; the panel itself stays closed
+  // until the visitor opens it.
+  expect(state.triggerVisible, "drawer trigger shown at 1320 (R-393 seam)").toBe(
+    true,
+  );
+  expect(state.drawerOpen, "#mobile-navigation closed at 1320").toBe(false);
   expect(
     state.scrollWidth,
     "no horizontal overflow at 1320",
@@ -4424,7 +4429,13 @@ test("shared header fits around the compact-laptop breakpoint", async ({
         header.links.map((link) => link.href),
         `desktop nav carries /industries/ at ${width}`,
       ).toContain("/industries/");
-      expect(header.triggerVisible, `hamburger hidden at ${width}`).toBe(false);
+      // R-393: the row cannot fit the CTA between 1320 and 1438px, so the
+      // drawer trigger stands in for it there; either control being visible is
+      // what "the header has a contact path" means now.
+      expect(
+        header.triggerVisible || header.ctaLeft !== null,
+        `header contact control present at ${width}`,
+      ).toBe(true);
       if (header.ctaLeft !== null) {
         const overlapping = header.links
           .filter((link) => link.right > header.ctaLeft!)
