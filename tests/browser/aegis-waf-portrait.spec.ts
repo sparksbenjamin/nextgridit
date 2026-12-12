@@ -14,13 +14,14 @@ const PORTRAITS = [
   { width: 320, height: 568 },
 ];
 
-// What this pass must not change for other templates, expressed as computed
+// What these passes must not change for other templates (the product hero moved
+// at 320 when R-366 compressed its top spacing and type), expressed as computed
 // font-size markers rather than absolute boxes: a webfont/fallback swap moves
 // the hero ~30 px, so boxes are environment-dependent while the compressed
 // rule's 23.2 px (1.45 rem) and the normal 36.8 px are not.
 const UNTOUCHED = [
   { path: "/services/cybersecurity-services/", 320: 23.2, 390: 36.8 },
-  { path: "/products/aegis-dns/", 320: 36.8, 390: 36.8 },
+  { path: "/products/aegis-dns/", 320: 23.2, 390: 36.8 },
   { path: "/industries/medical-offices/", 320: 23.2, 390: 36.8 },
 ];
 

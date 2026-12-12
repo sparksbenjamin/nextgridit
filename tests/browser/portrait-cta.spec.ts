@@ -161,10 +161,12 @@ test("320x568 hero controls clear the fixed contact bar on all templates", async
         `${label} shared hero heading compressed`,
       ).toBeCloseTo(COMPRESSED_PX, 1);
     } else if (path.startsWith("/products/")) {
+      // R-366 brought the PageIntro-based product heroes into the same
+      // short-portrait rule, so their headings compress too.
       expect(
         m.headingFontSize,
-        `${label} product hero heading untouched`,
-      ).toBeCloseTo(NORMAL_PX, 1);
+        `${label} product hero heading compressed`,
+      ).toBeCloseTo(COMPRESSED_PX, 1);
     }
     if (!DETAIL_TEMPLATES.includes(path)) continue;
     // `/` suppresses the bar at this width (R-303); nothing can be covered.
