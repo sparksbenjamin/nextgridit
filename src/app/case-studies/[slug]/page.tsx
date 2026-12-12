@@ -28,7 +28,7 @@ export async function generateMetadata({
 
   return createMetadata({
     title: study.title,
-    description: study.challenge,
+    description: study.metaDescription ?? study.challenge,
     path: `/case-studies/${study.slug}/`,
   });
 }

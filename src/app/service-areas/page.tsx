@@ -13,7 +13,7 @@ import { getService, locations } from "@/lib/site-data";
 export const metadata = createMetadata({
   title: "Service Areas in Upstate SC",
   description:
-    "Explore NextGridIT service areas across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties in South Carolina through remote and scoped on-site work from Seneca.",
+    "NextGridIT service areas across Greenville, Spartanburg, Anderson, Pickens and Oconee counties in South Carolina, through remote and scoped on-site work.",
   path: "/service-areas/",
 });
 

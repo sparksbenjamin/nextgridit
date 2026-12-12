@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = createMetadata({
   title: "Products from NextGridIT",
   description:
-    "Free, open-source Aegis tools — self-hosted WAF, SSH and API bridges for AI agents, DNS blocking feeds — plus the in-development Aegis DNS firewall and detection research.",
+    "Free, open-source Aegis tools: a self-hosted WAF, SSH and API bridges for AI agents, DNS blocking feeds, and the in-development Aegis DNS firewall and research.",
   path: "/products/",
   socialImage: {
     url: "/og/products.png",

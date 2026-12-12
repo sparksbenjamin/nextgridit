@@ -37,7 +37,7 @@ const flow = [
 export const metadata: Metadata = createMetadata({
   title: "Aegis AI DLP — In Development",
   description:
-    "Data-loss prevention for AI-assisted workflows, in development: an intended local inspection step before a supported browser submission, with user-configured rules in a self-hosted service.",
+    "Data-loss prevention for AI-assisted workflows, in development: an intended local inspection step before a browser submission, with user-configured rules.",
   path: "/products/aegis-ai-dlp/",
 });
 

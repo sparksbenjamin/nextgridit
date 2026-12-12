@@ -50,7 +50,7 @@ const limits = [
 export const metadata: Metadata = createMetadata({
   title: "Aegis API-MCP — Scoped HTTP Tools for AI Agents",
   description:
-    "Aegis API-MCP turns a hand-picked list of HTTP endpoints into MCP tools, with one bearer key per config and upstream credentials kept on the server. Free, MIT licensed, release 1.0.",
+    "Aegis API-MCP turns a list of HTTP endpoints into MCP tools, with a bearer key per config and upstream credentials on the server. 1.00, free, open source.",
   path: "/products/aegis-api-mcp/",
 });
 

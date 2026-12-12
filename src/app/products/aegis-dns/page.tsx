@@ -55,9 +55,12 @@ const pageTitle = "Aegis DNS — Self-Hosted DNS Firewall in Development";
 const pageDescription =
   "Aegis DNS is a self-hosted DNS firewall in development, aimed at agent-operated defense in depth. The source is public on the default branch with docs, examples and deploy manifests; a public REST acceptance test verifies scoped apply, observe and reverse, while the management API and MCP surface ship in main as development artifacts.";
 
+const pageMetaDescription =
+  "Aegis DNS is a self-hosted DNS firewall in development for agent-operated defense in depth: source public, plus a REST test of scoped apply, observe, reverse.";
+
 export const metadata: Metadata = createMetadata({
   title: pageTitle,
-  description: pageDescription,
+  description: pageMetaDescription,
   path: "/products/aegis-dns/",
 });
 

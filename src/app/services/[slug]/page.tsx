@@ -57,7 +57,7 @@ export async function generateMetadata({
 
   return createMetadata({
     title: service.metaTitle ?? service.title,
-    description: service.summary,
+    description: service.metaDescription ?? service.summary,
     path: `/services/${service.slug}/`,
   });
 }

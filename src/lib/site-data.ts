@@ -70,6 +70,8 @@ export type Service = {
   // for links that belong in the copy rather than the related-pages nav.
   deploymentNote?: { text: string; linkLabel: string; href: string };
   metaTitle?: string;
+  // Optional SERP-length description; the page body keeps using `summary`.
+  metaDescription?: string;
   kicker?: string;
   serviceAreaSchema?: { type: "City" | "AdministrativeArea"; name: string }[];
   aiSecurity?: {
@@ -1081,6 +1083,8 @@ export const services: Service[] = [
     shortLabel: "AI Security & Guardrails",
     title: "AI Security & Agent Guardrails in Upstate South Carolina",
     metaTitle: "AI Security & Agent Guardrails in Upstate SC",
+    metaDescription:
+      "Scoped AI governance and agent guardrails consulting: data flows, model routing, agent permissions and control validation across hosted, local and hybrid AI.",
     kicker: "AI Governance & Guardrails",
     summary:
       "Scoped AI governance and agent guardrails consulting for data flows, model routing, agent permissions, and control validation — hosted Claude, OpenAI, and Grok, plus private and hybrid deployments.",
@@ -1964,6 +1968,8 @@ export type CaseStudy = {
   slug: string;
   title: string;
   kind?: "customer" | "engineering";
+  // Optional SERP-length description; the page body keeps using `challenge`.
+  metaDescription?: string;
   challenge: string;
   approach: string;
   outcomes: string[];
@@ -1976,6 +1982,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "msp-transition",
     title: "MSP Transition for a Growing Business",
+    metaDescription:
+      "A growing company had outgrown its MSP but could not risk losing access mid-transition: the audit, the internal hire, the cutover and the access revocation.",
     challenge:
       "A company had outgrown its MSP relationship. The provider was handling support but not driving the IT strategy the business needed. Leadership wanted to bring IT in-house but didn't know where to start — and couldn't risk losing access to anything during the transition.",
     approach:
@@ -1993,6 +2001,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "vendor-lockout-recovery",
     title: "Vendor Lockout Recovery for a Municipality",
+    metaDescription:
+      "A city IT provider walked away after deploying WiFi and cameras, taking every admin credential: how ownership, access and management were recovered in full.",
     challenge:
       "A city's IT provider walked away after deploying the WiFi and camera infrastructure — and took all the administrative credentials with them. The city owned the equipment but couldn't manage it, update it, or even change a password.",
     approach:
@@ -2010,6 +2020,8 @@ export const caseStudies: CaseStudy[] = [
   {
     slug: "m365-admin-reset",
     title: "Microsoft 365 Administration Reset After Organic Growth",
+    metaDescription:
+      "Accounts, permissions and administration had grown informally for years: a Microsoft 365 tenant cleanup that established ownership, MFA and documentation.",
     challenge:
       "Accounts, permissions, and administration responsibilities had grown informally over time, creating risk and day-to-day confusion. No one was sure who had access to what, and the tenant had drifted into an unmanageable state.",
     approach:
@@ -2028,6 +2040,8 @@ export const caseStudies: CaseStudy[] = [
     slug: "aegis-dns-policy-enforcement",
     kind: "engineering",
     title: "A scoped DNS policy change, tested end to end",
+    metaDescription:
+      "An operator wants an AI-assisted workflow to contain a domain without handing an agent broad resolver control: a scoped change applied, observed and reversed.",
     challenge:
       "An operator wants an AI-assisted workflow to contain a domain quickly without handing the agent broad resolver control. The open question is whether a narrowly scoped policy change can be applied, observed and reversed — and whether a refused request leaves policy untouched.",
     approach:
