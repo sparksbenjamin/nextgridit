@@ -318,7 +318,7 @@ export function LabsPageClient() {
                                   rel="noopener noreferrer"
                                   className="break-all font-mono text-[10px] leading-4 theme-accent hover:underline"
                                 >
-                                  {profile.raw}
+                                  {`${profile.name} — raw blocklist`}
                                 </a>
                               </li>
                             ))}
