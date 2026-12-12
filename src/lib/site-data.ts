@@ -66,6 +66,9 @@ export type Service = {
   relatedServices?: string[];
   relatedGuides?: string[];
   relatedPages?: { href: string; label: string }[];
+  // One optional sentence-level pointer rendered under the service description,
+  // for links that belong in the copy rather than the related-pages nav.
+  deploymentNote?: { text: string; linkLabel: string; href: string };
   metaTitle?: string;
   kicker?: string;
   serviceAreaSchema?: { type: "City" | "AdministrativeArea"; name: string }[];
@@ -420,7 +423,7 @@ export const services: Service[] = [
     slug: "cybersecurity-services",
     shortLabel: "Cybersecurity Services",
     title: "Cybersecurity services in Upstate SC",
-    metaTitle: "AI & Security Assessments in Upstate SC",
+    metaTitle: "Cybersecurity Services & AI Security Assessments",
     summary:
       "HIPAA assessments, vulnerability management, NIST 800-171 readiness, and hardening from a practicing senior security analyst serving Upstate SC.",
     description:
@@ -1132,6 +1135,11 @@ export const services: Service[] = [
       "MCP",
     ],
     relatedServices: ["private-ai", "cybersecurity-services", "security-audits-pentesting", "vciso-security-leadership", "ai-red-team-testing"],
+    deploymentNote: {
+      text: "The design bias behind those choices is explained in",
+      linkLabel: "local-first and hybrid systems",
+      href: "/local-first/",
+    },
     relatedPages: [
       { href: "/case-studies/#aegis-dns-policy-enforcement", label: "Aegis DNS policy enforcement engineering case" },
       { href: "/labs/", label: "NextGrid Labs" },

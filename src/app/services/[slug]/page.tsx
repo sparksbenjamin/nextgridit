@@ -174,6 +174,18 @@ export default async function ServiceDetailPage({
           <p className="eyebrow mb-3">A clear scope</p>
           <h2>What’s included</h2>
           <p className="theme-copy mb-6">{service.description}</p>
+          {service.deploymentNote && (
+            <p className="theme-copy mb-6">
+              {service.deploymentNote.text}{" "}
+              <Link
+                href={service.deploymentNote.href}
+                className="text-link"
+              >
+                {service.deploymentNote.linkLabel}
+              </Link>
+              .
+            </p>
+          )}
           <ul className="check-list">
             {service.deliverables.map((item) => (
               <li key={item}>
