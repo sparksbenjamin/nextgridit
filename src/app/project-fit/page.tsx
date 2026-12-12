@@ -2,6 +2,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { industries, services } from "@/lib/site-data";
 
@@ -197,6 +198,8 @@ export default function ProjectFitPage() {
           </p>
         </div>
       </section>
+
+      <ProjectCTA title="Let’s talk through whether this is a good fit." />
     </div>
   );
 }
