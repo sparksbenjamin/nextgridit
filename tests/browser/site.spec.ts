@@ -1698,6 +1698,36 @@ test("privacy keeps its prose and contact bar inside the viewport", async ({
   }
 });
 
+test("the privacy policy carries a visible, machine-readable last-updated date", async ({
+  page,
+}) => {
+  // R-388: /privacy/ shipped no effective or last-updated date, so a reader had
+  // no way to tell how current the policy is. The date is derived from the last
+  // substantive content change to the page (50d0258, 2026-12-06), never invented.
+  await page.goto("/privacy/?cb=r388-date");
+  await page.evaluate(() => document.fonts.ready);
+
+  const state = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const time = main?.querySelector("time[datetime]");
+    return {
+      text: (main as HTMLElement | null)?.innerText ?? "",
+      datetime: time?.getAttribute("datetime") ?? null,
+      timeText: (time?.textContent ?? "").trim(),
+    };
+  });
+
+  expect(state.text).toMatch(
+    /\b(?:effective|last updated|last revised|updated on)\b[^.]{0,60}20\d\d/i,
+  );
+  expect(state.datetime, "a main time[datetime] element").toBeTruthy();
+  expect(state.datetime!, "ISO 8601 date value").toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  expect(Number.isNaN(Date.parse(state.datetime!)), "parseable date").toBe(
+    false,
+  );
+  expect(state.timeText, "the visible date names a year").toMatch(/20\d\d/);
+});
+
 test("the desktop header gives the product catalogue a visible path", async ({
   page,
   request,
