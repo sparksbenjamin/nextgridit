@@ -409,7 +409,7 @@ export default function RootLayout({
           <Navbar />
           <SiteMotion />
           <SoftNavigationReset />
-          <main id="main-content" className="flex-grow">
+          <main id="main-content" className="flex-grow" tabIndex={-1}>
             {children}
           </main>
           <Footer2026 />

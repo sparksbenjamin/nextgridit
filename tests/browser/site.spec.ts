@@ -7188,3 +7188,73 @@ test("contact required fields announce an inline error on blur", async ({
   }
   expect(posts, "no contact POST during validation").toEqual([]);
 });
+
+test("the skip link moves focus to the main landmark", async ({ page }) => {
+  // R-424: activating the skip link scrolled the page but left
+  // document.activeElement on BODY, so a keyboard visitor landed nowhere.
+  // <main id="main-content"> now carries tabIndex={-1}.
+  const pages = ["/", "/services/", "/products/", "/contact/"];
+
+  for (const path of pages) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(path);
+    await page.evaluate(() => document.fonts.ready);
+
+    await page.keyboard.press("Tab");
+    const skip = page.locator('a[href="#main-content"]');
+    await expect(skip, `${path}: first Tab reaches the skip link`).toBeFocused();
+
+    // The 3 px focus ring is unchanged before activation.
+    const ring = await skip.evaluate((element) => {
+      const style = getComputedStyle(element);
+      return {
+        focused: element.matches(":focus-visible"),
+        width: parseFloat(style.outlineWidth),
+        style: style.outlineStyle,
+      };
+    });
+    expect(ring.focused, `${path}: skip link matches :focus-visible`).toBe(true);
+    expect(ring.style, `${path}: skip link outline style`).not.toBe("none");
+    expect(
+      ring.width,
+      `${path}: skip link ring is at least 3 px`,
+    ).toBeGreaterThanOrEqual(3);
+
+    await page.keyboard.press("Enter");
+    await page.waitForFunction(
+      () => document.activeElement?.id === "main-content",
+    ).catch(() => {});
+
+    const landed = await page.evaluate(() => {
+      const main = document.getElementById("main-content");
+      const header =
+        document.querySelector("header.site-header") ??
+        document.querySelector("header");
+      const mainBox = main?.getBoundingClientRect();
+      const headerBox = header?.getBoundingClientRect();
+      return {
+        nodeName: document.activeElement?.nodeName ?? null,
+        id: document.activeElement?.id ?? null,
+        mainTop: mainBox ? mainBox.top : null,
+        headerBottom: headerBox ? headerBox.bottom : 0,
+        hash: window.location.hash,
+      };
+    });
+
+    expect(landed.hash, `${path}: hash follows the skip link`).toBe(
+      "#main-content",
+    );
+    expect(landed.nodeName, `${path}: activeElement is the main landmark`).toBe(
+      "MAIN",
+    );
+    expect(landed.id, `${path}: activeElement is #main-content`).toBe(
+      "main-content",
+    );
+    // The existing 81 px sticky-header contract: the landmark must not land
+    // underneath the header after the jump.
+    expect(
+      landed.mainTop!,
+      `${path}: #main-content top ${landed.mainTop} vs header bottom ${landed.headerBottom}`,
+    ).toBeGreaterThanOrEqual(Math.max(81, landed.headerBottom));
+  }
+});
