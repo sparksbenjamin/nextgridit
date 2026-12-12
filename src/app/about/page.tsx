@@ -94,6 +94,11 @@ export default function AboutPage() {
             you get there through practical recommendations, hands-on work, and
             a documented handoff.
           </p>
+          <p className="mt-4">
+            <Link href="/process/" className="text-link">
+              See how a project runs, from the first conversation to handoff
+            </Link>
+          </p>
           <div className="founder-name">
             <strong>20+ years of professional IT experience</strong>
             {/* R-162: "100+ certifications" had no named issuer anywhere on the
