@@ -1422,6 +1422,29 @@ test("article anchors, FAQ disclosures, and PDF downloads are available", async 
     expect(html.status()).toBe(200);
     expect(await html.text()).toContain(`href="${file}"`);
   }
+
+  // R-365: all seven PDF links shipped the identical accessible name "Download
+  // PDF", so screen-reader and voice-control users could not tell them apart.
+  // Each now names its own document; the visible text stays a substring of the
+  // accessible name (WCAG 2.5.3 Label in Name).
+  const pdfNames = await page
+    .locator("main a[download]")
+    .evaluateAll((links) =>
+      links.map((link) => {
+        const element = link as HTMLAnchorElement;
+        return (
+          element.getAttribute("aria-label") ?? (element.textContent ?? "").trim()
+        );
+      }),
+    );
+  expect(pdfNames.length, "seven PDF download links").toBe(7);
+  for (const name of pdfNames) {
+    expect(name, `accessible name "${name}"`).toContain("Download PDF");
+  }
+  expect(
+    new Set(pdfNames).size,
+    "every PDF link has a distinct accessible name",
+  ).toBe(pdfNames.length);
 });
 
 test("Aegis WAF media renders with captions, a poster and a storyboard fallback", async ({
