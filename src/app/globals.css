@@ -2597,3 +2597,22 @@ html[data-agent="open"] .contact-agent-note > summary {
     line-height: 1.4;
   }
 }
+
+/* R-345 portrait pass (extends the landscape rows above): on
+   /products/aegis-waf/ at 390x844 the fixed .mobile-contact-bar owns the
+   bottom 55 px and the stacked hero actions put "Explore on GitHub" at
+   776-828 — 39 px of it, including its centre, under the bar, so a first-paint
+   tap hit the bar instead of the link. Tighten the portrait hero rhythm so the
+   actions finish above the bar; the short-landscape blocks above are untouched
+   and widths above 640 px keep their geometry. */
+@media (max-width: 640px) {
+  .aegis-hero .aegis-hero-grid {
+    padding-block: 12px 1.5rem;
+  }
+  .aegis-hero .aegis-hero-copy > p {
+    margin-bottom: 0.9rem;
+  }
+  .aegis-hero .aegis-actions {
+    gap: 0.6rem;
+  }
+}

@@ -144,19 +144,22 @@ test("/products/aegis-waf/ keeps its boxes below the 851 px two-column break", a
       secondary: { top: 392, left: 202, bottom: 444 },
       primary: { top: 392, left: 29, bottom: 444 },
     },
+    // The portrait rows move by design in the R-345 portrait pass (the hero
+    // actions now clear the bar); the landscape rows above are what prove the
+    // min-width 851 px scoping.
     {
       viewport: { width: 390, height: 844 },
       bar: 789,
-      heading: { top: 331, left: 20, bottom: 466 },
-      secondary: { top: 776, left: 20, bottom: 828 },
-      primary: { top: 710, left: 20, bottom: 760 },
+      heading: { top: 295, left: 20, bottom: 430 },
+      secondary: { top: 718, left: 20, bottom: 769 },
+      primary: { top: 658, left: 20, bottom: 708 },
     },
     {
       viewport: { width: 320, height: 568 },
       bar: 513,
-      heading: { top: 331, left: 20, bottom: 442 },
-      secondary: { top: 782, left: 20, bottom: 834 },
-      primary: { top: 716, left: 20, bottom: 766 },
+      heading: { top: 295, left: 20, bottom: 406 },
+      secondary: { top: 724, left: 20, bottom: 775 },
+      primary: { top: 664, left: 20, bottom: 714 },
     },
   ];
 
