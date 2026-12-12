@@ -132,6 +132,12 @@ export function ServicesPage2026() {
               </Link>
             ))}
           </div>
+          {group.id === "ai" ? (
+            <p className="theme-copy mt-6 max-w-prose text-sm leading-relaxed">
+              Claude, OpenAI, and Grok are named as providers we can work with;
+              naming them does not imply a partnership or endorsement.
+            </p>
+          ) : null}
         </section>
       ))}
       <p className="mt-8 text-sm" style={{ color: "var(--muted)" }}>
