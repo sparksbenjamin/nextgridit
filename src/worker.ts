@@ -873,20 +873,43 @@ async function withHtmlValidator(
 
   const headers = new Headers(response.headers);
   headers.set("ETag", etag);
+  // R-427: the edge weakens this tag to W/"…" whenever it compresses the
+  // document, so a browser reload sends the weak form back. RFC 9110 compares
+  // If-None-Match with the weak function, and `*` matches any existing
+  // representation; both are honoured here or a real reload always refetched
+  // the whole document.
+  const vary = headers.get("Vary");
+  if (!vary) {
+    headers.set("Vary", "Accept-Encoding");
+  } else if (!/accept-encoding/i.test(vary)) {
+    headers.set("Vary", `${vary}, Accept-Encoding`);
+  }
 
+  const weakTag = (value: string) =>
+    value.trim().replace(/^W\//i, "").replace(/^"(.*)"$/, "$1");
+  const digestValue = weakTag(etag);
   const ifNoneMatch = request.headers.get("If-None-Match");
-  if (
-    ifNoneMatch &&
-    ifNoneMatch
+  const matchesExisting = (() => {
+    if (!ifNoneMatch) return false;
+    if (ifNoneMatch.trim() === "*") return true;
+    return ifNoneMatch
       .split(",")
-      .map((value) => value.trim())
-      .includes(etag)
-  ) {
+      .some((candidate) => weakTag(candidate) === digestValue);
+  })();
+  if (matchesExisting) {
     headers.delete("Content-Length");
     return new Response(null, { status: 304, headers });
   }
 
-  return new Response(request.method === "HEAD" ? null : body, {
+  if (request.method === "HEAD") {
+    return new Response(null, {
+      status: response.status,
+      statusText: response.statusText,
+      headers,
+    });
+  }
+
+  return new Response(body, {
     status: response.status,
     statusText: response.statusText,
     headers,
