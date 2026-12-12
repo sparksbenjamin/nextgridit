@@ -415,13 +415,29 @@
   .network-globe-caption small {
     font-size: 0.65rem;
   }
+  /* R-395: the strip is a .site-shell, so at 200% text its --gutter-sized
+     margins stayed 40px each side and its width:min() formula left a 240px
+     track holding 298px of link content — clipped by the hero's overflow-x
+     and unreachable. On phones the strip now spans the viewport and each link
+     fits its own row, so no link overflows and the row's right edge is
+     hit-testable at innerWidth - 1. */
+  .connected-service-strip.site-shell {
+    margin-inline: 0;
+    padding-inline: 0;
+    width: 100%;
+    max-width: none;
+  }
   .connected-service-strip {
     grid-template-columns: 1fr;
   }
   .connected-service-strip a {
+    min-width: 0;
     min-height: 60px;
-    padding-inline: 0;
+    padding-inline: 1.25rem;
     font-size: 0.9rem;
+  }
+  .connected-service-strip a:first-child {
+    padding-left: 1.25rem;
   }
   .connected-service-strip a + a {
     border-left: 0;
