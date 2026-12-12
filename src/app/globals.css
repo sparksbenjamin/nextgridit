@@ -2072,9 +2072,26 @@ html[data-agent="open"] .contact-agent-note > summary {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
+    gap: 8px;
     min-height: 54px;
-    font-size: 0.8rem;
+    /* R-358: rem type let the bar grow to 237 px at root 200 % (41.7 % of a
+       568 px screen) and split "consultation" across three lines, pushing the
+       hero heading behind it. The cap only bites above ~160 % root text
+       (0.8 rem is 12.8 px at the normal 16 px root), keeps the label on two
+       lines at most, and forbids mid-word breaks so the label stays legible
+       instead of the bar eating the viewport. */
+    font-size: min(0.8rem, 16px);
+    line-height: 1.15;
+    padding-block: 0;
+    padding-inline: 6px;
+    text-align: center;
+    /* Keep each label on one line: at root 200 % "Book a consultation" fits the
+       wider column at the capped size, and a nowrap label cannot split
+       "consultation" mid-word or stack into six rows. */
+    white-space: nowrap;
+    overflow-wrap: normal;
+    word-break: normal;
+    hyphens: none;
     color: var(--foreground);
   }
   .mobile-contact-bar a:last-child {
