@@ -1156,7 +1156,7 @@ export const services: Service[] = [
       {
         question: "Do you sell a managed Aegis WAF or another AI security product?",
         answer:
-          "No. Aegis tools are free and self-hosted, and each page states its own release status: Aegis WAF is a release candidate, Aegis SSH-MCP and Aegis API-MCP are released, and Aegis DNS and Aegis AI DLP are development previews. NextGridIT can be hired to plan, configure, and validate a deployment as a scoped consulting engagement. There is no managed-service SKU and no reseller relationship.",
+          "No. Aegis tools are free and self-hosted, and each product page states its own release status — check that page before relying on status for a specific project. NextGridIT can be hired to plan, configure, and validate a deployment as a scoped consulting engagement. There is no managed-service SKU and no reseller relationship.",
       },
       {
         question: "How do you handle hosted models versus private and hybrid deployment?",
