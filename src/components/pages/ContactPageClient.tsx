@@ -139,8 +139,22 @@ const doorTargetIds: Record<string, string> = {
   agent: "agent",
 };
 
+// R-373: a direct load can name a panel id instead of the door (#book-panel,
+// #brief-panel). Those ids carry the same meaning as their door, so normalise
+// them before the active door is derived; the supported #book / #brief / #agent
+// hashes are unchanged.
+const panelDoorAliases: Record<string, DoorId> = {
+  "book-panel": "book",
+  "brief-panel": "brief",
+};
+
+function doorFromHash(hash: string): string {
+  const name = hash.replace("#", "");
+  return panelDoorAliases[name] ?? name;
+}
+
 function alignHashTarget(hash: string) {
-  const id = doorTargetIds[hash.replace("#", "")];
+  const id = doorTargetIds[doorFromHash(hash)];
   if (!id) return;
   const target = document.getElementById(id);
   if (!target) return;
@@ -187,11 +201,11 @@ export function ContactPageClient() {
     getHashSnapshot,
     getServerHashSnapshot,
   );
-  const activeDoor: DoorId = hashDoor === "book" ? "book" : "brief";
+  const activeDoor: DoorId = doorFromHash(hashDoor) === "book" ? "book" : "brief";
   // The agent path is guidance, not a conversation door: #agent still deep
   // links to it, but it renders as a disclosure below the console so it does
   // not carry the same weight as the two paths a person actually chooses.
-  const agentFromHash = hashDoor === "agent";
+  const agentFromHash = doorFromHash(hashDoor) === "agent";
   // R-98: the summary toggles the disclosure itself. Toggling it used to be a
   // native open/close; with the body rendered by CSS the state has to be ours,
   // and it must not move the door — switching doors here collapsed a panel
