@@ -58,9 +58,9 @@ test("the canonical AI security service covers scoped guardrails without claimin
   }
   assert.ok(
     service.relatedPages?.some(
-      (page) => page.href === "/case-studies/#aegis-dns-policy-enforcement",
+      (page) => page.href === "/case-studies/aegis-dns-policy-enforcement/",
     ),
-    "service links the engineering case anchor",
+    "service links the engineering case page",
   );
   assert.ok(
     service.relatedServices?.includes("private-ai"),

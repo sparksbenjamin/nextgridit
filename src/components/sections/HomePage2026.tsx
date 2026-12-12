@@ -278,7 +278,7 @@ export function HomePage2026() {
                 </span>
               </h2>
               <p>{study.challenge}</p>
-              <Link className="text-link" href={`/case-studies/#${study.slug}`}>
+              <Link className="text-link" href={`/case-studies/${study.slug}/`}>
                 Read the project story
                 <IconArrowRight size={19} aria-hidden="true" />
               </Link>

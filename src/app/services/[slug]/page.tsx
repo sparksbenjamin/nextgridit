@@ -294,7 +294,7 @@ export default async function ServiceDetailPage({
                 <p>{study.challenge}</p>
                 <Link
                   className="text-link"
-                  href={`/case-studies/#${study.slug}`}
+                  href={`/case-studies/${study.slug}/`}
                 >
                   Read the project story
                   <IconArrowRight size={17} aria-hidden="true" />

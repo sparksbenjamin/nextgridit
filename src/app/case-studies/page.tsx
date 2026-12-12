@@ -4,7 +4,11 @@ import { BookingLink } from "@/components/content/BookingLink";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { PageIntro } from "@/components/content/PageIntro";
 import Link from "next/link";
-import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
+import {
+  createBreadcrumbSchema,
+  createCollectionPageSchema,
+  createMetadata,
+} from "@/lib/seo";
 import { caseStudies } from "@/lib/site-data";
 
 export const metadata = createMetadata({
@@ -23,10 +27,25 @@ export default function CaseStudiesPage() {
     { name: "Home", path: "/" },
     { name: "Case Studies", path: "/case-studies/" },
   ]);
+  // R-382: the hub is a collection of four studies, each now with its own page.
+  // numberOfItems comes from the same array the cards render, so the schema
+  // cannot drift from the visible count.
+  const collectionSchema = createCollectionPageSchema({
+    name: "NextGridIT Case Studies",
+    description:
+      "Representative examples of the kinds of infrastructure, cloud, camera, and security outcomes NextGridIT works toward.",
+    path: "/case-studies/",
+    items: caseStudies.map((study) => ({
+      name: study.title,
+      description: study.challenge,
+      path: `/case-studies/${study.slug}/`,
+    })),
+  });
 
   return (
     <div className="page-shell container">
       <JsonLd id="case-studies-breadcrumb-schema" data={breadcrumbSchema} />
+      <JsonLd id="case-studies-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="From the project files"
         title="Real problems."
@@ -35,6 +54,32 @@ export default function CaseStudiesPage() {
       >
         <BookingLink />
       </PageIntro>
+      {/* R-382: visible card index. Each card links to its study page; the
+          inline sections below keep their #slug ids so existing deep links
+          still land. */}
+      <nav aria-label="Case studies" className="grid gap-6 sm:grid-cols-2">
+        {caseStudies.map((study, index) => (
+          <Link
+            key={study.slug}
+            href={`/case-studies/${study.slug}/`}
+            className="case-study-card glass-panel border border-[var(--border)] p-8 hover:border-[var(--border-strong)]"
+            data-case-study-card={study.slug}
+          >
+            <p className="eyebrow mb-3">
+              {study.kind === "engineering"
+                ? "NextGrid Labs engineering case study"
+                : `Project ${String(index + 1).padStart(2, "0")} / Sanitized client example`}
+            </p>
+            <h2 className="theme-heading mb-4 text-xl font-bold">
+              {study.title}
+            </h2>
+            <span className="text-link">
+              Read the case study
+              <IconArrowRight size={17} aria-hidden="true" />
+            </span>
+          </Link>
+        ))}
+      </nav>
       {caseStudies.map((study, index) => (
         <section id={study.slug} className="detail-section" key={study.slug}>
           <p className="eyebrow mb-3">

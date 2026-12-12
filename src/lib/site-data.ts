@@ -1141,7 +1141,7 @@ export const services: Service[] = [
       href: "/local-first/",
     },
     relatedPages: [
-      { href: "/case-studies/#aegis-dns-policy-enforcement", label: "Aegis DNS policy enforcement engineering case" },
+      { href: "/case-studies/aegis-dns-policy-enforcement/", label: "Aegis DNS policy enforcement engineering case" },
       { href: "/labs/", label: "NextGrid Labs" },
       { href: "/products/aegis-waf/", label: "Aegis WAF" },
       { href: "/products/aegis-ssh-mcp/", label: "Aegis SSH-MCP" },

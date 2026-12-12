@@ -1,7 +1,14 @@
 import type { MetadataRoute } from "next";
 import { getAllGuides } from "@/lib/guides";
 import { getAllPolicies } from "@/lib/policies";
-import { industries, locations, services, siteConfig, technologyCatalog } from "@/lib/site-data";
+import {
+  caseStudies,
+  industries,
+  locations,
+  services,
+  siteConfig,
+  technologyCatalog,
+} from "@/lib/site-data";
 
 export const dynamic = "force-static";
 
@@ -43,6 +50,9 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/faq/` },
     { url: `${base}/process/` },
     { url: `${base}/case-studies/` },
+    ...caseStudies.map((study) => ({
+      url: `${base}/case-studies/${study.slug}/`,
+    })),
     { url: `${base}/company-facts/` },
     { url: `${base}/compliance/` },
     { url: `${base}/guides/` },

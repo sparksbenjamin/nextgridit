@@ -5543,7 +5543,7 @@ test("AI security service is discoverable from core routes and exposes guardrail
     await expect(main).toContainText(deliverable);
   }
   await expect(
-    main.locator('a[href="/case-studies/#aegis-dns-policy-enforcement"]'),
+    main.locator('a[href="/case-studies/aegis-dns-policy-enforcement/"]'),
   ).toHaveCount(1);
   for (const product of [
     "/products/aegis-waf/",

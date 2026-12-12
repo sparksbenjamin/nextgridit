@@ -5,7 +5,14 @@ import { fileURLToPath } from "node:url";
 import matter from "gray-matter";
 import { getAllGuides } from "../src/lib/guides";
 import { getAllPolicies } from "../src/lib/policies";
-import { industries, locations, services, siteConfig, technologyCatalog } from "../src/lib/site-data";
+import {
+  caseStudies,
+  industries,
+  locations,
+  services,
+  siteConfig,
+  technologyCatalog,
+} from "../src/lib/site-data";
 
 // Generates the llms.txt surface from two sources so it can never drift from
 // the site: prose lives in content/llms/**.md (Ben's v2 draft, split by topic)
@@ -215,6 +222,14 @@ function policyKitPages() {
     .join("\n");
 }
 
+function caseStudyPages() {
+  return caseStudies
+    .map(
+      (study) => `- ${study.title}: ${siteConfig.url}/case-studies/${study.slug}/`,
+    )
+    .join("\n");
+}
+
 function topicContent(topic: MarkdownSource) {
   let content = `# ${topic.title}\n\n${topic.body}\n`;
   if (topic.file === "technologies.md") {
@@ -227,7 +242,7 @@ function topicContent(topic: MarkdownSource) {
     content += `\n## Local Service Pages\n\n${localServicePages()}\n`;
   }
   if (topic.file === "guides-and-resources.md") {
-    content += `\n## Guides\n\n${guidePages()}\n\n## Policy Starter Kit\n\n${policyKitPages()}\n`;
+    content += `\n## Guides\n\n${guidePages()}\n\n## Policy Starter Kit\n\n${policyKitPages()}\n\n## Case Studies\n\n${caseStudyPages()}\n`;
   }
   return content;
 }
