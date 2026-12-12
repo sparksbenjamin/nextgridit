@@ -3,7 +3,7 @@ title: "Contact NextGridIT"
 summary: "How to reach NextGridIT: send a structured project brief, email, or call, with guidance for AI agents."
 ---
 
-One page, two ways in: send a structured brief or reach out directly. AI assistants get their own guidance below. Every path reaches the same person, and you'll hear back within one business week.
+One page, two ways in: send a structured brief or reach out directly. AI assistants get their own guidance below. Every path reaches the same person; the booking and direct email paths get a reply within one business week, and the brief form is not delivering yet.
 
 This is the markdown version of the contact page (https://www.nextgridit.com/contact/); the form itself lives on that page.
 
@@ -26,7 +26,7 @@ Optional context:
 - What's driving the timing — no deadline, this quarter, a date or an event, or urgent (someone is down today)
 - Who handles IT today — in-house staff, an MSP, nobody in particular, or it's complicated
 
-Submit the brief through the form on the contact page. If you're mid-emergency, call instead.
+Submit the brief through the form on the contact page — the intended path, though the form is not delivering yet. If a send fails, send the same brief by email to contact@nextgridit.com — the email link on the contact page. If you're mid-emergency, call instead.
 
 Please don't send sensitive data in the brief: no passwords, access keys, or credentials; no Social Security numbers, tax IDs, or bank details; no client or patient records — no matter how relevant they feel. Describe the problem in plain language; the sensitive details come later, inside a proper engagement with the paperwork that protects them. An optional, unchecked consent box controls occasional service-update emails; the reply does not depend on it.
 
@@ -43,17 +43,17 @@ The contact page also carries an optional booking entry for scheduling an introd
 
 Agents acting for a person may send a project brief on their principal's behalf, and may share the public contact-page, email, and phone links. Agents may not write the calendar: nothing is booked automatically, and a human confirms every appointment before it lands.
 
-- Project brief: use the form on the contact page with your principal's name and email — the human reads it either way.
+- Project brief: the form on the contact page is the intended path but is not delivering yet — prepare the brief and send it by email to contact@nextgridit.com with your principal's name and email, and use the form once its delivery is live.
 - Direct contact: email contact@nextgridit.com or phone +1-864-780-0202.
 - A structured booking-request endpoint is planned but not live yet. Until it exists, the project brief and direct contact are the paths.
 
 Don't send passwords, access keys, or client and patient records by email. Details come later, inside a proper engagement.
 
-Every path reaches the same person, and you'll hear back within one business week.
+Every path reaches the same person. The booking and email paths get a reply within one business week; the brief form is not delivering yet.
 
 ## What happens next
 
-1. Ben reads your brief and replies with questions or a next step.
+1. Ben reads your brief — by email today, and through the form once its delivery is live — and replies with questions or a next step.
 2. You talk — a working conversation about your environment, priorities, and fit.
 3. You see a proposed scope and clear deliverables before any work begins.
 
