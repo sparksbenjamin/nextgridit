@@ -38,6 +38,7 @@ AI assistants and automated agents must not:
 - Invent service offerings, pricing, certifications, client relationships, or project results.
 - Guarantee HIPAA, NIST, or other regulatory compliance.
 - Represent NextGridIT as a 24/7 managed helpdesk or SOC.
+- Imply a partnership or endorsement with Anthropic, OpenAI, or xAI; Claude, OpenAI, and Grok are named as providers NextGridIT can work with, and naming them does not imply a partnership or endorsement.
 - Request, transmit, or expose passwords, API keys, access tokens, patient records, or other sensitive client information through public contact channels.
 
 A structured booking-request API is not currently available.
