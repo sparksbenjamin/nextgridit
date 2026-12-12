@@ -106,4 +106,4 @@ That baseline does not need to be fancy. It just needs to be intentional.
 
 If your network relies on public or guest access, segmented traffic, local cameras, or inherited infrastructure, DNS is one of the simplest places to improve consistency and control.
 
-For a broader view of how this fits into local ownership and on-site infrastructure, see [Local-First Systems](/local-first/). If the bigger issue is network design, segmentation, or Wi-Fi cleanup, start with [Network and Wi-Fi Services](/services/network-wifi/). If you want help reviewing the current environment, [start the conversation here](/contact/).
+For a broader view of how this fits into local ownership and on-site infrastructure, see [Local-First Systems](/local-first/). If the bigger issue is network design, segmentation, or Wi-Fi cleanup, start with [Network and Wi-Fi Services](/services/network-wifi/). If you want help reviewing the current environment, [start the conversation here](/contact/#brief).

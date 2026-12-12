@@ -120,6 +120,18 @@ export default async function GuideDetailPage({
         <ReadingContents headings={guide.headings} title="In this guide" label="Guide sections — compact" mobile />
         <article className="glass-panel break-words border border-[var(--border)] p-8">
           <MarkdownContent content={guide.content} />
+          {/* R-380: every guide article keeps an in-body route to the brief
+              form. The destination is the anchored #brief panel so the CTA
+              lands on the form itself, not the top of /contact/. */}
+          <div className="mt-10 flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-[var(--border)] pt-6">
+            <span className="theme-soft font-mono text-xs uppercase tracking-[0.18em]">
+              Next step
+            </span>
+            <Link href="/contact/#brief" className="text-link">
+              Send project details
+              <IconArrowRight size={17} aria-hidden="true" />
+            </Link>
+          </div>
         </article>
 
         <aside className="space-y-8 lg:sticky lg:top-28 lg:self-start">
@@ -155,7 +167,7 @@ export default async function GuideDetailPage({
                 IT Services in Seneca, SC
               </Link>
               <Link
-                href="/contact/"
+                href="/contact/#brief"
                 className="block rounded-2xl border border-[var(--border)] bg-[var(--surface-strong)] px-4 py-4 text-sm theme-copy hover:border-[var(--border-strong)]"
               >
                 Contact NextGridIT
