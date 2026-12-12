@@ -88,7 +88,12 @@ export default function PolicyStarterKitPage() {
                 <IconArrowRight size={17} aria-hidden="true" />
               </Link>
               {policy.pdf && (
-                <a className="text-link" href={policy.pdf} download>
+                <a
+                  className="text-link"
+                  href={policy.pdf}
+                  download
+                  aria-label={`Download PDF: ${policy.title}`}
+                >
                   <IconDownload size={17} aria-hidden="true" />
                   Download PDF
                 </a>

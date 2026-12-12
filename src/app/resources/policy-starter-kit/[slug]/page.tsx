@@ -114,6 +114,7 @@ export default async function PolicyDetailPage({
           {policy.pdf ? (
             <a
               href={policy.pdf}
+              aria-label={`Download PDF: ${policy.title}`}
               className="button-primary inline-block rounded-full px-6 py-3 font-mono text-sm font-bold uppercase tracking-[0.2em]"
             >
               Download PDF
