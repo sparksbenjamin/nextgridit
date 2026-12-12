@@ -59,6 +59,10 @@ export default function PolicyStarterKitPage() {
             contracts, and responsibilities. Have leadership, legal, or
             compliance review it before treating it as a final policy.
           </p>
+          <p className="theme-copy mt-4">
+            This kit is not legal advice; it is a starting point you adapt with
+            your own counsel.
+          </p>
         </div>
         <div>
           <p className="eyebrow">How to use the kit</p>
