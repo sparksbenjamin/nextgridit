@@ -2545,6 +2545,32 @@ html[data-agent="open"] .contact-agent-note > summary {
   .aegis-hero .aegis-hero-grid {
     padding-block: 10px 1rem;
   }
+  /* Above 850 px the aegis hero is two columns with align-items: end, so the
+     heading sits at the bottom of a row whose height the copy column decides
+     and lands in the bar band at 896x414 / 932x430. Start-align the row in
+     this short-landscape range so the heading and the secondary action stay in
+     the first 266-300 px like the single-column layout below 851 px. */
+  @media (min-width: 851px) {
+    .aegis-hero .aegis-hero-grid {
+      align-items: start;
+    }
+    /* Two buttons in a ~330-380 px column stack vertically and push the
+       secondary action ~120 px down; keep them on one line and trim their
+       padding so both actions finish inside the band with air to spare. */
+    .aegis-hero .aegis-actions {
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+    }
+    .aegis-hero .aegis-actions > a {
+      min-height: 46px;
+      padding-inline: 0.9rem;
+      padding-block: 0.7rem;
+    }
+    .aegis-hero .aegis-hero-copy > p {
+      line-height: 1.35;
+      margin-bottom: 0.5rem;
+    }
+  }
   .aegis-hero .aegis-hero-grid h1 {
     font-size: clamp(1.35rem, 3vw, 1.7rem);
     line-height: 1.12;
