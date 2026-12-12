@@ -16,6 +16,10 @@ export default function PrivacyPage() {
           Privacy <span className="theme-accent">Policy</span>
         </h1>
         <div className="theme-rule mb-6 h-1 w-24" />
+        <p className="theme-copy mb-6 text-sm">
+          Last updated:{" "}
+          <time dateTime="2026-12-06">December 6, 2026</time>
+        </p>
         <div className="theme-copy space-y-6 leading-relaxed">
           <p>
             NextGridIT collects only the information needed to respond to
