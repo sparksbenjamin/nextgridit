@@ -263,6 +263,30 @@ test("llms generation emits the full file tree with site-derived links", () => {
       );
     }
 
+    // R-397 released-MCP guard: the AI-security twin (also served inside
+    // llms-full.txt) must not assert that either MCP bridge is released. The
+    // positioning ceiling requires exact evidence, so each product page owns
+    // its own release status and the llms surface must not upgrade it.
+    const releasedMcp = /(?:Aegis )?(?:SSH|API)-MCP[^.]*are released/i;
+    for (const [name, content] of [
+      ["llms.txt", index],
+      ["llms-full.txt", full],
+      ...TOPICS.map((topic) => [
+        `${topic}.md`,
+        readFileSync(path.join(target, "llms", `${topic}.md`), "utf8"),
+      ] as const),
+      ...services.map((service) => [
+        `services/${service.slug}.md`,
+        readFileSync(
+          path.join(target, "llms", "services", `${service.slug}.md`),
+          "utf8",
+        ),
+      ] as const),
+      ["contact.md", contactAlternate] as const,
+    ] as const) {
+      assert.doesNotMatch(content, releasedMcp, `${name}: no released-MCP claim`);
+    }
+
     // R-108 positioning guard: wherever the surface names hosted model
     // providers, the non-partnership positioning must be carried too - the
     // index blockquote and the local-first section quote the same sentence
