@@ -867,8 +867,9 @@ export function ContactPageClient() {
               {siteConfig.phoneDisplay}
             </a>
             <p className="form-note">
-              Every path reaches the same person, and you’ll hear back within
-              one business week.
+              Every path reaches the same person. The booking and email paths
+              get a reply within one business week; the brief form is not
+              delivering yet.
             </p>
             {siteConfig.googleBusinessUrl && (
               <a
