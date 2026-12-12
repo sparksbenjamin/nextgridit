@@ -37,7 +37,7 @@ An agent can invoke only the configured HTTP methods and paths; upstream API cre
 
 Repository: https://github.com/nextgridit-team/Aegis-API-MCP
 
-Aegis API-MCP is a public release at tag 1.0. Setup and permissions matter: review the configuration before exposing an endpoint.
+Aegis API-MCP is at version 1.0, free and open source under the MIT license. Setup and permissions matter: review the configuration before exposing an endpoint.
 
 ## DNS Blocking
 
