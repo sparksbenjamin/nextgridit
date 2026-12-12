@@ -66,6 +66,14 @@ export default async function TechnologyDetailPage({
     .map((serviceSlug) => getService(serviceSlug))
     .filter((item) => item !== undefined);
 
+  // R-412: this template renders only the related-service summary, and the
+  // private-ai summary names Claude, OpenAI and Grok. The caveat lives in the
+  // service description the template never prints, so render it beside the
+  // vendor-naming sentence whenever a rendered summary names an AI provider.
+  const namesAiProvider = relatedServices.some((service) =>
+    /Claude|OpenAI|Grok|Anthropic|xAI/.test(service.summary),
+  );
+
   const relatedIndustries = technology.relatedIndustries
     .map((industrySlug) => getIndustry(industrySlug))
     .filter((item) => item !== undefined);
@@ -126,6 +134,12 @@ export default async function TechnologyDetailPage({
             </Link>
           ))}
         </div>
+        {namesAiProvider ? (
+          <p className="theme-copy mt-6 max-w-prose text-sm leading-relaxed">
+            Provider names describe integrations NextGridIT can implement;
+            naming them does not imply a partnership or endorsement.
+          </p>
+        ) : null}
         <Link href="/services/" className="text-link mt-6">
           All services
           <IconArrowRight size={17} aria-hidden="true" />
