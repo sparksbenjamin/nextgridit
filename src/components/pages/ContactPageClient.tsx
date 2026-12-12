@@ -414,7 +414,7 @@ export function ContactPageClient() {
         eyebrow="Contact"
         title="You talk to Ben."
         accent="Not a call center."
-        description="One page, two ways in: book a working session or send a structured brief. AI assistants get their own guidance below. Every path reaches the same person, and you’ll hear back within one business week."
+        description="One page, two ways in: book a working session or send a structured brief. AI assistants get their own guidance below. Every path reaches the same person; the booking and direct email paths get a reply within one business week, and the brief form is not delivering yet."
       />
       <div className="contact-console" role="tablist" aria-label="Ways to get in touch">
         {doors.map((door) => {
@@ -472,7 +472,8 @@ export function ContactPageClient() {
               If you’d rather write than talk, this is the path. Tell us what
               you’re trying to fix and a bit about the environment - that’s
               enough to start. No phone tag; the brief is enough for a real
-              first answer.
+              first answer, and the form is not delivering yet - if a send
+              fails, the email link on this page carries the same brief.
             </p>
             <p className="form-note contact-door-intro">
               Takes about five minutes. Only three fields are required.
@@ -895,7 +896,7 @@ export function ContactPageClient() {
           <section>
             <h2>What happens next</h2>
             <ol>
-              <li>Ben reads your brief and replies with questions or a next step.</li>
+              <li>Ben reads your brief - by email today, and through the form once its delivery is live - and replies with questions or a next step.</li>
               <li>
                 We talk - a working conversation about your environment,
                 priorities, and fit.
