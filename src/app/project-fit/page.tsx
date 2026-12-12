@@ -145,6 +145,12 @@ export default function ProjectFitPage() {
             </section>
           ))}
         </div>
+        {/* R-384: the AI implementation line names Claude, OpenAI and Grok, so the
+            page carries the same no-partnership caveat /faq/ uses. */}
+        <p className="theme-copy mt-6 text-sm leading-relaxed">
+          Claude, OpenAI, and Grok are named as providers we can work with;
+          naming them does not imply a partnership or endorsement.
+        </p>
       </section>
 
       <section className="mt-16 grid gap-8 lg:grid-cols-2">
