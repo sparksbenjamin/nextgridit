@@ -5715,6 +5715,28 @@ test("guides hub links the resources hub in the body", async ({ page }) => {
   expect(visibleInBody).toBe(true);
 });
 
+test("/process/ links the case-studies hub in the body", async ({ page }) => {
+  // R-410: the about → process → case-studies credibility path had no in-body
+  // control from /process/ (0 main a[href="/case-studies/"] at 1440 and 390 on
+  // 7a7ce125); the footer was the only fallback.
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/process/?cb=r410-casestudy");
+    await page.evaluate(() => document.fonts.ready);
+    const link = page.locator('main a[href="/case-studies/"]').first();
+    await expect(
+      link,
+      `case-studies link visible at ${viewport.width}`,
+    ).toBeVisible();
+    await link.click();
+    await expect(page).toHaveURL(/\/case-studies\/$/);
+    await expect(page.locator("main h1")).toHaveCount(1);
+  }
+});
+
 test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
   page,
 }) => {

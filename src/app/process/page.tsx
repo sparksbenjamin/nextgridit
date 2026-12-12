@@ -99,6 +99,11 @@ export default function ProcessPage() {
           Check whether your project fits before you send details.
         </Link>
       </p>
+      <p className="mt-4">
+        <Link href="/case-studies/" className="text-link">
+          See how these projects ran.
+        </Link>
+      </p>
       <ProjectCTA title="Let’s work out a clear next step." />
     </div>
   );
