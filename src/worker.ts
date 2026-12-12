@@ -838,6 +838,61 @@ function parseByteRange(header: string, size: number): ByteRange {
   return { start, end };
 }
 
+// R-417: HTML documents are served with `public, max-age=0, must-revalidate`
+// but no validator, so every navigation refetches the whole document (GET / was
+// 151,225 B with no ETag while hashed chunks and /llms.txt already answered
+// 304). Derive a strong ETag from the exported document body — identical bytes
+// give an identical tag — set it on the HTML response, and answer a matching
+// If-None-Match with 304 and no body. Only text/html is touched: hashed
+// /_next/static/** keeps its immutable policy and media, the kit PDFs, the OG
+// image and /llms.txt keep whatever validator the asset layer gives them.
+async function withHtmlValidator(
+  request: Request,
+  response: Response,
+  probeBody?: () => Promise<ArrayBuffer>,
+): Promise<Response> {
+  const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
+  if (
+    response.status !== 200 ||
+    !contentType.includes("text/html") ||
+    !["GET", "HEAD"].includes(request.method)
+  ) {
+    return response;
+  }
+
+  // A HEAD carries no body to hash; RFC 9110 says it must mirror the GET, so
+  // resolve the tag from one probe request rather than hashing empty bytes.
+  const body =
+    request.method === "HEAD" && probeBody
+      ? await probeBody()
+      : await response.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-256", body);
+  const etag = `"${Array.from(new Uint8Array(digest))
+    .map((byte) => byte.toString(16).padStart(2, "0"))
+    .join("")}"`;
+
+  const headers = new Headers(response.headers);
+  headers.set("ETag", etag);
+
+  const ifNoneMatch = request.headers.get("If-None-Match");
+  if (
+    ifNoneMatch &&
+    ifNoneMatch
+      .split(",")
+      .map((value) => value.trim())
+      .includes(etag)
+  ) {
+    headers.delete("Content-Length");
+    return new Response(null, { status: 304, headers });
+  }
+
+  return new Response(request.method === "HEAD" ? null : body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  });
+}
+
 const worker = {
   async fetch(request: Request, env: WorkerEnv) {
     const url = new URL(request.url);
@@ -986,7 +1041,11 @@ const worker = {
         });
       }
     }
-    return described;
+    return withHtmlValidator(request, described, () =>
+      env.ASSETS.fetch(new Request(url.toString(), { method: "GET" })).then(
+        (probe) => probe.arrayBuffer(),
+      ),
+    );
   },
 };
 
