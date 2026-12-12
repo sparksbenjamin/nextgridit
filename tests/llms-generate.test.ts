@@ -238,7 +238,7 @@ test("llms generation emits the full file tree with site-derived links", () => {
     const productStatus = [
       ["Aegis WAF", /v0\.1\.0-rc1 · release candidate/],
       ["Aegis SSH-MCP", /1\.00 · free, open source/],
-      ["Aegis API-MCP", /public release at tag 1\.0/],
+      ["Aegis API-MCP", /at version 1\.0, free and open source under the MIT license/],
       ["DNS Blocking", /continuously updated, with no release version/],
       ["Aegis DNS", /Status: in development · source public/],
       ["Aegis AI DLP", /service in development/],
