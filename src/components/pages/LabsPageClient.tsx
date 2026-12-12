@@ -237,16 +237,20 @@ export function LabsPageClient() {
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
               <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent-strong">
                 <IconCpu2 className="h-5 w-5" />
-                Local AI for Research
+                AI for Research
               </div>
               <h2 className="theme-heading text-2xl font-bold">
-                Private model execution for analysis and code review.
+                Hosted, local, and hybrid AI for analysis and code review.
               </h2>
               <p className="theme-copy mt-4 leading-relaxed">
-                NextGrid Labs uses self-hosted AI models to accelerate technical
-                analysis, code review, and vulnerability triage — without
-                letting source material, telemetry, or client data leave the
-                controlled environment.
+                NextGrid Labs uses a mix of hosted frontier models and models we
+                run ourselves to accelerate technical analysis, code review, and
+                vulnerability triage. Hosted work sends prompts and data to the
+                provider under that provider&apos;s terms; local and hybrid
+                designs keep selected workloads closer to the source material.
+                Claude, OpenAI models, and Grok are named as providers we can
+                work with — naming them does not imply a partnership or
+                endorsement.
               </p>
             </section>
           </div>
