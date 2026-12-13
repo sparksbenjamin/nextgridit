@@ -4,3 +4,5 @@
 /services/security-hardening/ /services/infrastructure-hardening/ 301
 /technologies/hikvision /services/camera-systems/ 301
 /technologies/hikvision/ /services/camera-systems/ 301
+/services/private-air-gapped-ai /services/private-ai/ 301
+/services/private-air-gapped-ai/ /services/private-ai/ 301

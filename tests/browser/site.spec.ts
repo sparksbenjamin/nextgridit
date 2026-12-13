@@ -8064,3 +8064,46 @@ test("decision pages render a visible breadcrumb trail", async ({ page }) => {
   expect(cold.crumbTop, "project-fit crumb below the sticky header").toBeGreaterThanOrEqual(cold.headerBottom);
   expect(cold.h1Top, "project-fit h1 below the sticky header").toBeGreaterThanOrEqual(cold.headerBottom);
 });
+
+test("retired service slugs redirect in one hop and keep their query", async ({
+  request,
+}) => {
+  // R-498: commit 6e3ffb88 renamed the site-data slug private-air-gapped-ai to
+  // private-ai. The URL had been in the sitemap, and public/_redirects retired
+  // its three siblings but not this one, so the legacy pair answered a bare 404
+  // with a live successor. It now retires the same way the others do: one 301
+  // straight to the live route, query string intact.
+  const retirements = [
+    ["/services/private-air-gapped-ai", "/services/private-ai/"],
+    ["/services/private-air-gapped-ai/", "/services/private-ai/"],
+    // regression neighbours: the three pairs that already worked
+    ["/services/it-support", "/services/"],
+    ["/services/it-support/", "/services/"],
+    ["/services/security-hardening", "/services/infrastructure-hardening/"],
+    ["/services/security-hardening/", "/services/infrastructure-hardening/"],
+    ["/technologies/hikvision", "/services/camera-systems/"],
+    ["/technologies/hikvision/", "/services/camera-systems/"],
+  ] as const;
+
+  for (const [legacy, target] of retirements) {
+    const first = await request.get(`${legacy}?ref=github`, {
+      maxRedirects: 0,
+    });
+    expect(first.status(), `${legacy}: one 301`).toBe(301);
+    expect(first.headers().location, `${legacy}: straight to the live route`)
+      .toBe(`${target}?ref=github`);
+  }
+
+  // One hop, not a chain: the target itself answers 200 with the query intact.
+  for (const legacy of [
+    "/services/private-air-gapped-ai",
+    "/services/private-air-gapped-ai/",
+  ]) {
+    const terminal = await request.get(`${legacy}?ref=github`);
+    expect(terminal.status(), `${legacy} terminal`).toBe(200);
+    expect(terminal.url(), `${legacy} terminal URL`).toContain(
+      "/services/private-ai/",
+    );
+    expect(terminal.url(), `${legacy} query survives`).toContain("ref=github");
+  }
+});
