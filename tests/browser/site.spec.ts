@@ -7779,3 +7779,60 @@ test("the mobile drawer offers service areas without opening a details", async (
   });
   expect(tabbable, "the drawer link takes focus").toBe(true);
 });
+// R-451: the homepage carried its only in-body links to /services/, /process/ and
+// /guides/ thousands of pixels down the page, well past the third viewport. A
+// visitor who never scrolls that far has no path into the site's own structure.
+for (const { width, height } of [
+  { width: 1440, height: 900 },
+  { width: 390, height: 844 },
+]) {
+  test(`the homepage reaches services, process and guides within the first three viewports at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const response = await page.goto("/");
+    expect(response?.status(), "/").toBe(200);
+
+    const state = await page.evaluate(() => {
+      const main = document.querySelector("main");
+      if (!main) return null;
+      const scrollTop = document.scrollingElement?.scrollTop ?? 0;
+      const found: Record<string, { top: number; text: string } | null> = {};
+      for (const href of ["/services/", "/process/", "/guides/"]) {
+        const anchors = [...main.querySelectorAll(`a[href="${href}"]`)];
+        const visible = anchors.find((anchor) => {
+          const rect = anchor.getBoundingClientRect();
+          const style = getComputedStyle(anchor);
+          return (
+            rect.width > 0 &&
+            rect.height > 0 &&
+            style.visibility !== "hidden" &&
+            style.display !== "none"
+          );
+        });
+        found[href] = visible
+          ? {
+              top: Math.round(visible.getBoundingClientRect().top + scrollTop),
+              text: (visible.textContent ?? "").trim(),
+            }
+          : null;
+      }
+      return { found, innerHeight: window.innerHeight };
+    });
+
+    expect(state, `${width}px: the homepage has a main landmark`).not.toBeNull();
+    const limit = 3 * state!.innerHeight;
+    for (const href of ["/services/", "/process/", "/guides/"]) {
+      const entry = state!.found[href];
+      expect(entry, `${width}px: an in-body anchor to ${href} inside main`).not.toBeNull();
+      expect(
+        entry!.top,
+        `${width}px: ${href} sits inside the first three viewports (${entry!.top} < ${limit})`,
+      ).toBeLessThan(limit);
+      expect(entry!.text, `${width}px: ${href} anchor text`).not.toBe("");
+      expect(entry!.text, `${width}px: ${href} is not bare URL text`).not.toMatch(
+        /^https?:\/\//,
+      );
+    }
+  });
+}

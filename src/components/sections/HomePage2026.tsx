@@ -137,6 +137,20 @@ export function HomePage2026() {
                 <IconArrowRight size={18} aria-hidden="true" />
               </Link>
             </div>
+            <p className="mt-4 max-w-[560px] text-sm leading-relaxed text-[var(--muted)]">
+              New here?{" "}
+              <Link className="text-link" href="/services/">
+                Explore all services
+              </Link>
+              <span aria-hidden="true"> · </span>
+              <Link className="text-link" href="/process/">
+                How projects work
+              </Link>
+              <span aria-hidden="true"> · </span>
+              <Link className="text-link" href="/guides/">
+                All guides
+              </Link>
+            </p>
             <p className="studio-location">
               <IconMapPin size={15} aria-hidden="true" />
               Based in Seneca. Remote and scoped on-site work across Greenville,

@@ -1276,6 +1276,8 @@ export type Industry = {
   slug: string;
   title: string;
   metaTitle?: string;
+  // Optional SERP-length description; the card lead and page intro keep using `summary`.
+  metaDescription?: string;
   summary: string;
   description: string;
   needs: string[];
@@ -1286,6 +1288,8 @@ export const industries: Industry[] = [
   {
     slug: "medical-offices",
     title: "Medical Offices and Healthcare Practices",
+    metaDescription:
+      "Practical HIPAA security assessments, Microsoft 365 cleanup, and confidentiality-aware support for independent medical practices — not a certification.",
     metaTitle: "HIPAA for Medical Offices in Upstate SC",
     summary:
       "HIPAA security assessments, Microsoft 365 cleanup, and compliance-aware support for independent medical practices.",
@@ -1306,6 +1310,8 @@ export const industries: Industry[] = [
   {
     slug: "manufacturing-defense",
     title: "Manufacturers and Defense Suppliers",
+    metaDescription:
+      "NIST 800-171 readiness, DFARS flow-down obligations, and dependable infrastructure for Upstate SC manufacturers and defense suppliers.",
     summary:
       "NIST 800-171 readiness, DFARS flow-down obligations, and dependable infrastructure for Upstate SC manufacturers.",
     description:
@@ -1344,6 +1350,8 @@ export const industries: Industry[] = [
   {
     slug: "municipalities",
     title: "Municipal and Public-Sector Organizations",
+    metaDescription:
+      "Vendor lockout recovery, public Wi-Fi, camera systems, and NIST-informed security assessments for Upstate SC local government operations.",
     summary:
       "Vendor lockout recovery, public Wi-Fi, camera systems, and NIST-informed security for local government operations.",
     description:
