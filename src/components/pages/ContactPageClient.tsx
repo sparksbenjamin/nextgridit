@@ -435,6 +435,12 @@ export function ContactPageClient() {
 
   return (
     <div className="page-shell container">
+      {/* R-454: visible counterpart of the page's BreadcrumbList schema. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Contact</span>
+      </nav>
       <PageIntro
         eyebrow="Contact"
         title="You talk to Ben."

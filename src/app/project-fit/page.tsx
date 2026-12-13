@@ -61,6 +61,12 @@ export default function ProjectFitPage() {
     <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="project-fit-breadcrumb-schema" data={breadcrumbSchema} />
 
+      {/* R-454: visible counterpart of the breadcrumb schema above. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Project Fit</span>
+      </nav>
       <PageIntro
         eyebrow="Qualification Guide"
         title="Project"

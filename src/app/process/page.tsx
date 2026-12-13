@@ -70,6 +70,12 @@ export default function ProcessPage() {
     <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="process-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="process-itemlist-schema" data={processSchema} />
+      {/* R-454: visible counterpart of the breadcrumb schema above. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Process</span>
+      </nav>
       <PageIntro
         eyebrow="How Work Starts"
         title="Good work."

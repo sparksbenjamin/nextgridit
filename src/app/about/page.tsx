@@ -38,6 +38,13 @@ export default function AboutPage() {
           { name: "About", path: "/about/" },
         ])}
       />
+      {/* R-454: the JSON-LD BreadcrumbList above had no visible counterpart —
+          same trail, same markup the service template already renders. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>About</span>
+      </nav>
       <PageIntro
         eyebrow="About NextGridIT"
         title="Independent thinking."

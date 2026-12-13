@@ -7883,3 +7883,116 @@ for (const { width, height } of [
     }
   });
 }
+
+test("decision pages render a visible breadcrumb trail", async ({ page }) => {
+  // R-454: /about/, /process/, /project-fit/ and /contact/ each carried a
+  // JSON-LD BreadcrumbList with no visible counterpart on the decision path.
+  // The visible trail reuses the service template's nav.breadcrumbs markup and
+  // mirrors the schema exactly: Home, then the current page as text.
+  const trail: Array<[string, string]> = [
+    ["/about/", "About"],
+    ["/process/", "Process"],
+    ["/project-fit/", "Project Fit"],
+    ["/contact/", "Contact"],
+  ];
+
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    for (const [path, label] of trail) {
+      await page.goto(path);
+      await page.evaluate(() => document.fonts.ready);
+      const state = await page.evaluate(() => {
+        const visible = (element: Element | null) =>
+          Boolean(element?.getClientRects().length);
+        const navs = [
+          ...document.querySelectorAll('nav[aria-label*="breadcrumb" i]'),
+        ].filter(
+          (element) =>
+            visible(element) && Boolean(element.closest("main")),
+        );
+        const nav = navs[0];
+        const home = nav
+          ? [...nav.querySelectorAll('a[href="/"]')].filter(visible)
+          : [];
+        const last = nav ? nav.lastElementChild : null;
+        const box = nav?.getBoundingClientRect();
+        const h1 = document.querySelector("main h1");
+        return {
+          navCount: navs.length,
+          homeCount: home.length,
+          homeText: home[0]?.textContent?.trim() ?? null,
+          lastText: last?.textContent?.trim() ?? null,
+          lastIsLink: last ? last.tagName === "A" : null,
+          lastAriaCurrent: last?.getAttribute("aria-current") ?? null,
+          oneLine: box ? Math.round(box.height) <= 32 : false,
+          insideViewport: box
+            ? box.left >= 0 && box.right <= window.innerWidth
+            : false,
+          crumbTop: box ? Math.round(box.top) : null,
+          h1Top: h1 ? Math.round(h1.getBoundingClientRect().top) : null,
+        };
+      });
+
+      expect(
+        state.navCount,
+        `${path}@${width}: one visible breadcrumb nav inside main`,
+      ).toBe(1);
+      expect(
+        state.homeCount,
+        `${path}@${width}: exactly one Home link`,
+      ).toBe(1);
+      expect(state.homeText, `${path}@${width}: Home label`).toBe("Home");
+      expect(
+        state.lastText,
+        `${path}@${width}: trail ends with the current page`,
+      ).toBe(label);
+      if (state.lastIsLink) {
+        expect(
+          state.lastAriaCurrent,
+          `${path}@${width}: linked current page is aria-current`,
+        ).toBe("page");
+      } else {
+        expect(
+          state.lastIsLink,
+          `${path}@${width}: current page is plain text, not a link`,
+        ).toBe(false);
+      }
+      expect(
+        state.oneLine,
+        `${path}@${width}: breadcrumb is one line`,
+      ).toBe(true);
+      expect(
+        state.insideViewport,
+        `${path}@${width}: breadcrumb fully inside the viewport`,
+      ).toBe(true);
+    }
+  }
+
+  // The Home crumb resolves.
+  const home = await page.request.get("/");
+  expect(home.status(), "breadcrumb Home target").toBe(200);
+
+  // Cold deep load of /project-fit/ at 390: the breadcrumb and the main h1
+  // sit below the sticky header.
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/project-fit/");
+  await page.evaluate(() => document.fonts.ready);
+  const cold = await page.evaluate(() => {
+    const header = document.querySelector("header");
+    const headerBottom = header
+      ? Math.round(header.getBoundingClientRect().bottom)
+      : 0;
+    const crumb = document.querySelector('nav[aria-label*="breadcrumb" i]');
+    const h1 = document.querySelector("main h1");
+    return {
+      headerBottom,
+      crumbTop: crumb ? Math.round(crumb.getBoundingClientRect().top) : null,
+      h1Top: h1 ? Math.round(h1.getBoundingClientRect().top) : null,
+    };
+  });
+  expect(cold.crumbTop, "project-fit crumb below the sticky header").toBeGreaterThanOrEqual(cold.headerBottom);
+  expect(cold.h1Top, "project-fit h1 below the sticky header").toBeGreaterThanOrEqual(cold.headerBottom);
+});
