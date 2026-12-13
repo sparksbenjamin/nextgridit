@@ -9,6 +9,7 @@ tags:
 eyebrow: Policy Starter Kit
 pdf: /policy-starter-kit/vendor-access-policy.pdf
 description: This policy explains how vendors, MSPs, contractors, consultants, and support providers may access company systems.
+metaDescription: "A policy for controlling MSP, contractor, software vendor, and support-provider access to business systems, with approval and named accounts."
 last_updated: 2026-06-19
 ---
 ## Purpose

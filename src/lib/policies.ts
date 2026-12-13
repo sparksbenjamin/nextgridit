@@ -16,6 +16,7 @@ type PolicyFrontmatter = {
   slug?: string;
   eyebrow?: string;
   pdf?: string;
+  metaDescription?: string;
 };
 
 export type PolicyHeading = {
@@ -33,6 +34,7 @@ export type PolicySummary = {
   tags: string[];
   eyebrow?: string;
   pdf?: string;
+  metaDescription?: string;
   readingTimeMinutes: number;
 };
 
@@ -157,6 +159,8 @@ function parsePolicyFile(fileName: string): Policy {
     slug,
     title: frontmatter.title,
     summary: frontmatter.summary,
+    metaDescription:
+      typeof data.metaDescription === "string" ? data.metaDescription : undefined,
     publishedAt: frontmatter.publishedAt,
     updatedAt: data.updatedAt
       ? normalizeDateValue(data.updatedAt, fileName, "updatedAt")
@@ -180,6 +184,7 @@ export const getAllPolicies = cache((): PolicySummary[] => {
       slug: policy.slug,
       title: policy.title,
       summary: policy.summary,
+      metaDescription: policy.metaDescription,
       publishedAt: policy.publishedAt,
       updatedAt: policy.updatedAt,
       tags: policy.tags,
