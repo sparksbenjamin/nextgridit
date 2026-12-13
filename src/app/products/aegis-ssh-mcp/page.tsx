@@ -57,7 +57,7 @@ const limits = [
   "No human-approval workflow: commands are rule-checked, not approved by a person before running.",
   "Not a sandbox: the target host's own permissions remain the real boundary.",
   "No SSO, session recording, or compliance reporting.",
-  "Anti-replay nonces and request-ID correlation into auditd are on the TODO list, not shipped.",
+  "Anti-replay nonces and request-ID correlation into auditd are not yet available.",
 ];
 
 export default function AegisSshMcpPage() {
