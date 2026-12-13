@@ -1162,13 +1162,25 @@ test("every product page carries one visible breadcrumb back to the hub", async 
 
       // R-187 also asks for the two pages whose body CTA was mailto-only to have a
       // real /contact/ route from main. Counted before we navigate away.
+      // R-484: those two CTAs now target the brief panel, so the count accepts
+      // any /contact/ route (prefix match), and the in-body CTA itself must be
+      // the /contact/#brief deep link the candidate ships.
       if (slug === "aegis-dns" || slug === "exposure-intelligence") {
         const contact = await page.evaluate(
-          () => document.querySelectorAll('main a[href="/contact/"]').length,
+          () =>
+            document.querySelectorAll('main a[href^="/contact/"]').length,
         );
         expect(
           contact,
           `${label} has a visible /contact/ route in main`,
+        ).toBeGreaterThanOrEqual(1);
+        const briefTarget = await page.evaluate(
+          () =>
+            document.querySelectorAll('main a[href="/contact/#brief"]').length,
+        );
+        expect(
+          briefTarget,
+          `${label} in-body contact CTA targets the brief panel`,
         ).toBeGreaterThanOrEqual(1);
       }
 
