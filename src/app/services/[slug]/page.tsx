@@ -131,7 +131,9 @@ export default async function ServiceDetailPage({
         <span aria-hidden="true">/</span>
         <Link href="/services/">Services</Link>
         <span aria-hidden="true">/</span>
-        <span>{service.shortLabel}</span>
+        {/* R-531: the trail reads the schema's name, not the short label, so the
+            visible crumb and the BreadcrumbList cannot disagree. */}
+        <span>{service.title}</span>
       </nav>
       <div className="detail-hero">
         <PageIntro

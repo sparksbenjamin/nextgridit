@@ -121,11 +121,13 @@ test.describe("trail parity across case studies and the reference detail templat
           /^\/case-studies\/[a-z0-9-]+\/$/.test(path) ||
           /^\/technologies\/[a-z0-9-]+\/$/.test(path) ||
           /^\/industries\/[a-z0-9-]+\/$/.test(path) ||
-          /^\/service-areas\/[a-z0-9-]+\/$/.test(path),
+          /^\/service-areas\/[a-z0-9-]+\/$/.test(path) ||
+          /^\/services\/[a-z0-9-]+\/$/.test(path),
       )
       .sort();
     // 1 hub + 4 studies + 22 technologies + 6 industries + 5 service areas
-    expect(routes.length, "route inventory").toBe(38);
+    // + 18 service details (R-531)
+    expect(routes.length, "route inventory").toBe(56);
   });
 
   test("every route: one trail, crumbs equal the schema", async ({
@@ -167,6 +169,38 @@ test.describe("trail parity across case studies and the reference detail templat
         state.crumbs[state.crumbs.length - 1].href,
         `${route}: trailing crumb is not a link`,
       ).toBeNull();
+    }
+  });
+
+  test("service details at 320x568 with root 200% stay contained", async ({ page }) => {
+    // R-531: the trailing crumb now carries service.title, which is much longer
+    // than the old shortLabel. At 320 px with root 200 % the trail must still be
+    // one line inside the viewport and the document must not scroll sideways.
+    await page.setViewportSize({ width: 320, height: 568 });
+    const serviceRoutes = routes.filter((path) =>
+      /^\/services\/[a-z0-9-]+\/$/.test(path),
+    );
+    expect(serviceRoutes.length, "18 service details").toBe(18);
+
+    for (const route of serviceRoutes) {
+      await page.goto(route);
+      await page.evaluate(() => {
+        document.documentElement.style.setProperty("font-size", "32px", "important");
+      });
+      await page.waitForTimeout(300);
+      const state = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(state, `${route} at 320/200%`).toEqual({
+        scrollWidth: 320,
+        clientWidth: 320,
+        innerWidth: 320,
+      });
+      await page.evaluate(() => {
+        document.documentElement.style.removeProperty("font-size");
+      });
     }
   });
 
