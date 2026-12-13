@@ -3,6 +3,13 @@
 import * as React from "react"
 import Link from "next/link"
 import { looksLikeDomain, type SurfaceScanResult } from "@/lib/surface-scan"
+import { siteConfig } from "@/lib/site-data"
+
+// R-445: the lookup runs entirely in the browser, so without JavaScript the
+// form can never send. Hide it and name the doors that do work.
+const noScriptScanStyle =
+  "<style>.surface-scan-form{display:none !important}</style>"
+const noScriptScanNotice = `<p class="theme-copy mt-4">This lookup runs in your browser and needs JavaScript. Without it you can still <a class="theme-link underline" href="/contact/">contact us</a>, <a class="theme-link underline" href="/contact/#brief">send a project brief</a>, or <a class="theme-link underline" href="${siteConfig.bookingUrl}">book a working session</a>.</p>`
 
 type SurfaceScanModuleProps = {
   sectionTitle: string
@@ -51,7 +58,9 @@ export function SurfaceScanModule({ sectionTitle, sectionDescription, anchorId }
         <h2 className="theme-heading text-4xl font-bold md:text-5xl">{sectionTitle}</h2>
         <p className="theme-copy mt-4 max-w-2xl text-lg">{sectionDescription}</p>
         <div className="glass-panel mt-8 max-w-3xl p-6 sm:p-8">
-          <form onSubmit={handleSubmit} aria-busy={isRunning}>
+          <noscript dangerouslySetInnerHTML={{ __html: noScriptScanStyle }} />
+          <noscript dangerouslySetInnerHTML={{ __html: noScriptScanNotice }} />
+          <form className="surface-scan-form" onSubmit={handleSubmit} aria-busy={isRunning}>
             <label htmlFor={inputId} className="theme-heading mb-2 block">Public domain</label>
             <div className="flex flex-col gap-4 sm:flex-row">
               <input

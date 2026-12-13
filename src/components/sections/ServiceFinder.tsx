@@ -4,6 +4,10 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 
+// R-445: the no-JS service finder shows all three groups and hides the inert tab set.
+const noScriptFinderStyle =
+  "<style>.service-finder .finder-tabs{display:none !important}.service-finder .finder-panel[hidden]{display:grid !important}</style>";
+
 const options = [
   {
     tab: "Connect",
@@ -76,6 +80,14 @@ export function ServiceFinder() {
   }
   return (
     <div className="service-finder">
+      {/* R-445: without JavaScript the three tabs cannot switch, so every panel
+          but the first stays hidden and seven of the ten finder links are
+          unreachable. Present the panels statically instead — the tab set is
+          gone and each group's links are real anchors. Raw HTML so hydration
+          stays byte-stable. */}
+      <noscript
+        dangerouslySetInnerHTML={{ __html: noScriptFinderStyle }}
+      />
       <div
         className="finder-tabs"
         role="tablist"
