@@ -190,6 +190,13 @@ export function HomePage2026() {
             documentation you keep.
           </p>
         </div>
+        <p className="theme-copy studio-all-services">
+          Serving Seneca, Clemson, Anderson, Easley and Greenville.{" "}
+          <Link className="text-link" href="/service-areas/">
+            See the service areas
+            <IconArrowRight size={18} aria-hidden="true" />
+          </Link>
+        </p>
         <div className="pillar-grid">
           {pillars.map((pillar) => (
             <article className="pillar-card" key={pillar.title} data-reveal>
@@ -203,13 +210,6 @@ export function HomePage2026() {
             </article>
           ))}
         </div>
-        <p className="theme-copy studio-all-services">
-          Serving Seneca, Clemson, Anderson, Easley and Greenville.{" "}
-          <Link className="text-link" href="/service-areas/">
-            See the service areas
-            <IconArrowRight size={18} aria-hidden="true" />
-          </Link>
-        </p>
       </section>
 
       <section

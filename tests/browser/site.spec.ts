@@ -7567,3 +7567,52 @@ test("no-JS contact page still offers a working door and says what the form need
     await context.close();
   }
 });
+
+test("the homepage service-areas row sits inside the first three viewports", async ({
+  page,
+}) => {
+  // R-441 (in-body half): the row must be reachable without scrolling deep —
+  // within the first three viewport heights at both widths, inside main, never
+  // in the header or footer.
+  for (const [width, height] of [
+    [390, 844],
+    [1440, 900],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+
+    const state = await page.evaluate(() => {
+      const visible = (element: Element | null) =>
+        Boolean(element?.getClientRects().length);
+      const anchors = [
+        ...document.querySelectorAll('main a[href="/service-areas/"]'),
+      ].filter(visible);
+      const first = anchors[0];
+      const box = first?.getBoundingClientRect();
+      return {
+        count: anchors.length,
+        top: box ? Math.round(box.top) : null,
+        limit: 3 * window.innerHeight,
+        href: first?.getAttribute("href") ?? null,
+        inHeader: Boolean(first?.closest("header")),
+        inFooter: Boolean(first?.closest("footer")),
+        inMain: Boolean(first?.closest("main")),
+        text: first?.textContent?.replace(/\s+/g, " ").trim() ?? null,
+      };
+    });
+
+    expect(state.href, `${width}px: exact href`).toBe("/service-areas/");
+    expect(state.inMain, `${width}px: inside main`).toBe(true);
+    expect(state.inHeader, `${width}px: not in the header`).toBe(false);
+    expect(state.inFooter, `${width}px: not in the footer`).toBe(false);
+    expect(state.count, `${width}px: one visible anchor`).toBeGreaterThanOrEqual(1);
+    expect(state.text, `${width}px: row label`).toContain(
+      "See the service areas",
+    );
+    expect(
+      state.top,
+      `${width}px: row top ${state.top} within ${state.limit}`,
+    ).toBeLessThan(state.limit);
+  }
+});
