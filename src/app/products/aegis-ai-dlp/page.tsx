@@ -211,7 +211,7 @@ export default function AegisAiDlpPage() {
             <IconMail size={18} aria-hidden="true" />
             Ask about design-partner access
           </a>
-          <Link href="/contact/" className="text-link">
+          <Link href="/contact/#brief" className="text-link">
             Use the contact form instead
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>

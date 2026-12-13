@@ -108,7 +108,7 @@ export default function AegisDnsPage() {
           <IconMail size={17} aria-hidden="true" />
           Ask to be told when it ships
         </a>
-        <Link className="text-link" href="/contact/">
+        <Link className="text-link" href="/contact/#brief">
           Contact NextGridIT
           <IconArrowRight size={17} aria-hidden="true" />
         </Link>
