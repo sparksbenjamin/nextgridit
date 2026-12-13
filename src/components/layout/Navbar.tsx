@@ -39,11 +39,15 @@ const primaryNav = [
 // R-290: /industries/ was the only top-level route in neither primary nav —
 // footer-only from the homepage. "Industries" is the hub's own breadcrumb/schema
 // label (the footer keeps "Who we help"), no new copy.
+// R-441 (header half): /service-areas/ was reachable only by opening the "Who we
+// help" panel, expanding the drawer's <details>, or scrolling to the footer. It is
+// now a top-level header item with the label the footer and drawer already use.
 const catalogueNav = [
   ["Services", "/services/"],
   ["Products", "/products/"],
   ["Industries", "/industries/"],
   ["Resources", "/resources/"],
+  ["Service areas", "/service-areas/"],
 ] as const;
 
 const secondaryNav = [
@@ -229,10 +233,13 @@ export function Navbar() {
                 // from 1320 up; the drawer is untouched.
                 // R-195: the eleventh label needs a little more; measured at
                 // 1424/1440/1600 the row now clears the CTA by 13px.
+                // R-441: the thirteenth label needs one more step — at 0.60rem it
+                // overlapped the CTA by 21px at 1424; 0.56rem clears it by 19px
+                // there and 28px at 1440.
                 // R-290: the twelfth label needs another step down — at 0.64rem
                 // the row overlapped the CTA by 41px at 1438-1440; 0.60rem
                 // clears it by 13px and keeps every label and href.
-                style={{ fontSize: "0.60rem" }}
+                style={{ fontSize: "0.56rem" }}
               >
                 {label}
               </Link>
@@ -285,6 +292,21 @@ export function Navbar() {
             onClick={close}
           >
             Home
+            <IconArrowRight size={18} aria-hidden="true" />
+          </Link>
+          {/* R-441: the drawer already had Service areas, but only inside the
+              collapsed "Who we help" details. This copy is top level. */}
+          <Link
+            href="/service-areas/"
+            className="mobile-main-link"
+            aria-current={
+              isOpen && navState(pathname, "/service-areas/").current
+                ? "page"
+                : undefined
+            }
+            onClick={close}
+          >
+            Service areas
             <IconArrowRight size={18} aria-hidden="true" />
           </Link>
           {primaryNav.map(([label, href]) => (

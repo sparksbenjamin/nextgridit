@@ -4085,7 +4085,7 @@ test("navigation transitions keep short landscape menus usable", async ({
   // eleven with R-195's services hub, twelve with R-290's industries hub.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(12);
+  await expect(desktopLinks).toHaveCount(13);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
@@ -4492,7 +4492,7 @@ test("shared header fits around the compact-laptop breakpoint", async ({
 
     if (header.links.length > 0) {
       // R-290: the desktop row carries twelve labels (Industries added).
-      expect(header.links.length, `desktop nav links at ${width}`).toBe(12);
+      expect(header.links.length, `desktop nav links at ${width}`).toBe(13);
       expect(
         header.links.map((link) => link.href),
         `desktop nav carries /resources/ at ${width}`,
@@ -6704,7 +6704,7 @@ test("industries is in both primary navs and the header row still fits", async (
     });
 
     expect(state.hasIndustries, `industries in desktop nav at ${viewport.width}`).toBe(true);
-    expect(state.linkCount, `all twelve desktop labels at ${viewport.width}`).toBe(12);
+    expect(state.linkCount, `all thirteen desktop labels at ${viewport.width}`).toBe(13);
     expect(
       state.scrollWidth,
       `no horizontal overflow at ${viewport.width}`,
@@ -7133,7 +7133,7 @@ test("mobile header navigation works without JavaScript", async ({
   await noJsPage.goto("/?cb=r317-nojs");
 
   const links = noJsPage.locator(".noscript-nav a");
-  await expect(links, "no-JS header destinations").toHaveCount(12);
+  await expect(links, "no-JS header destinations").toHaveCount(13);
   const metrics = await noJsPage.evaluate(() => {
     const items = [...document.querySelectorAll<HTMLAnchorElement>(".noscript-nav a")];
     return {
@@ -7152,7 +7152,7 @@ test("mobile header navigation works without JavaScript", async ({
       labels: items.map((link) => link.textContent?.trim() ?? ""),
     };
   });
-  expect(metrics.visible, "visible no-JS destinations").toBe(12);
+  expect(metrics.visible, "visible no-JS destinations").toBe(13);
   expect(metrics.labels).toEqual([
     "AI & Security Assessments",
     "AI Implementation",
@@ -7166,13 +7166,14 @@ test("mobile header navigation works without JavaScript", async ({
     "Products",
     "Industries",
     "Resources",
+    "Service areas",
   ]);
   expect(metrics.scrollWidth, "no horizontal overflow at 390").toBe(
     metrics.innerWidth,
   );
 
   const focusable = [];
-  for (let index = 0; index < 12; index += 1) {
+  for (let index = 0; index < 13; index += 1) {
     await links.nth(index).focus();
     focusable.push(
       await links
@@ -7180,7 +7181,7 @@ test("mobile header navigation works without JavaScript", async ({
         .evaluate((element) => document.activeElement === element),
     );
   }
-  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(12);
+  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(13);
   await noJs.close();
 
   // The JS drawer keeps its behaviour and the header height.
@@ -7336,7 +7337,7 @@ test("no-JS headers hide the dead drawer trigger and keep the static nav", async
 }) => {
   // R-435: at 390 px with scripting off, `.menu-trigger` rendered `display:
   // flex` with aria-expanded="false", sat in the tab order and did nothing,
-  // next to the working 12-destination `.noscript-nav`. The trigger must not
+  // next to the working 13-destination `.noscript-nav`. The trigger must not
   // present at all without JS; the static nav must keep every destination.
   for (const path of ["/", "/resources/"]) {
     const context = await browser.newContext({
@@ -7383,8 +7384,8 @@ test("no-JS headers hide the dead drawer trigger and keep the static nav", async
     ).toBe(false);
     expect(
       state.destinationCount,
-      `${path}: .noscript-nav still exposes its 12 destinations`,
-    ).toBe(12);
+      `${path}: .noscript-nav still exposes its 13 destinations`,
+    ).toBe(13);
     expect(
       state.firstHref,
       `${path}: static nav destinations are real paths`,
@@ -7615,4 +7616,166 @@ test("the homepage service-areas row sits inside the first three viewports", asy
       `${width}px: row top ${state.top} within ${state.limit}`,
     ).toBeLessThan(state.limit);
   }
+});
+
+test("the header gives service areas one visible top-level entry", async ({
+  page,
+}) => {
+  // R-441 (header half): /service-areas/ was reachable only through the "Who we
+  // help" panel, an expanded <details> in the drawer, or the footer. It is now a
+  // top-level desktop item and a top-level drawer item.
+  for (const width of [1280, 1319, 1320, 1366, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    await page.evaluate(() => document.fonts.ready);
+
+    const state = await page.evaluate(() => {
+      const visible = (element: Element | null) =>
+        Boolean(element?.getClientRects().length);
+      const nav = document.querySelector("header nav.desktop-nav");
+      const navLinks = nav
+        ? [...nav.querySelectorAll("a")].filter(visible)
+        : [];
+      const cta = document.querySelector(".header-cta");
+      const wordmark = document.querySelector(".wordmark");
+      const phone = document.querySelector(".header-phone");
+      return {
+        navVisible: visible(nav),
+        serviceAreasLinks: navLinks.filter(
+          (link) => link.getAttribute("href") === "/service-areas/",
+        ).length,
+        ctaVisible: visible(cta),
+        ctaRight: cta && visible(cta) ? Math.round(cta.getBoundingClientRect().right) : null,
+        triggerVisible: visible(document.querySelector(".menu-trigger")),
+        wordmark: wordmark?.textContent?.replace(/\s+/g, " ").trim() ?? null,
+        phoneHref: phone?.getAttribute("href") ?? null,
+        headerHeight: Math.round(
+          document.querySelector("header")?.getBoundingClientRect().height ?? 0,
+        ),
+        scrollWidth: document.documentElement.scrollWidth,
+        innerWidth: window.innerWidth,
+      };
+    });
+
+    expect(
+      state.scrollWidth,
+      `${width}px: the header row does not overflow`,
+    ).toBeLessThanOrEqual(state.innerWidth);
+    // 69 px is the collapsed header, 81 px the full row: anything taller means a
+    // second row appeared.
+    expect(
+      state.headerHeight,
+      `${width}px: header keeps one row`,
+    ).toBeLessThanOrEqual(81);
+    expect(state.wordmark, `${width}px: wordmark intact`).toContain("NextGridIT");
+    if (state.navVisible) {
+      expect(
+        state.serviceAreasLinks,
+        `${width}px: one visible service-areas item in the desktop nav`,
+      ).toBe(1);
+      // The phone is one of the items the header trims in the CTA seam; it must
+      // stay in the DOM with its tel: target even when the row hides it.
+      expect(state.phoneHref, `${width}px: phone link intact`).toMatch(
+        /^tel:/,
+      );
+      if (state.ctaVisible) {
+        expect(
+          state.ctaRight,
+          `${width}px: CTA right edge inside the viewport`,
+        ).toBeLessThanOrEqual(state.innerWidth);
+      }
+    } else {
+      // Below the 1320 breakpoint the drawer trigger is the header's affordance.
+      expect(
+        state.triggerVisible,
+        `${width}px: the drawer trigger carries the header`,
+      ).toBe(true);
+    }
+  }
+
+  // 1280 with root 200 % text: compact or the trigger, never an overflow.
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto("/");
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = "200%";
+  });
+  const zoomed = await page.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    innerWidth: window.innerWidth,
+    triggerVisible: Boolean(
+      document.querySelector(".menu-trigger")?.getClientRects().length,
+    ),
+  }));
+  expect(
+    zoomed.scrollWidth,
+    "1280px at 200% text: no horizontal overflow",
+  ).toBeLessThanOrEqual(zoomed.innerWidth);
+  expect(zoomed.triggerVisible, "1280px at 200%: the trigger is available").toBe(
+    true,
+  );
+});
+
+test("service areas is active in the header on its own pages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/service-areas/");
+  const active = await page.evaluate(() => {
+    const link = document.querySelector(
+      'header nav.desktop-nav a[href="/service-areas/"]',
+    );
+    return {
+      className: link?.className ?? null,
+      current: link?.getAttribute("aria-current") ?? null,
+    };
+  });
+  expect(active.className, "is-active on /service-areas/").toContain(
+    "is-active",
+  );
+  expect(active.current, "aria-current=page on /service-areas/").toBe("page");
+});
+
+test("the mobile drawer offers service areas without opening a details", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+
+  // The trigger's aria-label flips to "Close navigation menu" once open, so it is
+  // addressed by class rather than by accessible name.
+  const trigger = page.locator(".menu-trigger");
+  await trigger.focus();
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+
+  const drawerLink = page.locator(
+    '#mobile-navigation > .mobile-nav-content > a[href="/service-areas/"]',
+  );
+  await expect(drawerLink, "top-level drawer link").toHaveCount(1);
+  await expect(drawerLink).toBeVisible();
+  const insideDetails = await drawerLink.evaluate(
+    (element) => Boolean(element.closest("details")),
+  );
+  expect(insideDetails, "not nested inside a <details>").toBe(false);
+
+  await expect(page.locator("#mobile-navigation")).not.toHaveAttribute(
+    "inert",
+    "",
+  );
+  await page.keyboard.press("Escape");
+  await expect(trigger).toHaveAttribute("aria-expanded", "false");
+  await expect(page.locator("#mobile-navigation")).toBeHidden();
+  const focusBack = await page.evaluate(
+    () => document.activeElement?.classList.contains("menu-trigger") ?? false,
+  );
+  expect(focusBack, "Escape returns focus to the trigger").toBe(true);
+
+  // The drawer link is tabbable once the drawer is open.
+  await page.keyboard.press("Enter");
+  await expect(trigger).toHaveAttribute("aria-expanded", "true");
+  const tabbable = await drawerLink.evaluate((element) => {
+    element.focus();
+    return document.activeElement === element;
+  });
+  expect(tabbable, "the drawer link takes focus").toBe(true);
 });
