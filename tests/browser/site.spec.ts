@@ -1595,6 +1595,13 @@ test("service-area copy and schema carry the five operating counties", async ({
 test("services hub cards hold at 200% text on small viewports", async ({
   page,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   // clientWidth, not innerWidth: this family of pages has twice reported
   // innerWidth agreeing with an overflow it could not see (R-54, R-65).
   for (const [width, height] of [
@@ -2919,6 +2926,13 @@ test("contact form reports inline errors and never posts", async ({ page }) => {
 test("contact booking panel holds at 320px with 200% text", async ({
   page,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   // The booking panel is hidden until its tab is active, and a hidden panel
   // cannot overflow — so activate the tab before measuring. clientWidth, not
   // innerWidth (the R-54 false pass).
@@ -3023,6 +3037,13 @@ test("contact console and agent disclosure keep the 3px focus ring", async ({
 });
 
 test("process and faq hold at 320px with 200% text", async ({ page }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   for (const path of ["/process/", "/faq/"]) {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.goto(path);
@@ -3072,6 +3093,13 @@ test("process and faq hold at 320px with 200% text", async ({ page }) => {
 test("labs research sections are not clipped at 200% text", async ({
   page,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   // scrollWidth == clientWidth on this page even while the sections are cut
   // off, so measure the element right edges themselves.
   for (const [width, height] of [
@@ -3117,6 +3145,13 @@ test("labs research sections are not clipped at 200% text", async ({
 test("resource-card hubs hold at 200% text on small viewports", async ({
   page,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   // clientWidth, not innerWidth: R-54 showed this page family can report
   // scrollWidth == innerWidth while the content still overflows.
   for (const path of ["/resources/", "/technologies/", "/guides/"]) {
@@ -3180,6 +3215,13 @@ test("resource-card hubs hold at 200% text on small viewports", async ({
 test("local-first holds at 200% text and names the hosted tier", async ({
   page,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   // This page measured scrollWidth == innerWidth while still overflowing, so
   // assert against clientWidth (the layout viewport) instead.
   for (const [width, height] of [
@@ -3238,6 +3280,13 @@ test("local-first holds at 200% text and names the hosted tier", async ({
 test("compliance panels hold at 200% text on small viewports", async ({
   page,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   for (const [width, height] of [
     [390, 844],
     [320, 568],
@@ -3770,6 +3819,13 @@ test("product pages hold at 200% text and keep wide code scrollable", async ({
   page,
   request,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   const sitemap = await (await request.get("/sitemap.xml")).text();
   const paths = [
     ...new Set(
@@ -3831,6 +3887,13 @@ test("service pages hold at 200% text on small viewports", async ({
   page,
   request,
 }) => {
+  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
+  // product page at two widths), so under nexus's normal background load one slow
+  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
+  // a page that had already rendered). Triple the budget; every width and reflow
+  // assertion is untouched.
+  test.slow();
+
   // The sitemap is the authoritative list of the service pages; deriving the
   // list here keeps the assertion covering every page the hub can add later.
   const sitemap = await (await request.get("/sitemap.xml")).text();
