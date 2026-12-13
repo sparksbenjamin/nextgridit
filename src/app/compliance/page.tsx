@@ -86,6 +86,13 @@ export default function CompliancePage() {
   return (
     <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="compliance-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-509: this page declared a BreadcrumbList no visitor could see. Same
+          trail and same markup the /about/ template (R-454) renders. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Compliance and Frameworks</span>
+      </nav>
       <div className="max-w-4xl mb-14">
         <p className="theme-accent-strong mb-4 text-sm font-mono uppercase tracking-[0.3em]">
           Compliance and frameworks

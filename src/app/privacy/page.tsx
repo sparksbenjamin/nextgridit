@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
-import { createMetadata } from "@/lib/seo";
+import Link from "next/link";
+import { JsonLd } from "@/components/content/JsonLd";
+import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 
 export const metadata: Metadata = createMetadata({
   title: "Privacy Policy",
@@ -9,8 +11,21 @@ export const metadata: Metadata = createMetadata({
 });
 
 export default function PrivacyPage() {
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Privacy Policy", path: "/privacy/" },
+  ]);
+
   return (
     <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
+      {/* R-509: /privacy/ carried neither a visible trail nor the BreadcrumbList;
+          both now use the /about/ template's markup and names. */}
+      <JsonLd id="privacy-breadcrumb-schema" data={breadcrumbSchema} />
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Privacy Policy</span>
+      </nav>
       <div className="max-w-3xl">
         <h1 className="theme-heading mb-6  text-4xl font-bold   md:text-5xl">
           Privacy <span className="theme-accent">Policy</span>

@@ -58,6 +58,12 @@ export default function CompanyFactsPage() {
   return (
     <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="company-facts-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-509: visible counterpart to the BreadcrumbList above. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Company Facts</span>
+      </nav>
       <PageIntro
         eyebrow="Canonical Facts"
         title="Company"
