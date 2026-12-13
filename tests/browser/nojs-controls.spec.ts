@@ -218,28 +218,28 @@ test("no-JS Aegis showcase presents only screens that exist", async ({
 test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) => {
   const { page } = await noJsPage(browser, 1440, 900);
 
-  await page.goto("/services/");
+  const services = await (await page.request.get("/services/")).text();
   expect(
-    await page.locator(".service-card").count(),
+    services.match(/class="service-card"/g)?.length,
     "/services/ cards",
   ).toBe(18);
-  expect(
-    await page.locator('script:has-text("numberOfItems")').first().textContent(),
-    "/services/ numberOfItems",
-  ).toContain('"numberOfItems":18');
+  expect(services, "/services/ numberOfItems").toContain('"numberOfItems":18');
 
-  await page.goto("/products/");
+  const products = await (await page.request.get("/products/")).text();
   expect(
-    await page.locator('a[href^="/products/"]').count(),
-    "/products/ cards",
-  ).toBeGreaterThanOrEqual(8);
+    new Set(products.match(/href="\/products\/[a-z0-9-]+\//g) ?? []).size,
+    "/products/ unique destinations",
+  ).toBe(8);
 
-  await page.goto("/industries/");
-  expect(await page.locator('a[href^="/industries/"]').count()).toBeGreaterThanOrEqual(6);
-
-  await page.goto("/technologies/");
+  const industries = await (await page.request.get("/industries/")).text();
   expect(
-    await page.locator("article.resource-card").count(),
+    new Set(industries.match(/href="\/industries\/[a-z0-9-]+\//g) ?? []).size,
+    "/industries/ unique destinations",
+  ).toBe(6);
+
+  const technologies = await (await page.request.get("/technologies/")).text();
+  expect(
+    technologies.match(/class="resource-card"/g)?.length,
     "/technologies/ cards",
   ).toBe(22);
 
