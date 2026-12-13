@@ -1514,6 +1514,12 @@ svg {
   line-height: 1.65;
   flex-grow: 1;
 }
+/* R-466: the no-JS brief notice carries a bare mailto address which measured
+   328 px at 320 px with root 200 % text. Long addresses may break. */
+.form-note a {
+  overflow-wrap: anywhere;
+}
+
 .contact-door .form-note {
   margin: 0;
 }
@@ -1882,6 +1888,15 @@ html[data-agent="open"] .contact-agent-note > summary {
    width, and remains in the header from 89em (1424px) up, which is the first
    container width where the nine labels clear it. A container query rather
    than a media query so it follows text zoom. */
+/* R-465: with fourteen labels the CTA must not return until the row genuinely
+   fits it — at 1424 the last label sat 37 px under it, at 1439/1440 it clears by
+   20-28 px. The viewport guard pins that boundary; the container query below
+   keeps the text-zoom behaviour. */
+@media (max-width: 1439px) {
+  .header-cta {
+    display: none;
+  }
+}
 @container site-navigation (width < 89em) {
   .header-cta {
     display: none;
@@ -2111,6 +2126,14 @@ html[data-agent="open"] .contact-agent-note > summary {
   .mobile-contact-bar a:last-child {
     color: var(--selection-text);
     background: var(--accent);
+  }
+  /* R-466: at 320 px with root 200 % text the nowrap labels could not fit two
+     columns (document measured 334 px wide). Below 360 px they may wrap. */
+  @media (max-width: 359px) {
+    .mobile-contact-bar a {
+      white-space: normal;
+      overflow-wrap: break-word;
+    }
   }
   /* R-161: the ring used to sit 2px OUTSIDE the control, and the control is one
      pixel shorter than the bar, so the ring landed on the dark footer strip at
@@ -2470,6 +2493,28 @@ html[data-agent="open"] .contact-agent-note > summary {
 .noscript-nav {
   border-top: 1px solid var(--border);
   background: var(--background-elevated);
+}
+/* R-466: a native disclosure. Closed, the header keeps its row height; open, the
+   destinations are the same static links R-317 shipped. */
+.noscript-nav summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 44px;
+  padding-inline: 0.25rem;
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  list-style: none;
+}
+.noscript-nav summary::-webkit-details-marker {
+  display: none;
+}
+.noscript-nav-count {
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 500;
 }
 .noscript-nav ul {
   display: flex;
