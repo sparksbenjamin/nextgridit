@@ -798,11 +798,21 @@ svg {
     flex-wrap: nowrap;
     min-width: 0;
   }
-  .breadcrumbs > *:last-child {
-    overflow: hidden;
+  /* R-521: at 390 px with root 200 % text the middle labels were unshrinkable
+     ("Policy Starter Kit" alone is ~300 px), so a nowrap row ran to
+     scrollWidth 404 on a 310 px shell and the whole document overflowed to 444.
+     Every crumb may now shrink and ellipsis, not just the trailing title; the
+     separators keep their width. At 100 % nothing shrinks that did not shrink
+     before, so the trail is unchanged. */
+  .breadcrumbs > * {
+    flex: 0 1 auto;
     min-width: 0;
+    overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+  .breadcrumbs > [aria-hidden="true"] {
+    flex: 0 0 auto;
   }
 }
 .detail-hero {
