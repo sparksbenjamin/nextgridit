@@ -6,7 +6,7 @@ import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 
 // R-445: the no-JS service finder shows all three groups and hides the inert tab set.
 const noScriptFinderStyle =
-  "<style>.service-finder .finder-tabs{display:none !important}.service-finder .finder-panel[hidden]{display:grid !important}</style>";
+  "<style>@layer base{.service-finder .finder-tabs{display:none !important}.service-finder .finder-panel[hidden]{display:grid !important}}</style>";
 
 const options = [
   {
