@@ -99,7 +99,9 @@ test("the production AI security Service schema uses county AdministrativeArea a
     schema.provider["@id"],
     `${siteConfig.url}/#professionalservice`,
   );
-  assert.equal(schema.provider["@type"], "ProfessionalService");
+  // R-500: the provider is a bare @id reference now; the complete
+  // ProfessionalService node is emitted once by the layout's graph.
+  assert.deepEqual(Object.keys(schema.provider), ["@id"]);
   assert.equal(schema.areaServed.length, 5);
   for (const area of schema.areaServed) {
     assert.equal(area["@type"], "AdministrativeArea");

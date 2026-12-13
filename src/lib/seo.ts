@@ -256,13 +256,13 @@ export function createServiceSchema(options: {
     name: options.name,
     description: options.description,
     serviceType: options.serviceType,
+    // R-500: this used to re-declare #professionalservice inline with only
+    // @type/name/url/telephone/email, so every page carrying a Service node
+    // defined the same @id twice with different bodies and the second copy
+    // dropped address (required for a LocalBusiness subtype) and logo. The full
+    // node is emitted once by src/app/layout.tsx; here it is a bare reference.
     provider: {
       "@id": `${siteConfig.url}/#professionalservice`,
-      "@type": "ProfessionalService",
-      name: siteConfig.name,
-      url: siteConfig.url,
-      telephone: siteConfig.phone,
-      email: siteConfig.email,
     },
     areaServed: options.areaServed.map((area) =>
       typeof area === "string"

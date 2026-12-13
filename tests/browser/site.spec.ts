@@ -5661,7 +5661,10 @@ test("AI security service is discoverable from core routes and exposes guardrail
   expect(serviceSchema.provider["@id"]).toBe(
     "https://www.nextgridit.com/#professionalservice",
   );
-  expect(serviceSchema.provider["@type"]).toBe("ProfessionalService");
+  // R-500: the provider is a bare @id reference; the one complete
+  // ProfessionalService node comes from the layout graph. Both contracts are
+  // asserted together in service-schema-identity.spec.ts across all 18 pages.
+  expect(Object.keys(serviceSchema.provider)).toEqual(["@id"]);
   expect(serviceSchema.areaServed).toHaveLength(5);
   expect(
     serviceSchema.areaServed.map(
