@@ -28,6 +28,9 @@ export function ProductVideo({
 }: ProductVideoProps) {
   return (
     <figure className="product-video">
+      {/* R-501: with `height: auto` the poster state takes the poster image's
+          aspect ratio rather than the media's. Reserve the declared ratio and
+          cover-crop the poster so the box matches the video before it loads. */}
       <video
         controls
         preload="metadata"
@@ -35,6 +38,7 @@ export function ProductVideo({
         poster={poster}
         width={width}
         height={height}
+        style={{ aspectRatio: `${width} / ${height}`, objectFit: "cover" }}
         aria-label={label}
       >
         <source src={src} type="video/mp4" />

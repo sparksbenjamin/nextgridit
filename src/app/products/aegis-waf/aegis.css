@@ -606,6 +606,11 @@
   display: block;
   border-radius: 12px;
   background: #0b1410;
+  /* R-501: the poster is 1200x1740 (0.690) and the MP4 is 16:9, so `height:
+     auto` let the poster state build a 1280x1856 box at 1440x900 — the control
+     bar fell below the fold. Reserve the media ratio and cover-crop the poster. */
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
 }
 .aegis-walkthrough-storyboard {
   margin-top: 1.5rem;
