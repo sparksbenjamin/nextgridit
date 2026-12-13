@@ -1924,12 +1924,12 @@ test("a real 1320px window keeps the desktop nav under a classic scrollbar", asy
   expect(state.linkCount, "eight desktop links").toBeGreaterThanOrEqual(6);
   expect(state.hasProjectFit, "desktop nav carries /project-fit/").toBe(true);
   expect(state.hasFaq, "desktop nav carries /faq/").toBe(true);
-  // R-393: the row cannot fit the CTA at 1320, so the drawer trigger is the
-  // header's contact path in the 1320-1438 seam; the panel itself stays closed
-  // until the visitor opens it.
-  expect(state.triggerVisible, "drawer trigger shown at 1320 (R-393 seam)").toBe(
-    true,
-  );
+  // R-458 supersedes R-393 here: with the desktop nav visible at a real 1320
+  // window the drawer trigger must be hidden — the two states are exclusive.
+  expect(
+    state.triggerVisible,
+    "drawer trigger hidden while the desktop nav is up at a 1320 window",
+  ).toBe(false);
   expect(state.drawerOpen, "#mobile-navigation closed at 1320").toBe(false);
   expect(
     state.scrollWidth,
@@ -3997,7 +3997,38 @@ test("text resizing and reduced motion preserve usable navigation and content", 
         () => getComputedStyle(document.documentElement).scrollBehavior,
       ),
     ).toBe("auto");
+    // R-458: the drawer trigger is hidden from 1320 up, so the drawer exercise
+    // runs at 390 (where the trigger is the header's affordance) and the 1440
+    // branch pins the exclusive state instead.
     if (width === 1440) {
+      const state = await page.evaluate(() => {
+        const visible = (selector: string) => {
+          const element = document.querySelector<HTMLElement>(selector);
+          if (!element) return false;
+          const box = element.getBoundingClientRect();
+          return (
+            box.width > 2 &&
+            box.height > 2 &&
+            getComputedStyle(element).display !== "none"
+          );
+        };
+        return {
+          nav: visible(".desktop-nav"),
+          trigger: visible(".menu-trigger"),
+        };
+      });
+      // At 200% text the container collapses, so the nav gives way to the
+      // trigger — the states stay exclusive and navigation is never lost.
+      expect(
+        state.nav && state.trigger,
+        "1440 at 200% text never shows both header states",
+      ).toBe(false);
+      expect(
+        state.nav || state.trigger,
+        "1440 at 200% text keeps a navigation affordance",
+      ).toBe(true);
+    }
+    if (width === 320) {
       const trigger = page.getByRole("button", {
         name: "Open navigation menu",
       });
@@ -4008,9 +4039,9 @@ test("text resizing and reduced motion preserve usable navigation and content", 
         .getByRole("button", { name: "Light", exact: true });
       await lastControl.focus();
       await expect(lastControl).toBeInViewport();
-      await page.evaluate(
-        () => (document.documentElement.style.fontSize = "100%"),
-      );
+      // At 320 the drawer stays open when the text size changes; close it the
+      // way a keyboard visitor would and require the page to come back.
+      await page.keyboard.press("Escape");
       await expect(page.locator("main")).not.toHaveAttribute("inert", "");
       await expect(page.locator("#mobile-navigation")).toBeHidden();
     }
@@ -4501,13 +4532,16 @@ test("shared header fits around the compact-laptop breakpoint", async ({
         header.links.map((link) => link.href),
         `desktop nav carries /industries/ at ${width}`,
       ).toContain("/industries/");
-      // R-393: the row cannot fit the CTA between 1320 and 1438px, so the
-      // drawer trigger stands in for it there; either control being visible is
-      // what "the header has a contact path" means now.
+      // R-458 supersedes R-393 in this band: from 1320 up the desktop nav is the
+      // only header state and the drawer trigger is hidden (it used to stand in
+      // for the CTA here, which left two live controls at 1320 and 1366). The
+      // CTA returns at 1424, so 1320-1423 carries the nav and no header contact
+      // control.
+      // The enclosing branch already proves the desktop nav is live here.
       expect(
-        header.triggerVisible || header.ctaLeft !== null,
-        `header contact control present at ${width}`,
-      ).toBe(true);
+        header.triggerVisible,
+        `drawer trigger hidden while the desktop nav is up at ${width}`,
+      ).toBe(false);
       if (header.ctaLeft !== null) {
         const overlapping = header.links
           .filter((link) => link.right > header.ctaLeft!)

@@ -1903,17 +1903,12 @@ html[data-agent="open"] .contact-agent-note > summary {
    seam: the panel is the same one the 1280/1319 branch opens, and it carries
    the contact entry. At >= 89em the CTA returns and this block no longer
    applies, so 1280/1319 (trigger) and 1439/1440 (CTA) are untouched. */
-@media (min-width: 1320px) {
-  @container site-navigation (width < 89em) {
-    .menu-trigger {
-      display: flex;
-      margin-left: 0;
-    }
-    .mobile-navigation {
-      display: block;
-    }
-  }
-}
+/* R-458: the desktop nav and the drawer trigger are exclusive states. R-393 kept
+   the trigger live in the 1320-1438 seam to carry the contact path, which left
+   both controls on screen at 1320 and 1366. The seam block is gone: the trigger
+   is shown only by the container rule that hides the nav (<81em), so the two
+   states can never be live together — including under 200% text, where the
+   container collapses and the trigger returns. */
 @media (max-width: 850px) {
   .reading-contents-desktop {
     display: none;

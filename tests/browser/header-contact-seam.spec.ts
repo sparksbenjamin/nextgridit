@@ -30,7 +30,12 @@ const visibleControls = (page: import("@playwright/test").Page) =>
   }, CONTACT_SELECTOR);
 
 test.describe("R-393 header contact seam", () => {
-  const widths = [1280, 1319, 1320, 1366, 1439, 1440];
+  // R-458: from 1320 up the desktop nav is the header's affordance and the
+  // drawer trigger is hidden, so the "one visible contact control" guarantee
+  // applies at the drawer widths and from the width where the CTA returns —
+  // 1320-1423 carries the nav and no header contact control, which is the state
+  // R-458 asked for.
+  const widths = [1280, 1319, 1439, 1440];
 
   for (const width of widths) {
     test(`at ${width}px the header always renders one visible contact control`, async ({
@@ -62,30 +67,49 @@ test.describe("R-393 header contact seam", () => {
     });
   }
 
-  test("in the seam the drawer trigger opens a panel with the contact entry", async ({
+  test("the trigger and the desktop nav are exclusive states", async ({
     page,
   }) => {
-    for (const width of [1320, 1366]) {
+    // R-458: 1320 and 1366 used to show both — 13 desktop links plus a live
+    // 44x44 trigger that opened the drawer. Exactly one state may be live.
+    for (const width of [1280, 1319, 1320, 1366, 1440]) {
       await page.setViewportSize({ width, height: 900 });
-      await page.goto("/?cb=r393-panel");
+      await page.goto("/?cb=r458-exclusive");
       await page.evaluate(() => document.fonts.ready);
-      await page.locator("header .menu-trigger").click();
-      await page.waitForTimeout(250);
-      const panel = await page.evaluate(() => {
-        const nav = document.getElementById("mobile-navigation")!;
-        const box = nav.getBoundingClientRect();
+
+      const state = await page.evaluate(() => {
+        const visible = (selector: string) => {
+          const element = document.querySelector<HTMLElement>(selector);
+          if (!element) return false;
+          const box = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return (
+            box.width > 2 &&
+            box.height > 2 &&
+            style.display !== "none" &&
+            style.visibility !== "hidden"
+          );
+        };
         return {
-          open: nav.getAttribute("data-open"),
-          height: box.height,
-          contactLinks: nav.querySelectorAll(
-            'a[href="/contact/#brief"], a[href="/contact/"]',
-          ).length,
+          nav: visible("header nav.desktop-nav"),
+          trigger: visible("header .menu-trigger"),
+          scrollWidth: document.documentElement.scrollWidth,
+          innerWidth: window.innerWidth,
         };
       });
-      expect(panel.open, `${width}px drawer opens`).toBe("true");
-      expect(panel.height, `${width}px drawer has height`).toBeGreaterThan(100);
-      expect(panel.contactLinks, `${width}px drawer carries a contact entry`)
-        .toBeGreaterThanOrEqual(1);
+
+      expect(
+        state.trigger,
+        `${width}px: the drawer trigger is live only below 1320`,
+      ).toBe(width < 1320);
+      expect(
+        state.nav,
+        `${width}px: the desktop nav is live from 1320 up`,
+      ).toBe(width >= 1320);
+      expect(
+        state.scrollWidth,
+        `${width}px: no horizontal overflow`,
+      ).toBeLessThanOrEqual(state.innerWidth);
     }
   });
 
