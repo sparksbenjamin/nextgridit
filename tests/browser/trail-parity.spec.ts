@@ -176,11 +176,18 @@ test.describe("trail parity across case studies and the reference detail templat
       "/case-studies/",
       "/case-studies/msp-transition/",
       "/technologies/entra-id/",
-      "/industries/healthcare/",
-      "/service-areas/seneca/",
+      "/industries/medical-offices/",
+      "/service-areas/seneca-sc/",
     ];
     for (const route of samples) {
       await page.goto(route);
+      // Reset any zoom left by a previous sample or a neighbouring test, then
+      // settle before measuring: the scroll width is only meaningful once the
+      // browser has re-laid out at the current root size.
+      await page.evaluate(() => {
+        document.documentElement.style.removeProperty("font-size");
+      });
+      await page.waitForTimeout(120);
       const state = await readTrail(page);
       expect(state.navCount, `${route}: one trail`).toBe(1);
       expect(state.tops, `${route}: one line`).toHaveLength(1);
@@ -191,7 +198,7 @@ test.describe("trail parity across case studies and the reference detail templat
       await page.evaluate(() => {
         document.documentElement.style.setProperty("font-size", "32px", "important");
       });
-      await page.waitForTimeout(150);
+      await page.waitForTimeout(400);
       const zoomed = await page.evaluate(() => ({
         scrollWidth: document.documentElement.scrollWidth,
         clientWidth: document.documentElement.clientWidth,
