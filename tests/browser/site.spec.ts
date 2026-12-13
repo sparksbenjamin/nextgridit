@@ -1049,20 +1049,26 @@ test("the product BreadcrumbList matches the visible trail on every route", asyn
       `https://www.nextgridit.com/products/${slug}/`,
     );
 
-    // The visible trail must still be the two-hop one the R-187 fix shipped.
+    // R-539: the visible trail is the schema list verbatim — Home, Products,
+    // then the page. It used to drop the Home hop, which left the two-item
+    // trail disagreeing with this three-item BreadcrumbList.
     const visible = await page.evaluate(() => {
       const nav = document.querySelector('main nav[aria-label="Breadcrumb"]');
       if (!nav) return null;
-      const link = nav.querySelector("a");
+      const links = [...nav.querySelectorAll("a")];
       const current = nav.querySelector('[aria-current="page"]');
       return {
-        href: link?.getAttribute("href") ?? null,
-        linkText: (link?.textContent ?? "").trim(),
+        href: links[1]?.getAttribute("href") ?? null,
+        linkText: (links[1]?.textContent ?? "").trim(),
+        homeHref: links[0]?.getAttribute("href") ?? null,
+        homeText: (links[0]?.textContent ?? "").trim(),
         currentText: (current?.textContent ?? "").trim(),
         currentIsLink: current?.tagName === "A",
       };
     });
     expect(visible, `${label} visible breadcrumb`).not.toBeNull();
+    expect(visible!.homeHref, `${label} visible Home href`).toBe("/");
+    expect(visible!.homeText, `${label} visible Home label`).toBe("Home");
     expect(visible!.href, `${label} visible hub href`).toBe("/products/");
     expect(visible!.linkText, `${label} visible hub label`).toBe("Products");
     expect(visible!.currentText, `${label} visible current name`).toBe(name);
@@ -1133,8 +1139,10 @@ test("every product page carries one visible breadcrumb back to the hub", async 
         const current = nav.querySelector('[aria-current="page"]');
         return {
           linkCount: links.length,
-          linkHref: links[0]?.getAttribute("href") ?? null,
-          linkText: (links[0]?.textContent ?? "").trim(),
+          homeHref: links[0]?.getAttribute("href") ?? null,
+          homeText: (links[0]?.textContent ?? "").trim(),
+          linkHref: links[1]?.getAttribute("href") ?? null,
+          linkText: (links[1]?.textContent ?? "").trim(),
           currentTag: current ? current.tagName : null,
           currentText: (current?.textContent ?? "").trim(),
           currentIsLink: current ? current.tagName === "A" : false,
@@ -1145,17 +1153,21 @@ test("every product page carries one visible breadcrumb back to the hub", async 
         };
       });
       expect(state, `${label} breadcrumb present`).not.toBeNull();
-      expect(state!.linkCount, `${label} one link (the hub)`).toBe(1);
-      expect(state!.linkHref, `${label} link target`).toBe("/products/");
+      // R-539: two links now — Home and the hub — because the visible trail
+      // renders the same three items the BreadcrumbList declares.
+      expect(state!.linkCount, `${label} two links (Home, hub)`).toBe(2);
+      expect(state!.homeHref, `${label} Home link target`).toBe("/");
+      expect(state!.homeText, `${label} Home link label`).toBe("Home");
+      expect(state!.linkHref, `${label} hub link target`).toBe("/products/");
       expect(state!.linkText, `${label} link label`).toBe("Products");
       expect(state!.currentText, `${label} current item name`).toBe(name);
       expect(state!.currentIsLink, `${label} current item is not a link`).toBe(
         false,
       );
       expect(state!.currentTag, `${label} current item element`).toBe("SPAN");
-      // The separator is a flex-gapped span, so textContent runs the three items
-      // together: link text, separator, current name, in that order.
-      expect(state!.text, `${label} trail order`).toBe(`Products/${name}`);
+      // The separator is a flex-gapped span, so textContent runs the crumbs
+      // together: Home, separator, hub, separator, current name.
+      expect(state!.text, `${label} trail order`).toBe(`Home/Products/${name}`);
       expect(state!.legacy, `${label} no legacy /aegis/ breadcrumb link`).toBe(
         0,
       );
