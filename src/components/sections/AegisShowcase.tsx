@@ -3,6 +3,11 @@
 import { useRef, useState, type KeyboardEvent } from "react";
 import { IconArrowUpRight } from "@tabler/icons-react";
 
+// R-447: without JavaScript the tabs cannot switch, so present every screenshot
+// statically instead of one panel with two unreachable captions.
+const noScriptShowcaseStyle =
+  "<style>.aegis-showcase .aegis-screen-tabs{display:none !important}.aegis-showcase [role=tabpanel][hidden]{display:block !important}</style>";
+
 const repository = "https://github.com/nextgridit-team/Aegis-WAF";
 const screens = [
   {
@@ -40,7 +45,6 @@ const screens = [
 export function AegisShowcase() {
   const [selected, setSelected] = useState(0);
   const buttons = useRef<(HTMLButtonElement | null)[]>([]);
-  const screen = screens[selected];
   function onKeyDown(event: KeyboardEvent<HTMLButtonElement>, index: number) {
     let next = index;
     if (event.key === "ArrowRight") next = (index + 1) % screens.length;
@@ -58,6 +62,9 @@ export function AegisShowcase() {
       className="aegis-showcase"
       aria-label="Explore the Aegis WAF interface"
     >
+      <noscript
+        dangerouslySetInnerHTML={{ __html: noScriptShowcaseStyle }}
+      />
       <div
         className="aegis-screen-tabs"
         role="tablist"
@@ -83,40 +90,48 @@ export function AegisShowcase() {
           </button>
         ))}
       </div>
-      <div
-        role="tabpanel"
-        id={`aegis-panel-${screen.id}`}
-        aria-labelledby={`aegis-tab-${screen.id}`}
-        tabIndex={0}
-      >
-        <div className="aegis-screen-frame">
-          {/* Repository screenshots are displayed as images, not a simulated working dashboard. */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src={`/aegis/${screen.image}.webp`}
-            srcSet={`/aegis/${screen.image}-small.webp 720w, /aegis/${screen.image}.webp 1440w`}
-            sizes="(min-width: 1376px) 1280px, calc(100vw - 3rem)"
-            width="1440"
-            height={screen.height}
-            alt={screen.alt}
-            fetchPriority={selected === 0 ? "high" : "auto"}
-          />
-        </div>
-        <div className="aegis-screen-description">
-          <div>
-            <h2>{screen.title}</h2>
-            <p>{screen.description}</p>
+      {/* R-447: one panel per screenshot, so every tab's aria-controls resolves.
+          Without JavaScript the tab set disappears and all three panels show. */}
+      {screens.map((item, index) => (
+        <div
+          key={item.id}
+          role="tabpanel"
+          className="aegis-screen-panel"
+          id={`aegis-panel-${item.id}`}
+          aria-labelledby={`aegis-tab-${item.id}`}
+          hidden={selected !== index}
+          tabIndex={0}
+        >
+          <div className="aegis-screen-frame">
+            {/* Repository screenshots are displayed as images, not a simulated working dashboard. */}
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={`/aegis/${item.image}.webp`}
+              srcSet={`/aegis/${item.image}-small.webp 720w, /aegis/${item.image}.webp 1440w`}
+              sizes={`(min-width: 1376px) 1280px, calc(100vw - 3rem)`}
+              width="1440"
+              height={item.height}
+              alt={item.alt}
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : "auto"}
+            />
           </div>
-          <a
-            href={`${repository}/blob/main/docs/screenshots/${screen.image}.png`}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open full-size screenshot
-            <IconArrowUpRight size={17} aria-hidden="true" />
-          </a>
+          <div className="aegis-screen-description">
+            <div>
+              <h2>{item.title}</h2>
+              <p>{item.description}</p>
+            </div>
+            <a
+              href={`${repository}/blob/main/docs/screenshots/${item.image}.png`}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open full-size screenshot
+              <IconArrowUpRight size={17} aria-hidden="true" />
+            </a>
+          </div>
         </div>
-      </div>
+      ))}
       <p className="aegis-provenance">
         Actual application screenshots from isolated test deployments, using
         example domains and synthetic data.{" "}
