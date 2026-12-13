@@ -37,6 +37,12 @@ export default function ServiceAreasPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="service-areas-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Service Areas</span>
+      </nav>
       <JsonLd id="service-areas-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Local knowledge. Practical support."

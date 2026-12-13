@@ -37,6 +37,12 @@ export default function IndustriesPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="industries-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Industries</span>
+      </nav>
       <JsonLd id="industries-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Who we help"

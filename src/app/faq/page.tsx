@@ -1,4 +1,5 @@
 import { ProjectCTA } from "@/components/content/ProjectCTA";
+import Link from "next/link";
 import { JsonLd } from "@/components/content/JsonLd";
 import { PageIntro } from "@/components/content/PageIntro";
 import {
@@ -25,6 +26,12 @@ export default function FaqPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="faq-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">FAQ</span>
+      </nav>
       <JsonLd id="faq-page-schema" data={faqSchema} />
       <PageIntro
         eyebrow="Common questions"

@@ -38,6 +38,12 @@ export default function TechnologiesPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="technologies-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Technologies</span>
+      </nav>
       <JsonLd id="technologies-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Technology expertise"

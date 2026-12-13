@@ -39,6 +39,12 @@ export default function LocalFirstPage() {
   return (
     <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="local-first-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Local-First Systems</span>
+      </nav>
 
       <PageIntro
         eyebrow="Operating Model"
