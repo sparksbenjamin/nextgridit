@@ -48,6 +48,9 @@ const catalogueNav = [
   ["Industries", "/industries/"],
   ["Resources", "/resources/"],
   ["Service areas", "/service-areas/"],
+  // R-465: Case studies was footer-only for a desktop visitor. The label is the
+  // one the drawer, footer and hub already use.
+  ["Case studies", "/case-studies/"],
 ] as const;
 
 const secondaryNav = [
@@ -73,12 +76,19 @@ const secondaryNav = [
 const noScriptMenuTriggerStyle =
   "<style>.menu-trigger{display:none !important}</style>";
 
-const noScriptNavHtml = `<nav class="noscript-nav site-shell" aria-label="Primary — no JavaScript"><ul>${[
+// R-466: this used to be a flat <nav> inside the sticky header, which at 320 px
+// with root 200 % text grew to 854 px and pinned over the page. It is now a
+// native <details> disclosure: closed by default at small widths so the header
+// stays short, expanded inline where the desktop row is absent.
+const noScriptNavHtml = `<details class="noscript-nav site-shell"><summary>Menu<span class="noscript-nav-count">${[
+  ...primaryNav,
+  ...catalogueNav,
+].length} pages</span></summary><ul>${[
   ...primaryNav,
   ...catalogueNav,
 ]
   .map(([label, href]) => `<li><a href="${href}">${label}</a></li>`)
-  .join("")}</ul></nav>`;
+  .join("")}</ul></details>`;
 
 // R-179: one source of truth for how the served path relates to a nav href.
 // `active` keeps the historical prefix rule for is-active styling (a section

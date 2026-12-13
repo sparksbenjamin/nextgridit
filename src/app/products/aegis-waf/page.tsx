@@ -562,7 +562,7 @@ export default function AegisWafPage() {
               Explore on GitHub
               <IconArrowUpRight size={18} aria-hidden="true" />
             </a>
-            <Link href="/contact/" className="aegis-secondary">
+            <Link href="/contact/#brief" className="aegis-secondary">
               Discuss deployment help
               <IconArrowRight size={18} aria-hidden="true" />
             </Link>

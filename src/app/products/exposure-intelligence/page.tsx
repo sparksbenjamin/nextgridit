@@ -50,7 +50,7 @@ export default function ExposureIntelligencePage() {
           <IconMail size={18} aria-hidden="true" />
           Ask about Exposure Intelligence
         </a>
-        <Link className="text-link" href="/contact/">
+        <Link className="text-link" href="/contact/#brief">
           Contact NextGridIT
           <IconArrowRight size={18} aria-hidden="true" />
         </Link>

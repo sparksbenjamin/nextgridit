@@ -1162,13 +1162,25 @@ test("every product page carries one visible breadcrumb back to the hub", async 
 
       // R-187 also asks for the two pages whose body CTA was mailto-only to have a
       // real /contact/ route from main. Counted before we navigate away.
+      // R-484: those two CTAs now target the brief panel, so the count accepts
+      // any /contact/ route (prefix match), and the in-body CTA itself must be
+      // the /contact/#brief deep link the candidate ships.
       if (slug === "aegis-dns" || slug === "exposure-intelligence") {
         const contact = await page.evaluate(
-          () => document.querySelectorAll('main a[href="/contact/"]').length,
+          () =>
+            document.querySelectorAll('main a[href^="/contact/"]').length,
         );
         expect(
           contact,
           `${label} has a visible /contact/ route in main`,
+        ).toBeGreaterThanOrEqual(1);
+        const briefTarget = await page.evaluate(
+          () =>
+            document.querySelectorAll('main a[href="/contact/#brief"]').length,
+        );
+        expect(
+          briefTarget,
+          `${label} in-body contact CTA targets the brief panel`,
         ).toBeGreaterThanOrEqual(1);
       }
 
@@ -1836,6 +1848,7 @@ test("the desktop header gives the product catalogue a visible path", async ({
     [1366, false],
     [1423, false],
     [1424, false],
+    [1439, false],
     [1440, false],
     [390, false],
   ] as const) {
@@ -1860,12 +1873,13 @@ test("the desktop header gives the product catalogue a visible path", async ({
       expect(state.navVisible, "1280 collapses to the hamburger").toBe(false);
       expect(state.triggerVisible, "hamburger visible at 1280").toBe(true);
     }
-    // The CTA reappears at a 1424px container (89em): the first width where
-    // nine labels clear it under fallback font metrics.
-    if (width === 1423) {
-      expect(state.ctaVisible, "header CTA still hidden at 1423px").toBe(false);
+    // R-465 moved the CTA's return from 1424 to 1440: the fourteenth label
+    // (Case studies) runs 37 px under the CTA at 1424 and clears it by 28 px at
+    // 1440, so the guard hides the CTA below 1440 and returns it there.
+    if (width === 1423 || width === 1424 || width === 1439) {
+      expect(state.ctaVisible, `header CTA still hidden at ${width}px`).toBe(false);
     }
-    if (width === 1424 || width === 1440) {
+    if (width === 1440) {
       expect(state.ctaVisible, `header CTA visible at ${width}px`).toBe(true);
     }
   }
@@ -4116,7 +4130,7 @@ test("navigation transitions keep short landscape menus usable", async ({
   // eleven with R-195's services hub, twelve with R-290's industries hub.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav .nav-link");
-  await expect(desktopLinks).toHaveCount(13);
+  await expect(desktopLinks).toHaveCount(14);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
@@ -4523,7 +4537,7 @@ test("shared header fits around the compact-laptop breakpoint", async ({
 
     if (header.links.length > 0) {
       // R-290: the desktop row carries twelve labels (Industries added).
-      expect(header.links.length, `desktop nav links at ${width}`).toBe(13);
+      expect(header.links.length, `desktop nav links at ${width}`).toBe(14);
       expect(
         header.links.map((link) => link.href),
         `desktop nav carries /resources/ at ${width}`,
@@ -4535,8 +4549,8 @@ test("shared header fits around the compact-laptop breakpoint", async ({
       // R-458 supersedes R-393 in this band: from 1320 up the desktop nav is the
       // only header state and the drawer trigger is hidden (it used to stand in
       // for the CTA here, which left two live controls at 1320 and 1366). The
-      // CTA returns at 1424, so 1320-1423 carries the nav and no header contact
-      // control.
+      // CTA returns at 1440 (R-465), so 1320-1439 carries the nav and no header
+      // contact control.
       // The enclosing branch already proves the desktop nav is live here.
       expect(
         header.triggerVisible,
@@ -6738,7 +6752,7 @@ test("industries is in both primary navs and the header row still fits", async (
     });
 
     expect(state.hasIndustries, `industries in desktop nav at ${viewport.width}`).toBe(true);
-    expect(state.linkCount, `all thirteen desktop labels at ${viewport.width}`).toBe(13);
+    expect(state.linkCount, `all fourteen desktop labels at ${viewport.width}`).toBe(14);
     expect(
       state.scrollWidth,
       `no horizontal overflow at ${viewport.width}`,
@@ -7167,7 +7181,26 @@ test("mobile header navigation works without JavaScript", async ({
   await noJsPage.goto("/?cb=r317-nojs");
 
   const links = noJsPage.locator(".noscript-nav a");
-  await expect(links, "no-JS header destinations").toHaveCount(13);
+  await expect(links, "no-JS header destinations").toHaveCount(14);
+  // R-466: the static nav is a native <details> so it cannot pin 850 px of
+  // sticky header over the page at 320 px. It ships collapsed.
+  const disclosure = noJsPage.locator(".noscript-nav");
+  await expect(disclosure, "the no-JS nav is a disclosure").toHaveJSProperty(
+    "tagName",
+    "DETAILS",
+  );
+  expect(
+    await disclosure.evaluate((element) => (element as HTMLDetailsElement).open),
+    "the no-JS nav starts collapsed",
+  ).toBe(false);
+  expect(
+    await noJsPage.evaluate(() =>
+      Math.round(document.querySelector("header")!.getBoundingClientRect().height),
+    ),
+    "390 JS-off header stays short",
+  ).toBeLessThanOrEqual(120);
+  await noJsPage.locator(".noscript-nav summary").click();
+  await expect(disclosure).toHaveJSProperty("open", true);
   const metrics = await noJsPage.evaluate(() => {
     const items = [...document.querySelectorAll<HTMLAnchorElement>(".noscript-nav a")];
     return {
@@ -7186,7 +7219,7 @@ test("mobile header navigation works without JavaScript", async ({
       labels: items.map((link) => link.textContent?.trim() ?? ""),
     };
   });
-  expect(metrics.visible, "visible no-JS destinations").toBe(13);
+  expect(metrics.visible, "visible no-JS destinations once opened").toBe(14);
   expect(metrics.labels).toEqual([
     "AI & Security Assessments",
     "AI Implementation",
@@ -7201,13 +7234,14 @@ test("mobile header navigation works without JavaScript", async ({
     "Industries",
     "Resources",
     "Service areas",
+    "Case studies",
   ]);
   expect(metrics.scrollWidth, "no horizontal overflow at 390").toBe(
     metrics.innerWidth,
   );
 
   const focusable = [];
-  for (let index = 0; index < 13; index += 1) {
+  for (let index = 0; index < 14; index += 1) {
     await links.nth(index).focus();
     focusable.push(
       await links
@@ -7215,7 +7249,7 @@ test("mobile header navigation works without JavaScript", async ({
         .evaluate((element) => document.activeElement === element),
     );
   }
-  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(13);
+  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(14);
   await noJs.close();
 
   // The JS drawer keeps its behaviour and the header height.
@@ -7418,8 +7452,8 @@ test("no-JS headers hide the dead drawer trigger and keep the static nav", async
     ).toBe(false);
     expect(
       state.destinationCount,
-      `${path}: .noscript-nav still exposes its 13 destinations`,
-    ).toBe(13);
+      `${path}: .noscript-nav still exposes its 14 destinations`,
+    ).toBe(14);
     expect(
       state.firstHref,
       `${path}: static nav destinations are real paths`,
