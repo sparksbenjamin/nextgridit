@@ -7678,19 +7678,50 @@ test("the header gives service areas one visible top-level entry", async ({
       expect(state.phoneHref, `${width}px: phone link intact`).toMatch(
         /^tel:/,
       );
-      if (state.ctaVisible) {
-        expect(
-          state.ctaRight,
-          `${width}px: CTA right edge inside the viewport`,
-        ).toBeLessThanOrEqual(state.innerWidth);
-      }
     } else {
-      // Below the 1320 breakpoint the drawer trigger is the header's affordance.
+      // Below the 1320 breakpoint the compact header — wordmark, menu trigger,
+      // CTA — is the agreed desktop navigation (the 6ed21bf overflow fix);
+      // the drawer it opens carries the single service-areas entry.
       expect(
         state.triggerVisible,
         `${width}px: the drawer trigger carries the header`,
       ).toBe(true);
     }
+    // The CTA seam applies at every tested width, not only where the desktop
+    // nav renders.
+    if (state.ctaVisible) {
+      expect(
+        state.ctaRight,
+        `${width}px: CTA right edge inside the viewport`,
+      ).toBeLessThanOrEqual(state.innerWidth);
+    }
+  }
+
+  // 1280/1319 (refit): the desktop nav stays hidden below 1320, so the drawer
+  // is the header's service-areas affordance there — exactly one visible
+  // entry, the top-level mobile-main-link (the "More" duplicate is gone).
+  for (const width of [1280, 1319]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/");
+    const trigger = page.locator(".menu-trigger");
+    await trigger.focus();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toHaveAttribute("aria-expanded", "true");
+    const drawerCount = await page.evaluate(() => {
+      const visible = (element: Element | null) =>
+        Boolean(element?.getClientRects().length);
+      return [
+        ...document.querySelectorAll(
+          '#mobile-navigation a[href="/service-areas/"]',
+        ),
+      ].filter(visible).length;
+    });
+    expect(
+      drawerCount,
+      `${width}px: exactly one service-areas entry in the open drawer`,
+    ).toBe(1);
+    await page.keyboard.press("Escape");
+    await expect(trigger).toHaveAttribute("aria-expanded", "false");
   }
 
   // 1280 with root 200 % text: compact or the trigger, never an overflow.
@@ -7757,6 +7788,22 @@ test("the mobile drawer offers service areas without opening a details", async (
     (element) => Boolean(element.closest("details")),
   );
   expect(insideDetails, "not nested inside a <details>").toBe(false);
+
+  // Refit: the drawer must offer /service-areas/ exactly once in total —
+  // the top-level link above, with no second copy in the "More" section.
+  const drawerTotal = await page.evaluate(() => {
+    const visible = (element: Element | null) =>
+      Boolean(element?.getClientRects().length);
+    return [
+      ...document.querySelectorAll(
+        '#mobile-navigation a[href="/service-areas/"]',
+      ),
+    ].filter(visible).length;
+  });
+  expect(
+    drawerTotal,
+    "exactly one service-areas entry in the open drawer",
+  ).toBe(1);
 
   await expect(page.locator("#mobile-navigation")).not.toHaveAttribute(
     "inert",

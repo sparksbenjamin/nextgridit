@@ -57,7 +57,11 @@ const secondaryNav = [
   ["Industries", "/industries/"],
   ["Guides & field notes", "/guides/"],
   ["Resources", "/resources/"],
-  ["Service areas", "/service-areas/"],
+  // R-441 (header half, refit): "Service areas" moved out of this "More" list.
+  // The drawer's top-level mobile-main-link above is now the single entry —
+  // keeping it here rendered two visible /service-areas/ links at 390 (the
+  // Review-blocked duplicate). The desktop nav and the no-JS static nav are
+  // unaffected; only this drawer section carried it twice.
 ] as const;
 
 // R-317: with JavaScript off the drawer's trigger cannot open anything and the
