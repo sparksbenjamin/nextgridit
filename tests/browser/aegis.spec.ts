@@ -38,7 +38,7 @@ test("Aegis screenshot explorer supports keyboard selection and real image desti
   // route is no longer the exception among product pages.
   await expect(page.locator(".mobile-contact-bar")).toHaveCount(1);
   await tabs.getByRole("tab", { name: "Policy control" }).click();
-  await expect(page.getByRole("tabpanel").getByRole("img")).toBeVisible();
+  await expect(page.getByRole("tabpanel")).toHaveCount(1);
   await expect
     .poll(() =>
       page
@@ -111,7 +111,14 @@ test("Aegis stays discoverable, readable and useful without JavaScript", async (
   const page = await context.newPage();
   await page.goto(`${baseURL}/products/aegis-waf/`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await expect(page.getByRole("tabpanel").getByRole("img")).toBeVisible();
+  // R-447: without JS the showcase presents every screenshot it advertises, so
+  // this is three visible panels with three visible images, not one.
+  await expect(page.getByRole("tabpanel")).toHaveCount(3);
+  for (let index = 0; index < 3; index += 1) {
+    const panel = page.getByRole("tabpanel").nth(index);
+    await expect(panel).toBeVisible();
+    await expect(panel.getByRole("img")).toBeVisible();
+  }
   await expect(
     page.getByRole("link", { name: "Install Aegis WAF" }),
   ).toHaveAttribute("href", `${repository}#quickstart`);
