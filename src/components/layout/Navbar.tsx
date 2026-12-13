@@ -60,6 +60,11 @@ const secondaryNav = [
 // 12 header destinations have no reachable path at mobile widths. This is the
 // static copy rendered inside <noscript>; it is not the JS drawer and never
 // becomes focusable for JS users.
+// R-435: hides the JS drawer trigger when scripting is off (it has no handler
+// there), leaving the static .noscript-nav as the header's only menu affordance.
+const noScriptMenuTriggerStyle =
+  "<style>.menu-trigger{display:none !important}</style>";
+
 const noScriptNavHtml = `<nav class="noscript-nav site-shell" aria-label="Primary — no JavaScript"><ul>${[
   ...primaryNav,
   ...catalogueNav,
@@ -336,6 +341,12 @@ export function Navbar() {
           </div>
         </div>
       </nav>
+      {/* R-435: with JavaScript disabled the drawer trigger has no handler, so it
+          must not present as a live control next to the static .noscript-nav.
+          Rendered as raw HTML like the nav above to keep hydration byte-stable. */}
+      <noscript
+        dangerouslySetInnerHTML={{ __html: noScriptMenuTriggerStyle }}
+      />
       <noscript dangerouslySetInnerHTML={{ __html: noScriptNavHtml }} />
     </header>
   );

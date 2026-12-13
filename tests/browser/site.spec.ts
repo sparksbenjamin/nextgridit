@@ -7321,3 +7321,74 @@ test("the skip link moves focus to the main landmark", async ({ page }) => {
     ).toBeGreaterThanOrEqual(Math.max(81, landed.headerBottom));
   }
 });
+
+test("no-JS headers hide the dead drawer trigger and keep the static nav", async ({
+  browser,
+}) => {
+  // R-435: at 390 px with scripting off, `.menu-trigger` rendered `display:
+  // flex` with aria-expanded="false", sat in the tab order and did nothing,
+  // next to the working 12-destination `.noscript-nav`. The trigger must not
+  // present at all without JS; the static nav must keep every destination.
+  for (const path of ["/", "/resources/"]) {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width: 390, height: 844 },
+    });
+    const page = await context.newPage();
+    await page.goto(path);
+
+    const state = await page.evaluate(() => {
+      const trigger = document.querySelector("header .menu-trigger");
+      const triggerStyle = trigger ? getComputedStyle(trigger) : null;
+      const triggerVisible = trigger
+        ? Boolean(
+            trigger.getClientRects().length &&
+              triggerStyle &&
+              triggerStyle.display !== "none" &&
+              triggerStyle.visibility !== "hidden",
+          )
+        : false;
+      const nav = document.querySelector(".noscript-nav");
+      const destinations = nav
+        ? [...nav.querySelectorAll("a[href]")].filter(
+            (anchor) => anchor.getClientRects().length > 0,
+          )
+        : [];
+      return {
+        triggerPresent: Boolean(trigger),
+        triggerVisible,
+        triggerDisplay: triggerStyle ? triggerStyle.display : null,
+        destinationCount: destinations.length,
+        firstHref: destinations[0]?.getAttribute("href") ?? null,
+        headerHeight: Math.round(
+          document.querySelector("header")?.getBoundingClientRect().height ?? 0,
+        ),
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      };
+    });
+
+    expect(
+      state.triggerPresent && state.triggerVisible,
+      `${path}: .menu-trigger must be absent or hidden without JS (present=${state.triggerPresent}, display=${state.triggerDisplay})`,
+    ).toBe(false);
+    expect(
+      state.destinationCount,
+      `${path}: .noscript-nav still exposes its 12 destinations`,
+    ).toBe(12);
+    expect(
+      state.firstHref,
+      `${path}: static nav destinations are real paths`,
+    ).toMatch(/^\/[a-z0-9/\-]*$/i);
+    expect(
+      state.headerHeight,
+      `${path}: the no-JS header still renders`,
+    ).toBeGreaterThan(69);
+    expect(
+      state.scrollWidth,
+      `${path}: no horizontal overflow at 390 px without JS`,
+    ).toBeLessThanOrEqual(state.clientWidth + 1);
+
+    await context.close();
+  }
+});
