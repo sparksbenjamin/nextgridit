@@ -105,8 +105,11 @@ export default async function ServiceAreaDetailPage({
         data={localServicesSchema}
       />
       <JsonLd id={`service-area-faq-${location.slug}`} data={faqSchema} />
+      {/* R-526: schema is Home / Service Areas / <city>, SC; the trail matches. */}
       <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/service-areas/">Service areas</Link>
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/service-areas/">Service Areas</Link>
         <span aria-hidden="true">/</span>
         <span>{location.city}, SC</span>
       </nav>

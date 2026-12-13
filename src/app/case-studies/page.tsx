@@ -45,6 +45,12 @@ export default function CaseStudiesPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="case-studies-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-524: the hub declared Home / Case Studies and rendered no trail. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Case Studies</span>
+      </nav>
       <JsonLd id="case-studies-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="From the project files"

@@ -67,8 +67,11 @@ export default async function IndustryDetailPage({
         id={`industry-breadcrumb-${industry.slug}`}
         data={breadcrumbSchema}
       />
+      {/* R-526: schema is Home / Industries / <title>; the trail now matches. */}
       <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/industries/">Who we help</Link>
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/industries/">Industries</Link>
         <span aria-hidden="true">/</span>
         <span>{industry.title}</span>
       </nav>

@@ -88,8 +88,12 @@ export default async function TechnologyDetailPage({
         id={`technology-breadcrumb-${technology.slug}`}
         data={breadcrumbSchema}
       />
+      {/* R-526: the BreadcrumbList declares Home / Technologies / <name>; the
+          visible trail had two crumbs and a middle label that did not match it. */}
       <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/technologies/">Technology expertise</Link>
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/technologies/">Technologies</Link>
         <span aria-hidden="true">/</span>
         <span>{technology.name}</span>
       </nav>

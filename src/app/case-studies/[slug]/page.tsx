@@ -52,6 +52,14 @@ export default async function CaseStudyPage({
   return (
     <div className="page-shell container">
       <JsonLd id="case-study-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-524: Home / Case Studies / <study>, matching the schema above. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/case-studies/">Case Studies</Link>
+        <span aria-hidden="true">/</span>
+        <span>{study.title}</span>
+      </nav>
       <PageIntro
         eyebrow={
           study.kind === "engineering"
