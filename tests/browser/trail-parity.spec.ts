@@ -204,6 +204,147 @@ test.describe("trail parity across case studies and the reference detail templat
     }
   });
 
+  test("service trails: no crumb is clipped at 390, normal and root 200%", async ({
+    page,
+  }) => {
+    // R-531 phone leg (Review): the one-line treatment squeezed Home and
+    // Services below their own text once the trailing crumb carried
+    // service.title. Measured per crumb, in both text states, on every service
+    // detail: every crumb must render its whole label, and the trail itself
+    // must stay inside the viewport, clear of the eyebrow, the H1 and the bar.
+    const measure = () =>
+      page.evaluate(() => {
+        const doc = document.documentElement;
+        const visible = (element: Element) => {
+          const box = element.getBoundingClientRect();
+          const style = getComputedStyle(element);
+          return box.width > 0 && box.height > 0 && style.visibility !== "hidden";
+        };
+        const navs = [
+          ...document.querySelectorAll('main nav[aria-label*="breadcrumb" i]'),
+        ].filter(visible);
+        const schemas = [
+          ...document.querySelectorAll('script[type="application/ld+json"]'),
+        ].flatMap((script) => {
+          const parsed = JSON.parse(script.textContent || "null");
+          const nodes = parsed && parsed["@graph"] ? parsed["@graph"] : [parsed];
+          return Array.isArray(nodes) ? nodes : [nodes];
+        });
+        const nav = navs[0] as HTMLElement | undefined;
+        const children = nav ? ([...nav.children] as HTMLElement[]) : [];
+        const crumbs = children.filter(
+          (element) =>
+            element.getAttribute("aria-hidden") !== "true" &&
+            element.textContent!.trim() !== "/",
+        );
+        const bar = [...document.querySelectorAll<HTMLElement>("body *")].find(
+          (element) =>
+            /contact-bar|mobile-contact-bar/.test(element.className || "") &&
+            element.getBoundingClientRect().height > 0,
+        );
+        const eyebrow = document.querySelector<HTMLElement>(
+          "main .detail-hero .eyebrow",
+        );
+        const h1 = document.querySelector<HTMLElement>("main h1");
+        const navBox = nav ? nav.getBoundingClientRect() : null;
+        return {
+          navCount: navs.length,
+          schemaCount: schemas.filter(
+            (node) =>
+              !!node &&
+              typeof node === "object" &&
+              (node as Record<string, unknown>)["@type"] === "BreadcrumbList",
+          ).length,
+          crumbs: crumbs.map((element) => ({
+            text: element.textContent!.trim(),
+            scrollWidth: element.scrollWidth,
+            clientWidth: element.clientWidth,
+            right: Math.round(element.getBoundingClientRect().right),
+          })),
+          childRights: children.map((element) =>
+            Math.round(element.getBoundingClientRect().right),
+          ),
+          navScrollWidth: nav ? nav.scrollWidth : 0,
+          navClientWidth: nav ? nav.clientWidth : 0,
+          trailBottom: navBox ? Math.round(navBox.bottom) : 0,
+          eyebrowTop: eyebrow ? Math.round(eyebrow.getBoundingClientRect().top) : 0,
+          h1Top: h1 ? Math.round(h1.getBoundingClientRect().top) : 0,
+          h1LineBottom: h1
+            ? Math.round(
+                h1.getBoundingClientRect().top +
+                  parseFloat(getComputedStyle(h1).lineHeight || "0"),
+              )
+            : 0,
+          barTop: bar ? Math.round(bar.getBoundingClientRect().top) : 0,
+          doc: {
+            scrollWidth: doc.scrollWidth,
+            clientWidth: doc.clientWidth,
+            innerWidth: window.innerWidth,
+          },
+        };
+      });
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const serviceRoutes = routes.filter((path) =>
+      /^\/services\/[a-z0-9-]+\/$/.test(path),
+    );
+    expect(serviceRoutes.length, "18 service details").toBe(18);
+
+    for (const zoom of [false, true]) {
+      for (const route of serviceRoutes) {
+        await page.goto(route);
+        await page.evaluate((boost) => {
+          if (boost) {
+            document.documentElement.style.setProperty(
+              "font-size",
+              "32px",
+              "important",
+            );
+          } else {
+            document.documentElement.style.removeProperty("font-size");
+          }
+        }, zoom);
+        await page.waitForTimeout(300);
+        const state = await measure();
+        const label = `${route} at 390${zoom ? "/200%" : ""}`;
+
+        expect(state.navCount, `${label}: one visible trail`).toBe(1);
+        expect(state.schemaCount, `${label}: one BreadcrumbList`).toBe(1);
+        expect(state.crumbs.length, `${label}: three crumbs`).toBe(3);
+        for (const crumb of state.crumbs) {
+          expect(
+            crumb.scrollWidth,
+            `${label}: "${crumb.text}" clipped (${crumb.scrollWidth}/${crumb.clientWidth})`,
+          ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+          expect(crumb.right, `${label}: "${crumb.text}" inside the viewport`)
+            .toBeLessThanOrEqual(390);
+        }
+        expect(
+          state.navScrollWidth,
+          `${label}: trail does not overflow its box`,
+        ).toBeLessThanOrEqual(state.navClientWidth + 1);
+        for (const right of state.childRights) {
+          expect(right, `${label}: no child right of 390`).toBeLessThanOrEqual(390);
+        }
+        expect(state.doc, `${label}: document containment`).toEqual({
+          scrollWidth: 390,
+          clientWidth: 390,
+          innerWidth: 390,
+        });
+        expect(state.trailBottom, `${label}: clear of the eyebrow`).toBeLessThanOrEqual(
+          state.eyebrowTop,
+        );
+        expect(state.trailBottom, `${label}: clear of the H1`).toBeLessThanOrEqual(
+          state.h1Top,
+        );
+        expect(
+          state.h1LineBottom,
+          `${label}: first H1 line clear of the bar`,
+        ).toBeLessThanOrEqual(state.barTop || 844);
+      }
+    }
+  });
+
   test("390 one line, and 390 at root 200% fully contained", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const samples = [

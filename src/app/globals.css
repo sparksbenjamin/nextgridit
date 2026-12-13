@@ -821,6 +821,29 @@ svg {
   .breadcrumbs > [aria-hidden="true"] {
     flex: 0 0 auto;
   }
+  /* R-531 phone leg: service detail titles are long enough ("Penetration
+     Testing in Upstate SC") that the one-line treatment squeezed the two
+     structural crumbs below their own text — at 390/200% all three clipped on
+     18/18 pages. On this template the trail wraps instead: Home and Services
+     keep their full width, and only the trailing title takes new lines, so no
+     crumb is ever cut. Scoped to the services trail so the kit and guide
+     trails keep their measured one-line contract. */
+  .breadcrumbs--service {
+    flex-wrap: wrap;
+  }
+  .breadcrumbs--service > * {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .breadcrumbs--service > a,
+  .breadcrumbs--service > [aria-hidden="true"] {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
 }
 .detail-hero {
   display: grid;

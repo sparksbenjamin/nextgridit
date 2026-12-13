@@ -126,7 +126,7 @@ export default async function ServiceDetailPage({
       />
       <JsonLd id={`faq-schema-${service.slug}`} data={faqSchema} />
       <JsonLd id={`service-schema-${service.slug}`} data={serviceSchema} />
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
+      <nav className="breadcrumbs breadcrumbs--service" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
         <Link href="/services/">Services</Link>
