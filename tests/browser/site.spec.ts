@@ -2337,9 +2337,18 @@ test("the contact page keeps layout shift below the good boundary", async ({
     noJsState.briefControls,
     "no-JS: written brief form present",
   ).toBeGreaterThanOrEqual(8);
-  expect(noJsState.bookVisible, "no-JS: booking door hidden").toBe(false);
-  expect(noJsState.bookingLinks, "no-JS: booking links in the page").toBe(3);
-  expect(noJsState.bookingVisible, "no-JS: one booking link visible").toBe(1);
+  // R-438 inverted this pin: "booking door hidden without JS" was the defect, not
+  // the contract. The panel and its CTA must now be reachable, and the brief
+  // panel's noscript notice adds a third visible booking entry.
+  expect(noJsState.bookVisible, "no-JS: booking door visible").toBe(true);
+  expect(
+    noJsState.bookingLinks,
+    "no-JS: booking links in the page",
+  ).toBeGreaterThanOrEqual(3);
+  expect(
+    noJsState.bookingVisible,
+    "no-JS: booking entries visible",
+  ).toBeGreaterThanOrEqual(2);
   expect(noJsState.overflow, "no-JS: no horizontal overflow").toBe(false);
 
   // The disclosure still works natively without scripting.
@@ -7456,6 +7465,99 @@ test("no-JS technology filters stay out of reach while every card renders", asyn
       state.cardsWithLinks,
       `${width}px: every card keeps its link`,
     ).toBe(22);
+    expect(state.h1, `${width}px: one visible main heading`).toBe(1);
+    expect(
+      state.scrollWidth,
+      `${width}px: no horizontal overflow without JS`,
+    ).toBeLessThanOrEqual(state.clientWidth + 1);
+
+    await context.close();
+  }
+});
+
+test("no-JS contact page still offers a working door and says what the form needs", async ({
+  browser,
+}) => {
+  // R-438: with scripting off the door tabs cannot switch, and the head's
+  // `html:not([data-door]) #book-panel` rule hid the entire booking panel — so an
+  // inert `#book-tab` was the only booking affordance on the page, and the brief
+  // form (no action, no method, novalidate) could never send, silently.
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto("/contact/");
+
+    const state = await page.evaluate(() => {
+      const visible = (element: Element | null) =>
+        Boolean(element && element.getClientRects().length);
+      const booking = document.querySelector("#book-panel");
+      const bookingCta = booking?.querySelector("a[href]");
+      const notice = document.querySelector('#brief-panel noscript p.form-note');
+      const noticeLinks = notice
+        ? [...notice.querySelectorAll("a[href]")].map((a) => a.getAttribute("href"))
+        : [];
+      return {
+        visibleTabs: [
+          ...document.querySelectorAll(".contact-console [role=tab]"),
+        ].filter(visible).length,
+        bookingVisible: visible(booking),
+        bookingHref: bookingCta?.getAttribute("href") ?? null,
+        bookingText: bookingCta?.textContent?.replace(/\s+/g, " ").trim() ?? null,
+        noticeVisible: visible(notice),
+        noticeText: notice?.textContent?.replace(/\s+/g, " ").trim() ?? null,
+        noticeLinks,
+        formAction: document.querySelector("form#brief")?.getAttribute("action") ?? null,
+        formMethod: document.querySelector("form#brief")?.getAttribute("method") ?? null,
+        briefCount: document.querySelectorAll("#brief").length,
+        bookTabDom: document.querySelectorAll("#book-tab").length,
+        h1: [...document.querySelectorAll("main h1")].filter(visible).length,
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      };
+    });
+
+    expect(
+      state.visibleTabs,
+      `${width}px: no inert door tab may be visible without JS`,
+    ).toBe(0);
+    expect(
+      state.bookingVisible,
+      `${width}px: the booking panel is reachable without JS`,
+    ).toBe(true);
+    expect(
+      state.bookingHref,
+      `${width}px: the booking CTA points at the calendar`,
+    ).toMatch(/^https:\/\/bookings\.cloud\.microsoft\//);
+    expect(state.bookingText, `${width}px: booking CTA label`).toContain(
+      "Choose a time",
+    );
+    expect(
+      state.noticeVisible,
+      `${width}px: the brief panel explains what the form needs`,
+    ).toBe(true);
+    expect(state.noticeText, `${width}px: notice text`).toContain(
+      "This form needs JavaScript to send",
+    );
+    expect(
+      state.noticeLinks.some((href) => href?.startsWith("mailto:contact@")),
+      `${width}px: notice names the email fallback`,
+    ).toBe(true);
+    expect(
+      state.noticeLinks.some((href) => href?.startsWith("tel:")),
+      `${width}px: notice names the phone fallback`,
+    ).toBe(true);
+    expect(
+      state.noticeLinks.some((href) => href?.startsWith("https://bookings.")),
+      `${width}px: notice names the booking fallback`,
+    ).toBe(true);
+    // The form itself is unchanged — the notice is what makes it honest.
+    expect(state.formAction, `${width}px: form action unchanged`).toBeNull();
+    expect(state.formMethod, `${width}px: form method unchanged`).toBeNull();
+    expect(state.briefCount, `${width}px: one #brief`).toBe(1);
+    expect(state.bookTabDom, `${width}px: the tab stays in the DOM`).toBe(1);
     expect(state.h1, `${width}px: one visible main heading`).toBe(1);
     expect(
       state.scrollWidth,

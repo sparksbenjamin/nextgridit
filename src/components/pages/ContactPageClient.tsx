@@ -63,6 +63,17 @@ const initialFormState: FormState = {
   consent: false,
   website: "",
 };
+// R-438: with scripting off the door tabs cannot switch, and the head's
+// `html:not([data-door]) #book-panel` rule hides the whole booking panel — so the
+// booking door silently disappears while an inert tab remains clickable. Present
+// the doors statically instead: hide the tab shell and show the booking panel.
+const noScriptContactStyle =
+  "<style>.contact-console{display:none !important}html:not([data-door]) #book-panel{display:flex !important}</style>";
+
+// R-438: the brief form only works through fetch, so without JS it can never
+// send. Say so and name the doors that do work.
+const noScriptBriefNotice = `<p class="form-note">This form needs JavaScript to send. Without it you can still <a href="${siteConfig.bookingUrl}">book a working session</a>, email <a href="mailto:${siteConfig.email}">${siteConfig.email}</a>, or call <a href="tel:${siteConfig.phone}">${siteConfig.phoneDisplay}</a>.</p>`;
+
 const timelineOptions = [
   { value: "no-deadline", label: "No deadline" },
   { value: "this-quarter", label: "This quarter" },
@@ -430,6 +441,9 @@ export function ContactPageClient() {
         accent="Not a call center."
         description="One page, two ways in: book a working session or send a structured brief. AI assistants get their own guidance below. Every path reaches the same person; the booking and direct email paths get a reply within one business week, and the brief form is not delivering yet."
       />
+      <noscript
+        dangerouslySetInnerHTML={{ __html: noScriptContactStyle }}
+      />
       <div className="contact-console" role="tablist" aria-label="Ways to get in touch">
         {doors.map((door) => {
           const Icon = door.icon;
@@ -498,6 +512,9 @@ export function ContactPageClient() {
             <div className="project-cta-actions brief-booking">
               <BookingLink>Choose a time</BookingLink>
             </div>
+            <noscript
+              dangerouslySetInnerHTML={{ __html: noScriptBriefNotice }}
+            />
             <form
               id="brief"
               className="contact-form"
