@@ -268,3 +268,91 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
   const bodyless = await page.request.post("/api/contact", { maxRedirects: 0 });
   expect(bodyless.status(), "bodyless POST /api/contact").toBe(415);
 });
+
+test("without JavaScript the dead brief submit is gone and the three doors stay", async ({
+  browser,
+}) => {
+  // R-489: with scripting off, form#brief resolves to GET on its own URL, so
+  // clicking "Send the brief" reloaded /contact/?website=…&problem=… and lost the
+  // typed brief with no delivery or confirmation. The control now has to be gone
+  // for no-JS visitors while the booking, mailto: and tel: doors stay usable.
+  const noJs = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1440, height: 900 },
+  });
+  const noJsPage = await noJs.newPage();
+  await noJsPage.goto("/contact/?cb=r489-nojs-1440");
+
+  const submit = noJsPage.locator("form#brief button[type=\"submit\"]");
+  await expect(submit, "the dead Send the brief control exists in the DOM").toHaveCount(1);
+  await expect(
+    submit,
+    "the dead Send the brief control is not visible without JS",
+  ).toBeHidden();
+  await expect(
+    noJsPage.locator("form#brief"),
+    "the form itself is still served",
+  ).toHaveCount(1);
+
+  const doors = await noJsPage.evaluate(() => {
+    const visible = (element: HTMLElement | null) => {
+      if (!element) return false;
+      const box = element.getBoundingClientRect();
+      return (
+        box.width > 2 &&
+        box.height > 2 &&
+        getComputedStyle(element).visibility !== "hidden"
+      );
+    };
+    const all = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")];
+    return {
+      booking: all.filter(
+        (a) =>
+          a.href.includes("bookings.cloud.microsoft") && visible(a),
+      ).length,
+      mailto: all.filter(
+        (a) =>
+          a.getAttribute("href") === "mailto:contact@nextgridit.com" &&
+          visible(a),
+      ).length,
+      tel: all.filter(
+        (a) => a.getAttribute("href") === "tel:+1-864-780-0202" && visible(a),
+      ).length,
+      brief: document.querySelectorAll("#brief").length,
+      scrollWidth: document.documentElement.scrollWidth,
+      innerWidth: window.innerWidth,
+    };
+  });
+  expect(doors.booking, "a visible booking anchor without JS").toBeGreaterThan(0);
+  expect(
+    doors.mailto,
+    "at least one visible mailto:contact@nextgridit.com",
+  ).toBeGreaterThanOrEqual(1);
+  expect(
+    doors.tel,
+    "at least one visible tel:+1-864-780-0202",
+  ).toBeGreaterThanOrEqual(1);
+  expect(doors.brief, "one #brief").toBe(1);
+  expect(doors.scrollWidth).toBeLessThanOrEqual(doors.innerWidth);
+
+  // 390 too: the control must not reappear at the narrow width.
+  await noJsPage.setViewportSize({ width: 390, height: 844 });
+  await noJsPage.goto("/contact/?cb=r489-nojs-390");
+  await expect(
+    noJsPage.locator("form#brief button[type=\"submit\"]"),
+    "still hidden at 390 without JS",
+  ).toBeHidden();
+  await noJs.close();
+
+  // JS on: the submit is back, exactly as before.
+  const jsOn = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  const jsPage = await jsOn.newPage();
+  await jsPage.goto("/contact/?cb=r489-js-1440");
+  await expect(
+    jsPage.locator("form#brief button[type=\"submit\"]"),
+    "the submit is visible with JS on",
+  ).toBeVisible();
+  await expect(jsPage.locator("#brief")).toHaveCount(1);
+  await expect(jsPage.locator("#book-tab")).toHaveCount(1);
+  await jsOn.close();
+});

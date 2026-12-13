@@ -68,7 +68,14 @@ const initialFormState: FormState = {
 // booking door silently disappears while an inert tab remains clickable. Present
 // the doors statically instead: hide the tab shell and show the booking panel.
 const noScriptContactStyle =
-  "<style>.contact-console{display:none !important}html:not([data-door]) #book-panel{display:flex !important}</style>";
+  // R-489: without JS the brief form cannot send — a click on "Send the brief"
+  // reloads the page with every typed field in the query string and no delivery,
+  // because the form resolves to GET on its own URL. Hide the dead control (and
+  // its trailing space) so the no-JS page offers only the doors that work: the
+  // booking anchor, the mailto: and the tel: in the notice above the form. The
+  // rules sit in @layer base because the site's [hidden] reset is an important
+  // declaration in that layer, and important declarations reverse layer order.
+  "<style>@layer base{.contact-console{display:none !important}html:not([data-door]) #book-panel{display:flex !important}form#brief button[type=submit]{display:none !important}form#brief fieldset>button[type=submit]{margin:0 !important}}</style>";
 
 // R-438: the brief form only works through fetch, so without JS it can never
 // send. Say so and name the doors that do work.
