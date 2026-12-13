@@ -6,7 +6,7 @@ import { IconArrowUpRight } from "@tabler/icons-react";
 // R-447: without JavaScript the tabs cannot switch, so present every screenshot
 // statically instead of one panel with two unreachable captions.
 const noScriptShowcaseStyle =
-  "<style>.aegis-showcase .aegis-screen-tabs{display:none !important}.aegis-showcase [role=tabpanel][hidden]{display:block !important}</style>";
+  "<style>@layer base{.aegis-showcase .aegis-screen-tabs{display:none !important}.aegis-showcase [role=tabpanel][hidden]{display:block !important}}</style>";
 
 const repository = "https://github.com/nextgridit-team/Aegis-WAF";
 const screens = [
