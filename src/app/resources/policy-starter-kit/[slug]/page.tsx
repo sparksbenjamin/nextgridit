@@ -162,7 +162,7 @@ export default async function PolicyDetailPage({
                 HIPAA Security Assessment
               </Link>
               <Link
-                href="/contact/"
+                href="/contact/#brief"
                 className="block rounded-2xl border border-[var(--border)] bg-[var(--surface-strong)] px-4 py-4 text-sm theme-copy hover:border-[var(--border-strong)]"
               >
                 Customize This Policy
