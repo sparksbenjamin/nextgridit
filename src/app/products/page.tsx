@@ -86,7 +86,7 @@ const inDevelopment: ProductCard[] = [
   },
   {
     name: "Exposure Intelligence",
-    status: "In development · coming soon",
+    status: "In development",
     href: "/products/exposure-intelligence/",
     action: "What we can say so far",
     claim:
