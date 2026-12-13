@@ -7392,3 +7392,76 @@ test("no-JS headers hide the dead drawer trigger and keep the static nav", async
     await context.close();
   }
 });
+
+test("no-JS technology filters stay out of reach while every card renders", async ({
+  browser,
+}) => {
+  // R-436: with scripting off, /technologies/ showed a live-looking search box,
+  // two selects, six category buttons and Reset filters — none of which had a
+  // handler. They must present as absent/hidden; the served 22-card list and the
+  // "Showing N of M" status stay readable.
+  for (const width of [390, 1440]) {
+    const context = await browser.newContext({
+      javaScriptEnabled: false,
+      viewport: { width, height: 900 },
+    });
+    const page = await context.newPage();
+    await page.goto("/technologies/");
+
+    const state = await page.evaluate(() => {
+      const visible = (element: Element | null) =>
+        Boolean(element && element.getClientRects().length);
+      const filters = ["#technology-filter", "#technology-service-filter", "#technology-industry-filter"];
+      return {
+        visibleFilters: filters.filter((selector) =>
+          visible(document.querySelector(selector)),
+        ),
+        categoryButtons: [
+          ...document.querySelectorAll(".catalog-filters .category-filters button"),
+        ].filter(visible).length,
+        resetVisible: visible(
+          document.querySelector(".catalog-filters .filter-status .text-link"),
+        ),
+        statusText:
+          document.querySelector(".catalog-filters .filter-status p")
+            ?.textContent?.trim() ?? null,
+        cards: document.querySelectorAll("article.resource-card").length,
+        cardsWithLinks: [
+          ...document.querySelectorAll("article.resource-card"),
+        ].filter((card) => card.querySelector("a[href]")).length,
+        h1: [...document.querySelectorAll("main h1")].filter(visible).length,
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      };
+    });
+
+    expect(
+      state.visibleFilters,
+      `${width}px: no filter input or select may be visible without JS`,
+    ).toEqual([]);
+    expect(
+      state.categoryButtons,
+      `${width}px: no category button may be visible without JS`,
+    ).toBe(0);
+    expect(
+      state.resetVisible,
+      `${width}px: Reset filters must not present without JS`,
+    ).toBe(false);
+    expect(
+      state.statusText,
+      `${width}px: the card-count status stays readable`,
+    ).toBe("Showing 22 of 22 technologies");
+    expect(state.cards, `${width}px: all 22 technology cards render`).toBe(22);
+    expect(
+      state.cardsWithLinks,
+      `${width}px: every card keeps its link`,
+    ).toBe(22);
+    expect(state.h1, `${width}px: one visible main heading`).toBe(1);
+    expect(
+      state.scrollWidth,
+      `${width}px: no horizontal overflow without JS`,
+    ).toBeLessThanOrEqual(state.clientWidth + 1);
+
+    await context.close();
+  }
+});

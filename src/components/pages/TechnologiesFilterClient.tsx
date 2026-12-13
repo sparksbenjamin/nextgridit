@@ -7,6 +7,12 @@ import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { getIndustry, getService, technologyCatalog } from "@/lib/site-data";
 
+// R-436: hides the JS-only filter affordances when scripting is off — the three
+// inputs, the category buttons and Reset filters — leaving the 22-card list and
+// the "Showing N of M" status readable.
+const noScriptFilterStyle =
+  "<style>.catalog-filters .filter-fields,.catalog-filters .category-filters,.catalog-filters .filter-status .text-link{display:none !important}</style>";
+
 const categories = [
   "All",
   ...new Set(technologyCatalog.map((item) => item.category)),
@@ -55,6 +61,13 @@ export function TechnologiesFilterClient() {
   );
   return (
     <div>
+      {/* R-436: without JavaScript these filters have no handler, so they must
+          not present as actionable controls. The full card list stays in the
+          served DOM; the hydrated tree is untouched. Raw HTML like R-435's
+          header rule so hydration stays byte-stable. */}
+      <noscript
+        dangerouslySetInnerHTML={{ __html: noScriptFilterStyle }}
+      />
       <section
         className="catalog-filters"
         aria-label="Filter technology expertise"
