@@ -9,9 +9,9 @@ summary: "Phone +1-864-780-0202; email contact@nextgridit.com; headquartered in 
 
 **Contact Page:** https://www.nextgridit.com/contact/
 
-**Response Window:** Email and contact submissions are generally answered within one business week.
+**Response Window:** The booking and direct email paths get a reply within one business week; the brief form is not delivering yet.
 
-**Project Intake:** Prospective clients can submit a project brief through the contact page.
+**Project Intake:** Prospective clients can submit a project brief through the contact page — the intended path, though the form is not delivering yet. If a send fails, send the same brief by email to contact@nextgridit.com.
 
 Useful information includes:
 - Organization and location.
