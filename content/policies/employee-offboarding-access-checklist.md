@@ -9,6 +9,7 @@ tags:
 eyebrow: Policy Starter Kit
 pdf: /policy-starter-kit/employee-offboarding-access-checklist.pdf
 description: This checklist helps small businesses remove access when an employee, contractor, administrator, or vendor contact leaves the company or changes roles.
+metaDescription: "A checklist for removing access when an employee, contractor, administrator, or vendor contact leaves: accounts, devices, and shared passwords."
 last_updated: 2026-06-19
 ---
 ## Purpose

@@ -40,7 +40,7 @@ export async function generateMetadata({
 
   return createMetadata({
     title: policy.title,
-    description: policy.summary,
+    description: policy.metaDescription ?? policy.summary,
     path: `/resources/policy-starter-kit/${policy.slug}/`,
     article: {
       publishedTime: policy.publishedAt,

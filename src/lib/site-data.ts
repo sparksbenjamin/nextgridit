@@ -158,6 +158,8 @@ export const services: Service[] = [
     slug: "vendor-lockout-recovery",
     shortLabel: "Vendor Lockout Recovery",
     title: "Vendor Lockout Recovery in Upstate SC",
+    metaDescription:
+      "Recover authorized access to the network, cameras, firewall, and cloud services your organization owns, then establish a clear handoff.",
     summary:
       "Recover authorized access to the systems your organization owns, reset credentials, and establish a clear handoff.",
     description:
@@ -558,6 +560,8 @@ export const services: Service[] = [
     slug: "infrastructure-hardening",
     shortLabel: "Infrastructure Hardening",
     title: "Infrastructure Hardening and Security Cleanup",
+    metaDescription:
+      "Audit identity, mail, DNS, network edge, and inherited infrastructure to map what is exposed, undocumented, or still in a default state.",
     summary:
       "Close the gaps in identity, mail, network edges, and inherited infrastructure before someone else finds them first.",
     description:
@@ -788,6 +792,8 @@ export const services: Service[] = [
     slug: "security-audits-pentesting",
     shortLabel: "Penetration Testing",
     title: "Penetration Testing in Upstate SC",
+    metaDescription:
+      "Black box, trusted-access, or targeted penetration testing with a defined scope, rules of engagement, and remediation help for each finding.",
     summary:
       "Black box and trusted-access penetration testing with remediation help and real-world risk review for each finding.",
     description:

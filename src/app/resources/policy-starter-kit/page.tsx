@@ -16,10 +16,12 @@ export const dynamic = "force-static";
 const title = "Small Business IT Policy Starter Kit";
 const description =
   "Practical AI, device, password, vendor access, offboarding, and MSP transition policy documents for small businesses.";
+const pageMetaDescription =
+  "Practical AI, device, password, vendor access, offboarding, and MSP transition policy documents for small businesses — read online and adapt.";
 
 export const metadata: Metadata = createMetadata({
   title,
-  description,
+  description: pageMetaDescription,
   path: "/resources/policy-starter-kit/",
 });
 
