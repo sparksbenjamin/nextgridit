@@ -29,7 +29,7 @@ export default function PolicyStarterKitPage() {
   const policies = getAllPolicies();
   const breadcrumbSchema = createBreadcrumbSchema([
     { name: "Home", path: "/" },
-    { name: "Resources", path: "/resources/policy-starter-kit/" },
+    { name: "Resources", path: "/resources/" },
     { name: "Policy Starter Kit", path: "/resources/policy-starter-kit/" },
   ]);
   const collectionSchema = createCollectionPageSchema({
@@ -46,6 +46,14 @@ export default function PolicyStarterKitPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="policy-kit-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/resources/">Resources</Link>
+        <span aria-hidden="true">/</span>
+        <span>Policy Starter Kit</span>
+      </nav>
       <JsonLd id="policy-kit-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Small business IT policy starter kit"

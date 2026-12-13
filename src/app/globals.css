@@ -789,6 +789,22 @@ svg {
   color: var(--accent);
   text-decoration: underline;
 }
+/* R-512: a four-level trail (Home / Resources / Policy Starter Kit / policy
+   title) wraps at phone widths, and the acceptance is one line inside the
+   viewport. Keep one line and let the trailing title ellipsis; the crumb text
+   stays intact in the DOM, so it still equals the BreadcrumbList item. */
+@media (min-width: 361px) and (max-width: 640px) {
+  .breadcrumbs {
+    flex-wrap: nowrap;
+    min-width: 0;
+  }
+  .breadcrumbs > *:last-child {
+    overflow: hidden;
+    min-width: 0;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
 .detail-hero {
   display: grid;
   /* minmax(0, …) keeps a long unbreakable word (at 200% text) from widening

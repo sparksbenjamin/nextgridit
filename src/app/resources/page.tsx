@@ -42,6 +42,7 @@ export default function ResourcesPage() {
     { name: "Resources", path: "/resources/" },
   ]);
 
+
   const collectionSchema = createCollectionPageSchema({
     name: title,
     description,
@@ -63,6 +64,12 @@ export default function ResourcesPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="resources-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Resources</span>
+      </nav>
       <JsonLd id="resources-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Resources"

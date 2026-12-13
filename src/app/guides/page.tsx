@@ -51,6 +51,12 @@ export default function GuidesPage() {
   return (
     <div className="page-shell container">
       <JsonLd id="guides-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span>Guides</span>
+      </nav>
       <JsonLd id="guides-collection-schema" data={collectionSchema} />
       <PageIntro
         eyebrow="Guides & field notes"

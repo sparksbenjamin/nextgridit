@@ -65,6 +65,7 @@ export default async function PolicyDetailPage({
 
   const breadcrumbSchema = createBreadcrumbSchema([
     { name: "Home", path: "/" },
+    { name: "Resources", path: "/resources/" },
     { name: "Policy Starter Kit", path: "/resources/policy-starter-kit/" },
     {
       name: policy.title,
@@ -83,6 +84,16 @@ export default async function PolicyDetailPage({
   return (
     <div className="page-shell container mx-auto min-h-[70vh] px-4 py-24">
       <JsonLd id={`policy-breadcrumb-${policy.slug}`} data={breadcrumbSchema} />
+      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/resources/">Resources</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/resources/policy-starter-kit/">Policy Starter Kit</Link>
+        <span aria-hidden="true">/</span>
+        <span>{policy.title}</span>
+      </nav>
       <JsonLd id={`policy-article-${policy.slug}`} data={articleSchema} />
 
       <div className="page-intro">

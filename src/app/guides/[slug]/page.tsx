@@ -86,6 +86,14 @@ export default async function GuideDetailPage({
   return (
     <div className="page-shell container mx-auto min-h-[70vh] px-4 py-24">
       <JsonLd id={`guide-breadcrumb-${guide.slug}`} data={breadcrumbSchema} />
+      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <Link href="/guides/">Guides</Link>
+        <span aria-hidden="true">/</span>
+        <span>{guide.title}</span>
+      </nav>
       <JsonLd id={`guide-article-${guide.slug}`} data={articleSchema} />
 
       <div className="page-intro break-words">
