@@ -174,10 +174,16 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       cta: { top: 802, bottom: 876 },
     },
     {
+      // R-531 phone leg moved this row on purpose: the trail now wraps instead
+      // of ellipsising, and "Cybersecurity Services" takes a second line at
+      // 390 (trail 109-160), so the whole hero sits 30 px lower and the trail
+      // itself is no longer clipped. Re-measured on the cf89e93 export, not on
+      // a dev server. The portrait rubric this test guards is unchanged: h1
+      // font-size, one column, and scroll == client == inner.
       path: "/services/cybersecurity-services/",
-      heading: { top: 191, bottom: 308 },
+      heading: { top: 221, bottom: 338 },
       fontSize: 36.8,
-      cta: { top: 475, bottom: 526 },
+      cta: { top: 505, bottom: 557 },
     },
     {
       path: "/products/aegis-dns/",
