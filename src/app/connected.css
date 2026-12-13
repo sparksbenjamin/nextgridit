@@ -101,11 +101,29 @@
 .connected-hero .hero-ai-choices li {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
-  padding: 0.7rem 0.85rem;
   border: 1px solid rgba(193, 209, 200, 0.28);
   border-radius: 0.9rem;
   background: rgba(255, 255, 255, 0.035);
+}
+/* R-506: the tile is the link. The padding moves from the li to the anchor so
+   the whole tile is clickable, and the ring clears the tile border. */
+.connected-hero .hero-ai-choice {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.7rem 0.85rem;
+  border-radius: 0.9rem;
+  color: inherit;
+  text-decoration: none;
+}
+.connected-hero .hero-ai-choice:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.connected-hero .hero-ai-choice:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
 }
 .connected-hero .hero-ai-choices span {
   font-family: var(--font-ibm-plex-mono), monospace;
@@ -393,7 +411,9 @@
     gap: 0.5rem;
     margin-top: 1.2rem;
   }
-  .connected-hero .hero-ai-choices li {
+  /* R-506: the padding lives on the tile's anchor, so the tile keeps the same
+     box at narrow widths and the whole tile stays the link. */
+  .connected-hero .hero-ai-choice {
     padding: 0.6rem 0.7rem;
   }
   .connected-hero .hero-ai-choices small {

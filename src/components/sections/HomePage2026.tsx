@@ -108,16 +108,25 @@ export function HomePage2026() {
               businesses across Upstate South Carolina. Direct senior work — no
               retainer, no vendor agenda.
             </p>
+            {/* R-506: the two tiles were inert text with no link anywhere inside
+                them. Each tile is now one link to the page that substantiates it;
+                the label strings are unchanged and the whole tile is the target. */}
             <ul className="hero-ai-choices" aria-label="Hosted and local AI options">
               <li>
-                <span>Hosted</span>
-                <strong>Claude, OpenAI, Grok</strong>
-                <small>Frontier capability when your data policy permits it.</small>
+                <Link className="hero-ai-choice" href="/services/private-ai/">
+                  <span>Hosted</span>
+                  <strong>Claude, OpenAI, Grok</strong>
+                  <small>
+                    Frontier capability when your data policy permits it.
+                  </small>
+                </Link>
               </li>
               <li>
-                <span>Local &amp; hybrid</span>
-                <strong>Models you run yourself</strong>
-                <small>Sensitive records stay close to the source.</small>
+                <Link className="hero-ai-choice" href="/local-first/">
+                  <span>Local &amp; hybrid</span>
+                  <strong>Models you run yourself</strong>
+                  <small>Sensitive records stay close to the source.</small>
+                </Link>
               </li>
             </ul>
             <p className="mt-3 max-w-[560px] text-xs leading-relaxed text-[var(--muted)]">
