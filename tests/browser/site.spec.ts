@@ -8122,3 +8122,33 @@ test("retired service slugs redirect in one hop and keep their query", async ({
     expect(terminal.url(), `${legacy} query survives`).toContain("ref=github");
   }
 });
+
+// R-553: the seven policy-starter-kit pages sat at body-link depth 4 because no
+// in-body control on / pointed at /resources/; the only path ran through /guides/.
+// Keep one visible in-body anchor so the leaves stay at depth 3.
+test("the homepage links the resources library in-body", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const response = await page.goto("/");
+  expect(response?.status(), "/").toBe(200);
+
+  const state = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const anchors = [
+      ...(main?.querySelectorAll('a[href="/resources/"]') ?? []),
+    ].filter((anchor) => anchor.getBoundingClientRect().height > 0);
+    return {
+      count: anchors.length,
+      text: (anchors[0]?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      inHeader: Boolean(anchors[0]?.closest("header")),
+      inFooter: Boolean(anchors[0]?.closest("footer")),
+      h1: main?.querySelectorAll("h1").length ?? 0,
+    };
+  });
+
+  expect(state.count, "a visible in-body anchor to /resources/").toBeGreaterThanOrEqual(1);
+  expect(state.inHeader, "not in the header").toBe(false);
+  expect(state.inFooter, "not in the footer").toBe(false);
+  expect(state.text, "the control is labelled, not a bare URL").toContain("resources");
+  expect(state.text, "the label is not a bare URL").not.toMatch(/^https?:\/\//);
+  expect(state.h1, "one main heading").toBe(1);
+});
