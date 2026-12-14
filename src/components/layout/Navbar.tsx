@@ -135,6 +135,25 @@ export function Navbar() {
     return () => observer.disconnect();
   }, []);
 
+  // R-604: activating .menu-trigger (Enter or Space) set aria-expanded and showed
+  // the panel, but focus stayed on the trigger — a keyboard or screen-reader
+  // visitor had to press Tab again before reaching any of the drawer's links.
+  // Move focus into the drawer as soon as it opens; the panel is inert while
+  // closed, so this waits for the open paint.
+  useEffect(() => {
+    if (!isOpen) return;
+    const panel = document.getElementById("mobile-navigation");
+    const target = panel?.querySelector<HTMLElement>(
+      ".mobile-main-link, a[href], button, summary",
+    );
+    if (!target) return;
+    const frame = window.requestAnimationFrame(() => {
+      if (target.closest("[inert]")) return;
+      target.focus({ preventScroll: true });
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [isOpen]);
+
   useEffect(() => {
     if (!isOpen) return;
     const overflow = document.body.style.overflow;
