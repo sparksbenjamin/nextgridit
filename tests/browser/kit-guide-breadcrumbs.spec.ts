@@ -196,6 +196,118 @@ test.describe("kit and guide pages carry a visible breadcrumb trail", () => {
   // overflow, which cut real labels at 390 px ("Policy Starter Kit" 102 in 82,
   // "AI Acceptable Use Policy" 148 in 119). The trail now wraps to at most two
   // lines and every crumb shows its whole text.
+  // R-554: at root 200 % text the kit policy trail is longer than the phone
+  // width, so the earlier one-row/two-line assumption no longer applies — three
+  // full-text lines is the correct outcome. What must hold is containment and
+  // readability: no page-wide overflow, nothing clipped inside a crumb, no
+  // ellipsis, and no font shrink to force a fit.
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ] as const) {
+    test(`${width}x${height} at root 200%: the trail stays inside and readable`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height });
+      const route = "/resources/policy-starter-kit/ai-acceptable-use-policy/";
+      const response = await page.goto(route);
+      expect(response?.status(), `${route} status`).toBe(200);
+
+      const measure = () =>
+        page.evaluate(() => {
+          const nav = document.querySelector<HTMLElement>(
+            'main nav[aria-label*="breadcrumb" i]',
+          );
+          if (!nav) return null;
+          const crumbs = [...nav.children]
+            .filter(
+              (element) =>
+                element.getAttribute("aria-hidden") !== "true" &&
+                element.textContent!.trim() !== "/",
+            )
+            .map((element) => {
+              const range = document.createRange();
+              range.selectNodeContents(element);
+              const widestLine = Math.max(
+                0,
+                ...[...range.getClientRects()].map((rect) => rect.width),
+              );
+              const style = getComputedStyle(element);
+              return {
+                text: element.textContent!.trim(),
+                scrollWidth: element.scrollWidth,
+                clientWidth: element.clientWidth,
+                widestLine: Math.round(widestLine),
+                fontSize: parseFloat(style.fontSize),
+                textOverflow: style.textOverflow,
+                overflow: style.overflow,
+              };
+            });
+          const box = nav.getBoundingClientRect();
+          const root = document.documentElement;
+          return {
+            crumbs,
+            right: Math.round(box.right),
+            scrollWidth: root.scrollWidth,
+            clientWidth: root.clientWidth,
+            innerWidth: window.innerWidth,
+          };
+        });
+
+      const normal = await measure();
+      expect(normal, `${route}: a visible trail at ${width}px`).not.toBeNull();
+
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      await page.waitForTimeout(150);
+      const scaled = await measure();
+      expect(scaled, `${route}: the trail survives root 200%`).not.toBeNull();
+
+      // Document containment at 200 %: no page-wide overflow.
+      expect(
+        scaled!.scrollWidth,
+        `${route} at ${width}px / 200%: document ${scaled!.scrollWidth}/${scaled!.clientWidth}/${scaled!.innerWidth}`,
+      ).toBeLessThanOrEqual(scaled!.clientWidth);
+      expect(
+        scaled!.innerWidth,
+        `${route} at ${width}px / 200%: innerWidth matches clientWidth`,
+      ).toBe(scaled!.clientWidth);
+
+      for (const crumb of scaled!.crumbs) {
+        expect(
+          crumb.scrollWidth,
+          `${route} at ${width}px / 200%: "${crumb.text}" box ${crumb.scrollWidth}/${crumb.clientWidth}`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+        expect(
+          crumb.widestLine,
+          `${route} at ${width}px / 200%: "${crumb.text}" text ${crumb.widestLine} in ${crumb.clientWidth}`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+        expect(
+          crumb.textOverflow,
+          `${route} at ${width}px / 200%: "${crumb.text}" is not ellipsised`,
+        ).not.toBe("ellipsis");
+      }
+      expect(
+        scaled!.right,
+        `${route} at ${width}px / 200%: trail right edge ${scaled!.right} inside ${scaled!.clientWidth}`,
+      ).toBeLessThanOrEqual(scaled!.clientWidth + 1);
+
+      // Full readable text: the crumbs still name the same pages, and the type
+      // scaled with the root instead of shrinking to fit.
+      expect(
+        scaled!.crumbs.map((crumb) => crumb.text),
+        `${route} at ${width}px / 200%: crumb text unchanged`,
+      ).toEqual(normal!.crumbs.map((crumb) => crumb.text));
+      for (const [index, crumb] of scaled!.crumbs.entries()) {
+        expect(
+          crumb.fontSize,
+          `${route} at ${width}px / 200%: "${crumb.text}" type did not shrink (${crumb.fontSize}px vs ${normal!.crumbs[index].fontSize}px)`,
+        ).toBeGreaterThanOrEqual(normal!.crumbs[index].fontSize * 1.5);
+      }
+    });
+  }
+
   test("390x844: the trail wraps to two lines at most, nothing is ellipsised", async ({
     page,
   }) => {
