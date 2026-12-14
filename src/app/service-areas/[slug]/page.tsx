@@ -182,6 +182,23 @@ export default async function ServiceAreaDetailPage({
               ))}
             </div>
           </div>
+          <div className="mt-8">
+            <p className="eyebrow mb-3">Other service areas we cover</p>
+            <nav aria-label="Other service areas" className="flex flex-wrap gap-5">
+              {locations
+                .filter((sibling) => sibling.slug !== location.slug)
+                .map((sibling) => (
+                  <Link
+                    className="text-link"
+                    key={sibling.slug}
+                    href={`/service-areas/${sibling.slug}/`}
+                  >
+                    {sibling.city}, SC
+                    <IconArrowRight size={16} aria-hidden="true" />
+                  </Link>
+                ))}
+            </nav>
+          </div>
         </div>
         <LocationAreaMap currentSlug={location.slug} />
       </section>

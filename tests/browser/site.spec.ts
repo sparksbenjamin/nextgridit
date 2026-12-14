@@ -8163,3 +8163,101 @@ test("the AI red team testing page states deployment parity and the provider cav
     state.clientWidth + 1,
   );
 });
+
+// R-570: an industry page named no sibling industry and a city page named no other
+// service area, so the only route between them ran back through the hub. Each page
+// now carries a row of the family it belongs to, and that row must reflow rather
+// than widen the document at root 200% text on the narrowest phones.
+test("local pages link their siblings in-body and hold at 200% text", async ({
+  page,
+}) => {
+  test.slow();
+
+  const pairs = [
+    {
+      from: "/industries/small-business/",
+      href: "/industries/manufacturing-defense/",
+      otherHref: "/industries/medical-offices/",
+    },
+    {
+      from: "/service-areas/seneca-sc/",
+      href: "/service-areas/greenville-sc/",
+      otherHref: "/service-areas/clemson-sc/",
+    },
+  ];
+
+  for (const [width, height] of [
+    [320, 568],
+    [390, 844],
+  ]) {
+    await page.setViewportSize({ width, height });
+
+    for (const pair of pairs) {
+      const source = await page.goto(pair.from);
+      expect(source?.status(), pair.from).toBe(200);
+      await page.evaluate(() => document.fonts.ready);
+
+      const state = await page.evaluate((href) => {
+        const main = document.querySelector("main");
+        const anchors = [
+          ...(main?.querySelectorAll(`a[href="${href}"]`) ?? []),
+        ].filter((anchor) => anchor.getBoundingClientRect().height > 0);
+        const first = anchors[0];
+        return {
+          count: anchors.length,
+          text: (first?.textContent ?? "").replace(/\s+/g, " ").trim(),
+          inHeader: Boolean(first?.closest("header")),
+          inFooter: Boolean(first?.closest("footer")),
+          scrollWidth: document.documentElement.scrollWidth,
+          clientWidth: document.documentElement.clientWidth,
+        };
+      }, pair.href);
+
+      expect(state.count, `${pair.from} links ${pair.href}`).toBeGreaterThanOrEqual(1);
+      expect(state.text, `${pair.from} label`).not.toBe("");
+      expect(state.inHeader, `${pair.from} row is not the header`).toBe(false);
+      expect(state.inFooter, `${pair.from} row is not the footer`).toBe(false);
+      expect(
+        state.scrollWidth,
+        `${pair.from} at ${width}px with 200% text`,
+      ).toBeLessThanOrEqual(state.clientWidth);
+
+      // The sibling row is more than the one page the row was filed for.
+      const others = await page.evaluate((href) => {
+        const main = document.querySelector("main");
+        return [
+          ...(main?.querySelectorAll(`a[href="${href}"]`) ?? []),
+        ].filter((anchor) => anchor.getBoundingClientRect().height > 0).length;
+      }, pair.otherHref);
+      expect(others, `${pair.from} links ${pair.otherHref} too`).toBeGreaterThanOrEqual(1);
+
+      // Root 200% text must wrap the row, not widen the document.
+      await page.evaluate(() => {
+        document.documentElement.style.fontSize = "200%";
+      });
+      const reflow = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      }));
+      expect(
+        reflow.scrollWidth,
+        `${pair.from} at ${width}px with root 200% text`,
+      ).toBeLessThanOrEqual(reflow.clientWidth);
+
+      const target = await page.request.get(pair.href);
+      expect(target.status(), `${pair.href} answers 200`).toBe(200);
+
+      const destination = await page.goto(pair.href);
+      expect(destination?.status(), pair.href).toBe(200);
+      const h1 = await page.evaluate(() => {
+        const headings = [...(document.querySelectorAll("main h1") ?? [])];
+        return {
+          count: headings.length,
+          text: (headings[0]?.textContent ?? "").replace(/\s+/g, " ").trim(),
+        };
+      });
+      expect(h1.count, `${pair.href} has one main heading`).toBe(1);
+      expect(h1.text, `${pair.href} heading is not empty`).not.toBe("");
+    }
+  }
+});

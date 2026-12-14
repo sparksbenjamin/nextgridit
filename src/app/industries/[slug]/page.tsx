@@ -144,6 +144,21 @@ export default async function IndustryDetailPage({
             </Link>
           ))}
         </nav>
+        <p className="eyebrow mb-3 mt-8">Other industries we help</p>
+        <nav aria-label="Other industries" className="flex flex-wrap gap-5">
+          {industries
+            .filter((sibling) => sibling.slug !== industry.slug)
+            .map((sibling) => (
+              <Link
+                className="text-link"
+                key={sibling.slug}
+                href={`/industries/${sibling.slug}/`}
+              >
+                {sibling.title}
+                <IconArrowRight size={16} aria-hidden="true" />
+              </Link>
+            ))}
+        </nav>
       </section>
       <ProjectCTA />
     </div>
