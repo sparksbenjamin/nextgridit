@@ -25,7 +25,7 @@ This guide is written for practice managers and office administrators who need t
 
 A HIPAA security assessment evaluates whether your practice has implemented the administrative, physical, and technical safeguards required by the HIPAA Security Rule. It is not just a technical scan. It is a structured review of how your organization protects electronic protected health information, or ePHI, across three categories.
 
-Administrative safeguards include your policies and procedures, workforce training, risk analysis, and contingency planning. These are the most heavily weighted part of the Security Rule and the area where small practices are most often deficient. Having a policy document that nobody has read in two years does not count.
+Administrative safeguards include your policies and procedures, workforce training, risk analysis, and contingency planning. These are the most heavily weighted part of the Security Rule and the area where small practices are most often deficient. Having a [policy document](/resources/policy-starter-kit/) that nobody has read in two years does not count.
 
 Physical safeguards cover access controls for your office and any areas where ePHI is stored or accessed. That includes workstations, server rooms, locked doors, badge readers, and how you handle devices that leave the building. If a cleaning crew can walk past an unlocked server closet, that is a physical safeguard gap.
 
