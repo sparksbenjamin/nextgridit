@@ -27,6 +27,10 @@ export default function NotFound() {
           <Link href="/" className="button-secondary">
             Back to home
           </Link>
+          <Link href="/products/" className="text-link">
+            Browse our products
+            <IconArrowRight size={17} aria-hidden="true" />
+          </Link>
           <Link href="/contact/" className="text-link">
             Contact NextGridIT
             <IconArrowRight size={17} aria-hidden="true" />
