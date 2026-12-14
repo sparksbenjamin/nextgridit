@@ -75,18 +75,19 @@ export default function PrivacyPage() {
           <p>
             NextGridIT is evaluating privacy-respecting, cookieless analytics
             (Umami) hosted on our own infrastructure. It is not running on this
-            site today. If it is enabled, the intended design is to count page
-            views, traffic sources, and button clicks — without cookies, and
-            without collecting names, email addresses, or other personal data —
-            with the analytics script and its measurements served through
-            nextgridit.com itself, so no third-party analytics endpoint is
-            contacted.
+            site today, and the first-party arrangement it needs is not in place:
+            the analytics requests this site makes today are the third-party
+            scripts named above, and a first-party endpoint is not yet serving. If
+            it is enabled, the intended design is to count page views, traffic
+            sources, and button clicks — without cookies, and without collecting
+            names, email addresses, or other personal data — served from
+            nextgridit.com rather than from a third-party analytics endpoint.
           </p>
           <p>
-            When you submit the contact form, the message is processed by
-            NextGridIT&apos;s Cloudflare-hosted website worker and delivered to
-            a Microsoft 365 mailbox for business communication and response
-            handling.
+            The contact form is not delivering yet. Once it is enabled, a
+            submitted message will be processed by NextGridIT&apos;s
+            Cloudflare-hosted website worker and delivered to a Microsoft 365
+            mailbox for business communication and response handling.
           </p>
           <p>
             Consultation scheduling opens Microsoft Bookings. Information you
