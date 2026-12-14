@@ -2584,6 +2584,48 @@ test("the Aegis DNS operator scenario carries the owner-directed sentence", asyn
   await expect(scenario.first()).toBeVisible();
 });
 
+test("Aegis SSH-MCP states its MIT licence on both product surfaces", async ({
+  page,
+}) => {
+  // R-580: the SSH-MCP chip dropped the licence token the API-MCP chip carries,
+  // so the detail eyebrow and the hub card disagreed with the product's own
+  // "MIT licensed" copy. Both surfaces are status/licence labels, not claims.
+  await page.setViewportSize({ width: 1440, height: 900 });
+
+  await page.goto("/products/aegis-ssh-mcp/?cb=r580-detail");
+  const detail = await page.evaluate(() => {
+    const eyebrow = document.querySelector("main .page-intro .eyebrow");
+    return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
+  });
+  expect(detail, "the detail eyebrow names the licence").toMatch(/MIT/i);
+  expect(detail, "the detail chip keeps its version prefix").toMatch(/1\.00/);
+
+  await page.goto("/products/?cb=r580-hub");
+  const hub = await page.evaluate(() => {
+    const card = [...document.querySelectorAll<HTMLElement>(".product-card")].find(
+      (element) =>
+        (element.querySelector("h2")?.textContent ?? "").includes("Aegis SSH-MCP"),
+    );
+    const eyebrow = card?.querySelector(".eyebrow");
+    return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
+  });
+  expect(hub, "the hub card names the licence").toMatch(/MIT/i);
+  expect(hub, "the hub chip keeps its version prefix").toMatch(/1\.00/);
+
+  // R-581: the API-MCP card carried the same disagreement — its detail eyebrow
+  // says "MIT licensed" while the hub card did not.
+  const apiHub = await page.evaluate(() => {
+    const card = [...document.querySelectorAll<HTMLElement>(".product-card")].find(
+      (element) =>
+        (element.querySelector("h2")?.textContent ?? "").includes("Aegis API-MCP"),
+    );
+    const eyebrow = card?.querySelector(".eyebrow");
+    return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
+  });
+  expect(apiHub, "the API-MCP card names the licence").toMatch(/MIT/i);
+  expect(apiHub, "the API-MCP card keeps its version prefix").toMatch(/1\.0/);
+});
+
 test("each Aegis product page has one #quick-start with a real first step", async ({
   page,
 }) => {
