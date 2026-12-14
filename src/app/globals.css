@@ -2003,6 +2003,35 @@ html[data-agent="open"] .contact-agent-note > summary {
     display: none;
   }
 }
+/* R-602: that blanket hide also removed the contact control from drawer mode,
+   where the desktop nav row does not exist at all and the CTA has the whole row
+   between the logotype and the trigger (measured 240x44 with 105-990 px of slack
+   at 640-1319). The phone band (<=639) and the 1320-1439 seam keep their
+   existing no-control states; R-458's exclusivity between the desktop nav and
+   the drawer trigger is untouched. */
+/* The show rule is a container query in em, the one unit that follows text
+   zoom (a media-query em is fixed to the initial font size, so it cannot). At
+   768 px with root 200 % text the header row is a 21.5em box and stays below the
+   threshold, which is what keeps that window from overflowing by 75 px; at
+   100 % the same row is 43em and shows the CTA. */
+@container site-navigation (width >= 40em) {
+  .header-cta {
+    display: inline-flex;
+  }
+}
+/* ...and this keeps the show rule inside the drawer band: the phone (<=639) and
+   the 1320-1439 seam keep their no-control states, and the >=1438 rule below
+   still restores the CTA for the full desktop header. */
+@media (max-width: 639px) {
+  .header-cta {
+    display: none;
+  }
+}
+@media (min-width: 1320px) and (max-width: 1439px) {
+  .header-cta {
+    display: none;
+  }
+}
 /* R-393: between the drawer handoff and the container width where the CTA
    returns, the header rendered neither control - 1320-1438px windows (a 1366
    laptop) had no contact path at all. The CTA cannot fill that band: at 1320 it
