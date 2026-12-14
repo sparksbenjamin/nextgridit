@@ -64,7 +64,7 @@ Once authorization is established, the technical work begins. This is where havi
 
 ### Cloud services and SaaS platforms
 
-For Microsoft 365, Google Workspace, and similar platforms, the recovery path usually involves proving business ownership to the vendor through their support process. This can include providing business registration documents, domain ownership proof, and billing records. The process takes anywhere from a few days to a few weeks depending on the platform and the complexity.
+For [Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/?view=o365-worldwide), Google Workspace, and similar platforms, the recovery path usually involves proving business ownership to the vendor through their support process. This can include providing business registration documents, domain ownership proof, and billing records. The process takes anywhere from a few days to a few weeks depending on the platform and the complexity.
 
 ### Domain registration
 

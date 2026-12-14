@@ -36,7 +36,7 @@ That makes troubleshooting slower during normal support work and creates real pr
 
 Many authentication systems assume clocks are reasonably close. If they are not, you can see failed sign-ins, broken trust relationships, token issues, or inconsistent behavior that looks like an account problem when it is really a time problem.
 
-This matters especially in environments with Active Directory, Microsoft 365 integrations, VPN access, or other identity-sensitive systems. In a Windows domain, the time hierarchy should be intentional, and domain members should not be wandering off to random public sources.
+This matters especially in environments with Active Directory, [Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/?view=o365-worldwide) integrations, VPN access, or other identity-sensitive systems. In a Windows domain, the time hierarchy should be intentional, and domain members should not be wandering off to random public sources.
 
 ### The practical "15-minute" problem
 

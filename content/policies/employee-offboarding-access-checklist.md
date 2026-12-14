@@ -35,8 +35,8 @@ When possible, prepare before the person leaves:
 Review and remove or transfer access for:
 
 - Email account
-- Microsoft 365 or Google Workspace
-- Entra ID, Active Directory, or local directory accounts
+- [Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/?view=o365-worldwide) or Google Workspace
+- [Entra ID](https://learn.microsoft.com/en-us/entra/), Active Directory, or local directory accounts
 - VPN
 - Remote desktop or remote access tools
 - Password manager

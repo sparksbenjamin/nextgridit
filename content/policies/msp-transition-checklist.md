@@ -160,7 +160,7 @@ Treat these as signs of vendor lockout risk:
 
 - The MSP refuses to provide documentation
 - The MSP controls domain registration
-- The MSP owns the Microsoft 365 tenant
+- The MSP owns the [Microsoft 365](https://learn.microsoft.com/en-us/microsoft-365/?view=o365-worldwide) tenant
 - The MSP uses personal employee accounts for MFA
 - The MSP will not provide firewall access
 - The MSP controls backups with no business-owned admin account

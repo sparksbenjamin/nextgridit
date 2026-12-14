@@ -30,7 +30,7 @@ After reviewing and remediating dozens of small business Microsoft 365 tenants, 
 
 ## What Entra ID is and why it matters
 
-Every Microsoft 365 tenant is backed by a directory service called Entra ID, formerly known as Azure Active Directory. Entra ID is the system that manages every user account, group, application registration, and access policy in your tenant. When someone signs in to Outlook, Teams, or SharePoint, Entra ID is the service authenticating them and deciding what they can access.
+Every Microsoft 365 tenant is backed by a directory service called [Entra ID](https://learn.microsoft.com/en-us/entra/), formerly known as Azure Active Directory. Entra ID is the system that manages every user account, group, application registration, and access policy in your tenant. When someone signs in to Outlook, Teams, or SharePoint, Entra ID is the service authenticating them and deciding what they can access.
 
 Understanding that Entra ID exists is important because most of the security controls available in Microsoft 365 live there. MFA settings, conditional access policies, privileged role assignments, and access reviews are all configured in Entra ID. If you have never looked at the Entra ID portal for your tenant, you are not alone. Most small business administrators have not. But that is also where the most important security improvements can be made.
 
@@ -42,9 +42,9 @@ If your business uses a single Microsoft 365 tenant and you have never reviewed 
 
 Email remains the primary attack vector for most businesses using Microsoft 365. Phishing, business email compromise, and credential harvesting all start with a message in someone's inbox. Microsoft includes several built-in protections, but they need to be configured and tuned to be effective.
 
-Exchange Online Protection, or EOP, provides baseline anti-spam and anti-malware filtering for all Microsoft 365 tenants. It works out of the box but the default policies are conservative. For most businesses, tightening the spam filtering thresholds and enabling zero-hour auto purge, which retroactively removes malicious messages from mailboxes after detection, are worthwhile improvements.
+[Exchange Online Protection](https://learn.microsoft.com/en-us/defender-office-365/eop-about), or EOP, provides baseline anti-spam and anti-malware filtering for all Microsoft 365 tenants. It works out of the box but the default policies are conservative. For most businesses, tightening the spam filtering thresholds and enabling zero-hour auto purge, which retroactively removes malicious messages from mailboxes after detection, are worthwhile improvements.
 
-Safe Links and Safe Attachments, part of Microsoft Defender for Office 365, provide additional protection by scanning URLs and files in real time. Safe Links rewrites URLs in email messages so that clicks are evaluated at the time of access rather than at the time of delivery. Safe Attachments detonates suspicious files in a sandbox before delivering them. These capabilities are not available in the most basic Microsoft 365 plans, but they are included with Business Premium and most Enterprise plans.
+Safe Links and Safe Attachments, part of [Microsoft Defender for Office 365](https://learn.microsoft.com/en-us/defender-office-365/), provide additional protection by scanning URLs and files in real time. Safe Links rewrites URLs in email messages so that clicks are evaluated at the time of access rather than at the time of delivery. Safe Attachments detonates suspicious files in a sandbox before delivering them. These capabilities are not available in the most basic Microsoft 365 plans, but they are included with Business Premium and most Enterprise plans.
 
 Email forwarding rules are a frequently overlooked risk. Attackers who compromise an account often create a forwarding rule that silently sends a copy of all incoming messages to an external address. These rules can persist for months without detection. Regularly reviewing mailbox rules and forwarding configurations is a simple but effective hygiene practice.
 
