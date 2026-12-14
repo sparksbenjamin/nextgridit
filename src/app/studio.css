@@ -23,7 +23,7 @@ h2 {
   font-family: var(--font-editorial), Georgia, serif !important;
   font-weight: 400;
   font-style: italic;
-  letter-spacing: -0.025em !important;
+  letter-spacing: -0.025em;
 }
 .eyebrow {
   letter-spacing: 0.11em;
@@ -89,7 +89,7 @@ h2 {
   font-size: clamp(2.8rem, 5.1vw, 4.65rem);
   font-weight: 500;
   line-height: 1.015;
-  letter-spacing: -0.065em !important;
+  letter-spacing: -0.065em;
   margin-block: 1.4rem 1.75rem;
   text-wrap: initial;
 }
@@ -1067,7 +1067,7 @@ h2 {
   .studio-hero h1 {
     font-size: clamp(2.45rem, 10.1vw, 3.25rem);
     margin-block: 1.25rem 1.5rem;
-    letter-spacing: -0.055em !important;
+    letter-spacing: -0.055em;
   }
   .studio-hero-description {
     font-size: 1rem;

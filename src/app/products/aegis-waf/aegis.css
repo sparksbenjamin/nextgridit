@@ -10,7 +10,6 @@
 .aegis-page h2,
 .aegis-page h3 {
   font-family: var(--font-space-grotesk), sans-serif;
-  letter-spacing: -0.055em;
   font-weight: 500;
 }
 .aegis-page h2 {
@@ -20,7 +19,6 @@
 .aegis-page h3 {
   font-size: 1.35rem;
   line-height: 1.3;
-  letter-spacing: -0.035em;
 }
 .aegis-page p {
   line-height: 1.8;
@@ -80,7 +78,7 @@
 }
 .aegis-hero h1 {
   font-size: clamp(3.2rem, 5.5vw, 5.25rem);
-  letter-spacing: -0.055em !important;
+  letter-spacing: -0.055em;
   text-wrap: initial;
   line-height: 1.01;
   margin: 0;
@@ -207,7 +205,6 @@
 }
 .aegis-screen-description h2 {
   font-size: clamp(1.25rem, 2vw, 1.65rem);
-  letter-spacing: -0.025em;
   margin-bottom: 0.6rem;
 }
 .aegis-screen-description p {
