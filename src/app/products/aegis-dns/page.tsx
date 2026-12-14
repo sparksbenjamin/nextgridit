@@ -9,6 +9,7 @@ import {
   IconMail,
 } from "@tabler/icons-react";
 import { FlowSteps } from "@/components/content/FlowSteps";
+import { InPageJumpLink } from "@/components/content/InPageJumpLink";
 import { PageIntro } from "@/components/content/PageIntro";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
@@ -205,9 +206,9 @@ export default function AegisDnsPage() {
         <FlowSteps label="How a DNS question is answered by Aegis DNS" steps={flow} />
         <p className="theme-copy max-w-prose mt-4">
           To run both outcomes yourself, use the{" "}
-          <a className="text-link" href="#quick-start">
+          <InPageJumpLink className="text-link" href="#quick-start">
             developer quick start
-          </a>
+          </InPageJumpLink>
           .
         </p>
       </section>
