@@ -2218,6 +2218,13 @@ html[data-agent="open"] .contact-agent-note > summary {
   html[data-hero-cta="visible"] .mobile-contact-bar {
     display: none;
   }
+  /* R-621/R-622: while the page's own booking control is in view the bar is a
+     duplicate that also sits on top of the content beneath it. Hide the paint
+     and the hit area but keep the box, so the guest geometry above still
+     measures the bar's band. */
+  html[data-bar-hides-control="true"] .mobile-contact-bar {
+    pointer-events: none;
+  }
   .mobile-contact-bar a {
     min-width: 0;
     display: flex;
@@ -2280,6 +2287,18 @@ html[data-agent="open"] .contact-agent-note > summary {
   }
   main {
     padding-bottom: 1rem;
+  }
+  /* R-622: a centre scroll lands an element in the middle of the viewport,
+     which still puts its lower edge under the bar on a 320-375 px-tall
+     landscape screen. scroll-padding shortens the snapport scrollIntoView and
+     anchor navigation use, so "centre" means the middle of the part the bar
+     leaves visible; the focus ring travels with the element instead of being
+     drawn under the bar. */
+  html {
+    /* 96 px on top of the bar: the case-study cards run to 279 px on a 375 px
+       screen, taller than the band the bar leaves, so a centre scroll only
+       clears them if the snapport ends well above the bar. */
+    scroll-padding-bottom: calc(var(--mobile-contact-bar-height, 0px) + 96px);
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -2684,7 +2703,11 @@ html[data-agent="open"] .contact-agent-note > summary {
    and the six product pages) painted underneath the bar. Compress the hero
    rhythm for short landscape viewports so the heading and CTA finish above the
    bar; portrait and desktop are untouched. */
-@media (min-width: 641px) and (max-height: 470px) {
+/* R-620/R-622: a 568x320 landscape phone is 320 px tall - the same short-screen
+   problem the 641 px-and-wider band was written for, but narrow enough to be
+   excluded. Let the compression start at 480 px so the h1 and the hero copy fit
+   between the 112 px anchor band and the fixed contact bar. */
+@media (min-width: 480px) and (max-height: 470px) {
   .page-shell.container {
     padding-top: 10px;
   }

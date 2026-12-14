@@ -618,6 +618,27 @@
   overflow-wrap: anywhere;
 }
 
+/* R-620/R-622: at 568x320 the phone-landscape hero ran the h1 to ~246 px, far
+   past the 153 px between the 112 px anchor band and the 55 px contact bar, so a
+   centre scroll always left the headline under the bar. Keep the headline inside
+   that band; the 641 px-and-wider landscape band and the portrait tokens are
+   untouched. */
+@media (max-width: 640px) and (max-height: 380px) and (orientation: landscape) {
+  .connected-hero .studio-hero-copy {
+    padding-block: 0.5rem 1rem;
+  }
+  .connected-hero h1 {
+    font-size: clamp(1.5rem, 5.2vw, 2rem);
+    line-height: 1.06;
+    margin-block: 0.35rem 0.5rem;
+  }
+  .connected-hero .studio-hero-description {
+    font-size: 0.95rem;
+    line-height: 1.45;
+    margin-block: 0 0.5rem;
+  }
+}
+
 /* R-574: at 1024x768 (and any short, wide viewport) the hero's own vertical
    rhythm pushed the primary CTA 49px past the fold while the H1 and the AI
    choices already fitted. Tighten only the space above the CTA; the R-564

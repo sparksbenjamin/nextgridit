@@ -17,6 +17,19 @@ function setHeroCtaVisible(visible: boolean) {
   else delete root.dataset.heroCta;
 }
 
+// R-621/R-622: the bar floats over whatever sits in its band, and on a page that
+// already shows its own booking control in view it is both a duplicate and an
+// obstruction — at 320x568 it swallowed the centre of the first case-study card,
+// and in landscape it sat on the page's own "Book a consultation" button. While
+// a first-party booking control is on screen the bar keeps its paint, its box and
+// its focusability, and only stops taking pointer input, so the control under it
+// is what a finger reaches. Hiding it outright dropped focus mid-scroll.
+function setBarHidesControl(hidden: boolean) {
+  const root = document.documentElement;
+  if (hidden) root.dataset.barHidesControl = "true";
+  else delete root.dataset.barHidesControl;
+}
+
 export function MobileStickyBar() {
   const path = usePathname();
   const suppressed = path.startsWith("/contact");
@@ -24,21 +37,50 @@ export function MobileStickyBar() {
   useEffect(() => {
     if (suppressed) {
       setHeroCtaVisible(false);
+      setBarHidesControl(false);
       return;
     }
-    const target = document.querySelector("[data-hero-cta]");
-    if (!target) {
+    const observers: IntersectionObserver[] = [];
+
+    const bookingControls = [
+      ...document.querySelectorAll<Element>(
+        'main a[href^="https://bookings.cloud.microsoft"]',
+      ),
+    ];
+    if (bookingControls.length === 0) {
+      setBarHidesControl(false);
+    } else {
+      const onScreen = new Set<Element>();
+      const bookingObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting) onScreen.add(entry.target);
+            else onScreen.delete(entry.target);
+          }
+          setBarHidesControl(onScreen.size > 0);
+        },
+        { threshold: 0 },
+      );
+      bookingControls.forEach((el) => bookingObserver.observe(el));
+      observers.push(bookingObserver);
+    }
+
+    const hero = document.querySelector("[data-hero-cta]");
+    if (hero) {
+      const heroObserver = new IntersectionObserver(
+        (entries) => setHeroCtaVisible(entries[0]?.isIntersecting ?? false),
+        { threshold: 0 },
+      );
+      heroObserver.observe(hero);
+      observers.push(heroObserver);
+    } else {
       setHeroCtaVisible(false);
-      return;
     }
-    const observer = new IntersectionObserver(
-      (entries) => setHeroCtaVisible(entries[0]?.isIntersecting ?? false),
-      { threshold: 0 },
-    );
-    observer.observe(target);
+
     return () => {
-      observer.disconnect();
+      observers.forEach((observer) => observer.disconnect());
       setHeroCtaVisible(false);
+      setBarHidesControl(false);
     };
   }, [path, suppressed]);
 
