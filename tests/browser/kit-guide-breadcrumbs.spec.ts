@@ -127,6 +127,10 @@ test.describe("kit and guide pages carry a visible breadcrumb trail", () => {
     page,
     request,
   }) => {
+    // 21 navigations plus schema parsing runs close to the 45 s default, and it
+    // timed out once inside a long gate run while passing locally in ~20 s.
+    // The budget moves; no assertion does.
+    test.slow();
     await page.setViewportSize({ width: 1440, height: 900 });
 
     const sitemap = await request.get("/sitemap.xml");

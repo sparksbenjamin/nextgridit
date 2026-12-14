@@ -143,6 +143,10 @@ export default function LocalFirstPage() {
               label: "AI Security & Guardrails",
               href: "/services/ai-security/",
             },
+            // R-555: the AI positioning path had no in-body route to the
+            // red-team offering, so this page now names that destination in the
+            // same related-pages grid rather than sending readers to the header.
+            { label: "AI Red-Team Testing", href: "/services/ai-red-team-testing/" },
           ].map((item) => (
             <Link
               key={item.href}
