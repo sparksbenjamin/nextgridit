@@ -8346,3 +8346,118 @@ test("local pages link their siblings in-body and hold at 200% text", async ({
     }
   }
 });
+// R-553: the seven policy-starter-kit pages sat at body-link depth 4 because no
+// in-body control on / pointed at /resources/; the only path ran through /guides/.
+// Keep one visible in-body anchor so the leaves stay at depth 3.
+test("the homepage links the resources library in-body", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const response = await page.goto("/");
+  expect(response?.status(), "/").toBe(200);
+
+  const state = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const anchors = [
+      ...(main?.querySelectorAll('a[href="/resources/"]') ?? []),
+    ].filter((anchor) => anchor.getBoundingClientRect().height > 0);
+    return {
+      count: anchors.length,
+      text: (anchors[0]?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      inHeader: Boolean(anchors[0]?.closest("header")),
+      inFooter: Boolean(anchors[0]?.closest("footer")),
+      h1: main?.querySelectorAll("h1").length ?? 0,
+    };
+  });
+
+  expect(state.count, "a visible in-body anchor to /resources/").toBeGreaterThanOrEqual(1);
+  expect(state.inHeader, "not in the header").toBe(false);
+  expect(state.inFooter, "not in the footer").toBe(false);
+  expect(state.text, "the control is labelled, not a bare URL").toContain("resources");
+  expect(state.text, "the label is not a bare URL").not.toMatch(/^https?:\/\//);
+  expect(state.h1, "one main heading").toBe(1);
+});
+
+// R-553: the crawl-depth contract behind the homepage anchor. The seven
+// policy-starter-kit leaves used to sit at body-link depth 4 from `/` (the only
+// path ran / -> /guides/ -> an article -> the kit index -> leaf). Crawl `/`
+// following only `main a[href]`, and each leaf must be reachable in at most
+// three body links.
+test("every policy-starter-kit leaf sits within three body links of /", async ({
+  page,
+}) => {
+  test.slow();
+
+  const targets = [
+    "/resources/policy-starter-kit/ai-acceptable-use-policy/",
+    "/resources/policy-starter-kit/company-computer-use-policy/",
+    "/resources/policy-starter-kit/employee-offboarding-access-checklist/",
+    "/resources/policy-starter-kit/mobile-device-byod-policy/",
+    "/resources/policy-starter-kit/msp-transition-checklist/",
+    "/resources/policy-starter-kit/password-and-mfa-policy/",
+    "/resources/policy-starter-kit/vendor-access-policy/",
+  ];
+
+  const home = await page.goto("/");
+  expect(home?.status(), "/").toBe(200);
+  const origin = new URL(page.url()).origin;
+
+  // Absolute -> path, query and fragment stripped, trailing-slash convention,
+  // mailto:/tel:/off-site and non-page assets dropped.
+  const normalize = (href: string): string | null => {
+    if (!href) return null;
+    const trimmed = href.trim();
+    if (/^(mailto:|tel:|javascript:|data:|#)/i.test(trimmed)) return null;
+    let url: URL;
+    try {
+      url = new URL(trimmed, origin);
+    } catch {
+      return null;
+    }
+    if (url.origin !== origin) return null;
+    let path = url.pathname;
+    if (/\.[a-z0-9]{2,5}$/i.test(path)) return null;
+    if (!path.endsWith("/")) path = `${path}/`;
+    return path;
+  };
+
+  const bodyLinks = async () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("main a[href]")].map((anchor) =>
+        anchor.getAttribute("href") ?? "",
+      ),
+    );
+
+  const depth = new Map<string, number>([["/", 0]]);
+  let frontier = ["/"];
+  let loads = 0;
+  const maxLoads = 120;
+
+  for (let level = 0; level < 3; level += 1) {
+    const next: string[] = [];
+    for (const node of frontier) {
+      if (loads >= maxLoads) break;
+      const response = await page.goto(node, { waitUntil: "domcontentloaded" });
+      loads += 1;
+      if (!response || response.status() >= 400) continue;
+      for (const href of await bodyLinks()) {
+        const path = normalize(href);
+        if (!path || depth.has(path)) continue;
+        depth.set(path, level + 1);
+        next.push(path);
+      }
+    }
+    frontier = next;
+    if (targets.every((target) => depth.has(target))) break;
+  }
+
+  for (const target of targets) {
+    const found = depth.get(target);
+    expect(
+      found,
+      `${target} is not reachable from / through main body links (loaded ${loads} pages, discovered ${depth.size})`,
+    ).toBeDefined();
+    expect(
+      found!,
+      `${target} sits at body-link depth ${found} from /`,
+    ).toBeLessThanOrEqual(3);
+  }
+});

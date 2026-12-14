@@ -447,10 +447,16 @@ export function HomePage2026() {
             <p className="eyebrow">Practical advice for business owners</p>
             <h2>A clearer view of your IT.</h2>
           </div>
-          <Link className="text-link" href="/guides/">
-            All guides
-            <IconArrowRight size={18} aria-hidden="true" />
-          </Link>
+          <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+            <Link className="text-link" href="/guides/">
+              All guides
+              <IconArrowRight size={18} aria-hidden="true" />
+            </Link>
+            <Link className="text-link" href="/resources/">
+              Browse resources
+              <IconArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
         <div className="studio-notes-grid">
           {guides.map((guide) => (
