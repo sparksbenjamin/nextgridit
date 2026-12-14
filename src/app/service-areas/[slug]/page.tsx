@@ -111,7 +111,7 @@ export default async function ServiceAreaDetailPage({
         <span aria-hidden="true">/</span>
         <Link href="/service-areas/">Service Areas</Link>
         <span aria-hidden="true">/</span>
-        <span>{location.city}, SC</span>
+        <span aria-current="page">{location.city}, SC</span>
       </nav>
       <div className="detail-hero">
         <PageIntro

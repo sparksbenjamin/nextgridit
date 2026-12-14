@@ -49,7 +49,7 @@ export default function CaseStudiesPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Case Studies</span>
+        <span aria-current="page">Case Studies</span>
       </nav>
       <JsonLd id="case-studies-collection-schema" data={collectionSchema} />
       <PageIntro

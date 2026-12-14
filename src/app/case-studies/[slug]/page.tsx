@@ -58,7 +58,7 @@ export default async function CaseStudyPage({
         <span aria-hidden="true">/</span>
         <Link href="/case-studies/">Case Studies</Link>
         <span aria-hidden="true">/</span>
-        <span>{study.title}</span>
+        <span aria-current="page">{study.title}</span>
       </nav>
       <PageIntro
         eyebrow={

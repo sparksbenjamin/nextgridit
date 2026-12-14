@@ -73,7 +73,7 @@ export default async function IndustryDetailPage({
         <span aria-hidden="true">/</span>
         <Link href="/industries/">Industries</Link>
         <span aria-hidden="true">/</span>
-        <span>{industry.title}</span>
+        <span aria-current="page">{industry.title}</span>
       </nav>
       <div className="detail-hero">
         <PageIntro

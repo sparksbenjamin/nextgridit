@@ -62,7 +62,7 @@ export default function CompanyFactsPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Company Facts</span>
+        <span aria-current="page">Company Facts</span>
       </nav>
       <PageIntro
         eyebrow="Canonical Facts"

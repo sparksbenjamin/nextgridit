@@ -68,7 +68,7 @@ export default function ResourcesPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Resources</span>
+        <span aria-current="page">Resources</span>
       </nav>
       <JsonLd id="resources-collection-schema" data={collectionSchema} />
       <PageIntro

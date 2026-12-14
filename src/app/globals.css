@@ -845,6 +845,31 @@ svg {
     white-space: nowrap;
   }
 }
+/* R-545 (R-546 / R-542 rows ride it): below 361 px the trail has no room for a
+   one-line treatment at 200 % root text, and shrinking each crumb to fit turns
+   every label into an ellipsis — at 320x568/200 % that was 24/24 items on the
+   eight product pages, and both crumbs on /privacy/. The 390 px contract is
+   untouched (this block does not apply there); at 320 px the trail wraps and
+   every crumb keeps its full text, separators and links at their natural
+   width. No font shrink, no ellipsis. */
+@media (max-width: 360px) {
+  .breadcrumbs {
+    flex-wrap: wrap;
+  }
+  .breadcrumbs > * {
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  .breadcrumbs > a,
+  .breadcrumbs > [aria-hidden="true"] {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+}
 .detail-hero {
   display: grid;
   /* minmax(0, …) keeps a long unbreakable word (at 200% text) from widening
@@ -2807,5 +2832,18 @@ html[data-agent="open"] .contact-agent-note > summary {
   }
   .page-shell > .page-intro .text-link {
     margin-top: 0.15rem;
+  }
+}
+
+/* R-545: the phone band below sets the trail's 8 px bottom margin for a
+   one-line trail. A wrapped trail is a line taller, and at 320x568 with root
+   200 % text that pushed the first heading line 4.8 px under the fixed bar's
+   clearance floor on the long-title detail pages (text-zoom-bar contract).
+   This sits after that band so it wins: tighter row gap and margin, no font
+   change, and the trail still shows its whole text. */
+@media (max-width: 360px) {
+  .breadcrumbs {
+    gap: 0.3rem;
+    margin-bottom: 2px;
   }
 }

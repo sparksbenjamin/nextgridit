@@ -43,7 +43,7 @@ export default function AboutPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>About</span>
+        <span aria-current="page">About</span>
       </nav>
       <PageIntro
         eyebrow="About NextGridIT"

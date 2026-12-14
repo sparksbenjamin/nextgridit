@@ -92,7 +92,7 @@ export default async function PolicyDetailPage({
         <span aria-hidden="true">/</span>
         <Link href="/resources/policy-starter-kit/">Policy Starter Kit</Link>
         <span aria-hidden="true">/</span>
-        <span>{policy.title}</span>
+        <span aria-current="page">{policy.title}</span>
       </nav>
       <JsonLd id={`policy-article-${policy.slug}`} data={articleSchema} />
 

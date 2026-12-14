@@ -24,7 +24,7 @@ export default function PrivacyPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Privacy Policy</span>
+        <span aria-current="page">Privacy Policy</span>
       </nav>
       <div className="max-w-3xl">
         <h1 className="theme-heading mb-6  text-4xl font-bold   md:text-5xl">

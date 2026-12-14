@@ -65,7 +65,7 @@ export default function ProjectFitPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Project Fit</span>
+        <span aria-current="page">Project Fit</span>
       </nav>
       <PageIntro
         eyebrow="Qualification Guide"

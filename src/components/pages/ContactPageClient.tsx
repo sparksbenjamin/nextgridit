@@ -446,7 +446,7 @@ export function ContactPageClient() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Contact</span>
+        <span aria-current="page">Contact</span>
       </nav>
       <PageIntro
         eyebrow="Contact"

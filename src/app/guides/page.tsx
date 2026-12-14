@@ -55,7 +55,7 @@ export default function GuidesPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Guides</span>
+        <span aria-current="page">Guides</span>
       </nav>
       <JsonLd id="guides-collection-schema" data={collectionSchema} />
       <PageIntro

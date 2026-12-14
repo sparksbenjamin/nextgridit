@@ -155,11 +155,16 @@ test("/products/aegis-waf/ keeps its boxes below the 851 px two-column break", a
       primary: { top: 658, left: 20, bottom: 708 },
     },
     {
+      // R-545 moved this portrait row by a uniform -30 px: the breadcrumb band
+      // below 361 px now wraps with a tighter row gap and a 2 px bottom margin,
+      // so the trail above the hero takes one row where it took two. Re-measured
+      // on the 9aa1cf8 export. The 390 and 736 rows are unchanged, which is what
+      // this test exists to prove about the min-width: 851px scoping.
       viewport: { width: 320, height: 568 },
       bar: 513,
-      heading: { top: 295, left: 20, bottom: 406 },
-      secondary: { top: 724, left: 20, bottom: 775 },
-      primary: { top: 664, left: 20, bottom: 714 },
+      heading: { top: 265, left: 20, bottom: 376 },
+      secondary: { top: 694, left: 20, bottom: 745 },
+      primary: { top: 634, left: 20, bottom: 684 },
     },
   ];
 

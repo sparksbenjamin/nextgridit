@@ -74,7 +74,7 @@ export default function ProcessPage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Process</span>
+        <span aria-current="page">Process</span>
       </nav>
       <PageIntro
         eyebrow="How Work Starts"

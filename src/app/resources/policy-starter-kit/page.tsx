@@ -52,7 +52,7 @@ export default function PolicyStarterKitPage() {
         <span aria-hidden="true">/</span>
         <Link href="/resources/">Resources</Link>
         <span aria-hidden="true">/</span>
-        <span>Policy Starter Kit</span>
+        <span aria-current="page">Policy Starter Kit</span>
       </nav>
       <JsonLd id="policy-kit-collection-schema" data={collectionSchema} />
       <PageIntro

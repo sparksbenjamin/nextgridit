@@ -92,7 +92,7 @@ export default async function GuideDetailPage({
         <span aria-hidden="true">/</span>
         <Link href="/guides/">Guides</Link>
         <span aria-hidden="true">/</span>
-        <span>{guide.title}</span>
+        <span aria-current="page">{guide.title}</span>
       </nav>
       <JsonLd id={`guide-article-${guide.slug}`} data={articleSchema} />
 

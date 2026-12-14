@@ -95,7 +95,7 @@ export default async function TechnologyDetailPage({
         <span aria-hidden="true">/</span>
         <Link href="/technologies/">Technologies</Link>
         <span aria-hidden="true">/</span>
-        <span>{technology.name}</span>
+        <span aria-current="page">{technology.name}</span>
       </nav>
       <PageIntro
         eyebrow={technology.category}

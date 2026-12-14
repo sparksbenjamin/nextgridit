@@ -91,7 +91,7 @@ export default function CompliancePage() {
       <nav className="breadcrumbs" aria-label="Breadcrumb">
         <Link href="/">Home</Link>
         <span aria-hidden="true">/</span>
-        <span>Compliance and Frameworks</span>
+        <span aria-current="page">Compliance and Frameworks</span>
       </nav>
       <div className="max-w-4xl mb-14">
         <p className="theme-accent-strong mb-4 text-sm font-mono uppercase tracking-[0.3em]">
