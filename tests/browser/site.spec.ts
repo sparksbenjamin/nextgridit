@@ -2363,10 +2363,12 @@ test("the contact page keeps layout shift below the good boundary", async ({
     noJsState.briefControls,
     "no-JS: written brief form present",
   ).toBeGreaterThanOrEqual(8);
-  // R-438 inverted this pin: "booking door hidden without JS" was the defect, not
-  // the contract. The panel and its CTA must now be reachable, and the brief
-  // panel's noscript notice adds a third visible booking entry.
-  expect(noJsState.bookVisible, "no-JS: booking door visible").toBe(true);
+  // R-438 inverted this pin once, then R-568 re-inverted it with a different
+  // mechanism: the panel is no longer force-shown (it rendered as a second full
+  // 350x344 panel above the brief), because the no-script notice inside the
+  // brief already carries the working booking, mailto: and tel: doors. The door
+  // requirement is asserted through those entries below, not through the panel.
+  expect(noJsState.bookVisible, "no-JS: booking panel hidden").toBe(false);
   expect(
     noJsState.bookingLinks,
     "no-JS: booking links in the page",
@@ -7607,10 +7609,14 @@ test("no-JS contact page still offers a working door and says what the form need
       state.visibleTabs,
       `${width}px: no inert door tab may be visible without JS`,
     ).toBe(0);
+    // R-568: the panel is no longer force-shown without JS (it painted as a
+    // second full panel above the brief); the reachable door is the no-script
+    // notice's booking link, asserted below. The panel and its CTA stay in the
+    // DOM, so the JS-on contract is unchanged.
     expect(
       state.bookingVisible,
-      `${width}px: the booking panel is reachable without JS`,
-    ).toBe(true);
+      `${width}px: the booking panel stays hidden without JS`,
+    ).toBe(false);
     expect(
       state.bookingHref,
       `${width}px: the booking CTA points at the calendar`,
