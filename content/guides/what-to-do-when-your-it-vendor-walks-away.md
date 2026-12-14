@@ -94,7 +94,7 @@ Once access is restored, the recovery is not over. If you do not change how cred
 
 - **Create a credential vault.** Use a business password manager to store all system credentials. Ensure more than one person in your organization has access to the vault.
 
-- **Document every system.** Create a simple inventory listing each service, who administers it, where credentials are stored, and who the billing contact is. This does not need to be elaborate. A spreadsheet is better than nothing.
+- **Document every system.** Create [a simple inventory](/resources/policy-starter-kit/msp-transition-checklist/) listing each service, who administers it, where credentials are stored, and who the billing contact is. This does not need to be elaborate. A spreadsheet is better than nothing.
 
 - **Transfer billing and ownership.** Make sure every service account, domain registration, hosting plan, and software license is billed to your organization and listed under a contact your organization controls.
 

@@ -168,10 +168,17 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
   // the contract that the short-landscape rule changed nothing here.
   const expected = [
     {
+      // R-564: the h1 box is preserved verbatim (169/354, font-size 44.8) —
+      // nothing above it changed. Only the CTA rect moves, because the R-345
+      // pin recorded a control that ended 32 px below an 844 px viewport
+      // (802/876). The space now comes out of the headline's bottom margin, the
+      // description leading and the gaps below it, so the CTA ends at 833 and
+      // the row still proves one column and scroll == client == inner. Owner
+      // decision 2026-12-14: keep the h1 geometry, amend the CTA numbers.
       path: "/",
       heading: { top: 169, bottom: 354 },
       fontSize: 44.8,
-      cta: { top: 802, bottom: 876 },
+      cta: { top: 759, bottom: 833 },
     },
     {
       // R-531 phone leg moved this row on purpose: the trail now wraps instead

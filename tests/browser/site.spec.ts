@@ -2363,10 +2363,12 @@ test("the contact page keeps layout shift below the good boundary", async ({
     noJsState.briefControls,
     "no-JS: written brief form present",
   ).toBeGreaterThanOrEqual(8);
-  // R-438 inverted this pin: "booking door hidden without JS" was the defect, not
-  // the contract. The panel and its CTA must now be reachable, and the brief
-  // panel's noscript notice adds a third visible booking entry.
-  expect(noJsState.bookVisible, "no-JS: booking door visible").toBe(true);
+  // R-438 inverted this pin once, then R-568 re-inverted it with a different
+  // mechanism: the panel is no longer force-shown (it rendered as a second full
+  // 350x344 panel above the brief), because the no-script notice inside the
+  // brief already carries the working booking, mailto: and tel: doors. The door
+  // requirement is asserted through those entries below, not through the panel.
+  expect(noJsState.bookVisible, "no-JS: booking panel hidden").toBe(false);
   expect(
     noJsState.bookingLinks,
     "no-JS: booking links in the page",
@@ -7607,10 +7609,14 @@ test("no-JS contact page still offers a working door and says what the form need
       state.visibleTabs,
       `${width}px: no inert door tab may be visible without JS`,
     ).toBe(0);
+    // R-568: the panel is no longer force-shown without JS (it painted as a
+    // second full panel above the brief); the reachable door is the no-script
+    // notice's booking link, asserted below. The panel and its CTA stay in the
+    // DOM, so the JS-on contract is unchanged.
     expect(
       state.bookingVisible,
-      `${width}px: the booking panel is reachable without JS`,
-    ).toBe(true);
+      `${width}px: the booking panel stays hidden without JS`,
+    ).toBe(false);
     expect(
       state.bookingHref,
       `${width}px: the booking CTA points at the calendar`,
@@ -8121,6 +8127,43 @@ test("retired service slugs redirect in one hop and keep their query", async ({
     );
     expect(terminal.url(), `${legacy} query survives`).toContain("ref=github");
   }
+});
+
+// R-566: an article could only reach the policy starter kit by going back to the
+// /guides/ index, so a reader mid-article had no path into the resource family.
+test("a guide article links into the resources library from its body", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const response = await page.goto("/guides/hipaa-security-assessment-checklist/");
+  expect(response?.status(), "the guide article").toBe(200);
+
+  const state = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const anchors = [
+      ...(main?.querySelectorAll('a[href^="/resources"]') ?? []),
+    ].filter((anchor) => anchor.getBoundingClientRect().height > 0);
+    return {
+      count: anchors.length,
+      href: anchors[0]?.getAttribute("href") ?? null,
+      text: (anchors[0]?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      inHeader: Boolean(anchors[0]?.closest("header")),
+      inFooter: Boolean(anchors[0]?.closest("footer")),
+      inBreadcrumbNav: Boolean(anchors[0]?.closest('nav[aria-label*="breadcrumb" i]')),
+      h1: main?.querySelectorAll("h1").length ?? 0,
+    };
+  });
+
+  expect(state.count, "one in-body anchor into /resources").toBeGreaterThanOrEqual(1);
+  expect(state.href, "root-relative resources href").toMatch(/^\/resources/);
+  expect(state.text, "the anchor carries prose text").not.toBe("");
+  expect(state.inHeader, "not in the header").toBe(false);
+  expect(state.inFooter, "not in the footer").toBe(false);
+  expect(state.inBreadcrumbNav, "not in the breadcrumb nav").toBe(false);
+  expect(state.h1, "one main heading").toBe(1);
+
+  const target = await page.request.get(state.href!);
+  expect(target.status(), `${state.href} answers 200`).toBe(200);
 });
 
 // R-559: the AI red team testing service page spoke about adversarial testing

@@ -63,10 +63,13 @@ const initialFormState: FormState = {
   consent: false,
   website: "",
 };
-// R-438: with scripting off the door tabs cannot switch, and the head's
-// `html:not([data-door]) #book-panel` rule hides the whole booking panel — so the
-// booking door silently disappears while an inert tab remains clickable. Present
-// the doors statically instead: hide the tab shell and show the booking panel.
+// R-438: with scripting off the door tabs cannot switch, so the tab shell is
+// hidden and the panels present themselves statically.
+// R-568: the booking panel is *not* force-shown. The head's
+// `html:not([data-door]) #book-panel` rule hides it, and the no-JS brief notice
+// below already carries the working booking, mailto: and tel: doors, so the
+// panel is redundant weight above the form (and with scripting off it rendered
+// as a second full panel at 350x344 px).
 const noScriptContactStyle =
   // R-489: without JS the brief form cannot send — a click on "Send the brief"
   // reloads the page with every typed field in the query string and no delivery,
@@ -75,7 +78,7 @@ const noScriptContactStyle =
   // booking anchor, the mailto: and the tel: in the notice above the form. The
   // rules sit in @layer base because the site's [hidden] reset is an important
   // declaration in that layer, and important declarations reverse layer order.
-  "<style>@layer base{.contact-console{display:none !important}html:not([data-door]) #book-panel{display:flex !important}form#brief button[type=submit]{display:none !important}form#brief fieldset>button[type=submit]{margin:0 !important}}</style>";
+  "<style>@layer base{.contact-console{display:none !important}form#brief button[type=submit]{display:none !important}form#brief fieldset>button[type=submit]{margin:0 !important}}</style>";
 
 // R-438: the brief form only works through fetch, so without JS it can never
 // send. Say so and name the doors that do work.

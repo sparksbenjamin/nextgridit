@@ -1580,6 +1580,12 @@ svg {
   margin-top: 0.15rem;
   flex-shrink: 0;
 }
+/* R-568: `.contact-door` sets display, which beats the UA `[hidden]` rule, so a
+   panel marked hidden would still paint. Keep the attribute authoritative for
+   any door panel that carries it. */
+.contact-door[hidden] {
+  display: none;
+}
 .contact-door {
   display: flex;
   flex-direction: column;
