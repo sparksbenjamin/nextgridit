@@ -111,11 +111,11 @@ export function ServicesPage2026() {
             {group.services.map((service, index) => (
               <Link
                 className="service-card"
-                href={
-                  service.slug === "ai-security"
-                    ? `/services/${service.slug}/`
-                    : `/services/${service.slug}/#scope`
-                }
+                // R-592: every hub card deep-links to its scope section. The
+                // ai-security card used to point at the bare canonical intro
+                // (41290f5), but that page has carried id="scope" since, and the
+                // lone fragment-less card was the only inconsistency in the hub.
+                href={`/services/${service.slug}/#scope`}
                 key={service.slug}
               >
                 <span className="service-number" aria-hidden="true">

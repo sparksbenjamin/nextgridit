@@ -495,12 +495,10 @@ test("services hub lists every service and the schema count matches the cards", 
       `main .service-card[href^="/services/${service.slug}/"]`,
     );
     await expect(card, `card for ${service.slug}`).toHaveCount(1);
-    // New commercial service links land on the canonical intro; existing
-    // services keep their established #scope deep links.
-    const expectedHref =
-      service.slug === "ai-security"
-        ? `/services/${service.slug}/`
-        : `/services/${service.slug}/#scope`;
+    // R-592: every card deep-links to its scope section, including ai-security,
+    // whose page has carried id="scope" since 41290f5 introduced the lone
+    // fragment-less card.
+    const expectedHref = `/services/${service.slug}/#scope`;
     await expect(card, `href for ${service.slug}`).toHaveAttribute(
       "href",
       expectedHref,
@@ -508,6 +506,22 @@ test("services hub lists every service and the schema count matches the cards", 
   }
   const cards = await page.locator("main .service-card").count();
   expect(cards).toBe(services.length);
+
+  // R-592: no card may be the lone fragment-less link, and every target must
+  // actually carry the scope section the fragment points at.
+  const hrefs = await page.evaluate(() =>
+    [...document.querySelectorAll("a.service-card")].map((a) => a.getAttribute("href") ?? ""),
+  );
+  expect(hrefs.length, "service-card count").toBe(18);
+  expect(
+    hrefs.filter((href) => !href.includes("#scope")),
+    "every service-card href carries #scope",
+  ).toEqual([]);
+  for (const href of hrefs) {
+    const target = await page.request.get(href);
+    expect(target.status(), `${href} answers 200`).toBe(200);
+    expect(await target.text(), `${href} contains id="scope"`).toContain('id="scope"');
+  }
   const schema = await page
     .locator("script#services-collection-schema")
     .textContent();
@@ -5786,8 +5800,10 @@ test("AI security service is discoverable from core routes and exposes guardrail
     "/labs/",
   ]) {
     await page.goto(path);
+    // R-592: the hub card now deep-links to the scope section, so the
+    // discoverability pin accepts the fragment rather than the bare path.
     expect(
-      await page.locator('main a[href="/services/ai-security/"]').count(),
+      await page.locator('main a[href^="/services/ai-security/"]').count(),
       `${path} links AI security`,
     ).toBeGreaterThan(0);
   }
