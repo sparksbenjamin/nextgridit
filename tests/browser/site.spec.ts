@@ -2611,6 +2611,19 @@ test("Aegis SSH-MCP states its MIT licence on both product surfaces", async ({
   });
   expect(hub, "the hub card names the licence").toMatch(/MIT/i);
   expect(hub, "the hub chip keeps its version prefix").toMatch(/1\.00/);
+
+  // R-581: the API-MCP card carried the same disagreement — its detail eyebrow
+  // says "MIT licensed" while the hub card did not.
+  const apiHub = await page.evaluate(() => {
+    const card = [...document.querySelectorAll<HTMLElement>(".product-card")].find(
+      (element) =>
+        (element.querySelector("h2")?.textContent ?? "").includes("Aegis API-MCP"),
+    );
+    const eyebrow = card?.querySelector(".eyebrow");
+    return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
+  });
+  expect(apiHub, "the API-MCP card names the licence").toMatch(/MIT/i);
+  expect(apiHub, "the API-MCP card keeps its version prefix").toMatch(/1\.0/);
 });
 
 test("each Aegis product page has one #quick-start with a real first step", async ({
