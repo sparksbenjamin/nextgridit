@@ -7,7 +7,14 @@ import { expect, test } from "@playwright/test";
 
 type State = {
   navCount: number;
-  crumbs: Array<{ text: string; href: string | null; top: number }>;
+  crumbs: Array<{
+    text: string;
+    href: string | null;
+    top: number;
+    scrollWidth: number;
+    clientWidth: number;
+    widestLine: number;
+  }>;
   schema: Array<{ name: string; url: string }>;
   schemaCount: number;
   tops: number[];
@@ -87,11 +94,22 @@ async function readTrail(page: import("@playwright/test").Page): Promise<State> 
           element.getAttribute("aria-hidden") !== "true" &&
           element.textContent!.trim() !== "/",
       )
-      .map((element) => ({
-        text: element.textContent!.trim(),
-        href: element.tagName === "A" ? element.getAttribute("href") : null,
-        top: Math.round(element.getBoundingClientRect().top),
-      }));
+      .map((element) => {
+        // R-549: measure the laid-out text too — a box-only check cannot see
+        // an ellipsis.
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        return {
+          text: element.textContent!.trim(),
+          href: element.tagName === "A" ? element.getAttribute("href") : null,
+          top: Math.round(element.getBoundingClientRect().top),
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          widestLine: Math.round(
+            Math.max(0, ...[...range.getClientRects()].map((rect) => rect.width)),
+          ),
+        };
+      });
     const box = nav.getBoundingClientRect();
     return {
       navCount: 1,
@@ -345,7 +363,11 @@ test.describe("trail parity across case studies and the reference detail templat
     }
   });
 
-  test("390 one line, and 390 at root 200% fully contained", async ({ page }) => {
+  // R-549: the one-line-only contract is superseded — at 390 the trail wraps to
+  // two lines at most and every crumb keeps its whole label.
+  test("390: at most two lines, no ellipsis, and root 200% contained", async ({
+    page,
+  }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     const samples = [
       "/case-studies/",
@@ -365,7 +387,20 @@ test.describe("trail parity across case studies and the reference detail templat
       await page.waitForTimeout(120);
       const state = await readTrail(page);
       expect(state.navCount, `${route}: one trail`).toBe(1);
-      expect(state.tops, `${route}: one line`).toHaveLength(1);
+      expect(
+        state.tops.length,
+        `${route}: at most two lines (got ${state.tops.length})`,
+      ).toBeLessThanOrEqual(2);
+      for (const crumb of state.crumbs) {
+        expect(
+          crumb.scrollWidth,
+          `${route}: "${crumb.text}" box overflow`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+        expect(
+          crumb.widestLine,
+          `${route}: "${crumb.text}" is ellipsised (${crumb.widestLine}/${crumb.clientWidth})`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+      }
       expect(state.right, `${route}: inside the viewport`).toBeLessThanOrEqual(
         state.clientWidth + 1,
       );

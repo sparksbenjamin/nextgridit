@@ -110,6 +110,20 @@ test.describe("kit detail breadcrumbs survive root-200% text at 390", () => {
           navCount: 1,
           crumbs: crumbs.length,
           tops: [...new Set(crumbs.map((c) => Math.round(c.getBoundingClientRect().top)))],
+          measured: crumbs.map((c) => {
+            // R-549: the 100 % contract is now "whole label on at most two
+            // lines", so measure the laid-out text as well as the box.
+            const range = document.createRange();
+            range.selectNodeContents(c);
+            return {
+              text: c.textContent!.trim(),
+              scrollWidth: c.scrollWidth,
+              clientWidth: c.clientWidth,
+              widestLine: Math.round(
+                Math.max(0, ...[...range.getClientRects()].map((r) => r.width)),
+              ),
+            };
+          }),
           right: Math.round(nav.getBoundingClientRect().right),
           clientWidth: document.documentElement.clientWidth,
           links: crumbs.map((c) =>
@@ -119,7 +133,22 @@ test.describe("kit detail breadcrumbs survive root-200% text at 390", () => {
       });
       expect(state.navCount, `${path}: one trail`).toBe(1);
       expect(state.crumbs, `${path}: four crumbs`).toBe(4);
-      expect(state.tops, `${path}: one line`).toHaveLength(1);
+      // R-549 supersedes the one-line-only contract: the trail wraps to two
+      // lines at most and no crumb is ellipsised.
+      expect(
+        state.tops.length,
+        `${path}: at most two lines (got ${state.tops.length})`,
+      ).toBeLessThanOrEqual(2);
+      for (const crumb of state.measured!) {
+        expect(
+          crumb.scrollWidth,
+          `${path}: "${crumb.text}" box overflow`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+        expect(
+          crumb.widestLine,
+          `${path}: "${crumb.text}" is ellipsised (${crumb.widestLine}/${crumb.clientWidth})`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+      }
       expect(state.right, `${path}: inside the viewport`).toBeLessThanOrEqual(
         state.clientWidth + 1,
       );

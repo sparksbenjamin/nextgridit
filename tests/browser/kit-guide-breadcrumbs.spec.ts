@@ -26,7 +26,14 @@ async function readPage(page: import("@playwright/test").Page) {
       // instead of failing on an undefined property.
       return {
         navCount: navs.length,
-        crumbs: [] as Array<{ text: string; href: string | null; top: number }>,
+        crumbs: [] as Array<{
+          text: string;
+          href: string | null;
+          top: number;
+          scrollWidth: number;
+          clientWidth: number;
+          widestLine: number;
+        }>,
         schemas: [] as Crumb[][],
         tops: [] as number[],
         right: 0,
@@ -43,11 +50,24 @@ async function readPage(page: import("@playwright/test").Page) {
           element.getAttribute("aria-hidden") !== "true" &&
           element.textContent!.trim() !== "/",
       )
-      .map((element) => ({
-        text: element.textContent!.trim(),
-        href: element.tagName === "A" ? element.getAttribute("href") : null,
-        top: Math.round(element.getBoundingClientRect().top),
-      }));
+      .map((element) => {
+        // R-549: a scrollWidth check alone cannot see ellipsis, so measure the
+        // laid-out text as well as the box.
+        const range = document.createRange();
+        range.selectNodeContents(element);
+        const widestLine = Math.max(
+          0,
+          ...[...range.getClientRects()].map((rect) => rect.width),
+        );
+        return {
+          text: element.textContent!.trim(),
+          href: element.tagName === "A" ? element.getAttribute("href") : null,
+          top: Math.round(element.getBoundingClientRect().top),
+          scrollWidth: element.scrollWidth,
+          clientWidth: element.clientWidth,
+          widestLine: Math.round(widestLine),
+        };
+      });
     const box = nav.getBoundingClientRect();
 
     const schemas: Array<Crumb[]> = [];
@@ -167,7 +187,12 @@ test.describe("kit and guide pages carry a visible breadcrumb trail", () => {
     console.log(report.join("\n"));
   });
 
-  test("390x844: the trail stays on one line inside the viewport", async ({
+  // R-549: the one-line-only contract this test used to pin is superseded. It
+  // kept four crumbs on one row by shrinking each one and ellipsising the
+  // overflow, which cut real labels at 390 px ("Policy Starter Kit" 102 in 82,
+  // "AI Acceptable Use Policy" 148 in 119). The trail now wraps to at most two
+  // lines and every crumb shows its whole text.
+  test("390x844: the trail wraps to two lines at most, nothing is ellipsised", async ({
     page,
   }) => {
     await page.setViewportSize({ width: 390, height: 844 });
@@ -181,11 +206,34 @@ test.describe("kit and guide pages carry a visible breadcrumb trail", () => {
       expect(response?.status(), `${route} status`).toBe(200);
       const state = await readPage(page);
       expect(state.navCount, `${route}: one visible trail`).toBe(1);
-      expect(state.tops, `${route}: crumbs on one line`).toHaveLength(1);
+      expect(
+        state.tops.length,
+        `${route}: at most two lines (got ${state.tops.length})`,
+      ).toBeLessThanOrEqual(2);
+      for (const crumb of state.crumbs) {
+        expect(
+          crumb.scrollWidth,
+          `${route}: "${crumb.text}" box overflow (${crumb.scrollWidth}/${crumb.clientWidth})`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+        expect(
+          crumb.widestLine,
+          `${route}: "${crumb.text}" is ellipsised (line ${crumb.widestLine} in ${crumb.clientWidth})`,
+        ).toBeLessThanOrEqual(crumb.clientWidth + 1);
+      }
       expect(
         state.right,
         `${route}: trail right edge ${state.right} inside ${state.clientWidth}`,
       ).toBeLessThanOrEqual(state.clientWidth + 1);
+      const widths = await page.evaluate(() => ({
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+        innerWidth: window.innerWidth,
+      }));
+      expect(widths, `${route}: document containment`).toEqual({
+        scrollWidth: 390,
+        clientWidth: 390,
+        innerWidth: 390,
+      });
     }
   });
 });

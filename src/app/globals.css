@@ -801,25 +801,31 @@ svg {
    viewport. Keep one line and let the trailing title ellipsis; the crumb text
    stays intact in the DOM, so it still equals the BreadcrumbList item. */
 @media (max-width: 640px) {
+  /* R-549: the R-512/R-521 one-line treatment kept the trail on one row by
+     shrinking every crumb and ellipsising the overflow, which silently cut
+     real labels at 390 px ("Policy Starter Kit" 102 in 82, "AI Acceptable Use
+     Policy" 148 in 119, the HIPAA checklist title 339 in 248). The trail now
+     wraps to at most two lines and every crumb keeps its whole text: no
+     ellipsis, no font shrink, links and separators at their natural width.
+     This supersedes the one-line-only contract those specs pinned; the
+     360 px and below band below keeps its own gap/margin so the text-zoom-bar
+     clearance there is unchanged. */
   .breadcrumbs {
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
     min-width: 0;
   }
-  /* R-521: at 390 px with root 200 % text the middle labels were unshrinkable
-     ("Policy Starter Kit" alone is ~300 px), so a nowrap row ran to
-     scrollWidth 404 on a 310 px shell and the whole document overflowed to 444.
-     Every crumb may now shrink and ellipsis, not just the trailing title; the
-     separators keep their width. At 100 % nothing shrinks that did not shrink
-     before, so the trail is unchanged. */
   .breadcrumbs > * {
     flex: 0 1 auto;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow: visible;
+    text-overflow: clip;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
+  .breadcrumbs > a,
   .breadcrumbs > [aria-hidden="true"] {
     flex: 0 0 auto;
+    white-space: nowrap;
   }
   /* R-531 phone leg: service detail titles are long enough ("Penetration
      Testing in Upstate SC") that the one-line treatment squeezed the two
