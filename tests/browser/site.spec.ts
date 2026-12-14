@@ -8123,6 +8123,43 @@ test("retired service slugs redirect in one hop and keep their query", async ({
   }
 });
 
+// R-566: an article could only reach the policy starter kit by going back to the
+// /guides/ index, so a reader mid-article had no path into the resource family.
+test("a guide article links into the resources library from its body", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const response = await page.goto("/guides/hipaa-security-assessment-checklist/");
+  expect(response?.status(), "the guide article").toBe(200);
+
+  const state = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    const anchors = [
+      ...(main?.querySelectorAll('a[href^="/resources"]') ?? []),
+    ].filter((anchor) => anchor.getBoundingClientRect().height > 0);
+    return {
+      count: anchors.length,
+      href: anchors[0]?.getAttribute("href") ?? null,
+      text: (anchors[0]?.textContent ?? "").replace(/\s+/g, " ").trim(),
+      inHeader: Boolean(anchors[0]?.closest("header")),
+      inFooter: Boolean(anchors[0]?.closest("footer")),
+      inBreadcrumbNav: Boolean(anchors[0]?.closest('nav[aria-label*="breadcrumb" i]')),
+      h1: main?.querySelectorAll("h1").length ?? 0,
+    };
+  });
+
+  expect(state.count, "one in-body anchor into /resources").toBeGreaterThanOrEqual(1);
+  expect(state.href, "root-relative resources href").toMatch(/^\/resources/);
+  expect(state.text, "the anchor carries prose text").not.toBe("");
+  expect(state.inHeader, "not in the header").toBe(false);
+  expect(state.inFooter, "not in the footer").toBe(false);
+  expect(state.inBreadcrumbNav, "not in the breadcrumb nav").toBe(false);
+  expect(state.h1, "one main heading").toBe(1);
+
+  const target = await page.request.get(state.href!);
+  expect(target.status(), `${state.href} answers 200`).toBe(200);
+});
+
 // R-559: the AI red team testing service page spoke about adversarial testing
 // without the hosted/local/hybrid parity and the provider non-partnership caveat
 // its two sibling AI pages carry, so a reader could not tell what it covers or

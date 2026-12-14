@@ -30,7 +30,7 @@ The worst time to figure out what your MSP controls is after you have already to
 
 ### Get your documentation in order
 
-Request a full inventory of everything the MSP manages on your behalf. That includes:
+Request [a full inventory](/resources/policy-starter-kit/msp-transition-checklist/) of everything the MSP manages on your behalf. That includes:
 
 - servers, workstations, and network devices
 - cloud services and subscriptions (Microsoft 365, Google Workspace, AWS, Azure, etc.)
