@@ -92,7 +92,7 @@ export default function AegisSshMcpPage() {
       <JsonLd id="aegis-ssh-mcp-software-schema" data={softwareSchema} />
       <Breadcrumbs items={breadcrumb} />
       <PageIntro
-        eyebrow="1.00 · Free · Open source"
+        eyebrow="1.00 · Free · Open source · MIT licensed"
         title="Aegis"
         accent="SSH-MCP."
         description="SSH your AI agent can use — without giving it a shell."

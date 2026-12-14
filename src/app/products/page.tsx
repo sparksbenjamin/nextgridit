@@ -43,7 +43,7 @@ const openSource: ProductCard[] = [
   },
   {
     name: "Aegis SSH-MCP",
-    status: "1.00 · free, open source",
+    status: "1.00 · free, open source, MIT",
     href: "/products/aegis-ssh-mcp/",
     action: "Explore Aegis SSH-MCP",
     claim:
@@ -51,7 +51,7 @@ const openSource: ProductCard[] = [
   },
   {
     name: "Aegis API-MCP",
-    status: "1.0 · free, open source",
+    status: "1.0 · free, open source, MIT licensed",
     href: "/products/aegis-api-mcp/",
     action: "Explore Aegis API-MCP",
     claim:
