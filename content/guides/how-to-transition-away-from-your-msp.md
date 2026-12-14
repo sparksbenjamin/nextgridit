@@ -132,7 +132,7 @@ The actual transition should happen in a defined window, not as a slow fade. Her
 After the cutover, do a deliberate verification pass. This is not paranoid. It is responsible.
 
 - **Check firewall logs** for any connections from known MSP IP addresses or management tools.
-- **Review Active Directory or Entra ID** for any remaining MSP accounts, service accounts, or delegated permissions.
+- **Review Active Directory or [Entra ID](https://learn.microsoft.com/en-us/entra/)** for any remaining MSP accounts, service accounts, or delegated permissions.
 - **Audit cloud tenant sign-in logs** for any logins from MSP accounts after the termination date.
 - **Verify DNS registrar access** has been fully transferred and that no MSP email addresses remain as contacts.
 - **Confirm remote access tools are gone** by scanning for agent processes on workstations and servers.

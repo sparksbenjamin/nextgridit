@@ -31,7 +31,7 @@ Physical safeguards cover access controls for your office and any areas where eP
 
 Technical safeguards address the technology that protects ePHI: access controls, audit logs, encryption, transmission security, and integrity controls. These are the controls that most people think of first, but they are only effective when the administrative and physical layers are also in place.
 
-An assessment typically maps your current state against the Security Rule requirements, identifies gaps, and assigns a risk level to each finding. Frameworks like NIST 800-53 and MARS-E provide more detailed control catalogs that many assessors use as a reference baseline. You are not required to implement every NIST control, but your assessor will likely use those frameworks to evaluate whether your safeguards are reasonable and appropriate for your organization's size and risk profile.
+An assessment typically maps your current state against the Security Rule requirements, identifies gaps, and assigns a risk level to each finding. Frameworks like [NIST 800-53](https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final) and MARS-E provide more detailed control catalogs that many assessors use as a reference baseline. You are not required to implement every NIST control, but your assessor will likely use those frameworks to evaluate whether your safeguards are reasonable and appropriate for your organization's size and risk profile.
 
 ## Documentation you should have ready
 
