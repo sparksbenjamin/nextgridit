@@ -8122,3 +8122,44 @@ test("retired service slugs redirect in one hop and keep their query", async ({
     expect(terminal.url(), `${legacy} query survives`).toContain("ref=github");
   }
 });
+
+// R-559: the AI red team testing service page spoke about adversarial testing
+// without the hosted/local/hybrid parity and the provider non-partnership caveat
+// its two sibling AI pages carry, so a reader could not tell what it covers or
+// what naming a model provider does and does not mean.
+test("the AI red team testing page states deployment parity and the provider caveat", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const response = await page.goto("/services/ai-red-team-testing/");
+  expect(response?.status(), "/services/ai-red-team-testing/").toBe(200);
+
+  const state = await page.evaluate(() => {
+    const main = document.querySelector("main");
+    return {
+      text: main?.innerText ?? "",
+      h1: main?.querySelectorAll("h1").length ?? 0,
+      scrollWidth: document.documentElement.scrollWidth,
+      clientWidth: document.documentElement.clientWidth,
+    };
+  });
+
+  expect(state.h1, "one main heading").toBe(1);
+  expect(state.text, "hosted deployment named").toMatch(/hosted/i);
+  expect(state.text, "local deployment named").toMatch(/local/i);
+  expect(state.text, "hybrid deployment named").toMatch(/hybrid/i);
+  expect(
+    state.text,
+    "the provider caveat explains naming a provider is not a partnership",
+  ).toMatch(/do(?:es)? not imply (?:a )?partnership|do not imply a partnership/i);
+  expect(state.text, "the caveat also covers resellers").toMatch(
+    /reseller relationship/i,
+  );
+  // The page must not promise that hosted work keeps data in one place.
+  expect(state.text, "no blanket no-egress promise").not.toMatch(
+    /(?:never|does not|do not) leave (?:your|the) (?:environment|network)|data (?:never )?leaves/i,
+  );
+  expect(state.scrollWidth, "no horizontal overflow").toBeLessThanOrEqual(
+    state.clientWidth + 1,
+  );
+});
