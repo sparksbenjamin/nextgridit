@@ -181,8 +181,10 @@ function alignHashTarget(hash: string) {
   if (!target) return;
   const header = document.querySelector<HTMLElement>(".site-header");
   const headerBottom = header ? header.getBoundingClientRect().bottom : 0;
+  // R-622 review fix: 16 px of clearance lost up to 0.3 px to fractional
+  // scroll rounding (15.7 at 1440x900), so ask for one extra pixel.
   const top =
-    window.scrollY + target.getBoundingClientRect().top - headerBottom - 16;
+    window.scrollY + target.getBoundingClientRect().top - headerBottom - 17;
   window.scrollTo({ top: Math.max(0, top), behavior: "instant" });
 }
 

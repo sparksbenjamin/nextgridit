@@ -76,7 +76,9 @@
 #brief,
 #book-panel,
 #agent {
-  scroll-margin-top: 7rem;
+  /* R-622: 7rem left #brief 15.7 px below the header at 1440x900; the extra
+     pixel rounds the clearance to the 16 px the row asks for. */
+  scroll-margin-top: calc(7rem + 1px);
 }
 /* Developer quick start on the Aegis DNS page. Same clearance as #brief so a
    direct #quick-start load clears the sticky header. */
@@ -2286,7 +2288,9 @@ html[data-agent="open"] .contact-agent-note > summary {
     padding-bottom: calc(var(--mobile-contact-bar-height, 0px) + 0.5rem);
   }
   main {
-    padding-bottom: 1rem;
+    /* R-620/R-621/R-622: the bar floats over the end of the content, so the
+       document reserves its measured height, like the footer below it. */
+    padding-bottom: calc(var(--mobile-contact-bar-height, 0px) + 1rem);
   }
   /* R-622: a centre scroll lands an element in the middle of the viewport,
      which still puts its lower edge under the bar on a 320-375 px-tall
