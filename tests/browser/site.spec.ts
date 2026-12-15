@@ -8477,3 +8477,117 @@ test("every policy-starter-kit leaf sits within three body links of /", async ({
     ).toBeLessThanOrEqual(3);
   }
 });
+
+// R-678: the print stylesheet hid the header, the mobile contact bar and the skip
+// link but left the footer's navigation columns on the paper — three lists, 32
+// links and 87 words on all 42 graded cells, 10.1 % of the text on the longest
+// kit policy, and it dragged the Dark/Light toggle labels along. Those columns
+// are gone from print now; the footer's letterhead stays.
+test("printed documents drop the footer navigation and keep the letterhead", async ({
+  page,
+  context,
+}) => {
+  test.setTimeout(240_000);
+  const client = await context.newCDPSession(page);
+  const cases = [
+    {
+      path: "/resources/policy-starter-kit/password-and-mfa-policy/",
+      legal: true,
+    },
+    { path: "/guides/hipaa-security-assessment-checklist/", legal: false },
+  ] as const;
+
+  const readPdf = (file: string) =>
+    execFileSync(
+      "python3",
+      [
+        "-c",
+        "import sys;from pypdf import PdfReader;r=PdfReader(sys.argv[1]);print('\\n'.join((p.extract_text() or '') for p in r.pages))",
+        file,
+      ],
+      { encoding: "utf8" },
+    ).replace(/\s+/g, " ");
+
+  for (const item of cases) {
+    await page.goto(item.path);
+    await page.evaluate(() => document.fonts.ready);
+    await client.send("Emulation.setEmulatedMedia", { media: "print" });
+    await page.waitForTimeout(200);
+
+    const state = await page.evaluate(() => {
+      const footer = document.querySelector("footer") as HTMLElement;
+      const navs = [...document.querySelectorAll("footer nav")];
+      return {
+        navs: navs.length,
+        navDisplays: navs.map((node) => getComputedStyle(node).display),
+        footerDisplay: getComputedStyle(footer).display,
+        footerText: footer.innerText.replace(/\s+/g, " "),
+      };
+    });
+
+    expect(state.navs, `${item.path} renders footer nav lists`).toBeGreaterThan(
+      0,
+    );
+    expect(
+      state.navDisplays.every((display) => display === "none"),
+      `${item.path} hides every footer nav list in print`,
+    ).toBe(true);
+    expect(
+      state.footerDisplay,
+      `${item.path} still renders the footer itself`,
+    ).not.toBe("none");
+    expect(state.footerText, `${item.path} footer base line`).toContain(
+      "Based in Seneca, South Carolina",
+    );
+    expect(state.footerText, `${item.path} footer copyright`).toContain(
+      "© 2026 NextGridIT Systems LLC",
+    );
+    // The contact icons carry visually hidden labels, so the number and the
+    // address are real footer text on paper, not just an href suffix.
+    expect(state.footerText, `${item.path} footer phone`).toContain(
+      "(864) 780-0202",
+    );
+    expect(state.footerText, `${item.path} footer email`).toContain(
+      "contact@nextgridit.com",
+    );
+    const pdfPath = join(
+      tmpdir(),
+      `r678-print-${createHash("sha1").update(item.path).digest("hex")}.pdf`,
+    );
+    writeFileSync(
+      pdfPath,
+      await page.pdf({ format: "A4", printBackground: false }),
+    );
+    const printed = readPdf(pdfPath);
+    unlinkSync(pdfPath);
+
+    for (const banned of [
+      "All services",
+      "AI implementation",
+      "Who we help",
+      "Common questions",
+      "Privacy",
+      "Contact Privacy",
+    ]) {
+      expect(printed, `${item.path} print omits "${banned}"`).not.toContain(
+        banned,
+      );
+    }
+    expect(printed, `${item.path} print omits the theme labels`).not.toMatch(
+      /\bDark\b|\bLight\b/,
+    );
+    expect(printed, `${item.path} print keeps the phone`).toContain(
+      "(864) 780-0202",
+    );
+    expect(printed, `${item.path} print keeps the email`).toContain(
+      "contact@nextgridit.com",
+    );
+    if (item.legal) {
+      expect(printed, `${item.path} print keeps the legal note`).toContain(
+        "not legal advice",
+      );
+    }
+
+    await client.send("Emulation.setEmulatedMedia", { media: "" });
+  }
+});

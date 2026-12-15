@@ -74,14 +74,20 @@ export function Footer2026() {
               Serving the Upstate and beyond.
             </p>
             <div className="footer-socials">
+              {/* R-678: the icons carry no text, so a printed footer had no phone
+                  or email on it at all - only the hrefs the print stylesheet
+                  appends. A visually hidden label gives the anchor a real name for
+                  assistive tech and is what innerText and the printed page get. */}
               <a
                 href={`mailto:${siteConfig.email}`}
                 aria-label="Email NextGridIT"
               >
                 <IconMail size={19} aria-hidden="true" />
+                <span className="sr-only">{siteConfig.email}</span>
               </a>
               <a href={`tel:${siteConfig.phone}`} aria-label="Call NextGridIT">
                 <IconPhone size={19} aria-hidden="true" />
+                <span className="sr-only">(864) 780-0202</span>
               </a>
               <a
                 href={siteConfig.sameAs[1]}

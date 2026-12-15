@@ -2560,6 +2560,37 @@ html[data-agent="open"] .contact-agent-note > summary {
     display: none !important;
   }
 
+  /* R-678: the footer's link columns are site navigation, not page content. They
+     added three lists / 32 links / 87 words to every printed document (10.1 % of
+     the text on the longest kit policy) and dragged the Dark/Light toggle labels
+     onto the paper with them. The footer itself stays: the letterhead a reader
+     needs is the company line, the phone, the email and the base. */
+  footer nav,
+  footer .footer-heading,
+  footer .footer-utility {
+    display: none !important;
+  }
+
+  /* The contact icons are anchors with no text of their own; on paper the
+     visually hidden label becomes the visible one, so the printed footer carries
+     the phone and the email as real text instead of an href suffix. */
+  footer .footer-socials .sr-only {
+    position: static !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 0 0 0.35rem !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    white-space: normal !important;
+    clip-path: none !important;
+  }
+
+  /* ...and the generic suffix rule would print them twice. */
+  footer a[href^="tel:"]::after,
+  footer a[href^="mailto:"]::after {
+    content: "" !important;
+  }
+
   details > *:not(summary) {
     display: block !important;
   }
