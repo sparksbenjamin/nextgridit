@@ -140,6 +140,7 @@ export const services: Service[] = [
     relatedCaseStudies: ["msp-transition"],
     relatedIndustries: ["small-business", "medical-offices", "municipalities"],
     relatedLocations: ["seneca-sc", "clemson-sc", "greenville-sc"],
+    relatedServices: ["vendor-lockout-recovery", "managed-it-co-managed-it", "it-consulting"],
     technologies: ["Microsoft 365", "Active Directory", "DNS management", "Backup systems"],
     faq: [
       {
@@ -192,6 +193,7 @@ export const services: Service[] = [
     relatedCaseStudies: ["vendor-lockout-recovery"],
     relatedIndustries: ["municipalities", "small-business", "medical-offices"],
     relatedLocations: ["seneca-sc", "anderson-sc", "greenville-sc"],
+    relatedServices: ["msp-transition", "managed-it-co-managed-it", "infrastructure-hardening"],
     technologies: ["Network equipment", "IP cameras and NVR systems", "Firewalls", "Cloud services"],
     faq: [
       {
@@ -301,6 +303,7 @@ export const services: Service[] = [
     relatedCaseStudies: [],
     relatedIndustries: ["medical-offices"],
     relatedLocations: ["clemson-sc", "anderson-sc", "greenville-sc"],
+    relatedServices: ["vulnerability-assessment", "nist-800-171-readiness", "cybersecurity-services"],
     technologies: ["Tenable.sc", "NIST 800-53", "MARS-E", "Archer GRC"],
     faq: [
       {
@@ -404,6 +407,7 @@ export const services: Service[] = [
     relatedCaseStudies: [],
     relatedIndustries: ["manufacturing-defense", "small-business"],
     relatedLocations: ["seneca-sc", "clemson-sc", "anderson-sc"],
+    relatedServices: ["hipaa-security-assessment", "vulnerability-assessment", "security-audits-pentesting"],
     technologies: ["NIST SP 800-171", "DFARS 252.204-7012", "SPRS", "NIST 800-53", "MARS-E"],
     faq: [
       {
@@ -596,6 +600,7 @@ export const services: Service[] = [
     relatedLocations: ["seneca-sc", "clemson-sc", "anderson-sc"],
     technologies: ["Microsoft 365", "Active Directory", "DNS", "Firewalls"],
     relatedTechnologies: ["windows-server", "active-directory", "tenable-sc"],
+    relatedServices: ["microsoft-365", "network-wifi", "ransomware-response-recovery"],
     faq: [
       {
         question: "Do you replace an internal IT team?",
@@ -709,6 +714,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc", "easley-sc", "clemson-sc"],
     technologies: ["Microsoft 365", "Entra ID", "Azure", "Exchange Online"],
     relatedTechnologies: ["microsoft-365", "entra-id"],
+    relatedServices: ["managed-it-co-managed-it", "infrastructure-hardening", "network-wifi"],
     faq: [
       {
         question: "Do you handle Microsoft 365 cleanup after a rushed setup?",
@@ -765,6 +771,7 @@ export const services: Service[] = [
     relatedLocations: ["seneca-sc", "anderson-sc", "greenville-sc"],
     technologies: ["Ethernet cabling", "Patch panels", "Ubiquiti UniFi", "Firewalls", "VLANs", "Public Wi-Fi"],
     relatedTechnologies: ["ubiquiti-unifi"],
+    relatedServices: ["camera-systems", "infrastructure-hardening", "microsoft-365"],
     faq: [
       {
         question: "Do you install business network cabling?",
@@ -1011,6 +1018,7 @@ export const services: Service[] = [
     relatedCaseStudies: [],
     relatedIndustries: ["municipalities", "campgrounds", "multi-site-properties"],
     relatedLocations: ["seneca-sc", "easley-sc", "greenville-sc"],
+    relatedServices: ["network-wifi", "infrastructure-hardening", "msp-transition"],
     technologies: ["IP cameras", "Local NVR", "PoE switching", "Local AI processing"],
     faq: [
       {
