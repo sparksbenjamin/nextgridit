@@ -138,8 +138,10 @@ export function Navbar() {
   // R-604: activating .menu-trigger (Enter or Space) set aria-expanded and showed
   // the panel, but focus stayed on the trigger — a keyboard or screen-reader
   // visitor had to press Tab again before reaching any of the drawer's links.
-  // Move focus into the drawer as soon as it opens; the panel is inert while
-  // closed, so this waits for the open paint.
+  // Move focus into the drawer as soon as it opens. The panel is inert while it
+  // is closed, and on a loaded host that commit can land a frame or two after
+  // this effect, so retry across frames rather than trusting a single one — a
+  // one-frame wait lost the 390 px gate cell once under load.
   useEffect(() => {
     if (!isOpen) return;
     const panel = document.getElementById("mobile-navigation");
@@ -147,10 +149,20 @@ export function Navbar() {
       ".mobile-main-link, a[href], button, summary",
     );
     if (!target) return;
-    const frame = window.requestAnimationFrame(() => {
-      if (target.closest("[inert]")) return;
-      target.focus({ preventScroll: true });
-    });
+    let frame = 0;
+    let attempts = 0;
+    const move = () => {
+      attempts += 1;
+      const stillHidden =
+        target.closest("[inert]") !== null ||
+        target.getClientRects().length === 0;
+      if (!stillHidden) {
+        target.focus({ preventScroll: true });
+        return;
+      }
+      if (attempts < 12) frame = window.requestAnimationFrame(move);
+    };
+    frame = window.requestAnimationFrame(move);
     return () => window.cancelAnimationFrame(frame);
   }, [isOpen]);
 
