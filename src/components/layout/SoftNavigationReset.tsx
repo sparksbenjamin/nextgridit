@@ -166,6 +166,40 @@ export function SoftNavigationReset() {
       if (!main.hasAttribute("tabindex")) main.setAttribute("tabindex", "-1");
       main.focus({ preventScroll: true });
     }
+    // R-708: after the route commits something in the tree still scrolls the
+    // window to ~22 px on /services/ and /labs/ (10 px at 390) — the main box
+    // starts at 59 px and #main-content's focus scroll-margin computes to 112 px,
+    // so the leftover overlap lands exactly there and the breadcrumb ends up
+    // fully behind the 81 px sticky header. A cold load of the same URL sits at
+    // 0. Hold the top for a short window past the commit: the nudge arrives
+    // ~120-190 ms in, so the guard re-asserts 0 on every frame for ~700 ms and
+    // stands down at once on a wheel/touch/key or another navigation.
+    if (main) {
+      const started = performance.now();
+      let cancelledNav = false;
+      const stop = () => {
+        cancelledNav = true;
+        window.removeEventListener("wheel", stop);
+        window.removeEventListener("touchstart", stop);
+        window.removeEventListener("keydown", stop);
+      };
+      window.addEventListener("wheel", stop, { passive: true, once: true });
+      window.addEventListener("touchstart", stop, { passive: true, once: true });
+      window.addEventListener("keydown", stop, { once: true });
+      const settleTop = () => {
+        if (
+          cancelledNav ||
+          restoreGeneration.current !== generation ||
+          performance.now() - started > 700
+        ) {
+          if (!cancelledNav) stop();
+          return;
+        }
+        if (Math.round(window.scrollY) !== 0) jumpTo(0);
+        window.requestAnimationFrame(settleTop);
+      };
+      window.requestAnimationFrame(settleTop);
+    }
     // The destination tree can still be settling when the pathname commits;
     // wait a few frames for its h1 before writing the announcement.
     let frames = 0;
