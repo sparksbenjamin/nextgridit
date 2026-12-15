@@ -91,7 +91,13 @@ export const LocationAreaMap = memo(function LocationAreaMap({
             return (
               <Marker key={location.slug} coordinates={location.coordinates}>
                 {isCurrent ? (
-                  <>
+                  /* R-703: the current-city marker is decoration — it has no
+                     destination. Its r=32 ring is fill="transparent", which still
+                     counts as a painted fill for hit-testing, so its box sat on
+                     top of neighbouring pins and a pointer click at a pin's centre
+                     resolved to this circle instead of the anchor. Keep it drawn,
+                     take it out of the hit-test. */
+                  <g pointerEvents="none" aria-hidden="true">
                     <circle r={28} fill="var(--accent-soft)" opacity={0.3} />
                     <circle r={9} fill="var(--accent)" />
                     <circle
@@ -101,7 +107,7 @@ export const LocationAreaMap = memo(function LocationAreaMap({
                       strokeWidth={1.2}
                       strokeDasharray="4 4"
                     />
-                  </>
+                  </g>
                 ) : (
                   <a
                     href={`/service-areas/${location.slug}/`}
@@ -110,6 +116,12 @@ export const LocationAreaMap = memo(function LocationAreaMap({
                     <title>{location.city}, South Carolina</title>
                     <circle r={10} fill="var(--accent-alt-soft)" opacity={0.28} />
                     <circle r={4.5} fill="var(--accent-alt)" opacity={0.85} className="cursor-pointer" />
+                    {/* R-703: the outer ring is decoration. It is r=14 while the
+                        closest pins sit ~10.7 units apart, so a neighbour's ring
+                        covered this pin's own centre and a pointer click there
+                        navigated to the wrong city. The ring stays drawn and
+                        takes no hits; the filled circles below keep the target at
+                        r=10 (still above the 24 px minimum at both breakpoints). */}
                     <circle
                       r={14}
                       fill="transparent"
@@ -117,6 +129,7 @@ export const LocationAreaMap = memo(function LocationAreaMap({
                       strokeWidth={0.8}
                       opacity={0.55}
                       className="cursor-pointer"
+                      pointerEvents="none"
                     />
                   </a>
                 )}
