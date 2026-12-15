@@ -258,7 +258,7 @@ export default function AegisWafPage() {
             />
           </picture>
           <figcaption>
-            Original architecture illustration based on the shipped deployment.{" "}
+            Original architecture illustration based on the v0.1.0-rc1 release candidate deployed locally.{" "}
             <a href={`${docs}/architecture.md`}>
               Read the architecture
               <IconArrowUpRight size={15} aria-hidden="true" />
@@ -290,8 +290,9 @@ export default function AegisWafPage() {
             alt="Aegis WAF operating flow. Client traffic enters the protected listener; TLS and route selection come from a cached configuration snapshot; client identity resolves through trusted proxies; a policy is selected by priority; the protection engines decide allow, observe, challenge or block; admitted requests forward to the upstream application, and every decision is recorded without blocking the response."
           />
           <figcaption>
-            Operating flow of the shipped deployment: the request decision path
-            on the left, the configuration control plane on the right.
+            Operating flow of the v0.1.0-rc1 release-candidate build: the request
+            decision path on the left, the configuration control plane on the
+            right.
           </figcaption>
         </figure>
       </section>
@@ -306,10 +307,10 @@ export default function AegisWafPage() {
             </h2>
           </div>
           <p>
-            Captured against a throwaway local deployment of the shipped
-            release: one forwarded request, one upstream 404 passed through, and
-            two probes the baseline policy blocked. The demonstration is 28
-            seconds, with narration and English captions.
+            Captured against a throwaway local deployment of the v0.1.0-rc1
+            release candidate: one forwarded request, one upstream 404 passed
+            through, and two probes the baseline policy blocked. The
+            demonstration is 28 seconds, with narration and English captions.
           </p>
         </div>
         <figure className="aegis-flow-figure aegis-walkthrough-figure">
