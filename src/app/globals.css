@@ -741,6 +741,15 @@ svg {
 }
 .project-cta {
   display: flex;
+  /* R-709: at 1024x768 with root text at 200% the copy column and the actions
+     column could not share the row — .project-cta-actions was flex-shrink:0, so
+     its "Book a consultation" button set the row's minimum width and pushed the
+     document past the viewport (scrollWidth 1036 at clientWidth 1024, actions
+     right edge 1035.7). The actions shrink now and its button wraps its label;
+     a wrap on the row itself was tried first and had to be withdrawn: below
+     850 px the row is a column, and flex-wrap turns that into wrapping columns
+     that size the copy block to its max-content width (493 px at a 320 px
+     viewport). */
   justify-content: space-between;
   align-items: center;
   gap: 2.5rem;
@@ -765,9 +774,17 @@ svg {
   flex-direction: column;
   align-items: flex-start;
   gap: 1rem;
-  flex-shrink: 0;
+  /* R-709: was flex-shrink:0, which pinned the row's minimum width. Shrink to
+     the space available and let the button wrap its own label at large text. */
+  flex: 0 1 auto;
   min-width: 0;
   max-width: 100%;
+}
+.project-cta-actions .button-primary {
+  max-width: 100%;
+  min-width: 0;
+  white-space: normal;
+  text-align: center;
 }
 /* The booking CTA rides inside a padded panel; at 200% text its label and icon
    must wrap rather than set the panel's minimum width. */
