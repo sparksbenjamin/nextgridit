@@ -2018,6 +2018,8 @@ export const caseStudies: CaseStudy[] = [
     relatedLinks: [
       { label: "Plan your MSP transition", path: "/services/msp-transition/" },
       { label: "Working with businesses in Seneca", path: "/service-areas/seneca-sc/" },
+      { label: "Vendor lockout recovery at a municipality", path: "/case-studies/vendor-lockout-recovery/" },
+      { label: "Microsoft 365 admin reset after growth", path: "/case-studies/m365-admin-reset/" },
     ],
   },
   {
@@ -2037,6 +2039,8 @@ export const caseStudies: CaseStudy[] = [
     relatedLinks: [
       { label: "Vendor lockout recovery", path: "/services/vendor-lockout-recovery/" },
       { label: "IT for municipalities", path: "/industries/municipalities/" },
+      { label: "MSP transition for a growing business", path: "/case-studies/msp-transition/" },
+      { label: "Microsoft 365 admin reset after growth", path: "/case-studies/m365-admin-reset/" },
     ],
   },
   {
@@ -2056,6 +2060,8 @@ export const caseStudies: CaseStudy[] = [
     relatedLinks: [
       { label: "Microsoft 365 support", path: "/services/microsoft-365/" },
       { label: "Infrastructure hardening", path: "/services/infrastructure-hardening/" },
+      { label: "MSP transition for a growing business", path: "/case-studies/msp-transition/" },
+      { label: "A scoped DNS policy change, tested end to end", path: "/case-studies/aegis-dns-policy-enforcement/" },
     ],
   },
   {
@@ -2095,6 +2101,8 @@ export const caseStudies: CaseStudy[] = [
         path: "/services/ai-security/",
       },
       { label: "Aegis DNS development preview", path: "/products/aegis-dns/" },
+      { label: "Microsoft 365 admin reset after growth", path: "/case-studies/m365-admin-reset/" },
+      { label: "MSP transition for a growing business", path: "/case-studies/msp-transition/" },
     ],
   },
 ];
