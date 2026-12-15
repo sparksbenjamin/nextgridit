@@ -656,3 +656,28 @@
 .aegis-hero .breadcrumbs a {
   color: var(--foreground);
 }
+
+/* R-620/R-621/R-622 review fix: at 568x320 the bar owns 265-320 and the hero
+   still put the h1 at 229.5-302 — 37 px under the bar. This file owns the
+   hero's own 639px padding rule, so the trim lives here where it wins the
+   cascade (the same rules in globals.css lost to this sheet): cut the strips
+   above the heading — hero top padding (24 px), grid top padding (12 px) and
+   the kicker gap (3.2 px), 39.2 px total — in the short-landscape band only.
+   The 641px+ landscape band and every portrait token keep their geometry. */
+@media (max-width: 640px) and (max-height: 380px) {
+  .aegis-hero {
+    padding-block: 0 0.5rem;
+  }
+  .aegis-hero .site-shell > .breadcrumbs {
+    margin-bottom: 2px;
+  }
+  .aegis-hero .aegis-product-line {
+    padding-block: 0 2px;
+  }
+  .aegis-hero .aegis-hero-grid {
+    padding-block: 0 0.5rem;
+  }
+  .aegis-hero .aegis-kicker {
+    margin-bottom: 0;
+  }
+}
