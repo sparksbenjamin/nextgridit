@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/content/JsonLd";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -205,6 +206,8 @@ export default function CompliancePage() {
           </Link>
         </div>
       </section>
+
+      <ProjectCTA />
     </div>
   );
 }
