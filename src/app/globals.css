@@ -461,10 +461,9 @@ svg {
 .desktop-nav {
   display: flex;
   align-items: center;
-  /* Eight primary links plus the wordmark, phone and CTA have to fit the
-     1280px header row; the gap and size are trimmed so they do, instead of
-     letting the CTA run past the viewport (the 6ed21bf 1280px failure). */
-  gap: 0.45rem;
+  /* R-720: five links plus "More" at a readable size. The earlier fourteen-link
+     row only fitted at 0.56rem with no gap and still ran into the wordmark. */
+  gap: 1.35rem;
   min-width: 0;
 }
 .nav-link {
@@ -472,7 +471,7 @@ svg {
   align-items: center;
   gap: 0.3rem;
   padding: 0.75rem 0;
-  font-size: 0.73rem;
+  font-size: 0.84rem;
   font-weight: 500;
   color: var(--muted);
   background: transparent;
@@ -485,10 +484,61 @@ svg {
 }
 .header-cta {
   min-height: 44px;
-  padding: 0.6rem 0.7rem;
-  font-size: 0.7rem;
+  padding: 0.6rem 0.9rem;
+  font-size: 0.8rem;
   letter-spacing: -0.01em;
   white-space: nowrap;
+}
+/* R-720: "More" is a native disclosure so it works without JavaScript; the
+   Navbar closes it on route change, outside pointer and Escape. */
+.nav-more {
+  position: relative;
+}
+.nav-more > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.nav-more > summary::-webkit-details-marker {
+  display: none;
+}
+.nav-more.is-active > summary {
+  color: var(--accent);
+}
+.nav-more > summary svg {
+  transition: transform 180ms ease-out;
+}
+.nav-more[open] > summary svg {
+  transform: rotate(180deg);
+}
+.nav-more-panel {
+  position: absolute;
+  top: calc(100% + 0.4rem);
+  right: 0;
+  z-index: 70;
+  display: grid;
+  min-width: 14rem;
+  margin: 0;
+  padding: 0.4rem;
+  list-style: none;
+  background: var(--background-elevated);
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  box-shadow: 0 16px 26px var(--shadow-color);
+}
+.nav-more-panel .nav-link {
+  display: flex;
+  min-height: 40px;
+  padding: 0.5rem 0.75rem;
+  font-size: 0.88rem;
+  color: var(--foreground);
+  border-radius: 6px;
+}
+.nav-more-panel .nav-link:hover,
+.nav-more-panel .nav-link:focus-visible {
+  background: var(--accent-soft);
+}
+.nav-more-panel .nav-link.is-active {
+  color: var(--accent);
 }
 .header-phone {
   display: inline-flex;
@@ -1781,6 +1831,21 @@ html[data-agent="open"] .contact-agent-note > summary {
   min-height: 150px;
   resize: vertical;
 }
+/* R-720: the two rules above out-rank .form-checkbox, so the consent box
+   stretched to 100% width with its label pushed onto the next line. Restore
+   the inline box-then-label row inside form fields. */
+.form-field .form-checkbox {
+  display: flex;
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+.form-field .form-checkbox input {
+  width: 1.1rem;
+}
+.form-field .form-checkbox span {
+  font-size: inherit;
+  color: inherit;
+}
 .form-note {
   color: var(--muted-soft);
   font-size: 0.75rem;
@@ -1977,29 +2042,9 @@ html[data-agent="open"] .contact-agent-note > summary {
     max-height: calc(100dvh - 100%);
   }
 }
-/* R-69: nine primary labels plus the header CTA need the full 1280px row, and
-   under fallback font metrics they need slightly more than it. The CTA is the
-   element that yields: it stays in the hero, page bodies and footer at every
-   width, and remains in the header from 89em (1424px) up, which is the first
-   container width where the nine labels clear it. A container query rather
-   than a media query so it follows text zoom. */
-/* R-465: with fourteen labels the CTA must not return until the row genuinely
-   fits it — at 1424 the last label sat 37 px under it, at 1439/1440 it clears by
-   20-28 px. The viewport guard pins that boundary; the container query below
-   keeps the text-zoom behaviour. */
-@media (max-width: 1439px) {
-  .header-cta {
-    display: none;
-  }
-}
-@container site-navigation (width < 89em) {
-  .header-cta {
-    display: none;
-    /* Distinct from the 40em rule below, which otherwise lets the minifier
-       collapse the two identical declaration blocks. */
-    margin-left: 0;
-  }
-}
+/* R-720: the shorter header label and the five-link row fit beside the CTA at
+   every desktop width, so the CTA is no longer hidden in the 1320-1439 seam
+   (a 1366 laptop had no header contact path at all). */
 @container site-navigation (width < 40em) {
   .header-cta {
     display: none;
@@ -2008,9 +2053,9 @@ html[data-agent="open"] .contact-agent-note > summary {
 /* R-602: that blanket hide also removed the contact control from drawer mode,
    where the desktop nav row does not exist at all and the CTA has the whole row
    between the logotype and the trigger (measured 240x44 with 105-990 px of slack
-   at 640-1319). The phone band (<=639) and the 1320-1439 seam keep their
-   existing no-control states; R-458's exclusivity between the desktop nav and
-   the drawer trigger is untouched. */
+   at 640-1319). The phone band (<=639) keeps its no-control state (the mobile
+   contact bar carries it); R-458's exclusivity between the desktop nav and the
+   drawer trigger is untouched. */
 /* The show rule is a container query in em, the one unit that follows text
    zoom (a media-query em is fixed to the initial font size, so it cannot). At
    768 px with root 200 % text the header row is a 21.5em box and stays below the
@@ -2021,27 +2066,12 @@ html[data-agent="open"] .contact-agent-note > summary {
     display: inline-flex;
   }
 }
-/* ...and this keeps the show rule inside the drawer band: the phone (<=639) and
-   the 1320-1439 seam keep their no-control states, and the >=1438 rule below
-   still restores the CTA for the full desktop header. */
+/* ...and this keeps the phone band (<=639) free of the header CTA. */
 @media (max-width: 639px) {
   .header-cta {
     display: none;
   }
 }
-@media (min-width: 1320px) and (max-width: 1439px) {
-  .header-cta {
-    display: none;
-  }
-}
-/* R-393: between the drawer handoff and the container width where the CTA
-   returns, the header rendered neither control - 1320-1438px windows (a 1366
-   laptop) had no contact path at all. The CTA cannot fill that band: at 1320 it
-   overlaps the nav ("Resources" runs under it, and the nav/CTA clearance tests
-   rightly fail). The drawer trigger can, so it and its panel stay live in the
-   seam: the panel is the same one the 1280/1319 branch opens, and it carries
-   the contact entry. At >= 89em the CTA returns and this block no longer
-   applies, so 1280/1319 (trigger) and 1439/1440 (CTA) are untouched. */
 /* R-458: the desktop nav and the drawer trigger are exclusive states. R-393 kept
    the trigger live in the 1320-1438 seam to carry the contact path, which left
    both controls on screen at 1320 and 1366. The seam block is gone: the trigger
@@ -2649,16 +2679,18 @@ html[data-agent="open"] .contact-agent-note > summary {
    the first painted header reflow (nav 397->813 px, the CTA 13->240 px) and
    dragged the hero with it. Reserve the CTA's settled width and let the nav
    own the remaining track, so the header's geometry is fixed by the layout
-   the first time it paints. Scoped to the widths where the CTA is shown in
-   full (>=1438): the compact 1320-1437 header keeps its current behaviour. */
-@media (min-width: 1438px) {
+   the first time it paints. R-720: the CTA now shows at every desktop-row
+   width, so this applies from the 1320 handoff up. */
+@media (min-width: 1320px) {
   .desktop-nav {
     flex: 1 1 auto;
     justify-content: flex-end;
   }
   .header-cta {
     flex: 0 0 auto;
-    min-inline-size: 15rem;
+    /* "Request a review" settles at 161 px; reserve it so a late label
+       cannot move the nav. */
+    min-inline-size: 10.25rem;
   }
 }
 

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   IconArrowRight,
+  IconChevronDown,
   IconMail,
   IconMenu2,
   IconPhone,
@@ -52,6 +53,35 @@ const catalogueNav = [
   // one the drawer, footer and hub already use.
   ["Case studies", "/case-studies/"],
 ] as const;
+
+// R-720: fourteen top-level labels only fit the desktop row at 9 px type with
+// zero spacing (0.56rem, gap 0), and the label row ran into the wordmark at
+// 1440. The row now carries the four buyer paths plus About at a readable
+// size; every other destination stays one click away under "More" — a native
+// <details>, so it also opens without JavaScript. Labels are unchanged.
+const desktopRowHrefs = new Set([
+  "/services/cybersecurity-services/",
+  "/services/private-ai/",
+  "/compliance/",
+  "/services/msp-transition/",
+  "/about/",
+]);
+const allNav = [...primaryNav, ...catalogueNav];
+const desktopRow = allNav.filter(([, href]) => desktopRowHrefs.has(href));
+const moreOrder = [
+  "/services/",
+  "/products/",
+  "/labs/",
+  "/case-studies/",
+  "/industries/",
+  "/service-areas/",
+  "/resources/",
+  "/project-fit/",
+  "/faq/",
+];
+const moreNav = moreOrder.map(
+  (href) => allNav.find(([, navHref]) => navHref === href)!,
+);
 
 const secondaryNav = [
   ["Services", "/services/"],
@@ -109,6 +139,7 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const header = useRef<HTMLElement>(null);
   const mobileTrigger = useRef<HTMLButtonElement>(null);
+  const more = useRef<HTMLDetailsElement>(null);
   const [previousPath, setPreviousPath] = useState(pathname);
   if (previousPath !== pathname) {
     setPreviousPath(pathname);
@@ -117,6 +148,15 @@ export function Navbar() {
   function close() {
     setIsOpen(false);
   }
+  function closeMore() {
+    if (more.current) more.current.open = false;
+  }
+
+  // R-720: a soft navigation keeps the header mounted, so close "More" when
+  // the route changes rather than leaving the panel over the new page.
+  useEffect(() => {
+    closeMore();
+  }, [pathname]);
 
   useEffect(() => {
     if (!header.current || !mobileTrigger.current) return;
@@ -190,12 +230,23 @@ export function Navbar() {
   useEffect(() => {
     function pointer(event: PointerEvent) {
       if (
+        more.current?.open &&
+        event.target instanceof Node &&
+        !more.current.contains(event.target)
+      )
+        closeMore();
+      if (
         event.target instanceof Node &&
         !header.current?.contains(event.target)
       )
         close();
     }
     function key(event: KeyboardEvent) {
+      if (event.key === "Escape" && more.current?.open) {
+        closeMore();
+        more.current.querySelector("summary")?.focus();
+        return;
+      }
       if (event.key === "Escape") {
         const trigger = header.current?.querySelector<HTMLButtonElement>(
           'button[aria-expanded="true"]',
@@ -257,12 +308,8 @@ export function Navbar() {
             <span className="wordmark-dot">.</span>
           </span>
         </Link>
-        <nav
-          className="desktop-nav"
-          aria-label="Primary"
-          style={{ gap: "0" }}
-        >
-          {[...primaryNav, ...catalogueNav].map(([label, href]) => {
+        <nav className="desktop-nav" aria-label="Primary">
+          {desktopRow.map(([label, href]) => {
             const state = navState(pathname, href);
             return (
               <Link
@@ -271,25 +318,41 @@ export function Navbar() {
                 aria-current={state.current ? "page" : undefined}
                 href={href}
                 onClick={close}
-                // R-69: a ninth top-level item does not fit the 1280px header row
-                // at the previous type size — the eight links already overlapped
-                // the CTA by 47px at a 1320 window. The desktop nav and CTA are
-                // trimmed here (labels unchanged) so every label clears the CTA
-                // from 1320 up; the drawer is untouched.
-                // R-195: the eleventh label needs a little more; measured at
-                // 1424/1440/1600 the row now clears the CTA by 13px.
-                // R-441: the thirteenth label needs one more step — at 0.60rem it
-                // overlapped the CTA by 21px at 1424; 0.56rem clears it by 19px
-                // there and 28px at 1440.
-                // R-290: the twelfth label needs another step down — at 0.64rem
-                // the row overlapped the CTA by 41px at 1438-1440; 0.60rem
-                // clears it by 13px and keeps every label and href.
-                style={{ fontSize: "0.56rem" }}
               >
                 {label}
               </Link>
             );
           })}
+          <details
+            ref={more}
+            className={`nav-more ${
+              moreNav.some(([, href]) => navState(pathname, href).active)
+                ? "is-active"
+                : ""
+            }`}
+          >
+            <summary className="nav-link">
+              More
+              <IconChevronDown size={14} aria-hidden="true" />
+            </summary>
+            <ul className="nav-more-panel">
+              {moreNav.map(([label, href]) => {
+                const state = navState(pathname, href);
+                return (
+                  <li key={href}>
+                    <Link
+                      className={`nav-link ${state.active ? "is-active" : ""}`}
+                      aria-current={state.current ? "page" : undefined}
+                      href={href}
+                      onClick={closeMore}
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </details>
         </nav>
         <a className="header-phone" href={`tel:${siteConfig.phone}`}>
           <IconPhone size={16} aria-hidden="true" />
@@ -299,9 +362,11 @@ export function Navbar() {
           href="/contact/#brief"
           className="button-primary header-cta"
           onClick={close}
-          style={{ fontSize: "0.60rem", paddingInline: "0.35rem" }}
         >
-          Request a Security &amp; AI Readiness Review
+          {/* R-720: the full "Request a Security & AI Readiness Review" label
+              stays in the hero, the drawer and page bodies; the header row
+              cannot fit it beside readable navigation. */}
+          Request a review
           <IconArrowRight size={17} aria-hidden="true" />
         </Link>
         <button

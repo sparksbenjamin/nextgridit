@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
@@ -92,9 +93,12 @@ export function getOrderedServices(): Service[] {
   return getServiceGroups().flatMap((group) => group.services);
 }
 
-export function ServicesPage2026() {
+// R-720: the hub's breadcrumb rendered outside this shell, flush against the
+// viewport edge (x=0) while every other hub's trail sits in the container.
+export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
   return (
     <div className="page-shell container">
+      {breadcrumbs}
       <PageIntro
         eyebrow="Our expertise"
         title="IT services in Seneca"

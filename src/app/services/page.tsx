@@ -46,14 +46,17 @@ export default function ServicesPage() {
   return (
     <>
       <JsonLd id="services-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Services</span>
-      </nav>
       <JsonLd id="services-collection-schema" data={collectionSchema} />
-      <ServicesPage2026 />
+      <ServicesPage2026
+        breadcrumbs={
+          // R-515: visible counterpart to the BreadcrumbList — the R-454 markup.
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Services</span>
+          </nav>
+        }
+      />
     </>
   );
 }

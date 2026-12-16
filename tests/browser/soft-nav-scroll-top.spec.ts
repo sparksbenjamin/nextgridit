@@ -35,7 +35,13 @@ for (const { width, height } of WIDTHS) {
       // the DOM but hidden, and the same anchor lives in the drawer. Open the
       // drawer, then click whichever instance is actually visible.
       const direct = page.locator(`${hop.selector}:visible`).first();
-      if ((await direct.count()) === 0) {
+      // R-720: on the desktop row the hub links sit under the "More"
+      // disclosure, so open it before falling back to the drawer.
+      const more = page.locator("header.site-header .nav-more > summary");
+      if ((await direct.count()) === 0 && (await more.isVisible())) {
+        await more.click();
+      }
+      if ((await page.locator(`${hop.selector}:visible`).count()) === 0) {
         const trigger = page.locator("header.site-header .menu-trigger");
         await expect(trigger, "drawer trigger present").toBeVisible();
         await trigger.click();
@@ -109,7 +115,9 @@ test("R-708 regressions: services, products and the contact hold", async ({
   expect(await page.locator("#brief").count(), "one #brief").toBe(1);
   expect(await page.locator("#book-tab").count(), "one #book-tab").toBe(1);
   const body = await page.evaluate(() => document.body.innerText);
-  expect(body, 'contact says "not delivering yet"').toContain(
+  // R-720: the brief form delivers (Ben, 2026-12-16), so the page must no
+  // longer warn that it does not.
+  expect(body, 'contact no longer says "not delivering yet"').not.toContain(
     "not delivering yet",
   );
 

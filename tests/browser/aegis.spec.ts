@@ -1,8 +1,5 @@
 import { expect, test } from "@playwright/test";
 const repository = "https://github.com/nextgridit-team/Aegis-WAF";
-test.beforeEach(async ({ page }) => {
-  await page.route("**/fw-cdn.com/**", (route) => route.abort());
-});
 
 test("Aegis screenshot explorer supports keyboard selection and real image destinations", async ({
   page,
