@@ -15,9 +15,39 @@ function jumpTo(top: number) {
   root.style.scrollBehavior = "auto";
   window.scrollTo({ top, left: 0, behavior: "instant" as ScrollBehavior });
   root.style.scrollBehavior = previous;
+  lastUserScrollY = top;
 }
 
 const jumpToTop = () => jumpTo(0);
+
+// R-724: the departure offset cannot be read when history is written. Something
+// other than the visitor moves the page during a click: at 1440x900 the chain
+// "scroll to 800 -> open the header More panel -> click Services" has already
+// taken the window to 334 before the first pointerdown lands, and 800 -> 299 by
+// the time the App Router calls pushState, so `window.scrollY` at the write
+// stored an offset the visitor never chose and Back restored that instead. The
+// offset the visitor actually reached has to be sampled from their own scrolling
+// (wheel, touch, scroll keys) and from our own deliberate jumps, and remembered
+// until the next navigation.
+let lastUserScrollY = 0;
+let userScrollFrame = 0;
+// A click or a focus change can scroll the page by itself (opening the header
+// "More" panel moved 1440x900 from 800 to 334). Scrolls inside this window are
+// not the visitor's position and must not overwrite the remembered one.
+let ignoreScrollUntil = 0;
+function noteInteraction() {
+  ignoreScrollUntil = performance.now() + 500;
+}
+function noteUserScroll() {
+  if (userScrollFrame) return;
+  // Sample after the input has been applied, so the value is where the visitor
+  // landed rather than where they were when the event fired.
+  userScrollFrame = window.requestAnimationFrame(() => {
+    userScrollFrame = 0;
+    if (performance.now() < ignoreScrollUntil) return;
+    lastUserScrollY = window.scrollY;
+  });
+}
 
 type HistoryListener = (to: string, from: string) => void;
 const historyListeners = new Set<HistoryListener>();
@@ -82,7 +112,7 @@ export function SoftNavigationReset() {
       const next = new URL(to, window.location.href);
       const previous = new URL(from, window.location.href);
       if (next.pathname === previous.pathname) return;
-      savedScroll.current[keyOf(from)] = window.scrollY;
+      savedScroll.current[keyOf(from)] = lastUserScrollY;
       if (next.hash) {
         pending.current = null;
         return;
@@ -95,9 +125,32 @@ export function SoftNavigationReset() {
     }
     installHistoryListener(onHistoryChange);
     window.addEventListener("popstate", onPopState);
+    lastUserScrollY = window.scrollY;
+    for (const type of ["wheel", "touchmove"] as const) {
+      window.addEventListener(type, noteUserScroll, { passive: true, capture: true });
+    }
+    window.addEventListener("scroll", noteUserScroll, { passive: true });
+    window.addEventListener("keydown", noteUserScroll, { capture: true });
+    for (const type of ["pointerdown", "keydown", "focusin"] as const) {
+      window.addEventListener(type, noteInteraction, { capture: true, passive: true });
+    }
+    // R-724: restoration is ours. Left on "auto", the browser restored its own
+    // snapshot of the entry (taken mid-animation, the same wrong offset) after
+    // the restore loop had already jumped, so which one won depended on timing.
+    const previousScrollRestoration = window.history.scrollRestoration;
+    window.history.scrollRestoration = "manual";
     return () => {
       removeHistoryListener(onHistoryChange);
       window.removeEventListener("popstate", onPopState);
+      for (const type of ["wheel", "touchmove"] as const) {
+        window.removeEventListener(type, noteUserScroll, true);
+      }
+      window.removeEventListener("scroll", noteUserScroll);
+      window.removeEventListener("keydown", noteUserScroll, true);
+      for (const type of ["pointerdown", "keydown", "focusin"] as const) {
+        window.removeEventListener(type, noteInteraction, true);
+      }
+      window.history.scrollRestoration = previousScrollRestoration;
     };
   }, []);
 
@@ -118,7 +171,14 @@ export function SoftNavigationReset() {
 
     if (intent === "history") {
       const target = savedScroll.current[keyOf(window.location.href)] ?? 0;
-      if (target <= 0) return;
+      // R-724: with scrollRestoration "manual" nobody else positions the entry,
+      // so an entry we never scrolled (a destination we left straight away) must
+      // be put at the top here — otherwise a Forward traversal inherits the
+      // offset of the page it came from.
+      if (target <= 0) {
+        jumpTo(0);
+        return;
+      }
       let settled = 0;
       let cancelled = false;
       let timer = 0;
