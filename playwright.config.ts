@@ -42,7 +42,23 @@ export default defineConfig({
       name: "chromium",
       use: { ...devices["Desktop Chrome"], browserName: "chromium" },
     },
-    ...(webkitRequested ? [{ name: "webkit", use: { ...devices["Desktop Safari"] } }] : []),
+    ...(webkitRequested
+      ? [
+          {
+            name: "webkit",
+            // Scoped deliberately: the WebKit project exists to cover the
+            // Back/Forward acceptance, not to double the whole suite inside the
+            // gate's 1200 s budget. Any spec that gains a WebKit cell joins this.
+            testMatch: /fragment-back-restore\.spec\.ts/,
+            use: {
+              ...devices["Desktop Safari"],
+              launchOptions: process.env.WEBKIT_EXECUTABLE
+                ? { executablePath: process.env.WEBKIT_EXECUTABLE }
+                : {},
+            },
+          },
+        ]
+      : []),
   ],
   webServer: process.env.SITE_TEST_URL
     ? undefined

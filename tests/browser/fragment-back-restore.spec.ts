@@ -249,5 +249,72 @@ test.describe("R-751 back restoration", () => {
         `/contact/#brief at ${width}: before ${before}`,
       ).toBeLessThanOrEqual(24);
     });
+
+    test(`an InPageJumpLink entry restores on Back at ${width}px`, async ({ page }) => {
+      // /products/aegis-dns/ is the only page using InPageJumpLink: its onClick
+      // preventDefault()s, scrollIntoViews and calls history.pushState, so the
+      // click fires NO hashchange and NO popstate. The entry can only be seen by
+      // the history write itself, which is why this carrier is graded separately
+      // from the native fragment ones.
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width, height });
+      await page.goto("/products/aegis-dns/?cb=r751-dns", { waitUntil: "load" });
+      await page.evaluate(() => document.fonts.ready);
+      await page.evaluate(() => window.scrollTo(0, 1200));
+      const y0 = await waitForScrollStable(page);
+      expect(y0, "departure offset").toBeGreaterThan(200);
+
+      const shape = await page.evaluate(() => {
+        const events: string[] = [];
+        window.addEventListener("hashchange", () => events.push("hashchange"), { once: true });
+        window.addEventListener("popstate", () => events.push("popstate"), { once: true });
+        (window as unknown as { __r751events: string[] }).__r751events = events;
+        const lengthBefore = history.length;
+        const link = document.querySelector<HTMLAnchorElement>('a[href="#quick-start"]');
+        if (!link) return { found: false, lengthBefore };
+        link.click();
+        return { found: true, lengthBefore };
+      });
+      expect(shape.found, "the page's own #quick-start control").toBe(true);
+      await page.waitForTimeout(900);
+
+      const clicked = await page.evaluate(() => ({
+        y: Math.round(window.scrollY),
+        hash: window.location.hash,
+        length: history.length,
+        events: (window as unknown as { __r751events: string[] }).__r751events,
+      }));
+      expect(clicked.hash, "the control writes the fragment").toBe("#quick-start");
+      expect(clicked.length - shape.lengthBefore, "one history entry, no reload").toBe(1);
+      expect(clicked.events, "pushState fires no fragment event").toEqual([]);
+      expect(clicked.y, "the control lands on the anchor").toBeGreaterThan(y0);
+
+      await page.evaluate(() => history.back());
+      await page.waitForTimeout(600);
+      expect(await hashOf(page), "Back drops the fragment").toBe("");
+      expect(
+        Math.abs((await scrollY(page)) - y0),
+        `InPageJumpLink Back at ${width}: departure ${y0}, after ${await scrollY(page)}`,
+      ).toBeLessThanOrEqual(24);
+
+      // Forward re-enters the fragment entry: the hash comes back and the target
+      // section is on screen. Native fragment scrolling is not pixel-exact on this
+      // page after a traversal (up to ~620 px of drift has been measured), so the
+      // assertion is that the visitor is shown the section, not its exact top.
+      await page.evaluate(() => history.forward());
+      await page.waitForTimeout(700);
+      expect(await hashOf(page), "Forward restores #quick-start").toBe("#quick-start");
+      const target = await page.evaluate(() => {
+        const el = document.getElementById("quick-start");
+        if (!el) return null;
+        const r = el.getBoundingClientRect();
+        return { top: Math.round(r.top), viewport: window.innerHeight };
+      });
+      expect(target, "#quick-start exists").not.toBeNull();
+      expect(
+        target!.top,
+        `Forward shows the target section (top ${target!.top} of ${target!.viewport})`,
+      ).toBeLessThan(target!.viewport);
+    });
   }
 });
