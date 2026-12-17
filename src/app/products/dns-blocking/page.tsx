@@ -174,8 +174,9 @@ export default function DnsBlockingPage() {
             stable base, so only the path changes between profiles.
           </li>
           <li>
-            Paste it into one client: Pi-hole under Settings → Blocklists,
-            AdGuard Home under Filters → DNS blocklists, or Unbound as an RPZ{" "}
+            Paste it into one client: Pi-hole under Settings → Lists (v6) or
+            Group Management → Adlists (v5), AdGuard Home under Filters → DNS
+            blocklists, or Unbound as an RPZ{" "}
             <code>zone</code> line.
           </li>
           <li>
