@@ -65,6 +65,8 @@ export default function GuidesPage() {
         description="Practical explanations of security, infrastructure, and the operational details that make business technology more dependable."
       />
       {featuredGuide && (
+        <ul className="featured-guide-list" role="list">
+        <li role="listitem">
         <article className="featured-guide">
           <div>
             <p className="eyebrow">Start here</p>
@@ -84,10 +86,14 @@ export default function GuidesPage() {
             </Link>
           </div>
         </article>
+        </li>
+        </ul>
       )}
-      <section aria-label="All guides" className="resource-grid">
+      <section aria-label="All guides">
+        <ul className="resource-grid" role="list">
         {additionalGuides.map((guide) => (
-          <article className="resource-card" key={guide.slug}>
+          <li key={guide.slug} role="listitem">
+          <article className="resource-card">
             <div className="resource-meta">
               <span>{formatGuideDate(guide.publishedAt)}</span>
               <span>{guide.readingTimeMinutes} min read</span>
@@ -108,7 +114,9 @@ export default function GuidesPage() {
               <IconArrowRight size={17} aria-hidden="true" />
             </Link>
           </article>
+          </li>
         ))}
+        </ul>
       </section>
       <p className="mt-8">
         Looking for the full library?{" "}

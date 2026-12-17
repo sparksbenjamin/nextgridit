@@ -151,9 +151,10 @@ export function TechnologiesFilterClient() {
           </button>
         </div>
       </section>
-      <div className="resource-grid">
+      <ul className="resource-grid" role="list">
         {filtered.map((item) => (
-          <article key={item.slug} className="resource-card">
+          <li key={item.slug} role="listitem">
+          <article className="resource-card">
             <p className="eyebrow">{item.category}</p>
             <h2>
               <Link href={`/technologies/${item.slug}/`}>{item.name}</Link>
@@ -181,8 +182,9 @@ export function TechnologiesFilterClient() {
                 ))}
             </div>
           </article>
+          </li>
         ))}
-      </div>
+      </ul>
       {filtered.length === 0 && (
         <div className="detail-section">
           <h2>No direct matches.</h2>

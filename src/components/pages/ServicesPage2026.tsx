@@ -111,8 +111,9 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
             <p className="eyebrow">{group.label}</p>
             <h2>{group.title}</h2>
           </div>
-          <div className="service-catalog">
+          <ul className="service-catalog" role="list">
             {group.services.map((service, index) => (
+              <li key={service.slug} role="listitem">
               <Link
                 className="service-card"
                 // R-592: every hub card deep-links to its scope section. The
@@ -120,7 +121,6 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
                 // (41290f5), but that page has carried id="scope" since, and the
                 // lone fragment-less card was the only inconsistency in the hub.
                 href={`/services/${service.slug}/#scope`}
-                key={service.slug}
               >
                 <span className="service-number" aria-hidden="true">
                   {String(index + 1).padStart(2, "0")}
@@ -134,8 +134,9 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
                   <IconArrowRight size={17} aria-hidden="true" />
                 </span>
               </Link>
+              </li>
             ))}
-          </div>
+          </ul>
           {group.id === "ai" ? (
             <p className="theme-copy mt-6 max-w-prose text-sm leading-relaxed">
               Claude, OpenAI, and Grok are named as providers we can work with;

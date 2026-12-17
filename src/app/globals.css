@@ -1145,6 +1145,25 @@ svg {
   max-width: 700px;
   font-size: 1.8rem;
 }
+/* R-798: the card grids are real lists. The UA list box (margin, 40px padding,
+   markers) is reset before each grid's own rule so the grid box is exactly what the
+   <div> used to be, and the <li> adds no box of its own — its card stays the grid
+   item, which keeps every card class and the layout pixel-identical. The explicit
+   roles survive display:contents in both engines. */
+.service-catalog,
+.products-grid,
+.resource-grid,
+.featured-guide-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.service-catalog > li,
+.products-grid > li,
+.resource-grid > li,
+.featured-guide-list > li {
+  display: contents;
+}
 .service-catalog {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

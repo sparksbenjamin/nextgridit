@@ -135,10 +135,10 @@ const faq = [
 
 function ProductCards({ cards }: { cards: ProductCard[] }) {
   return (
-    <div className="products-grid">
+    <ul className="products-grid" role="list">
       {cards.map((card) => (
+        <li key={card.name} role="listitem">
         <article
-          key={card.name}
           className={`product-card${card.primary ? " product-card-primary" : ""}`}
         >
           <p className="eyebrow">{card.status}</p>
@@ -151,8 +151,9 @@ function ProductCards({ cards }: { cards: ProductCard[] }) {
             </Link>
           </div>
         </article>
+        </li>
       ))}
-    </div>
+    </ul>
   );
 }
 
