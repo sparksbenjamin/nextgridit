@@ -14,6 +14,7 @@ import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
+import { ProductCode } from "@/components/products/ProductCode";
 
 const repo = "https://github.com/nextgridit-team/DNS_Blocking";
 const readme = `${repo}#start-here`;
@@ -228,11 +229,11 @@ export default function DnsBlockingPage() {
           the first lines do not match the format for that profile, you are
           looking at the wrong file for your resolver.
         </p>
-        <pre className="product-code">
+        <ProductCode>
           <code>{`# Format: Hosts file (0.0.0.0 domain.com) - blocks the domain, not its subdomains
 0.0.0.0 example-one.test
 0.0.0.0 example-two.test`}</code>
-        </pre>
+        </ProductCode>
         <p className="theme-copy max-w-prose mt-4">
           The RPZ profile uses zone-file syntax instead and belongs only in a
           resolver with RPZ support. The security feeds are exact-host lists, so

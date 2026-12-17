@@ -14,6 +14,7 @@ import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
+import { ProductCode } from "@/components/products/ProductCode";
 
 const repo = "https://github.com/nextgridit-team/Aegis-API-MCP";
 const quickStart = `${repo}#quick-start`;
@@ -232,7 +233,7 @@ export default function AegisApiMcpPage() {
           for a repository. It is read-only, and it is the only tool the config
           declares.
         </p>
-        <pre className="product-code">
+        <ProductCode>
           <code>{`{
   "mcp_prefix": "github",
   "base_url": "https://api.github.com",
@@ -250,7 +251,7 @@ export default function AegisApiMcpPage() {
     }
   ]
 }`}</code>
-        </pre>
+        </ProductCode>
         <FlowSteps label="How a configured read-only request is handled" steps={flow} />
         <div className="product-aside">
           <IconShieldCheck size={22} stroke={1.5} aria-hidden="true" />

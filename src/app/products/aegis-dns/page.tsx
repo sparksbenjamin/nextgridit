@@ -16,6 +16,7 @@ import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
+import { ProductCode } from "@/components/products/ProductCode";
 
 const repo = "https://github.com/nextgridit-team/Aegis-DNS";
 const guide = `${repo}/blob/main/README.md`;
@@ -311,7 +312,7 @@ export default function AegisDnsPage() {
           settings. It is a development build from <code>main</code>; there is
           no version tag and no supported release.
         </p>
-        <pre className="product-code">
+        <ProductCode>
           <code>{`git clone --branch main https://github.com/nextgridit-team/Aegis-DNS.git
 cd Aegis-DNS
 docker compose -f examples/local-demo/compose.yaml up --build -d
@@ -324,7 +325,7 @@ dig @127.0.0.1 -p 15353 blocked.test A +noall +comments
 
 # Tear the fixture down when you are done.
 docker compose -f examples/local-demo/compose.yaml down`}</code>
-        </pre>
+        </ProductCode>
         <p className="theme-copy max-w-prose">
           You should see <code>192.0.2.7</code> for <code>ok.test</code> and{" "}
           <code>status: NXDOMAIN</code> for <code>blocked.test</code>. Append{" "}
