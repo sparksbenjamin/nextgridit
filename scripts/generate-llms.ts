@@ -89,6 +89,23 @@ export const PAGE_ALTERNATES = [
   { source: "pages/contact.md", output: "contact.md" },
 ] as const;
 
+// R-766: per-product twins. The products topic (content/llms/aegis-waf.md)
+// already carries one section per product; the generator splits those sections
+// so an agent can fetch one product without reading the whole portfolio. Aegis
+// WAF's section is the only one whose slug matches that topic file, so its
+// twin is the topic itself and no duplicate is written.
+export const PRODUCT_TWINS = [
+  { slug: "aegis-ssh-mcp", heading: "Aegis SSH-MCP" },
+  { slug: "aegis-api-mcp", heading: "Aegis API-MCP" },
+  { slug: "dns-blocking", heading: "DNS Blocking" },
+  { slug: "aegis-dns", heading: "Aegis DNS" },
+  { slug: "aegis-ai-dlp", heading: "Aegis AI DLP" },
+  { slug: "exposure-intelligence", heading: "Exposure Intelligence" },
+  { slug: "exploit-detections", heading: "Exploit Detections" },
+] as const;
+
+const PRODUCT_TOPIC = "aegis-waf.md";
+
 const CONTENT_DIR = "content/llms";
 
 function readMarkdown(file: string): MarkdownSource {
@@ -252,11 +269,43 @@ function serviceContent(slug: string, source: MarkdownSource) {
   return `# ${source.title}\n\n${body}\n\n- Service page: ${siteConfig.url}/services/${slug}/\n`;
 }
 
+// R-766: split the products topic body into its "## <Product>" sections.
+function productSections(source: MarkdownSource): Map<string, string> {
+  const sections = new Map<string, string>();
+  for (const part of source.body.split(/^## /m).slice(1)) {
+    const newline = part.indexOf("\n");
+    const heading = (newline === -1 ? part : part.slice(0, newline)).trim();
+    const body = newline === -1 ? "" : part.slice(newline + 1).trim();
+    if (!body) throw new Error(`llms: products topic section "${heading}" is empty.`);
+    sections.set(heading, body);
+  }
+  return sections;
+}
+
+function productTwinLines(sections: Map<string, string>): string[] {
+  return PRODUCT_TWINS.map((product) => {
+    const body = sections.get(product.heading);
+    if (!body) {
+      throw new Error(
+        `llms: products topic has no "## ${product.heading}" section for the ${product.slug} twin.`,
+      );
+    }
+    // The section's first sentence already states what the product is; reuse it
+    // verbatim (product link flattened to its label) so the pointer adds no claim.
+    const firstSentence = body
+      .split(/(?<=\.)\s/m)[0]
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+      .trim();
+    return `- [${product.heading}](${siteConfig.url}/llms/${product.slug}.md): ${firstSentence}`;
+  });
+}
+
 function buildIndex(
   index: MarkdownSource,
   topics: Map<string, MarkdownSource>,
   serviceList: ServiceRef[],
   serviceSources: Map<string, MarkdownSource>,
+  productTwinIndex: string[],
 ) {
   const link = (file: string) => {
     const topic = topics.get(file);
@@ -276,7 +325,11 @@ function buildIndex(
     }),
   ].join("\n");
   for (const section of rest) {
-    const lines = [...section.topics.map(link), ...(section.extraLines?.() ?? [])];
+    const lines = [
+      ...section.topics.map(link),
+      ...(section.heading === "Reference" ? productTwinIndex : []),
+      ...(section.extraLines?.() ?? []),
+    ];
     sections.push(`## ${section.heading}\n\n${lines.join("\n")}`);
   }
   return [
@@ -308,6 +361,17 @@ export function generateLlms(options: { target?: string; serviceList?: ServiceRe
   for (const file of TOPIC_ORDER) {
     files.set(`llms/${file}`, topicContent(topics.get(file)!));
   }
+  const productTopic = topics.get(PRODUCT_TOPIC)!;
+  const sections = productSections(productTopic);
+  for (const product of PRODUCT_TWINS) {
+    const body = sections.get(product.heading);
+    if (!body) {
+      throw new Error(
+        `llms: products topic has no "## ${product.heading}" section for the ${product.slug} twin.`,
+      );
+    }
+    files.set(`llms/${product.slug}.md`, `# ${product.heading}\n\n${body}\n`);
+  }
   for (const service of serviceList) {
     files.set(
       `llms/services/${service.slug}.md`,
@@ -318,7 +382,10 @@ export function generateLlms(options: { target?: string; serviceList?: ServiceRe
     const source = readMarkdown(alternate.source);
     files.set(alternate.output, `# ${source.title}\n\n${source.body}\n`);
   }
-  files.set("llms.txt", buildIndex(index, topics, serviceList, serviceSources));
+  files.set(
+    "llms.txt",
+    buildIndex(index, topics, serviceList, serviceSources, productTwinLines(sections)),
+  );
 
   const fullOrder = [
     "llms/about.md",
