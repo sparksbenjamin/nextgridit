@@ -20,6 +20,17 @@ function jumpTo(top: number) {
 
 const jumpToTop = () => jumpTo(0);
 
+// R-751: land on an anchor the way the browser would — the element's own
+// scroll-margin-top is the header clearance, so it is subtracted from the target.
+function jumpToAnchor(id: string) {
+  const element = document.getElementById(id);
+  if (!element) return false;
+  const margin = Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+  const top = element.getBoundingClientRect().top + window.scrollY - margin;
+  jumpTo(Math.max(0, top));
+  return true;
+}
+
 // R-724: the departure offset cannot be read when history is written. Something
 // other than the visitor moves the page during a click: at 1440x900 the chain
 // "scroll to 800 -> open the header More panel -> click Services" has already
@@ -29,24 +40,59 @@ const jumpToTop = () => jumpTo(0);
 // offset the visitor actually reached has to be sampled from their own scrolling
 // (wheel, touch, scroll keys) and from our own deliberate jumps, and remembered
 // until the next navigation.
+// R-751: "manual" restoration is what stops the browser's own snapshot from
+// racing our restore loop, but it is a per-document setting and it also suppresses
+// the browser's native restore when a Back crosses a *document* boundary. Setting
+// it at mount therefore broke the plain-anchor journey (scroll 2,000 -> full load
+// -> Back -> 0). It is now switched on only when we record a soft departure and
+// switched back when the restore finishes, so a document we land in by a real
+// navigation keeps its native restoration.
+let manualRestoration = false;
+let previousRestoration: ScrollRestoration = "auto";
+function takeManualRestoration() {
+  if (manualRestoration) return;
+  previousRestoration = window.history.scrollRestoration;
+  window.history.scrollRestoration = "manual";
+  manualRestoration = true;
+}
+function restoreAutomaticRestoration() {
+  if (!manualRestoration) return;
+  window.history.scrollRestoration = previousRestoration;
+  manualRestoration = false;
+}
+
 let lastUserScrollY = 0;
 let userScrollFrame = 0;
 // A click or a focus change can scroll the page by itself (opening the header
-// "More" panel moved 1440x900 from 800 to 334). Scrolls inside this window are
-// not the visitor's position and must not overwrite the remembered one.
-let ignoreScrollUntil = 0;
+// "More" panel moved 1440x900 from 800 to 334, and clicking the header CTA moves
+// it again). Those scrolls are not the visitor's position and must not overwrite
+// the remembered one — but a fixed grace window is not enough: on a loaded machine
+// the click's smooth scroll is still running when the window expires and the
+// offset lands back at 334. The remembered position therefore stays frozen from a
+// pointer press or a focus change until the visitor scrolls again themselves.
+let suppressUntilNextInput = false;
 function noteInteraction() {
-  ignoreScrollUntil = performance.now() + 500;
+  suppressUntilNextInput = true;
 }
-function noteUserScroll() {
+function sampleScroll() {
   if (userScrollFrame) return;
   // Sample after the input has been applied, so the value is where the visitor
   // landed rather than where they were when the event fired.
   userScrollFrame = window.requestAnimationFrame(() => {
     userScrollFrame = 0;
-    if (performance.now() < ignoreScrollUntil) return;
+    if (suppressUntilNextInput) return;
     lastUserScrollY = window.scrollY;
   });
+}
+// Input that means the visitor is scrolling: it lifts the freeze and samples.
+function noteUserScroll() {
+  suppressUntilNextInput = false;
+  sampleScroll();
+}
+// A bare scroll event can be ours (a click's focus scroll); it samples only when
+// no press or focus change is holding the frozen position.
+function noteScrollEvent() {
+  sampleScroll();
 }
 
 type HistoryListener = (to: string, from: string) => void;
@@ -102,6 +148,12 @@ export function SoftNavigationReset() {
   const previousPath = useRef<string | null>(null);
   const pending = useRef<"forward" | "history" | null>(null);
   const savedScroll = useRef<Record<string, number>>({});
+  // R-751: same-document fragment entries. An in-page anchor click does not call
+  // pushState, so it never reaches the history listener; it fires hashchange
+  // instead, and a Back out of it never changes the pathname, so the layout effect
+  // stays dormant. These entries are keyed by path + hash and restored separately.
+  const savedHashScroll = useRef<Record<string, number>>({});
+  const lastHash = useRef<string>("");
   const restoreGeneration = useRef(0);
   // The live region is written imperatively: the Compiler lint rules reject
   // setState inside an effect, and this is a DOM announcement, not UI state.
@@ -111,8 +163,18 @@ export function SoftNavigationReset() {
     function onHistoryChange(to: string, from: string) {
       const next = new URL(to, window.location.href);
       const previous = new URL(from, window.location.href);
-      if (next.pathname === previous.pathname) return;
+      if (next.pathname === previous.pathname) {
+        // R-751: Next intercepts an in-page anchor and writes it through history
+        // rather than letting the browser do a native fragment navigation, so a
+        // same-document hash change arrives here and not only as hashchange.
+        if (next.hash !== previous.hash) {
+          savedHashScroll.current[hashKeyOf(previous.hash)] = lastUserScrollY;
+          lastHash.current = next.hash;
+        }
+        return;
+      }
       savedScroll.current[keyOf(from)] = lastUserScrollY;
+      takeManualRestoration();
       if (next.hash) {
         pending.current = null;
         return;
@@ -120,37 +182,77 @@ export function SoftNavigationReset() {
       pending.current = "forward";
       jumpToTop();
     }
+    function hashKeyOf(hash: string) {
+      return keyOf(window.location.href) + hash;
+    }
+    function onHashChange() {
+      const hashNow = window.location.hash;
+      if (hashNow === lastHash.current) return;
+      // Always record the entry being left: a traversal writes to the key it is
+      // leaving and the restore below reads the key it is arriving at, so the two
+      // never collide. Guarding on "is this a traversal" was wrong — Next writes
+      // an in-page anchor through history and a popstate arrives first, which made
+      // the anchor click look like a traversal and its departure was never stored.
+      savedHashScroll.current[hashKeyOf(lastHash.current)] = lastUserScrollY;
+      lastHash.current = hashNow;
+    }
     function onPopState() {
-      pending.current = "history";
+      const normalisePath = (path: string) => path.replace(/\/+$/, "");
+      const sameDocument =
+        normalisePath(window.location.pathname) ===
+        normalisePath(previousPath.current ?? "");
+      // Only a traversal that changes the route is a route restore. An in-page
+      // anchor also dispatches popstate, and treating that as "history" would
+      // mislabel the next commit.
+      if (!sameDocument) pending.current = "history";
+      // R-751: a Back between the anchor and the page it was opened from never
+      // changes the pathname, so the layout effect never runs for it — the hash
+      // came off the URL and the viewport stayed at the anchor. Restore that
+      // entry's recorded offset here. Entries that *do* carry a hash are left to
+      // the browser's own fragment scroll, and a traversal that changes the route
+      // is the layout effect's job.
+      window.requestAnimationFrame(() => {
+        // usePathname() drops the trailing slash while location.pathname keeps
+        // it, so the comparison has to ignore it.
+        if (!sameDocument) return;
+        // hashchange owns lastHash: writing it here made the hashchange that
+        // follows this popstate look like "nothing changed" and the departure for
+        // the fragment entry was never recorded — which is why the guide template
+        // (popstate arrives before hashchange there) stayed broken while the
+        // product template worked.
+        if (window.location.hash) return;
+        const target = savedHashScroll.current[hashKeyOf("")];
+        if (target !== undefined && Math.abs(window.scrollY - target) > 2) {
+          jumpTo(target);
+        }
+      });
     }
     installHistoryListener(onHistoryChange);
     window.addEventListener("popstate", onPopState);
+    lastHash.current = window.location.hash;
+    window.addEventListener("hashchange", onHashChange);
     lastUserScrollY = window.scrollY;
     for (const type of ["wheel", "touchmove"] as const) {
       window.addEventListener(type, noteUserScroll, { passive: true, capture: true });
     }
-    window.addEventListener("scroll", noteUserScroll, { passive: true });
+    window.addEventListener("scroll", noteScrollEvent, { passive: true });
     window.addEventListener("keydown", noteUserScroll, { capture: true });
-    for (const type of ["pointerdown", "keydown", "focusin"] as const) {
+    for (const type of ["pointerdown", "focusin"] as const) {
       window.addEventListener(type, noteInteraction, { capture: true, passive: true });
     }
-    // R-724: restoration is ours. Left on "auto", the browser restored its own
-    // snapshot of the entry (taken mid-animation, the same wrong offset) after
-    // the restore loop had already jumped, so which one won depended on timing.
-    const previousScrollRestoration = window.history.scrollRestoration;
-    window.history.scrollRestoration = "manual";
     return () => {
       removeHistoryListener(onHistoryChange);
       window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("hashchange", onHashChange);
       for (const type of ["wheel", "touchmove"] as const) {
         window.removeEventListener(type, noteUserScroll, true);
       }
-      window.removeEventListener("scroll", noteUserScroll);
+      window.removeEventListener("scroll", noteScrollEvent);
       window.removeEventListener("keydown", noteUserScroll, true);
-      for (const type of ["pointerdown", "keydown", "focusin"] as const) {
+      for (const type of ["pointerdown", "focusin"] as const) {
         window.removeEventListener(type, noteInteraction, true);
       }
-      window.history.scrollRestoration = previousScrollRestoration;
+      restoreAutomaticRestoration();
     };
   }, []);
 
@@ -160,12 +262,17 @@ export function SoftNavigationReset() {
       previousPath.current !== null && previousPath.current !== pathname;
     previousPath.current = pathname;
     if (firstRender || !pathChanged) return;
-    if (window.location.hash) {
-      pending.current = null;
-      return;
-    }
     const intent = pending.current;
     pending.current = null;
+    // R-751: a fragment in the URL used to short-circuit here, which was right
+    // for a click that lands on an anchor but wrong for a Back onto an entry
+    // carrying one — the hash came back and the offset did not, so the visitor
+    // landed at the top of a long page with the address bar pointing elsewhere.
+    // Forward fragment navigations still hand off to the browser; a history
+    // entry with a fragment goes through the restore below like any other.
+    if (window.location.hash && intent !== "history") {
+      return;
+    }
     const generation = restoreGeneration.current + 1;
     restoreGeneration.current = generation;
 
@@ -174,12 +281,17 @@ export function SoftNavigationReset() {
       // R-724: with scrollRestoration "manual" nobody else positions the entry,
       // so an entry we never scrolled (a destination we left straight away) must
       // be put at the top here — otherwise a Forward traversal inherits the
-      // offset of the page it came from.
+      // offset of the page it came from. On a fragment entry with no record the
+      // anchor is the honest destination, not the top.
       if (target <= 0) {
-        jumpTo(0);
+        const anchor = window.location.hash
+          ? window.location.hash.slice(1)
+          : "";
+        if (!anchor || !jumpToAnchor(anchor)) jumpTo(0);
         return;
       }
       let settled = 0;
+      let settledSince = 0;
       let cancelled = false;
       let timer = 0;
       const stop = () => {
@@ -187,6 +299,7 @@ export function SoftNavigationReset() {
         window.removeEventListener("wheel", cancel);
         window.removeEventListener("touchstart", cancel);
         window.removeEventListener("keydown", cancel);
+        restoreAutomaticRestoration();
       };
       const cancel = () => {
         cancelled = true;
@@ -206,11 +319,19 @@ export function SoftNavigationReset() {
           return;
         }
         if (Math.abs(window.scrollY - target) <= 2) {
+          // R-751: arriving on an entry is not the same as having arrived. Long
+          // pages reflow a few hundred ms in — a sticky rail or a lazily-sized
+          // block above the anchor changes the document height and the offset
+          // slips 50-60 px. Stopping at the first three clean frames left that
+          // slip uncorrected, so the entry has to *stay* put for 700 ms before
+          // the loop stands down.
+          if (!settledSince) settledSince = performance.now();
           settled += 1;
-          if (settled >= 3) stop();
+          if (settled >= 3 && performance.now() - settledSince >= 700) stop();
           return;
         }
         settled = 0;
+        settledSince = 0;
         const maxScroll = Math.max(
           0,
           document.documentElement.scrollHeight - window.innerHeight,
