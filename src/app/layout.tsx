@@ -381,12 +381,6 @@ export default function RootLayout({
         <JsonLd id="organization-schema" data={organizationSchema} />
         <JsonLd id="local-business-schema" data={professionalServiceSchema} />
         <JsonLd id="founder-schema" data={founderPersonSchema} />
-        <script
-          id="freshsales-tracking"
-          src="https://fw-cdn.com/16007206/7027400.js"
-          async
-          chat="false"
-        ></script>
         {/* First-party Umami analytics: the script is proxied through this
             site's own worker (/analytics.js), so no third-party analytics
             endpoint is contacted. Renders only when the website id is set at

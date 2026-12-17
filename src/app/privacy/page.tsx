@@ -67,27 +67,27 @@ export default function PrivacyPage() {
             services.
           </p>
           <p>
-            The website may load third-party analytics scripts, including
-            Freshsales tracking (fw-cdn.com) and Cloudflare Web Analytics.
-            Exactly what these tools collect, and who reads it, is being
-            reviewed; this policy will be updated with the confirmed details.
+            The website may load a third-party analytics script, Cloudflare
+            Web Analytics. Exactly what it collects, and who reads it, is
+            being reviewed; this policy will be updated with the confirmed
+            details.
           </p>
           <p>
             NextGridIT is evaluating privacy-respecting, cookieless analytics
             (Umami) hosted on our own infrastructure. It is not running on this
             site today, and the first-party arrangement it needs is not in place:
             the analytics requests this site makes today are the third-party
-            scripts named above, and a first-party endpoint is not yet serving. If
+            script named above, and a first-party endpoint is not yet serving. If
             it is enabled, the intended design is to count page views, traffic
             sources, and button clicks — without cookies, and without collecting
             names, email addresses, or other personal data — served from
             nextgridit.com rather than from a third-party analytics endpoint.
           </p>
           <p>
-            The contact form is not delivering yet. Once it is enabled, a
-            submitted message will be processed by NextGridIT&apos;s
-            Cloudflare-hosted website worker and delivered to a Microsoft 365
-            mailbox for business communication and response handling.
+            When you submit the contact form, the message is processed by
+            NextGridIT&apos;s Cloudflare-hosted website worker and delivered to
+            a Microsoft 365 mailbox for business communication and response
+            handling.
           </p>
           <p>
             Consultation scheduling opens Microsoft Bookings. Information you

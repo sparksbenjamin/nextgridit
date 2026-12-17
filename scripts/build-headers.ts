@@ -51,7 +51,6 @@ assert(
 // Route → Content-Security-Policy for the Worker to attach to the HTML response.
 // Next ships its RSC payload inline and per route, so the union of all hashes is
 // 1,171 values and a 63 KB header; each route carries only its own.
-const ANALYTICS = "https://fw-cdn.com";
 // Edge-injected by Cloudflare on every real response; the local preview does
 // not show it, so it has to be named from the live inventory (R-121).
 const EDGE_BEACON = "https://static.cloudflareinsights.com";
@@ -97,7 +96,6 @@ function inlineScriptHashes(html: string): string[] {
 function policyFor(hashes: string[]): string {
   const scriptSrc = [
     "'self'",
-    ANALYTICS,
     EDGE_BEACON,
     ...hashes.map((hash) => `'sha256-${hash}'`),
   ];
@@ -151,8 +149,8 @@ for (const [route, policy] of Object.entries(routes)) {
   assert.match(policy, /form-action 'self'/, `${route} form-action`);
   assert.match(
     policy,
-    new RegExp(`script-src 'self' ${ANALYTICS} ${EDGE_BEACON} 'sha256-`),
-    `${route} names both script origins exactly`,
+    new RegExp(`script-src 'self' ${EDGE_BEACON} 'sha256-`),
+    `${route} names the script origin exactly`,
   );
   assert.match(
     policy,

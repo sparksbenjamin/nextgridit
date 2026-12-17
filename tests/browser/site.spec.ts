@@ -58,11 +58,6 @@ const representativePages = [
   "/privacy/",
 ];
 
-test.beforeEach(async ({ page }) => {
-  // Do not send local review activity to marketing integrations.
-  await page.route("**/fw-cdn.com/**", (route) => route.abort());
-});
-
 for (const width of [320, 390, 768, 1024, 1100, 1440]) {
   test(`templates reflow and retain SEO signals at ${width}px`, async ({
     page,
@@ -162,9 +157,12 @@ test("every route serves HSTS and its own content security policy", async ({
     expect(csp, `${path} object-src`).toContain("object-src 'none'");
     expect(csp, `${path} base-uri`).toContain("base-uri 'self'");
     expect(csp, `${path} form-action`).toContain("form-action 'self'");
-    expect(csp, `${path} analytics host named exactly`).toContain(
-      "script-src 'self' https://fw-cdn.com",
+    // R-720: the Freshsales tracker (fw-cdn.com) answered 403 Access Denied
+    // on every page and was removed, so its host must not stay allow-listed.
+    expect(csp, `${path} script hosts named exactly`).toContain(
+      "script-src 'self' https://static.cloudflareinsights.com",
     );
+    expect(csp, `${path} no Freshsales host`).not.toContain("fw-cdn.com");
     // Cloudflare injects its analytics beacon at the edge, which the local
     // preview cannot show; it is named from the live inventory (R-121).
     expect(csp, `${path} edge beacon host named exactly`).toContain(
@@ -622,10 +620,14 @@ test("contact deep links land below the sticky header at every viewport", async 
       width: testCase.width,
       height: testCase.height,
     });
-    await page.goto(`/contact/${testCase.hash}`);
     // Fresh document per case: a same-URL goto for a repeated hash would keep
     // the previous scroll position and not exercise the load path.
-    await page.reload();
+    // R-720: page.reload() did not give a fresh load either — the browser
+    // restored the previous case's scroll offset after the alignment pass ran
+    // (#book at 390 sat at the 1440 case's y=583), so the gap was whatever that
+    // leftover offset produced. A blank hop is a true direct load.
+    await page.goto("about:blank");
+    await page.goto(`/contact/${testCase.hash}`);
     const measure = () =>
       page.evaluate((selector) => {
         const target = document.querySelector(selector);
@@ -1862,9 +1864,9 @@ test("the desktop header gives the product catalogue a visible path", async ({
     narrow.overlapsCta,
     `no header link overlaps the CTA at 1320 (clientWidth ${narrow.clientWidth}, ${narrow.hrefs.length} links)`,
   ).toEqual([]);
-  // The header CTA yields below the width where nine labels clear it; it keeps
-  // its place in the hero, page bodies and footer at every width.
-  expect(narrow.ctaVisible, "header CTA hidden at a 1320 window").toBe(false);
+  // R-720: the row is five links plus "More", so the CTA no longer has to
+  // yield — a 1320 window (and a 1366 laptop) keeps a header contact path.
+  expect(narrow.ctaVisible, "header CTA visible at a 1320 window").toBe(true);
 
   for (const [width, inset] of [
     [1280, false],
@@ -1899,13 +1901,10 @@ test("the desktop header gives the product catalogue a visible path", async ({
       expect(state.navVisible, "1280 collapses to the hamburger").toBe(false);
       expect(state.triggerVisible, "hamburger visible at 1280").toBe(true);
     }
-    // R-465 moved the CTA's return from 1424 to 1440: the fourteenth label
-    // (Case studies) runs 37 px under the CTA at 1424 and clears it by 28 px at
-    // 1440, so the guard hides the CTA below 1440 and returns it there.
-    if (width === 1423 || width === 1424 || width === 1439) {
-      expect(state.ctaVisible, `header CTA still hidden at ${width}px`).toBe(false);
-    }
-    if (width === 1440) {
+    // R-720: R-465 hid the CTA from 1320 to 1439 because fourteen labels ran
+    // under it. The five-link row clears it, so every desktop-row width keeps
+    // the header contact path.
+    if (state.navVisible) {
       expect(state.ctaVisible, `header CTA visible at ${width}px`).toBe(true);
     }
   }
@@ -4198,8 +4197,10 @@ test("navigation transitions keep short landscape menus usable", async ({
   // eight when R-51 added project fit and the FAQ, nine when R-69 gave the
   // product catalogue a visible desktop path, ten with R-94's resources hub,
   // eleven with R-195's services hub, twelve with R-290's industries hub.
+  // R-720: five sit in the row and nine under "More"; all fourteen remain
+  // real links inside the desktop nav.
   await page.setViewportSize({ width: 1440, height: 900 });
-  const desktopLinks = page.locator(".desktop-nav .nav-link");
+  const desktopLinks = page.locator(".desktop-nav a.nav-link");
   await expect(desktopLinks).toHaveCount(14);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
@@ -4267,7 +4268,6 @@ test("section motion runs once, respects changed preferences, and content works 
     viewport: { width: 390, height: 844 },
   });
   const plain = await context.newPage();
-  await plain.route("**/fw-cdn.com/**", (route) => route.abort());
   await plain.goto("/");
   await expect(plain.getByRole("heading", { level: 1 })).toBeVisible();
   await expect(plain.locator(".project-cta")).toBeVisible();
@@ -6096,6 +6096,15 @@ test("the header links the services hub and clears the CTA at every desktop widt
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/services/?cb=r195-enter");
   await page.evaluate(() => document.fonts.ready);
+  // R-720: the hub link sits under the desktop "More" disclosure; open it from
+  // the keyboard the way a keyboard visitor would.
+  const more = page.locator(".desktop-nav .nav-more > summary");
+  await more.focus();
+  await more.press("Enter");
+  await expect(page.locator(".desktop-nav .nav-more")).toHaveAttribute(
+    "open",
+    "",
+  );
   const link = page.locator('.desktop-nav a[href="/services/"]').first();
   await expect(link).toBeVisible();
   await link.focus();
