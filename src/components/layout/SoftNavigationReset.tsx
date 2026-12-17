@@ -127,6 +127,12 @@ export function SoftNavigationReset() {
   const previousPath = useRef<string | null>(null);
   const pending = useRef<"forward" | "history" | null>(null);
   const savedScroll = useRef<Record<string, number>>({});
+  // R-751: same-document fragment entries. An in-page anchor click does not call
+  // pushState, so it never reaches the history listener; it fires hashchange
+  // instead, and a Back out of it never changes the pathname, so the layout effect
+  // stays dormant. These entries are keyed by path + hash and restored separately.
+  const savedHashScroll = useRef<Record<string, number>>({});
+  const lastHash = useRef<string>("");
   const restoreGeneration = useRef(0);
   // The live region is written imperatively: the Compiler lint rules reject
   // setState inside an effect, and this is a DOM announcement, not UI state.
@@ -136,7 +142,16 @@ export function SoftNavigationReset() {
     function onHistoryChange(to: string, from: string) {
       const next = new URL(to, window.location.href);
       const previous = new URL(from, window.location.href);
-      if (next.pathname === previous.pathname) return;
+      if (next.pathname === previous.pathname) {
+        // R-751: Next intercepts an in-page anchor and writes it through history
+        // rather than letting the browser do a native fragment navigation, so a
+        // same-document hash change arrives here and not only as hashchange.
+        if (next.hash !== previous.hash) {
+          savedHashScroll.current[hashKeyOf(previous.hash)] = lastUserScrollY;
+          lastHash.current = next.hash;
+        }
+        return;
+      }
       savedScroll.current[keyOf(from)] = lastUserScrollY;
       if (next.hash) {
         pending.current = null;
@@ -145,11 +160,51 @@ export function SoftNavigationReset() {
       pending.current = "forward";
       jumpToTop();
     }
+    function hashKeyOf(hash: string) {
+      return keyOf(window.location.href) + hash;
+    }
+    function onHashChange() {
+      const hashNow = window.location.hash;
+      if (hashNow === lastHash.current) return;
+      // Always record the entry being left: a traversal writes to the key it is
+      // leaving and the restore below reads the key it is arriving at, so the two
+      // never collide. Guarding on "is this a traversal" was wrong — Next writes
+      // an in-page anchor through history and a popstate arrives first, which made
+      // the anchor click look like a traversal and its departure was never stored.
+      savedHashScroll.current[hashKeyOf(lastHash.current)] = lastUserScrollY;
+      lastHash.current = hashNow;
+    }
     function onPopState() {
-      pending.current = "history";
+      const normalisePath = (path: string) => path.replace(/\/+$/, "");
+      const sameDocument =
+        normalisePath(window.location.pathname) ===
+        normalisePath(previousPath.current ?? "");
+      // Only a traversal that changes the route is a route restore. An in-page
+      // anchor also dispatches popstate, and treating that as "history" would
+      // mislabel the next commit.
+      if (!sameDocument) pending.current = "history";
+      // R-751: a Back between the anchor and the page it was opened from never
+      // changes the pathname, so the layout effect never runs for it — the hash
+      // came off the URL and the viewport stayed at the anchor. Restore that
+      // entry's recorded offset here. Entries that *do* carry a hash are left to
+      // the browser's own fragment scroll, and a traversal that changes the route
+      // is the layout effect's job.
+      window.requestAnimationFrame(() => {
+        // usePathname() drops the trailing slash while location.pathname keeps
+        // it, so the comparison has to ignore it.
+        if (!sameDocument) return;
+        lastHash.current = window.location.hash;
+        if (window.location.hash) return;
+        const target = savedHashScroll.current[hashKeyOf("")];
+        if (target !== undefined && Math.abs(window.scrollY - target) > 2) {
+          jumpTo(target);
+        }
+      });
     }
     installHistoryListener(onHistoryChange);
     window.addEventListener("popstate", onPopState);
+    lastHash.current = window.location.hash;
+    window.addEventListener("hashchange", onHashChange);
     lastUserScrollY = window.scrollY;
     for (const type of ["wheel", "touchmove"] as const) {
       window.addEventListener(type, noteUserScroll, { passive: true, capture: true });
@@ -167,6 +222,7 @@ export function SoftNavigationReset() {
     return () => {
       removeHistoryListener(onHistoryChange);
       window.removeEventListener("popstate", onPopState);
+      window.removeEventListener("hashchange", onHashChange);
       for (const type of ["wheel", "touchmove"] as const) {
         window.removeEventListener(type, noteUserScroll, true);
       }
