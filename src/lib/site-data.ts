@@ -271,6 +271,12 @@ export const services: Service[] = [
     slug: "hipaa-security-assessment",
     shortLabel: "HIPAA Assessment",
     title: "HIPAA Security Assessment in Upstate SC",
+    // R-763: the trust path needs an in-body forward link from this page.
+    deploymentNote: {
+      text: "Business name, contact details, and the services offered are published on",
+      linkLabel: "Company facts",
+      href: "/company-facts/",
+    },
     summary:
       "Security assessments for medical offices and healthcare-adjacent practices that need to demonstrate compliance — not just check boxes.",
     description:

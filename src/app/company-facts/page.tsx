@@ -40,6 +40,12 @@ const facts: FactRow[] = [
   // R-162: the plain summary /about/ links must agree with /about/'s founder
   // credentials line, including the absence of an uncorroborated count.
   "Founder experience: 20+ years of professional IT experience; active security research through Microsoft MSRC and HackerOne, with public disclosure acknowledgments",
+  // R-763: the privacy policy is the page that explains data handling; link it
+  // from the facts themselves so the trust path exists in the body, not the footer.
+  {
+    prefix: "How contact and inquiry information is handled, and the policy's effective date:",
+    links: [{ label: "Privacy policy", href: "/privacy/" }],
+  },
 ];
 
 export const metadata = createMetadata({
