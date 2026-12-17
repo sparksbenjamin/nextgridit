@@ -244,7 +244,7 @@ test("llms generation emits the full file tree with site-derived links", () => {
       ["Aegis API-MCP", /at version 1\.0, free and open source under the MIT license/],
       ["DNS Blocking", /continuously updated, with no release version/],
       ["Aegis DNS", /Status: in development · source public/],
-      ["Aegis AI DLP", /service in development/],
+      ["Aegis AI DLP", /Status: in development · private preview\. Not available/],
       ["Exposure Intelligence", /hosted SaaS in development/],
       ["Exploit Detections", /v1\.0\.0 · detection content/],
     ] as const;
@@ -271,7 +271,7 @@ test("llms generation emits the full file tree with site-derived links", () => {
       ["aegis-api-mcp", /at version 1\.0, free and open source under the MIT license/],
       ["dns-blocking", /no release version/],
       ["aegis-dns", /Status: in development · source public/],
-      ["aegis-ai-dlp", /service in development/],
+      ["aegis-ai-dlp", /Status: in development · private preview/],
       ["exposure-intelligence", /hosted SaaS in development/],
       ["exploit-detections", /v1\.0\.0 · detection content/],
     ]);
