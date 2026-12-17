@@ -84,6 +84,13 @@
   color: var(--accent);
   text-decoration: none;
 }
+/* R-804: the linked stat keeps the strip's own text colour — it points at the page
+   that states the figure, it is not a call to action, so it must not paint itself as
+   one. Focus and hover still underline it through the rules below. */
+.connected-hero .hero-trust-row a.trust-stat {
+  color: inherit;
+  vertical-align: baseline;
+}
 .connected-hero .hero-trust-row a:hover,
 .connected-hero .hero-trust-row a:focus-visible {
   text-decoration: underline;

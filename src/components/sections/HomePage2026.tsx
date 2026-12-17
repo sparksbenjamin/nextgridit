@@ -19,9 +19,18 @@ import { caseStudies } from "@/lib/site-data";
 // (C-VERIFY 1-3) land as one-line edits once Ben confirms them.
 export const readinessCta = "Request a Security & AI Readiness Review";
 
+// R-804: the 100+ figure was the only trust item with no corroboration on the page a
+// visitor could reach from it — /about/ states "assessments of more than 100 medical
+// offices" in the Regulated environments row (the same basis R-52/R-79 accepted), and
+// /company-facts/ states no count. The item is now a link to that page, so the claim
+// and its basis are one tap apart. Nothing else in the strip changes.
 const trust = [
   { value: "20+", label: "years of professional IT experience" },
-  { value: "100+", label: "medical offices assessed for HIPAA security" },
+  {
+    value: "100+",
+    label: "medical offices assessed for HIPAA security",
+    href: "/about/",
+  },
   { label: "MIT-licensed Aegis WAF and SSH-MCP", href: "/products/" },
   { label: "MSRC advisory credit for CVE-2025-33051", href: "/about/" },
 ];
@@ -168,12 +177,23 @@ export function HomePage2026() {
             <ul className="hero-trust-row" aria-label="Practice highlights">
               {trust.map((item) => (
                 <li key={item.label}>
-                  {item.value ? (
+                  {item.href ? (
+                    <Link
+                      href={item.href}
+                      className={item.value ? "trust-stat" : undefined}
+                    >
+                      {item.value ? (
+                        <>
+                          <strong>{item.value}</strong> {item.label}
+                        </>
+                      ) : (
+                        item.label
+                      )}
+                    </Link>
+                  ) : (
                     <>
                       <strong>{item.value}</strong> {item.label}
                     </>
-                  ) : (
-                    <Link href={item.href!}>{item.label}</Link>
                   )}
                 </li>
               ))}
