@@ -20,6 +20,17 @@ function jumpTo(top: number) {
 
 const jumpToTop = () => jumpTo(0);
 
+// R-751: land on an anchor the way the browser would — the element's own
+// scroll-margin-top is the header clearance, so it is subtracted from the target.
+function jumpToAnchor(id: string) {
+  const element = document.getElementById(id);
+  if (!element) return false;
+  const margin = Number.parseFloat(getComputedStyle(element).scrollMarginTop) || 0;
+  const top = element.getBoundingClientRect().top + window.scrollY - margin;
+  jumpTo(Math.max(0, top));
+  return true;
+}
+
 // R-724: the departure offset cannot be read when history is written. Something
 // other than the visitor moves the page during a click: at 1440x900 the chain
 // "scroll to 800 -> open the header More panel -> click Services" has already
@@ -32,21 +43,35 @@ const jumpToTop = () => jumpTo(0);
 let lastUserScrollY = 0;
 let userScrollFrame = 0;
 // A click or a focus change can scroll the page by itself (opening the header
-// "More" panel moved 1440x900 from 800 to 334). Scrolls inside this window are
-// not the visitor's position and must not overwrite the remembered one.
-let ignoreScrollUntil = 0;
+// "More" panel moved 1440x900 from 800 to 334, and clicking the header CTA moves
+// it again). Those scrolls are not the visitor's position and must not overwrite
+// the remembered one — but a fixed grace window is not enough: on a loaded machine
+// the click's smooth scroll is still running when the window expires and the
+// offset lands back at 334. The remembered position therefore stays frozen from a
+// pointer press or a focus change until the visitor scrolls again themselves.
+let suppressUntilNextInput = false;
 function noteInteraction() {
-  ignoreScrollUntil = performance.now() + 500;
+  suppressUntilNextInput = true;
 }
-function noteUserScroll() {
+function sampleScroll() {
   if (userScrollFrame) return;
   // Sample after the input has been applied, so the value is where the visitor
   // landed rather than where they were when the event fired.
   userScrollFrame = window.requestAnimationFrame(() => {
     userScrollFrame = 0;
-    if (performance.now() < ignoreScrollUntil) return;
+    if (suppressUntilNextInput) return;
     lastUserScrollY = window.scrollY;
   });
+}
+// Input that means the visitor is scrolling: it lifts the freeze and samples.
+function noteUserScroll() {
+  suppressUntilNextInput = false;
+  sampleScroll();
+}
+// A bare scroll event can be ours (a click's focus scroll); it samples only when
+// no press or focus change is holding the frozen position.
+function noteScrollEvent() {
+  sampleScroll();
 }
 
 type HistoryListener = (to: string, from: string) => void;
@@ -129,9 +154,9 @@ export function SoftNavigationReset() {
     for (const type of ["wheel", "touchmove"] as const) {
       window.addEventListener(type, noteUserScroll, { passive: true, capture: true });
     }
-    window.addEventListener("scroll", noteUserScroll, { passive: true });
+    window.addEventListener("scroll", noteScrollEvent, { passive: true });
     window.addEventListener("keydown", noteUserScroll, { capture: true });
-    for (const type of ["pointerdown", "keydown", "focusin"] as const) {
+    for (const type of ["pointerdown", "focusin"] as const) {
       window.addEventListener(type, noteInteraction, { capture: true, passive: true });
     }
     // R-724: restoration is ours. Left on "auto", the browser restored its own
@@ -145,9 +170,9 @@ export function SoftNavigationReset() {
       for (const type of ["wheel", "touchmove"] as const) {
         window.removeEventListener(type, noteUserScroll, true);
       }
-      window.removeEventListener("scroll", noteUserScroll);
+      window.removeEventListener("scroll", noteScrollEvent);
       window.removeEventListener("keydown", noteUserScroll, true);
-      for (const type of ["pointerdown", "keydown", "focusin"] as const) {
+      for (const type of ["pointerdown", "focusin"] as const) {
         window.removeEventListener(type, noteInteraction, true);
       }
       window.history.scrollRestoration = previousScrollRestoration;
@@ -160,12 +185,17 @@ export function SoftNavigationReset() {
       previousPath.current !== null && previousPath.current !== pathname;
     previousPath.current = pathname;
     if (firstRender || !pathChanged) return;
-    if (window.location.hash) {
-      pending.current = null;
-      return;
-    }
     const intent = pending.current;
     pending.current = null;
+    // R-751: a fragment in the URL used to short-circuit here, which was right
+    // for a click that lands on an anchor but wrong for a Back onto an entry
+    // carrying one — the hash came back and the offset did not, so the visitor
+    // landed at the top of a long page with the address bar pointing elsewhere.
+    // Forward fragment navigations still hand off to the browser; a history
+    // entry with a fragment goes through the restore below like any other.
+    if (window.location.hash && intent !== "history") {
+      return;
+    }
     const generation = restoreGeneration.current + 1;
     restoreGeneration.current = generation;
 
@@ -174,12 +204,17 @@ export function SoftNavigationReset() {
       // R-724: with scrollRestoration "manual" nobody else positions the entry,
       // so an entry we never scrolled (a destination we left straight away) must
       // be put at the top here — otherwise a Forward traversal inherits the
-      // offset of the page it came from.
+      // offset of the page it came from. On a fragment entry with no record the
+      // anchor is the honest destination, not the top.
       if (target <= 0) {
-        jumpTo(0);
+        const anchor = window.location.hash
+          ? window.location.hash.slice(1)
+          : "";
+        if (!anchor || !jumpToAnchor(anchor)) jumpTo(0);
         return;
       }
       let settled = 0;
+      let settledSince = 0;
       let cancelled = false;
       let timer = 0;
       const stop = () => {
@@ -206,11 +241,19 @@ export function SoftNavigationReset() {
           return;
         }
         if (Math.abs(window.scrollY - target) <= 2) {
+          // R-751: arriving on an entry is not the same as having arrived. Long
+          // pages reflow a few hundred ms in — a sticky rail or a lazily-sized
+          // block above the anchor changes the document height and the offset
+          // slips 50-60 px. Stopping at the first three clean frames left that
+          // slip uncorrected, so the entry has to *stay* put for 700 ms before
+          // the loop stands down.
+          if (!settledSince) settledSince = performance.now();
           settled += 1;
-          if (settled >= 3) stop();
+          if (settled >= 3 && performance.now() - settledSince >= 700) stop();
           return;
         }
         settled = 0;
+        settledSince = 0;
         const maxScroll = Math.max(
           0,
           document.documentElement.scrollHeight - window.innerHeight,

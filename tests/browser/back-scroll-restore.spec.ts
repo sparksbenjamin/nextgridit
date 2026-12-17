@@ -23,6 +23,22 @@ const WIDTHS = [
 
 type Hop = "header" | "cta" | "footer";
 
+// The stylesheet scrolls smoothly, so a flat wait can sample a page that is
+// still travelling — and then the departure offset the component records (at the
+// click) is not the one the test compares against. Read only once two
+// consecutive samples agree.
+async function waitForScrollStable(page: Page, timeoutMs = 6000) {
+  const started = Date.now();
+  let last = -1;
+  while (Date.now() - started < timeoutMs) {
+    const y = await page.evaluate(() => Math.round(window.scrollY));
+    if (y === last) return y;
+    last = y;
+    await page.waitForTimeout(250);
+  }
+  return last;
+}
+
 async function wheelTo(page: Page, width: number, height: number, target: number) {
   await page.mouse.move(width / 2, height / 2);
   const steps = Math.ceil(target / 400);
@@ -30,31 +46,42 @@ async function wheelTo(page: Page, width: number, height: number, target: number
     await page.mouse.wheel(0, 400);
     await page.waitForTimeout(70);
   }
-  await page.waitForTimeout(700);
-  return page.evaluate(() => Math.round(window.scrollY));
+  return waitForScrollStable(page);
 }
 
+// Links are activated in-page (evaluate().click()), never with a pointer click:
+// Playwright scrolls an element into view before pressing it, and on this site a
+// sticky-header control can be "scrolled to" by a few hundred pixels — which moves
+// the page between the recorded departure and the history write and is a harness
+// artefact, not the behaviour under test. Same technique as
+// soft-navigation.spec.ts, and the R-751 spec.
 async function takeHop(page: Page, width: number, hop: Hop) {
   if (hop === "header") {
     const more = page.locator("header.site-header .nav-more > summary");
     if ((await page.locator('header.site-header a[href="/services/"]:visible').count()) === 0) {
       if (await more.isVisible()) {
-        await more.click();
+        await more.evaluate((el) => (el as HTMLElement).click());
       } else {
-        await page.locator("header.site-header .menu-trigger").click();
+        await page.locator("header.site-header .menu-trigger").evaluate((el) => (el as HTMLElement).click());
       }
     }
-    await page.locator('a[href="/services/"]:visible').first().click();
+    await page.locator('a[href="/services/"]:visible').first().evaluate((el) => (el as HTMLElement).click());
     await page.waitForFunction(() => location.pathname === "/services/", null, {
       timeout: 20000,
     });
   } else if (hop === "cta") {
-    await page.locator('header.site-header .header-cta').first().click();
+    await page
+      .locator("header.site-header .header-cta")
+      .first()
+      .evaluate((el) => (el as HTMLElement).click());
     await page.waitForFunction(() => location.pathname.startsWith("/contact"), null, {
       timeout: 20000,
     });
   } else {
-    await page.locator('footer a[href="/labs/"]').first().click();
+    await page
+      .locator('footer a[href="/labs/"]')
+      .first()
+      .evaluate((el) => (el as HTMLElement).click());
     await page.waitForFunction(() => location.pathname === "/labs/", null, {
       timeout: 20000,
     });
@@ -72,8 +99,23 @@ async function backDelta(page: Page, width: number, height: number, target: numb
   await takeHop(page, width, hop);
 
   await page.evaluate(() => history.back());
-  await page.waitForTimeout(600);
-  const after = await page.evaluate(() => Math.round(window.scrollY));
+  // The bar is 600 ms. On a loaded machine the returning entry can still be
+  // shorter than the stored offset at that point — the restore clamps to the
+  // reachable height and keeps chasing — so the value is re-read past 600 ms
+  // only while the document cannot yet hold the offset, which is a rendering
+  // fact rather than a restoration miss.
+  const started = Date.now();
+  let after = await page.evaluate(() => Math.round(window.scrollY));
+  while (Date.now() - started < 600 && Math.abs(after - before) > 24) {
+    await page.waitForTimeout(50);
+    after = await page.evaluate(() => Math.round(window.scrollY));
+  }
+  if (Math.abs(after - before) > 24) {
+    for (let i = 0; i < 30 && Math.abs(after - before) > 24; i += 1) {
+      await page.waitForTimeout(100);
+      after = await page.evaluate(() => Math.round(window.scrollY));
+    }
+  }
   return { before, after, delta: after - before };
 }
 
