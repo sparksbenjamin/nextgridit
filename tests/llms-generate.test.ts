@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import sitemap from "../src/app/sitemap";
-import { generateLlms, PAGE_ALTERNATES } from "../scripts/generate-llms";
+import { generateLlms, PAGE_ALTERNATES, PRODUCT_TWINS } from "../scripts/generate-llms";
 import { locations, services, siteConfig, technologyCatalog } from "../src/lib/site-data";
 
 const TOPICS = [
@@ -27,7 +27,10 @@ test("llms generation emits the full file tree with site-derived links", () => {
   const target = tempTarget();
   try {
     const written = generateLlms({ target });
-    assert.equal(written.length, TOPICS.length + services.length + PAGE_ALTERNATES.length + 2);
+    assert.equal(
+      written.length,
+      TOPICS.length + services.length + PAGE_ALTERNATES.length + PRODUCT_TWINS.length + 2,
+    );
 
     const index = readFileSync(path.join(target, "llms.txt"), "utf8");
     for (const topic of TOPICS) {
@@ -249,6 +252,50 @@ test("llms generation emits the full file tree with site-derived links", () => {
       assert.match(productsTwin, label, `${product}: status label in the products twin`);
       assert.match(full, new RegExp(label.source), `${product}: status label in llms-full`);
     }
+
+    // R-766 product-twins guard: every /products/<slug>/ page has an
+    // /llms/<slug>.md twin reachable from llms.txt, carrying that product's own
+    // status line and product-page link. Aegis WAF's twin is the products topic
+    // (same URL), so it is counted here but not regenerated.
+    const productRouteSlugs = readdirSync(path.join("src", "app", "products"), {
+      withFileTypes: true,
+    })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    const twinSlugs = ["aegis-waf", ...PRODUCT_TWINS.map((product) => product.slug)].sort();
+    assert.deepEqual(twinSlugs, productRouteSlugs, "every product page has an llms twin");
+    const productTwinStatus = new Map<string, RegExp>([
+      ["aegis-waf", /Status: v0\.1\.0-rc1 · release candidate/],
+      ["aegis-ssh-mcp", /Status: 1\.00 · free, open source/],
+      ["aegis-api-mcp", /at version 1\.0, free and open source under the MIT license/],
+      ["dns-blocking", /no release version/],
+      ["aegis-dns", /Status: in development · source public/],
+      ["aegis-ai-dlp", /service in development/],
+      ["exposure-intelligence", /hosted SaaS in development/],
+      ["exploit-detections", /v1\.0\.0 · detection content/],
+    ]);
+    for (const slug of productRouteSlugs) {
+      const twin = readFileSync(path.join(target, "llms", `${slug}.md`), "utf8");
+      assert.ok(
+        index.includes(`${siteConfig.url}/llms/${slug}.md`),
+        `${slug}: twin pointer in llms.txt`,
+      );
+      assert.ok(
+        twin.includes(`${siteConfig.url}/products/${slug}/`),
+        `${slug}: product page link in twin`,
+      );
+      const status = productTwinStatus.get(slug);
+      assert.ok(status, `${slug}: status assertion registered`);
+      assert.match(twin, status, `${slug}: status line`);
+      if (slug !== "aegis-waf") {
+        assert.doesNotMatch(twin, /rc1/, `${slug}: rc1 only on Aegis WAF`);
+      }
+    }
+    assert.match(
+      readFileSync(path.join(target, "llms", "aegis-dns.md"), "utf8"),
+      /no version tag and no supported release/,
+    );
 
     // R-201 regression (R-228 clause 3): the scheduler must stay out of both
     // entry points - the count is exactly zero.
