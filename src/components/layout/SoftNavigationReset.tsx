@@ -40,6 +40,27 @@ function jumpToAnchor(id: string) {
 // offset the visitor actually reached has to be sampled from their own scrolling
 // (wheel, touch, scroll keys) and from our own deliberate jumps, and remembered
 // until the next navigation.
+// R-751: "manual" restoration is what stops the browser's own snapshot from
+// racing our restore loop, but it is a per-document setting and it also suppresses
+// the browser's native restore when a Back crosses a *document* boundary. Setting
+// it at mount therefore broke the plain-anchor journey (scroll 2,000 -> full load
+// -> Back -> 0). It is now switched on only when we record a soft departure and
+// switched back when the restore finishes, so a document we land in by a real
+// navigation keeps its native restoration.
+let manualRestoration = false;
+let previousRestoration: ScrollRestoration = "auto";
+function takeManualRestoration() {
+  if (manualRestoration) return;
+  previousRestoration = window.history.scrollRestoration;
+  window.history.scrollRestoration = "manual";
+  manualRestoration = true;
+}
+function restoreAutomaticRestoration() {
+  if (!manualRestoration) return;
+  window.history.scrollRestoration = previousRestoration;
+  manualRestoration = false;
+}
+
 let lastUserScrollY = 0;
 let userScrollFrame = 0;
 // A click or a focus change can scroll the page by itself (opening the header
@@ -153,6 +174,7 @@ export function SoftNavigationReset() {
         return;
       }
       savedScroll.current[keyOf(from)] = lastUserScrollY;
+      takeManualRestoration();
       if (next.hash) {
         pending.current = null;
         return;
@@ -193,7 +215,11 @@ export function SoftNavigationReset() {
         // usePathname() drops the trailing slash while location.pathname keeps
         // it, so the comparison has to ignore it.
         if (!sameDocument) return;
-        lastHash.current = window.location.hash;
+        // hashchange owns lastHash: writing it here made the hashchange that
+        // follows this popstate look like "nothing changed" and the departure for
+        // the fragment entry was never recorded — which is why the guide template
+        // (popstate arrives before hashchange there) stayed broken while the
+        // product template worked.
         if (window.location.hash) return;
         const target = savedHashScroll.current[hashKeyOf("")];
         if (target !== undefined && Math.abs(window.scrollY - target) > 2) {
@@ -214,11 +240,6 @@ export function SoftNavigationReset() {
     for (const type of ["pointerdown", "focusin"] as const) {
       window.addEventListener(type, noteInteraction, { capture: true, passive: true });
     }
-    // R-724: restoration is ours. Left on "auto", the browser restored its own
-    // snapshot of the entry (taken mid-animation, the same wrong offset) after
-    // the restore loop had already jumped, so which one won depended on timing.
-    const previousScrollRestoration = window.history.scrollRestoration;
-    window.history.scrollRestoration = "manual";
     return () => {
       removeHistoryListener(onHistoryChange);
       window.removeEventListener("popstate", onPopState);
@@ -231,7 +252,7 @@ export function SoftNavigationReset() {
       for (const type of ["pointerdown", "focusin"] as const) {
         window.removeEventListener(type, noteInteraction, true);
       }
-      window.history.scrollRestoration = previousScrollRestoration;
+      restoreAutomaticRestoration();
     };
   }, []);
 
@@ -278,6 +299,7 @@ export function SoftNavigationReset() {
         window.removeEventListener("wheel", cancel);
         window.removeEventListener("touchstart", cancel);
         window.removeEventListener("keydown", cancel);
+        restoreAutomaticRestoration();
       };
       const cancel = () => {
         cancelled = true;

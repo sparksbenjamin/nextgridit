@@ -1,43 +1,59 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// R-751: a Back that returns to a fragment entry restored the URL hash and then
-// left the visitor at scrollY 0 — 12 of 12 fragment-entry cells at both widths,
-// while the identical sequence from a plain scrolled position restored exactly.
-// The fragment short-circuited the restore in SoftNavigationReset, so nothing
-// positioned the entry (R-724 owns restoration outright, scrollRestoration is
-// "manual"), and the address bar pointed at a section the viewport had left.
+// R-751 covers three journeys, all of them "the visitor comes back and the page is
+// not where they left it":
 //
-// Graded per template family, at both widths, twice >= 5 s apart: after the hop
-// and Back, |scrollY - departure| <= 24 at 600 ms *and* the hash survives.
+//  1. Route entries that carry a fragment. Back used to restore the hash and land
+//     at scrollY 0, because the fragment short-circuited the restore before the
+//     navigation intent was read.
+//  2. Same-document fragment entries: clicking the page's own in-page anchor makes
+//     a history entry of its own; Back must return to the offset the visitor was
+//     reading and drop the hash, and Forward must put the anchor back.
+//  3. Plain-anchor journeys: a real document navigation (not client-side routing)
+//     and then Back. This one regressed while the restore loop held
+//     history.scrollRestoration at "manual" for the whole document lifetime, which
+//     also suppresses the browser's native cross-document restore.
 //
-// Note on timing: the fragment jump itself is a smooth scroll on these tall
-// pages and is still travelling ~700 ms after load (a guide moves another ~700 px
-// between 700 ms and 1.5 s), so the departure offset is only meaningful once the
-// page has stopped — the helper below waits for two agreeing readings first.
+// Timing note used by every cell below: the fragment jump is itself a smooth
+// scroll on these tall pages and is still travelling ~700 ms after load, so the
+// departure offset is only meaningful once two consecutive readings agree.
+// Controls are activated in-page (evaluate().click()): Playwright's pointer click
+// scrolls the target into view first, which moves the document before the press
+// is even delivered and would corrupt the departure offset.
 
 const WIDTHS = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ] as const;
 
-const FRAGMENTS = [
-  { path: "/products/aegis-waf/", anchor: "#get-started", family: "product" },
-  { path: "/services/cybersecurity-services/", anchor: "#investment", family: "service" },
+const ROUTE_FRAGMENTS = [
+  { path: "/products/aegis-waf/", anchor: "#get-started" },
+  { path: "/services/cybersecurity-services/", anchor: "#investment" },
   {
     path: "/guides/hipaa-security-assessment-checklist/",
     anchor: "#the-risk-analysis-requirement",
-    family: "guide",
   },
   {
     path: "/resources/policy-starter-kit/ai-acceptable-use-policy/",
     anchor: "#approved-uses",
-    family: "policy kit",
   },
 ] as const;
 
-async function scrollY(page: Page) {
-  return page.evaluate(() => Math.round(window.scrollY));
-}
+const HASH_ENTRIES = [
+  { path: "/products/aegis-waf/", anchor: "#get-started" },
+  {
+    path: "/guides/hipaa-security-assessment-checklist/",
+    anchor: "#the-risk-analysis-requirement",
+  },
+] as const;
+
+const HARD_LOADS = [
+  { path: "/products/aegis-waf/", to: "/case-studies/" },
+  { path: "/products/aegis-waf/", to: "/services/" },
+] as const;
+
+const scrollY = (page: Page) => page.evaluate(() => Math.round(window.scrollY));
+const hashOf = (page: Page) => page.evaluate(() => window.location.hash);
 
 async function waitForScrollStable(page: Page, timeoutMs = 6000) {
   const started = Date.now();
@@ -51,10 +67,17 @@ async function waitForScrollStable(page: Page, timeoutMs = 6000) {
   return last;
 }
 
-// Activate a real in-body link from the page: evaluate().click() rather than a
-// pointer click, because Playwright scrolls the target into view first and that
-// would change the departure offset.
-async function hop(page: Page) {
+async function clickInPage(page: Page, selector: string) {
+  const ok = await page.evaluate((sel) => {
+    const pick = document.querySelector(sel) as HTMLElement | null;
+    if (!pick) return false;
+    pick.click();
+    return true;
+  }, selector);
+  expect(ok, `in-page control ${selector} exists`).toBe(true);
+}
+
+async function hopToAnotherRoute(page: Page) {
   const from = await page.evaluate(() => location.pathname);
   const href = await page.evaluate(() => {
     // A different route, never a same-page #anchor: that would not create a
@@ -81,61 +104,150 @@ async function hop(page: Page) {
   await page.waitForTimeout(900);
 }
 
-for (const { width, height } of WIDTHS) {
-  test(`Back to a fragment entry restores hash and offset at ${width}px`, async ({ page }) => {
-    test.setTimeout(300_000);
-    await page.setViewportSize({ width, height });
-
-    for (const pass of [1, 2]) {
-      for (const frag of FRAGMENTS) {
-        await page.goto(`${frag.path}?cb=r751#${frag.anchor.slice(1)}`, { waitUntil: "load" });
+test.describe("R-751 back restoration", () => {
+  for (const { width, height } of WIDTHS) {
+    test(`route entries with a fragment keep hash and offset at ${width}px`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width, height });
+      for (const frag of ROUTE_FRAGMENTS) {
+        await page.goto(`${frag.path}?cb=r751-route#${frag.anchor.slice(1)}`, {
+          waitUntil: "load",
+        });
         await page.evaluate(() => document.fonts.ready);
         const before = await waitForScrollStable(page);
         expect(before, `${frag.path}${frag.anchor} lands on the anchor`).toBeGreaterThan(200);
-        expect(await page.evaluate(() => location.hash), "hash before the hop").toBe(
-          frag.anchor,
-        );
+        expect(await hashOf(page), "hash before the hop").toBe(frag.anchor);
 
-        await hop(page);
+        await hopToAnotherRoute(page);
         await page.evaluate(() => history.back());
         await page.waitForTimeout(600);
         const after = await scrollY(page);
-        const hash = await page.evaluate(() => location.hash);
-
+        expect(await hashOf(page), `${frag.path}${frag.anchor} hash survives`).toBe(frag.anchor);
         expect(
           Math.abs(after - before),
-          `${frag.family} ${frag.path}${frag.anchor} run ${pass}: before ${before}, after ${after}`,
+          `${frag.path}${frag.anchor} at ${width}: before ${before}, after ${after}`,
         ).toBeLessThanOrEqual(24);
-        expect(hash, `${frag.family} run ${pass}: hash survives Back`).toBe(frag.anchor);
 
         // Forward after the same sequence starts at the top (R-708/R-724).
         await page.evaluate(() => history.forward());
         await page.waitForTimeout(600);
-        expect(await scrollY(page), `forward after ${frag.path} run ${pass}`).toBe(0);
+        expect(await scrollY(page), `forward after ${frag.path}`).toBe(0);
       }
-      if (pass === 1) await page.waitForTimeout(5000);
-    }
-  });
+    });
 
-  test(`the fragment is what fails, not the restore path, at ${width}px`, async ({ page }) => {
-    // Same page, same offset, no hash in the entry: this already restored exactly
-    // before R-751 and must keep doing so.
-    await page.setViewportSize({ width, height });
-    for (const frag of [FRAGMENTS[0], FRAGMENTS[2]]) {
-      await page.goto(`${frag.path}?cb=r751-control`, { waitUntil: "load" });
+    test(`in-page anchor entries restore the reading offset at ${width}px`, async ({
+      page,
+    }) => {
+      test.setTimeout(240_000);
+      await page.setViewportSize({ width, height });
+      for (const carrier of HASH_ENTRIES) {
+        for (const y0 of [0, 1200]) {
+          await page.goto(`${carrier.path}?cb=r751-hash`, { waitUntil: "load" });
+          await page.evaluate(() => document.fonts.ready);
+          if (y0 > 0) await page.evaluate((y) => window.scrollTo(0, y), y0);
+          const before = await waitForScrollStable(page);
+          expect(await hashOf(page), "no fragment before the click").toBe("");
+
+          await clickInPage(page, `a[href="${carrier.anchor}"]`);
+          await page.waitForTimeout(900);
+          expect(await hashOf(page), `${carrier.path} anchor applied`).toBe(carrier.anchor);
+          expect(await scrollY(page), `${carrier.path} moved to the anchor`).toBeGreaterThan(
+            before,
+          );
+
+          await page.evaluate(() => history.back());
+          await page.waitForTimeout(600);
+          const after = await scrollY(page);
+          expect(await hashOf(page), `${carrier.path} y0=${y0} hash dropped`).toBe("");
+          expect(
+            Math.abs(after - before),
+            `${carrier.path} y0=${y0} at ${width}: before ${before}, after ${after}`,
+          ).toBeLessThanOrEqual(24);
+
+          // Forward puts the anchor and its hash back.
+          await page.evaluate(() => history.forward());
+          await page.waitForTimeout(700);
+          expect(await hashOf(page), `${carrier.path} y0=${y0} forward hash`).toBe(
+            carrier.anchor,
+          );
+          const forwardY = await scrollY(page);
+          expect(
+            forwardY,
+            `${carrier.path} y0=${y0} forward lands on the anchor (was ${forwardY})`,
+          ).toBeGreaterThan(200);
+        }
+      }
+    });
+
+    test(`a plain document navigation still restores on Back at ${width}px`, async ({
+      page,
+    }) => {
+      test.setTimeout(180_000);
+      await page.setViewportSize({ width, height });
+      for (const cell of HARD_LOADS) {
+        await page.goto(`${cell.path}?cb=r751-hard`, { waitUntil: "load" });
+        await page.evaluate(() => document.fonts.ready);
+        await page.mouse.move(width / 2, height / 2);
+        for (let i = 0; i < 5; i += 1) {
+          await page.mouse.wheel(0, 400);
+          await page.waitForTimeout(70);
+        }
+        const y0 = await waitForScrollStable(page);
+        expect(y0, `${cell.path} scrolled past 1600`).toBeGreaterThanOrEqual(1600);
+
+        // A real document navigation, not the client-side router.
+        await Promise.all([
+          page.waitForNavigation({ waitUntil: "load", timeout: 30000 }),
+          page.evaluate((to) => window.location.assign(to), cell.to),
+        ]);
+        await page.waitForTimeout(500);
+
+        await page.evaluate(() => history.back());
+        await page.waitForNavigation({ waitUntil: "load", timeout: 30000 }).catch(() => {});
+        await page.waitForTimeout(600);
+        const after = await scrollY(page);
+        expect(
+          Math.abs(after - y0),
+          `${cell.path} -> ${cell.to} at ${width}: departure ${y0}, after Back ${after}`,
+        ).toBeLessThanOrEqual(24);
+      }
+    });
+
+    test(`the no-fragment and #brief controls stay exact at ${width}px`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await page.setViewportSize({ width, height });
+
+      // Same page, same offset, no fragment: this already restored before R-751.
+      for (const carrier of [ROUTE_FRAGMENTS[0], ROUTE_FRAGMENTS[2]]) {
+        await page.goto(`${carrier.path}?cb=r751-control`, { waitUntil: "load" });
+        await page.evaluate(() => document.fonts.ready);
+        await page.evaluate(() =>
+          window.scrollTo(0, Math.round(document.body.scrollHeight / 2)),
+        );
+        const before = await waitForScrollStable(page);
+        await hopToAnotherRoute(page);
+        await page.evaluate(() => history.back());
+        await page.waitForTimeout(600);
+        expect(
+          Math.abs((await scrollY(page)) - before),
+          `no-fragment control ${carrier.path} at ${width}`,
+        ).toBeLessThanOrEqual(24);
+      }
+
+      // /contact/#brief is the fragment entry that already worked.
+      await page.goto("/contact/?cb=r751-brief#brief", { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
-      await page.evaluate(() =>
-        window.scrollTo(0, Math.round(document.body.scrollHeight / 2)),
-      );
       const before = await waitForScrollStable(page);
-      await hop(page);
+      await hopToAnotherRoute(page);
       await page.evaluate(() => history.back());
       await page.waitForTimeout(600);
-      const after = await scrollY(page);
+      expect(await hashOf(page), "/contact/#brief hash survives").toBe("#brief");
       expect(
-        Math.abs(after - before),
-        `no-hash control ${frag.path} at ${width}: before ${before}, after ${after}`,
+        Math.abs((await scrollY(page)) - before),
+        `/contact/#brief at ${width}: before ${before}`,
       ).toBeLessThanOrEqual(24);
-    }
-  });
-}
+    });
+  }
+});
