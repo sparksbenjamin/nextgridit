@@ -2573,6 +2573,36 @@ test("contact muted text and placeholders meet AA in both themes", async ({
   }
 });
 
+test("the DNS Blocking page quotes the header its feeds actually serve", async ({
+  page,
+}) => {
+  // R-737: the "check the raw format" block quoted a header that appears in none
+  // of the five published feeds, and in the three hosts-style feeds the real
+  // header says the opposite about subdomains.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const response = await page.goto("/products/dns-blocking/");
+  expect(response?.status(), "/products/dns-blocking/").toBe(200);
+  await page.evaluate(() => document.fonts.ready);
+
+  const text = await page.evaluate(
+    () => document.querySelector("main")?.innerText ?? "",
+  );
+
+  expect(
+    text,
+    "the quoted header matches the hosts-style feeds",
+  ).toContain("- blocks the domain, not its subdomains");
+  expect(
+    text.split("- blocks all subdomains").length - 1,
+    "the old header is gone",
+  ).toBe(0);
+  // The surrounding copy must not claim one header covers every feed.
+  expect(
+    text,
+    "the page names the security feeds' hostname header",
+  ).toContain("hostname");
+});
+
 test("the Aegis DNS operator scenario carries the owner-directed sentence", async ({
   page,
 }) => {

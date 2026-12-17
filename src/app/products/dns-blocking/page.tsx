@@ -219,13 +219,17 @@ export default function DnsBlockingPage() {
       <section className="detail-section">
         <h2>Check the raw format before you subscribe.</h2>
         <p className="theme-copy max-w-prose mb-4">
-          The hosts-style profiles use one blocked name per line, prefixed with{" "}
-          <code>0.0.0.0</code>. Open the raw URL in a browser first: if the
-          first lines do not look like this, you are looking at the wrong file
-          for your resolver.
+          The hosts-style profiles — Home Safe, Family, and Aggressive — use one
+          blocked name per line, prefixed with <code>0.0.0.0</code>, and their
+          header says an entry covers the domain rather than its subdomains.
+          The security profiles serve a different header, one that names{" "}
+          <code>hostname</code> and preserves exact hostnames, so no single
+          header describes every file. Open the raw URL in a browser first: if
+          the first lines do not match the format for that profile, you are
+          looking at the wrong file for your resolver.
         </p>
         <pre className="product-code">
-          <code>{`# Format: Hosts file (0.0.0.0 domain.com) - blocks all subdomains
+          <code>{`# Format: Hosts file (0.0.0.0 domain.com) - blocks the domain, not its subdomains
 0.0.0.0 example-one.test
 0.0.0.0 example-two.test`}</code>
         </pre>
