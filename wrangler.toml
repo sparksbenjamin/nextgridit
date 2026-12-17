@@ -8,7 +8,23 @@ keep_vars = true
 [assets]
 directory = "out"
 binding = "ASSETS"
-run_worker_first = true
+# WORKERS-RL: negative patterns, not a positive list. Anything not named here
+# keeps worker-first, so a new page, API route or media file is safe by default,
+# and a spent free-tier quota still serves static assets instead of 429ing the
+# whole site. Only the trees the Worker adds nothing to are served directly:
+# hashed js/css/woff2 (immutable, asset-layer ETag, no CSP/charset/Range need),
+# imagery, the brand svg set, the social card and the icon. HTML documents,
+# /api/*, /analytics.js, llms/robots/sitemap and every media path stay
+# worker-first; /aegis/* is deliberately NOT negated because that prefix carries
+# the PR-03 legacy 308.
+run_worker_first = [
+  "/*",
+  "!/_next/static/*",
+  "!/images/*",
+  "!/brand/*",
+  "!/og-image.png",
+  "!/favicon.ico",
+]
 html_handling = "force-trailing-slash"
 not_found_handling = "404-page"
 
