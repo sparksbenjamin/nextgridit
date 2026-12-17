@@ -61,7 +61,7 @@ Aegis DNS is an independent layer alongside the Aegis WAF, Aegis SSH-MCP and Aeg
 
 ## Aegis AI DLP
 
-[Aegis AI DLP](https://www.nextgridit.com/products/aegis-ai-dlp/) is a self-hosted service in development. There is no public install, code download, or launch date; do not describe capabilities beyond its project page.
+[Aegis AI DLP](https://www.nextgridit.com/products/aegis-ai-dlp/) is a self-hosted service. Status: in development · private preview. Not available, with no public install, code download, or launch date; do not describe capabilities beyond its project page.
 
 Inquiries: https://www.nextgridit.com/contact/
 
