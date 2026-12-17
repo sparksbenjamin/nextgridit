@@ -49,7 +49,7 @@ export default defineConfig({
             // Scoped deliberately: the WebKit project exists to cover the
             // Back/Forward acceptance, not to double the whole suite inside the
             // gate's 1200 s budget. Any spec that gains a WebKit cell joins this.
-            testMatch: /fragment-back-restore\.spec\.ts/,
+            testMatch: /(fragment-back-restore|multihop-back-restore)\.spec\.ts/,
             use: {
               ...devices["Desktop Safari"],
               launchOptions: process.env.WEBKIT_EXECUTABLE
