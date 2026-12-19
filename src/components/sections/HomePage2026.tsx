@@ -107,9 +107,9 @@ export function HomePage2026() {
               Carolina
             </p>
             <h1>
-              Cybersecurity and AI—
+              Senior security and IT help{" "}
               <br />
-              <span>Where the job works best.</span>
+              <span>for Upstate SC businesses.</span>
             </h1>
             <p className="studio-hero-description">
               Security assessments, hosted and local AI implementation, and
