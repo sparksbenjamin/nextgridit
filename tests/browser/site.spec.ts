@@ -510,7 +510,7 @@ test("services hub lists every service and the schema count matches the cards", 
   const hrefs = await page.evaluate(() =>
     [...document.querySelectorAll("a.service-card")].map((a) => a.getAttribute("href") ?? ""),
   );
-  expect(hrefs.length, "service-card count").toBe(19);
+  expect(hrefs.length, "service-card count").toBe(20);
   expect(
     hrefs.filter((href) => !href.includes("#scope")),
     "every service-card href carries #scope",

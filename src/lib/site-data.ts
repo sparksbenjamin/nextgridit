@@ -105,6 +105,84 @@ export type TechnologyEntry = {
 
 export const services: Service[] = [
   {
+    slug: "cyber-insurance-readiness",
+    shortLabel: "Cyber Insurance Readiness",
+    title: "Cyber insurance readiness in Upstate SC",
+    metaTitle: "Cyber Insurance Readiness in Upstate SC",
+    kicker: "Lead Offer",
+    summary:
+      "A $1,500 review that turns your cyber insurance questionnaire into verified evidence — MFA, EDR, tested backups, incident response plan, training.",
+    description:
+      "Cyber insurance renewals have stopped being a formality. Carriers and brokers now send questionnaires that ask specific technical questions — is multi-factor authentication enforced on email and remote access, what endpoint detection covers the workstations, has a backup ever actually been restored, does a written incident response plan exist, is staff trained — and the answers are increasingly checked against evidence, not just accepted (Huntress, Consilien, Todyl, and Cyber Advisors, insurer-requirements guidance, December 2026). For an owner or office manager staring at a renewal date, the honest gap is usually not the controls themselves but the confidence to answer for them: the questionnaire asks questions nobody in the building can answer with proof. The Cyber Insurance Readiness Review walks your carrier's application or renewal questionnaire line by line, verifies each control answer against real evidence in your environment, and produces an underwriter-ready evidence pack — screenshots, configuration exports, test records — organized to the questions the questionnaire actually asks. Where a control is missing, you get a prioritized fix list, and the fixes are quoted before any work starts (from $2,000 for a scoped hardening project, or $125/hour for ad hoc work). The engagement closes with a one-hour walkthrough so you can defend every answer yourself. What this review does not do, stated plainly: NextGridIT does not promise coverage, approval, or any premium outcome — those decisions belong to the carrier. What the review delivers is answers that are true and provable, which is the part you control. An annual renewal re-check is available for $750.",
+    audience:
+      "Best fit for Upstate SC businesses with a cyber policy and a renewal date — practices, manufacturers, municipalities, and multi-site operators — whose owner or office manager has a carrier questionnaire they cannot answer with confidence. Also for buyers applying for a first policy who want to walk in with evidence instead of guesses, and for organizations whose broker said the application would be 'harder this year' and meant it.",
+    outcomes: [
+      "A questionnaire answered with verified evidence instead of guesses — every yes backed by something you can hand an underwriter",
+      "An underwriter-ready evidence pack organized to the questions your carrier actually asks",
+      "A prioritized fix list for the gaps, priced before any work starts, and a one-hour walkthrough so you can defend every answer yourself",
+    ],
+    deliverables: [
+      "Questionnaire walkthrough: your carrier's application or renewal form walked line by line against your real environment",
+      "Evidence verification for each control answer — MFA on email and remote access, endpoint detection coverage, backup restore records, incident response plan, staff training records",
+      "An underwriter-ready evidence pack: the proof for each answer, organized to the questionnaire",
+      "A prioritized fix list for missing or unverifiable controls, with fixes quoted from $2,000 for scoped projects or $125/hour ad hoc",
+      "A one-hour walkthrough of the pack and the fix list",
+    ],
+    process: [
+      { title: "Scoping call", description: "Bring your renewal or application questionnaire. The free scoping call confirms the review fits your timeline — renewals have hard dates, and the calendar is the first thing checked.", duration: "30 minutes" },
+      { title: "Questionnaire walkthrough", description: "Your carrier's form walked line by line: what each question is actually asking, which ones are traps for the unprepared, and what evidence the answer implies.", duration: "2-3 days" },
+      { title: "Evidence verification", description: "Each control answer is checked against your environment — MFA enforcement on email and remote access, endpoint detection coverage, backup restore records, the incident response plan, training records. What is claimed gets proven; what is missing gets listed.", duration: "1 week" },
+      { title: "Evidence pack, fix list, walkthrough", description: "The underwriter-ready pack organized to the questionnaire, a prioritized fix list with quoted prices for the gaps, and a one-hour walkthrough so you can defend every answer yourself.", duration: "2-3 days" },
+    ],
+    pricing:
+      "$1,500 fixed for the Readiness Review: questionnaire walkthrough, evidence verification, evidence pack, prioritized fix list, and the one-hour walkthrough. Fixes quoted before work starts — from $2,000 for a scoped hardening project, or $125/hour for ad hoc work. An annual renewal re-check is $750. The scoping call is free.",
+    delivery:
+      "Remote-first: the questionnaire, evidence review, and walkthrough all work well remotely. On-site available across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties when walking the environment is the faster path to evidence. Scoped to your renewal date.",
+    buyerPersonas: [
+      "Owners and office managers with a renewal deadline and a questionnaire they can't answer with confidence",
+      "First-time cyber insurance buyers who want to apply with evidence instead of guesses",
+      "Organizations whose broker warned the application would be harder this year",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["small-business", "medical-offices", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["seneca-sc", "greenville-sc", "anderson-sc", "clemson-sc"],
+    technologies: ["Multi-factor authentication", "Endpoint detection and response", "Backups", "Incident response"],
+    relatedServices: [
+      "microsoft-365",
+      "infrastructure-hardening",
+      "ransomware-response-recovery",
+      "staff-security-briefing",
+    ],
+    relatedPages: [{ href: "/process/", label: "How we work" }],
+    faq: [
+      {
+        question: "Does this guarantee we get coverage or a better premium?",
+        answer:
+          "No — and be wary of anyone who promises that. Coverage and pricing decisions belong to the carrier. What the review delivers is answers that are true and provable, organized the way an underwriter reads them. That is the part you control, and it is the part the questionnaire actually tests.",
+      },
+      {
+        question: "What are carriers actually asking for?",
+        answer:
+          "The same short list, consistently: multi-factor authentication on email and remote access, endpoint detection and response coverage on workstations, backups that have actually been restored, a written incident response plan, and staff security training — per insurer-requirements guidance from Huntress, Consilien, Todyl, and Cyber Advisors (December 2026). Your questionnaire's wording varies; the underlying controls rarely do.",
+      },
+      {
+        question: "What if we're missing a control?",
+        answer:
+          "Then the fix list names it, ranks it, and prices it — from $2,000 for a scoped hardening project or $125/hour for ad hoc work. Most fixes land in services NextGridIT already runs: Microsoft 365 hardening for MFA and account hygiene, infrastructure hardening for endpoint and backup gaps, and the Staff Security Briefing for the training question. The full assessment fee is credited toward a remediation project booked within 60 days.",
+      },
+      {
+        question: "Do you talk to our broker or the carrier for us?",
+        answer:
+          "No. You keep your relationship with your broker and carrier. The deliverable is your evidence pack and your ability to answer for it — the walkthrough exists so you never need a middleman for your own renewal.",
+      },
+      {
+        question: "We renew every year. Is there a re-check?",
+        answer:
+          "Yes — an annual renewal re-check is $750, scoped to what changed since the last review: new systems, new questions on the form, controls that were fixed, controls that drifted.",
+      },
+    ],
+  },
+  {
     slug: "msp-transition",
     shortLabel: "MSP Transition",
     title: "MSP Transition in Upstate SC",
@@ -309,7 +387,7 @@ export const services: Service[] = [
     relatedCaseStudies: [],
     relatedIndustries: ["medical-offices"],
     relatedLocations: ["clemson-sc", "anderson-sc", "greenville-sc"],
-    relatedServices: ["vulnerability-assessment", "nist-800-171-readiness", "cybersecurity-services"],
+    relatedServices: ["cyber-insurance-readiness", "vulnerability-assessment", "nist-800-171-readiness", "cybersecurity-services"],
     technologies: ["Tenable.sc", "NIST 800-53", "MARS-E", "Archer GRC"],
     faq: [
       {
@@ -474,6 +552,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc"],
     technologies: ["Tenable.sc", "Microsoft 365", "NIST 800-171", "HIPAA Security Rule"],
     relatedServices: [
+      "cyber-insurance-readiness",
       "ai-security",
       "ai-red-team-testing",
       "hipaa-security-assessment",
@@ -720,7 +799,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc", "easley-sc", "clemson-sc"],
     technologies: ["Microsoft 365", "Entra ID", "Azure", "Exchange Online"],
     relatedTechnologies: ["microsoft-365", "entra-id"],
-    relatedServices: ["managed-it-co-managed-it", "infrastructure-hardening", "network-wifi"],
+    relatedServices: ["cyber-insurance-readiness", "managed-it-co-managed-it", "infrastructure-hardening", "network-wifi"],
     faq: [
       {
         question: "Do you handle Microsoft 365 cleanup after a rushed setup?",
