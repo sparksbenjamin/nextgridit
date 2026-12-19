@@ -20,6 +20,7 @@ service_order:
   - private-ai
   - ai-security
   - ai-red-team-testing
+  - staff-security-briefing
 ---
 
 - [All Services](https://www.nextgridit.com/services/): Overview of NextGridIT consulting and engineering services.

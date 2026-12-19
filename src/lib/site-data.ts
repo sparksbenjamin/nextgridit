@@ -1284,6 +1284,76 @@ export const services: Service[] = [
       },
     ],
   },
+  {
+    slug: "staff-security-briefing",
+    shortLabel: "Staff Security Briefing",
+    title: "Staff Security Briefing in Upstate SC",
+    metaTitle: "Staff Security Briefing in Upstate SC",
+    kicker: "Security Awareness",
+    summary:
+      "A 60-90 minute scenario-based session for up to 30 staff on the phishing, credential, and incident-response basics — on-site in Upstate SC or remote.",
+    description:
+      "Most security spending protects the infrastructure. The attacks that actually reach a small organization usually arrive through a person: an email written for the one employee who can approve a payment, a text message posing as the owner, a login page that looks like the real one. A firewall cannot help with any of that — and neither can a policy nobody has read. The Staff Security Briefing is a single, staff-facing session built for the people who receive those messages, not the people who configure the firewall. It runs 60 to 90 minutes, on-site or remote, and it is scenario-based: real message shapes, real failure moments, and the specific decisions staff are asked to make in each one. There is no vendor pitch, no product to buy afterward, and no exam — the goal is that the next suspicious email gets slowed down and reported instead of clicked. The session covers the handful of things that cause the real damage in small organizations: phishing that targets the person rather than the technology, how credentials are stolen and reused, why multi-factor authentication is the single most effective control a small organization can turn on, and what to do in the first ten minutes after someone suspects an incident — who to call, what to disconnect, and what not to touch. The Briefing is a fixed, one-time engagement, not a subscription or a training platform, and it is not a certification: staff leave with practical habits, a takeaway one-pager, and an attendance record the organization keeps with its own documentation.",
+    audience:
+      "Best fit for practices, manufacturers, municipalities, and multi-site operators across Upstate SC whose staff have never had anyone explain this to them in plain language: medical and dental offices where a receptionist holds real system access, small manufacturers whose office staff handle supplier and payment email, and any organization where a single click is the realistic attack surface. Also useful ahead of an audit or after a close call, when leadership wants staff briefed once, properly, without committing to a training platform.",
+    outcomes: [
+      "Staff who can recognize the message shapes that actually reach small organizations, and who know the reporting path when one arrives",
+      "A shared, plain-language understanding of credential theft, multi-factor authentication, and why both matter on the systems this organization actually uses",
+      "A first-ten-minutes habit for suspected incidents — who to call, what to disconnect, what not to touch — instead of improvising under pressure",
+    ],
+    deliverables: [
+      "One 60-90 minute scenario-based session for up to 30 staff, on-site in the five-county area or remote",
+      "A takeaway one-pager staff keep after the session: the message shapes to watch for and the reporting path",
+      "An attendance record the organization keeps with its own documentation — for its own files, not as a certification or compliance attestation",
+    ],
+    process: [
+      { title: "Scoping call", description: "A short call to learn the systems staff actually use, what has already gone wrong or nearly gone wrong, and any real scenarios the session should address. The session is built around your environment, not a generic deck.", duration: "30 minutes" },
+      { title: "The session", description: "60-90 minutes, scenario-based and staff-facing: phishing aimed at the person, credential theft and reuse, multi-factor authentication, and the first ten minutes of a suspected incident. No vendor pitch, no exam.", duration: "60-90 minutes" },
+      { title: "Takeaway and record", description: "The one-pager staff keep, and the attendance record the organization keeps with its own documentation.", duration: "Same day" },
+    ],
+    pricing:
+      "$750 per session, fixed. One 60-90 minute session for up to 30 staff, on-site in Greenville, Spartanburg, Anderson, Pickens, and Oconee counties or remote, including the scoping call, preparation, the takeaway one-pager, and the attendance record. Larger groups and follow-up sessions are quoted separately. The scoping call is free.",
+    delivery:
+      "On-site across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties — travel is included — or remote for teams that work that way. One session, scheduled around the staff's day; early morning, lunch, and after-hours windows are all workable.",
+    buyerPersonas: [
+      "Practice managers and office managers whose staff hold real system access but have never had a security conversation",
+      "Owners and operators who want staff briefed once, properly, without buying a training platform",
+      "Organizations responding to an audit finding or a near-miss that made the gap obvious",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "small-business", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["seneca-sc", "clemson-sc", "anderson-sc", "greenville-sc"],
+    technologies: ["Email security", "Multi-factor authentication", "Incident response"],
+    relatedServices: [
+      "cybersecurity-services",
+      "hipaa-security-assessment",
+      "ransomware-response-recovery",
+      "vciso-security-leadership",
+    ],
+    relatedPages: [{ href: "/process/", label: "How we work" }],
+    faq: [
+      {
+        question: "Is this a certification or compliance training?",
+        answer:
+          "No. The attendance record documents who attended, for the organization's own files — it is not a certification, not an audit outcome, and not a compliance attestation. If a standard or auditor requires formal awareness training with testing and tracking, that is a different product and this page will say so rather than imply otherwise.",
+      },
+      {
+        question: "Is this a pitch for other services?",
+        answer:
+          "No. The session is staff-facing and scenario-based with no vendor pitch — no products to buy during or after it. If the session surfaces something that needs technical work, that conversation happens separately with whoever manages the environment.",
+      },
+      {
+        question: "How many staff can one session cover?",
+        answer:
+          "Up to 30 staff per session so there is room for questions and real scenarios. Larger groups split across sessions, quoted separately.",
+      },
+      {
+        question: "Can the session cover a specific incident or requirement?",
+        answer:
+          "Yes — that is what the scoping call is for. If the organization has had a near-miss, a specific system staff misuse, or an audit expectation to address, the scenarios are built around that instead of a generic outline.",
+      },
+    ],
+  },
 ];
 
 export type Industry = {
