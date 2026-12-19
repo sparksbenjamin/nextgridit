@@ -17,9 +17,21 @@ binding = "ASSETS"
 # /api/*, /analytics.js, llms/robots/sitemap and every media path stay
 # worker-first; /aegis/* is deliberately NOT negated because that prefix carries
 # the PR-03 legacy 308.
+#
+# WORKERS-RSC: Next's <Link> prefetch pulls ~60 RSC segment payloads per page
+# view (`<route>/__next.<segment>.txt` and `<route>/index.txt`), and each one
+# billed a Worker request — roughly 70% of the daily quota. They are static
+# export output the Worker only passed through, so the asset layer serves them.
+# `*` matches across `/`. Only Next's own payload names are negated: robots.txt,
+# llms*.txt and the IndexNow key stay worker-first for their charset/Link
+# headers. Prefetch's HTML HEAD probe hits the page URL and stays worker-first.
 run_worker_first = [
   "/*",
   "!/_next/static/*",
+  "!/*/__next.*.txt",
+  "!/__next.*.txt",
+  "!/*/index.txt",
+  "!/index.txt",
   "!/images/*",
   "!/brand/*",
   "!/og-image.png",

@@ -8630,3 +8630,30 @@ test("printed documents drop the footer navigation and keep the letterhead", asy
     await client.send("Emulation.setEmulatedMedia", { media: "" });
   }
 });
+
+// WORKERS-RSC: Next's prefetch payloads are served by the asset layer, not the
+// Worker, so a page view no longer bills ~60 Worker requests. The Worker
+// appends `</llms.txt>; rel="describedby"` and a utf-8 charset to everything it
+// serves, so the absence of that Link proves the payload bypassed it, while
+// HTML and llms.txt must still carry it.
+test("RSC prefetch payloads bypass the Worker; pages and llms.txt do not", async ({
+  request,
+}) => {
+  for (const path of [
+    "/__next._tree.txt",
+    "/index.txt",
+    "/about/__next._tree.txt",
+    "/about/index.txt",
+    "/services/private-ai/__next.services.$d$slug.__PAGE__.txt",
+  ]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers().link ?? "", path).not.toContain("rel=\"describedby\"");
+  }
+  for (const path of ["/", "/about/", "/llms.txt", "/robots.txt"]) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    expect(response.headers().link, path).toContain('</llms.txt>; rel="describedby"');
+    expect(response.headers()["content-type"], path).toContain("charset=utf-8");
+  }
+});
