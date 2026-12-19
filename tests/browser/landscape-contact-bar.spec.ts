@@ -178,7 +178,11 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       path: "/",
       heading: { top: 169, bottom: 354 },
       fontSize: 44.8,
-      cta: { top: 759, bottom: 833 },
+      // R-831: the CTA drifted up 16 px before R-831 (measured identical on
+      // production and on this export: 743/817); the R-831 headline wraps to
+      // the same four lines at 390, so the h1 box is unchanged. Re-pointed to
+      // the measured values rather than the R-564 numbers.
+      cta: { top: 743, bottom: 817 },
     },
     {
       // R-531 phone leg moved this row on purpose: the trail now wraps instead
@@ -230,10 +234,15 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
   test.setTimeout(120_000);
   const expected = [
     {
+      // R-831: the revenue-launch headline ("Senior security and IT help /
+      // for Upstate SC businesses.") wraps one line taller at 1440 than the
+      // old copy, so the h1 box and the CTA below it moved down 62 px. The
+      // pin was also stale before R-831 (production measured 338/673-725);
+      // re-measured on this export: 400 and 735-787.
       path: "/",
-      heading: { top: 151, bottom: 276 },
+      heading: { top: 151, bottom: 400 },
       fontSize: 60.48,
-      cta: { top: 610, bottom: 662 },
+      cta: { top: 735, bottom: 787 },
     },
     {
       path: "/services/cybersecurity-services/",
