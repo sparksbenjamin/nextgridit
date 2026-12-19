@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 
 // R-500: every page that emits a Service node re-declared #professionalservice
 // inline with only @type/name/url/telephone/email. That made the same @id appear
-// twice with different bodies on all 18 /services/*/ pages, and the second copy
+// twice with different bodies on all 20 /services/*/ pages, and the second copy
 // dropped `address` (required for a LocalBusiness subtype) and `logo`. The full
 // node now lives once in the layout graph and every other mention is a bare
 // reference.
@@ -16,7 +16,7 @@ test("every service page defines #professionalservice exactly once", async ({
   const servicePages = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((match) => new URL(match[1]).pathname)
     .filter((path) => /^\/services\/[a-z0-9-]+\/$/.test(path));
-  expect(servicePages.length, "18 /services/*/ pages in the sitemap").toBe(18);
+  expect(servicePages.length, "20 /services/*/ pages in the sitemap").toBe(20);
 
   const bodies: string[] = [];
 

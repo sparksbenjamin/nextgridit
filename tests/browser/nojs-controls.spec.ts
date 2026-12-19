@@ -222,8 +222,8 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
   expect(
     services.match(/class="service-card"/g)?.length,
     "/services/ cards",
-  ).toBe(18);
-  expect(services, "/services/ numberOfItems").toContain('"numberOfItems":18');
+  ).toBe(20);
+  expect(services, "/services/ numberOfItems").toContain('"numberOfItems":20');
 
   const products = await (await page.request.get("/products/")).text();
   expect(

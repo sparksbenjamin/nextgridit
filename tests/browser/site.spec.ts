@@ -5763,7 +5763,7 @@ test("AI security service is discoverable from core routes and exposes guardrail
   );
   // R-500: the provider is a bare @id reference; the one complete
   // ProfessionalService node comes from the layout graph. Both contracts are
-  // asserted together in service-schema-identity.spec.ts across all 18 pages.
+  // asserted together in service-schema-identity.spec.ts across all 20 pages.
   expect(Object.keys(serviceSchema.provider)).toEqual(["@id"]);
   expect(serviceSchema.areaServed).toHaveLength(5);
   expect(
@@ -6156,8 +6156,8 @@ test("the header links the services hub and clears the CTA at every desktop widt
   expect(landing.status(), "Enter lands the services hub 200").toBe(200);
   expect(
     await page.locator(".service-card").count(),
-    "hub renders 18 service cards",
-  ).toBe(18);
+    "hub renders 20 service cards",
+  ).toBe(20);
   const numberOfItems = await page.evaluate(() => {
     const blocks = [
       ...document.querySelectorAll('script[type="application/ld+json"]'),
@@ -6194,7 +6194,7 @@ test("the header links the services hub and clears the CTA at every desktop widt
     }
     return null;
   });
-  expect(numberOfItems, "hub ItemList numberOfItems").toBe(18);
+  expect(numberOfItems, "hub ItemList numberOfItems").toBe(20);
 });
 
 test("the drawer links the services hub once and Escape restores focus", async ({
@@ -6240,7 +6240,7 @@ test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
   const cases: Array<[string, string, number | null]> = [
     ["/", ".theme-toggle", null],
     ["/products/", ".product-card", 8],
-    ["/services/", ".service-card", 18],
+    ["/services/", ".service-card", 20],
     ["/compliance/", ".glass-panel", 5],
     ["/resources/", ".resource-card", null],
     ["/guides/", ".resource-card", null],

@@ -20,7 +20,7 @@ const SLUGS = [
 test("every service detail links its siblings in the body", async ({ page }) => {
   test.setTimeout(180_000);
 
-  // The hub's eighteen slugs, read once from the hub itself.
+  // The hub's twenty slugs, read once from the hub itself.
   const hubResponse = await page.goto("/services/");
   expect(hubResponse?.status(), "/services/").toBe(200);
   const hubSlugs = await page.evaluate(() =>
@@ -33,7 +33,7 @@ test("every service detail links its siblings in the body", async ({ page }) => 
       .map((href) => href.replace("/services/", "")),
   );
   const hub = new Set(hubSlugs);
-  expect(hub.size, "/services/ lists eighteen distinct services").toBe(18);
+  expect(hub.size, " /services/ lists twenty distinct services").toBe(20);
 
   for (const slug of SLUGS) {
     const path = `/services/${slug}/`;
@@ -79,7 +79,7 @@ test("every service detail links its siblings in the body", async ({ page }) => 
       .replace("/services/", "");
     expect(
       hub.has(firstSlug),
-      `${path} first sibling "${first.label}" (${first.href}) is one of the hub's eighteen`,
+      `${path} first sibling "${first.label}" (${first.href}) is one of the hub's twenty`,
     ).toBe(true);
     expect(firstLabelIsReal(first.label), `${path} first sibling has a label`).toBe(
       true,

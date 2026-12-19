@@ -1,7 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 
 // R-798: the four card grids were div soup — no `list`/`listitem` in the
-// accessibility tree, so a screen reader read eighteen, eight, eleven and twenty-two
+// accessibility tree, so a screen reader read twenty, eight, eleven and twenty-two
 // unrelated links instead of "list, 18 items". Each grid now renders `ul`/`li` with
 // explicit `role="list"`/`role="listitem"` (the roles also survive the
 // `display: contents` that keeps the grid layout byte-identical).
@@ -13,7 +13,7 @@ import { expect, test, type Page } from "@playwright/test";
 // grid that forgets its list fails here rather than silently flattening.
 
 const PAGES = [
-  { path: "/services/", cards: 18, lists: 4, card: "a.service-card", heading: "h3" },
+  { path: "/services/", cards: 20, lists: 4, card: "a.service-card", heading: "h3" },
   { path: "/products/", cards: 8, lists: 3, card: "article.product-card", heading: "h2" },
   { path: "/guides/", cards: 11, lists: 2, card: "article.resource-card, article.featured-guide", heading: "h2" },
   { path: "/technologies/", cards: 22, lists: 1, card: "article.resource-card", heading: "h2" },

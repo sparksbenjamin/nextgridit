@@ -23,8 +23,8 @@ test("company facts links its service and industry catalogue", async ({
 
   expect(
     [...new Set(serviceLinks.map((link) => link.href))],
-    "18 unique service hrefs",
-  ).toHaveLength(18);
+    "20 unique service hrefs",
+  ).toHaveLength(20);
   expect(
     [...new Set(industryLinks.map((link) => link.href))],
     "6 unique industry hrefs",
@@ -62,8 +62,8 @@ test("company facts links its service and industry catalogue", async ({
     innerWidth: 390,
   });
 
-  // Keyboard: every one of the 24 catalogue anchors is reachable in DOM order
-  // (18 services then 6 industries) with a >=3 px ring, and focus never falls
+  // Keyboard: every one of the 26 catalogue anchors is reachable in DOM order
+  // (20 services then 6 industries) with a >=3 px ring, and focus never falls
   // out to the document while the walk is in progress.
   await page.evaluate(() => {
     document.documentElement.style.fontSize = "";
@@ -102,7 +102,7 @@ test("company facts links its service and industry catalogue", async ({
       reached.push(current.href);
     }
   }
-  expect(reached, "all 24 catalogue anchors reached in order").toEqual(
+  expect(reached, "all 26 catalogue anchors reached in order").toEqual(
     expectedOrder,
   );
   expect(focusLosses, "no focus loss during the catalogue walk").toBe(0);

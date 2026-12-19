@@ -144,8 +144,8 @@ test.describe("trail parity across case studies and the reference detail templat
       )
       .sort();
     // 1 hub + 4 studies + 22 technologies + 6 industries + 5 service areas
-    // + 18 service details (R-531)
-    expect(routes.length, "route inventory").toBe(56);
+    // + 20 service details (R-531; R-833/R-835 added two)
+    expect(routes.length, "route inventory").toBe(58);
   });
 
   test("every route: one trail, crumbs equal the schema", async ({
@@ -198,7 +198,7 @@ test.describe("trail parity across case studies and the reference detail templat
     const serviceRoutes = routes.filter((path) =>
       /^\/services\/[a-z0-9-]+\/$/.test(path),
     );
-    expect(serviceRoutes.length, "18 service details").toBe(18);
+    expect(serviceRoutes.length, "20 service details").toBe(20);
 
     for (const route of serviceRoutes) {
       await page.goto(route);
@@ -306,7 +306,7 @@ test.describe("trail parity across case studies and the reference detail templat
     const serviceRoutes = routes.filter((path) =>
       /^\/services\/[a-z0-9-]+\/$/.test(path),
     );
-    expect(serviceRoutes.length, "18 service details").toBe(18);
+    expect(serviceRoutes.length, "20 service details").toBe(20);
 
     for (const zoom of [false, true]) {
       for (const route of serviceRoutes) {
