@@ -178,11 +178,11 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       path: "/",
       heading: { top: 169, bottom: 354 },
       fontSize: 44.8,
-      // R-831: the CTA drifted up 16 px before R-831 (measured identical on
-      // production and on this export: 743/817); the R-831 headline wraps to
-      // the same four lines at 390, so the h1 box is unchanged. Re-pointed to
-      // the measured values rather than the R-564 numbers.
-      cta: { top: 743, bottom: 817 },
+      // R-831 note: the R-564 numbers stand. A local Chromium with different
+      // font metrics reads this CTA at 743/817 (production measures the
+      // same), but the gate's browser measures 759/833 — keep the gate's
+      // values, they are the release contract.
+      cta: { top: 759, bottom: 833 },
     },
     {
       // R-531 phone leg moved this row on purpose: the trail now wraps instead
