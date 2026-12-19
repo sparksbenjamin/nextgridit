@@ -105,6 +105,84 @@ export type TechnologyEntry = {
 
 export const services: Service[] = [
   {
+    slug: "cyber-insurance-readiness",
+    shortLabel: "Cyber Insurance Readiness",
+    title: "Cyber insurance readiness in Upstate SC",
+    metaTitle: "Cyber Insurance Readiness in Upstate SC",
+    kicker: "Lead Offer",
+    summary:
+      "A $1,500 review that turns your cyber insurance questionnaire into verified evidence — MFA, EDR, tested backups, incident response plan, training.",
+    description:
+      "Cyber insurance renewals have stopped being a formality. Carriers and brokers now send questionnaires that ask specific technical questions — is multi-factor authentication enforced on email and remote access, what endpoint detection covers the workstations, has a backup ever actually been restored, does a written incident response plan exist, is staff trained — and the answers are increasingly checked against evidence, not just accepted (Huntress, Consilien, Todyl, and Cyber Advisors, insurer-requirements guidance, December 2026). For an owner or office manager staring at a renewal date, the honest gap is usually not the controls themselves but the confidence to answer for them: the questionnaire asks questions nobody in the building can answer with proof. The Cyber Insurance Readiness Review walks your carrier's application or renewal questionnaire line by line, verifies each control answer against real evidence in your environment, and produces an underwriter-ready evidence pack — screenshots, configuration exports, test records — organized to the questions the questionnaire actually asks. Where a control is missing, you get a prioritized fix list, and the fixes are quoted before any work starts (from $2,000 for a scoped hardening project, or $125/hour for ad hoc work). The engagement closes with a one-hour walkthrough so you can defend every answer yourself. What this review does not do, stated plainly: NextGridIT does not promise coverage, approval, or any premium outcome — those decisions belong to the carrier. What the review delivers is answers that are true and provable, which is the part you control. An annual renewal re-check is available for $750.",
+    audience:
+      "Best fit for Upstate SC businesses with a cyber policy and a renewal date — practices, manufacturers, municipalities, and multi-site operators — whose owner or office manager has a carrier questionnaire they cannot answer with confidence. Also for buyers applying for a first policy who want to walk in with evidence instead of guesses, and for organizations whose broker said the application would be 'harder this year' and meant it.",
+    outcomes: [
+      "A questionnaire answered with verified evidence instead of guesses — every yes backed by something you can hand an underwriter",
+      "An underwriter-ready evidence pack organized to the questions your carrier actually asks",
+      "A prioritized fix list for the gaps, priced before any work starts, and a one-hour walkthrough so you can defend every answer yourself",
+    ],
+    deliverables: [
+      "Questionnaire walkthrough: your carrier's application or renewal form walked line by line against your real environment",
+      "Evidence verification for each control answer — MFA on email and remote access, endpoint detection coverage, backup restore records, incident response plan, staff training records",
+      "An underwriter-ready evidence pack: the proof for each answer, organized to the questionnaire",
+      "A prioritized fix list for missing or unverifiable controls, with fixes quoted from $2,000 for scoped projects or $125/hour ad hoc",
+      "A one-hour walkthrough of the pack and the fix list",
+    ],
+    process: [
+      { title: "Scoping call", description: "Bring your renewal or application questionnaire. The free scoping call confirms the review fits your timeline — renewals have hard dates, and the calendar is the first thing checked.", duration: "30 minutes" },
+      { title: "Questionnaire walkthrough", description: "Your carrier's form walked line by line: what each question is actually asking, which ones are traps for the unprepared, and what evidence the answer implies.", duration: "2-3 days" },
+      { title: "Evidence verification", description: "Each control answer is checked against your environment — MFA enforcement on email and remote access, endpoint detection coverage, backup restore records, the incident response plan, training records. What is claimed gets proven; what is missing gets listed.", duration: "1 week" },
+      { title: "Evidence pack, fix list, walkthrough", description: "The underwriter-ready pack organized to the questionnaire, a prioritized fix list with quoted prices for the gaps, and a one-hour walkthrough so you can defend every answer yourself.", duration: "2-3 days" },
+    ],
+    pricing:
+      "$1,500 fixed for the Readiness Review: questionnaire walkthrough, evidence verification, evidence pack, prioritized fix list, and the one-hour walkthrough. Fixes quoted before work starts — from $2,000 for a scoped hardening project, or $125/hour for ad hoc work. An annual renewal re-check is $750. The scoping call is free.",
+    delivery:
+      "Remote-first: the questionnaire, evidence review, and walkthrough all work well remotely. On-site available across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties when walking the environment is the faster path to evidence. Scoped to your renewal date.",
+    buyerPersonas: [
+      "Owners and office managers with a renewal deadline and a questionnaire they can't answer with confidence",
+      "First-time cyber insurance buyers who want to apply with evidence instead of guesses",
+      "Organizations whose broker warned the application would be harder this year",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["small-business", "medical-offices", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["seneca-sc", "greenville-sc", "anderson-sc", "clemson-sc"],
+    technologies: ["Multi-factor authentication", "Endpoint detection and response", "Backups", "Incident response"],
+    relatedServices: [
+      "microsoft-365",
+      "infrastructure-hardening",
+      "ransomware-response-recovery",
+      "staff-security-briefing",
+    ],
+    relatedPages: [{ href: "/process/", label: "How we work" }],
+    faq: [
+      {
+        question: "Does this guarantee we get coverage or a better premium?",
+        answer:
+          "No — and be wary of anyone who promises that. Coverage and pricing decisions belong to the carrier. What the review delivers is answers that are true and provable, organized the way an underwriter reads them. That is the part you control, and it is the part the questionnaire actually tests.",
+      },
+      {
+        question: "What are carriers actually asking for?",
+        answer:
+          "The same short list, consistently: multi-factor authentication on email and remote access, endpoint detection and response coverage on workstations, backups that have actually been restored, a written incident response plan, and staff security training — per insurer-requirements guidance from Huntress, Consilien, Todyl, and Cyber Advisors (December 2026). Your questionnaire's wording varies; the underlying controls rarely do.",
+      },
+      {
+        question: "What if we're missing a control?",
+        answer:
+          "Then the fix list names it, ranks it, and prices it — from $2,000 for a scoped hardening project or $125/hour for ad hoc work. Most fixes land in services NextGridIT already runs: Microsoft 365 hardening for MFA and account hygiene, infrastructure hardening for endpoint and backup gaps, and the Staff Security Briefing for the training question. The full assessment fee is credited toward a remediation project booked within 60 days.",
+      },
+      {
+        question: "Do you talk to our broker or the carrier for us?",
+        answer:
+          "No. You keep your relationship with your broker and carrier. The deliverable is your evidence pack and your ability to answer for it — the walkthrough exists so you never need a middleman for your own renewal.",
+      },
+      {
+        question: "We renew every year. Is there a re-check?",
+        answer:
+          "Yes — an annual renewal re-check is $750, scoped to what changed since the last review: new systems, new questions on the form, controls that were fixed, controls that drifted.",
+      },
+    ],
+  },
+  {
     slug: "msp-transition",
     shortLabel: "MSP Transition",
     title: "MSP Transition in Upstate SC",
@@ -130,7 +208,7 @@ export const services: Service[] = [
       { title: "Cutover execution", description: "We coordinate the transition — migrating services, resetting credentials, standing up new management systems, and ensuring the former MSP's access is completely revoked across every system.", duration: "1-3 weeks" },
       { title: "Verification and handoff", description: "We verify that no residual access exists, all documentation is complete, and your team has everything needed to operate independently going forward.", duration: "1 week" },
     ],
-    pricing: "Project-based. Typical MSP transition engagements range from $3,000-$8,000 depending on environment complexity and the number of systems involved.",
+    pricing: "Project-based. Typical MSP transition engagements range from $3,000-$8,000 depending on environment complexity and the number of systems involved. Entry package: MSP/Vendor Independence Review — fixed $1,500: who holds admin access, domains, licenses, backups, and documentation, a contract and exit-clause read, and a written transition plan.",
     delivery: "Hybrid. On-site for discovery and cutover in Upstate SC; remote for planning, documentation, and follow-up. Travel available for clients outside the region.",
     buyerPersonas: [
       "Business owners who feel stuck with an MSP that isn't delivering",
@@ -299,7 +377,7 @@ export const services: Service[] = [
       { title: "Risk prioritization", description: "Findings are ranked by real exploitability and business impact, not theoretical severity. You get a clear picture of what matters most and what can wait.", duration: "3-5 days" },
       { title: "Remediation roadmap", description: "We deliver a practical remediation plan with implementation steps, effort estimates, and documentation suitable for compliance records and audit preparation.", duration: "3-5 days" },
     ],
-    pricing: "Project-based. HIPAA security assessments for small to mid-sized practices typically range from $3,000-$7,000 depending on the number of systems and locations involved.",
+    pricing: "Project-based. HIPAA security assessments for small to mid-sized practices typically range from $3,000-$7,000 depending on the number of systems and locations involved. Entry package: HIPAA Security Risk Assessment — fixed $3,000 for one location, up to 15 workstations; additional locations $750 each.",
     delivery: "Hybrid. On-site for physical security review and stakeholder interviews in Upstate SC; remote for technical assessment, analysis, and documentation delivery.",
     buyerPersonas: [
       "Practice managers at independent medical offices facing a compliance deadline",
@@ -309,7 +387,7 @@ export const services: Service[] = [
     relatedCaseStudies: [],
     relatedIndustries: ["medical-offices"],
     relatedLocations: ["clemson-sc", "anderson-sc", "greenville-sc"],
-    relatedServices: ["vulnerability-assessment", "nist-800-171-readiness", "cybersecurity-services"],
+    relatedServices: ["cyber-insurance-readiness", "vulnerability-assessment", "nist-800-171-readiness", "cybersecurity-services"],
     technologies: ["Tenable.sc", "NIST 800-53", "MARS-E", "Archer GRC"],
     faq: [
       {
@@ -350,7 +428,7 @@ export const services: Service[] = [
       { title: "Analysis and prioritization", description: "Every finding is evaluated for real exploitability and business impact — not just CVSS score. You get a prioritized list that reflects what an actual attacker would target.", duration: "3-5 days" },
       { title: "Remediation planning and delivery", description: "We deliver a remediation roadmap with clear steps, effort estimates, and priority ordering. Optional follow-up helps you close the gaps and validates that fixes actually work.", duration: "3-5 days" },
     ],
-    pricing: "Project-based. Vulnerability assessments typically range from $2,500-$6,000 depending on scope (external-only vs. external+internal) and the number of systems involved.",
+    pricing: "Project-based. Vulnerability assessments typically range from $2,500-$6,000 depending on scope (external-only vs. external+internal) and the number of systems involved. Entry package: External Vulnerability Assessment — fixed $2,500 for external-only scope, one primary domain, up to 32 public IPs.",
     delivery: "Remote-first for scanning and analysis. On-site available for internal scanner deployment and stakeholder briefings in Upstate SC.",
     buyerPersonas: [
       "IT directors who know they have gaps but need someone to identify and prioritize them",
@@ -474,6 +552,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc"],
     technologies: ["Tenable.sc", "Microsoft 365", "NIST 800-171", "HIPAA Security Rule"],
     relatedServices: [
+      "cyber-insurance-readiness",
       "ai-security",
       "ai-red-team-testing",
       "hipaa-security-assessment",
@@ -708,7 +787,7 @@ export const services: Service[] = [
       { title: "Execution and cleanup", description: "We work through the remediation plan — enforcing MFA, removing stale accounts, tightening admin roles, cleaning up mail routing, and documenting what the client actually owns.", duration: "1-2 weeks" },
       { title: "Documentation and handoff", description: "We deliver administration standards, support documentation, and a clean tenant that's easier to manage and defend going forward.", duration: "2-3 days" },
     ],
-    pricing: "Project-based. Microsoft 365 cleanup and hardening engagements typically range from $2,000-$6,000 depending on tenant size and complexity. Migration projects quoted separately.",
+    pricing: "Project-based. Microsoft 365 cleanup and hardening engagements typically range from $2,000-$6,000 depending on tenant size and complexity. Migration projects quoted separately. Entry package: Microsoft 365 Security Review — fixed $1,250 for a read-only tenant review, up to 50 users, with a prioritized fix list and a one-hour walkthrough.",
     delivery: "Remote-first for most Microsoft 365 work. On-site available for planning sessions and stakeholder coordination in Upstate SC.",
     buyerPersonas: [
       "Organizations that depend on Microsoft 365 but need cleaner administration",
@@ -720,7 +799,7 @@ export const services: Service[] = [
     relatedLocations: ["greenville-sc", "easley-sc", "clemson-sc"],
     technologies: ["Microsoft 365", "Entra ID", "Azure", "Exchange Online"],
     relatedTechnologies: ["microsoft-365", "entra-id"],
-    relatedServices: ["managed-it-co-managed-it", "infrastructure-hardening", "network-wifi"],
+    relatedServices: ["cyber-insurance-readiness", "managed-it-co-managed-it", "infrastructure-hardening", "network-wifi"],
     faq: [
       {
         question: "Do you handle Microsoft 365 cleanup after a rushed setup?",
@@ -1130,7 +1209,7 @@ export const services: Service[] = [
       { title: "Policy handoff and rollback", description: "We deliver the guardrail policy, an owner for each control, a review cadence, and a tested rollback path for an agent or workflow that misbehaves. The plan is written for your team to operate after the engagement.", duration: "2-3 days" },
     ],
     pricing:
-      "Scoped per engagement — a focused review, a full guardrail program, and validation-only work each carry their own project pricing, agreed before work begins. There is no Aegis managed service SKU; Aegis products remain free and self-hosted. The scoping call is free.",
+      "Scoped per engagement — a focused review, a full guardrail program, and validation-only work each carry their own project pricing, agreed before work begins. There is no Aegis managed service SKU; Aegis products remain free and self-hosted. Entry package: AI Security & Agent Guardrails Assessment — fixed $3,500 for one AI tool or agent deployment: data-flow map, permission inventory, control validation, and a written policy with a tested rollback. The scoping call is free.",
     delivery:
       "Remote and scoped on-site work from Seneca across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote-first for mapping, policy, and evidence review; project travel when the engagement requires it.",
     buyerPersonas: [
@@ -1281,6 +1360,76 @@ export const services: Service[] = [
         question: "Do we have to keep you on retainer for a re-test?",
         answer:
           "No. The re-test or activation engagement is optional and separately scoped. If you expect to ship AI changes regularly, the scope and rules of engagement can be agreed in advance so a re-check is quick — but there is no retainer requirement and no ongoing commitment.",
+      },
+    ],
+  },
+  {
+    slug: "staff-security-briefing",
+    shortLabel: "Staff Security Briefing",
+    title: "Staff Security Briefing in Upstate SC",
+    metaTitle: "Staff Security Briefing in Upstate SC",
+    kicker: "Security Awareness",
+    summary:
+      "A 60-90 minute scenario-based session for up to 30 staff on the phishing, credential, and incident-response basics — on-site in Upstate SC or remote.",
+    description:
+      "Most security spending protects the infrastructure. The attacks that actually reach a small organization usually arrive through a person: an email written for the one employee who can approve a payment, a text message posing as the owner, a login page that looks like the real one. A firewall cannot help with any of that — and neither can a policy nobody has read. The Staff Security Briefing is a single, staff-facing session built for the people who receive those messages, not the people who configure the firewall. It runs 60 to 90 minutes, on-site or remote, and it is scenario-based: real message shapes, real failure moments, and the specific decisions staff are asked to make in each one. There is no vendor pitch, no product to buy afterward, and no exam — the goal is that the next suspicious email gets slowed down and reported instead of clicked. The session covers the handful of things that cause the real damage in small organizations: phishing that targets the person rather than the technology, how credentials are stolen and reused, why multi-factor authentication is the single most effective control a small organization can turn on, and what to do in the first ten minutes after someone suspects an incident — who to call, what to disconnect, and what not to touch. The Briefing is a fixed, one-time engagement, not a subscription or a training platform, and it is not a certification: staff leave with practical habits, a takeaway one-pager, and an attendance record the organization keeps with its own documentation.",
+    audience:
+      "Best fit for practices, manufacturers, municipalities, and multi-site operators across Upstate SC whose staff have never had anyone explain this to them in plain language: medical and dental offices where a receptionist holds real system access, small manufacturers whose office staff handle supplier and payment email, and any organization where a single click is the realistic attack surface. Also useful ahead of an audit or after a close call, when leadership wants staff briefed once, properly, without committing to a training platform.",
+    outcomes: [
+      "Staff who can recognize the message shapes that actually reach small organizations, and who know the reporting path when one arrives",
+      "A shared, plain-language understanding of credential theft, multi-factor authentication, and why both matter on the systems this organization actually uses",
+      "A first-ten-minutes habit for suspected incidents — who to call, what to disconnect, what not to touch — instead of improvising under pressure",
+    ],
+    deliverables: [
+      "One 60-90 minute scenario-based session for up to 30 staff, on-site in the five-county area or remote",
+      "A takeaway one-pager staff keep after the session: the message shapes to watch for and the reporting path",
+      "An attendance record the organization keeps with its own documentation — for its own files, not as a certification or compliance attestation",
+    ],
+    process: [
+      { title: "Scoping call", description: "A short call to learn the systems staff actually use, what has already gone wrong or nearly gone wrong, and any real scenarios the session should address. The session is built around your environment, not a generic deck.", duration: "30 minutes" },
+      { title: "The session", description: "60-90 minutes, scenario-based and staff-facing: phishing aimed at the person, credential theft and reuse, multi-factor authentication, and the first ten minutes of a suspected incident. No vendor pitch, no exam.", duration: "60-90 minutes" },
+      { title: "Takeaway and record", description: "The one-pager staff keep, and the attendance record the organization keeps with its own documentation.", duration: "Same day" },
+    ],
+    pricing:
+      "$750 per session, fixed. One 60-90 minute session for up to 30 staff, on-site in Greenville, Spartanburg, Anderson, Pickens, and Oconee counties or remote, including the scoping call, preparation, the takeaway one-pager, and the attendance record. Larger groups and follow-up sessions are quoted separately. The scoping call is free.",
+    delivery:
+      "On-site across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties — travel is included — or remote for teams that work that way. One session, scheduled around the staff's day; early morning, lunch, and after-hours windows are all workable.",
+    buyerPersonas: [
+      "Practice managers and office managers whose staff hold real system access but have never had a security conversation",
+      "Owners and operators who want staff briefed once, properly, without buying a training platform",
+      "Organizations responding to an audit finding or a near-miss that made the gap obvious",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["medical-offices", "small-business", "manufacturing-defense", "municipalities"],
+    relatedLocations: ["seneca-sc", "clemson-sc", "anderson-sc", "greenville-sc"],
+    technologies: ["Email security", "Multi-factor authentication", "Incident response"],
+    relatedServices: [
+      "cybersecurity-services",
+      "hipaa-security-assessment",
+      "ransomware-response-recovery",
+      "vciso-security-leadership",
+    ],
+    relatedPages: [{ href: "/process/", label: "How we work" }],
+    faq: [
+      {
+        question: "Is this a certification or compliance training?",
+        answer:
+          "No. The attendance record documents who attended, for the organization's own files — it is not a certification, not an audit outcome, and not a compliance attestation. If a standard or auditor requires formal awareness training with testing and tracking, that is a different product and this page will say so rather than imply otherwise.",
+      },
+      {
+        question: "Is this a pitch for other services?",
+        answer:
+          "No. The session is staff-facing and scenario-based with no vendor pitch — no products to buy during or after it. If the session surfaces something that needs technical work, that conversation happens separately with whoever manages the environment.",
+      },
+      {
+        question: "How many staff can one session cover?",
+        answer:
+          "Up to 30 staff per session so there is room for questions and real scenarios. Larger groups split across sessions, quoted separately.",
+      },
+      {
+        question: "Can the session cover a specific incident or requirement?",
+        answer:
+          "Yes — that is what the scoping call is for. If the organization has had a near-miss, a specific system staff misuse, or an audit expectation to address, the scenarios are built around that instead of a generic outline.",
       },
     ],
   },

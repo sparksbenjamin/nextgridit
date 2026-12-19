@@ -10,6 +10,13 @@ import { services, type Service } from "@/lib/site-data";
 // renders in the fallback group, so a future service cannot vanish from /services/.
 const definedGroups = [
   {
+    // R-835: the lead offer gets the first card on /services/.
+    id: "lead-offer",
+    label: "Cyber insurance readiness",
+    title: "Renewal questionnaire due? Start here.",
+    slugs: ["cyber-insurance-readiness"],
+  },
+  {
     id: "ai",
     label: "AI implementation & security",
     title: "Choose the deployment and the guardrails.",
