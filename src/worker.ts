@@ -4,45 +4,14 @@ type AssetBinding = {
   fetch(input: Request | URL | string, init?: RequestInit): Promise<Response>;
 };
 
-type CspManifest = {
-  fallback: string;
-  routes: Record<string, string>;
-};
-
-// R-116: the policy lives in the Worker, not in public/_headers, because
-// Cloudflare Pages caps that file at 100 rules and 2,000 characters per line and
-// rejects an over-limit file silently. The manifest is generated at build from
-// each route's own inline script hashes and fetched once per isolate.
-let cspManifest: CspManifest | null | undefined;
-
-async function loadCspManifest(
-  env: WorkerEnv,
-  origin: string,
-): Promise<CspManifest | null> {
-  if (cspManifest !== undefined) return cspManifest;
-  try {
-    const response = await env.ASSETS.fetch(
-      new URL("/_csp-manifest.json", origin).toString(),
-    );
-    cspManifest = response.ok
-      ? ((await response.json()) as CspManifest)
-      : null;
-  } catch {
-    cspManifest = null;
-  }
-  return cspManifest;
-}
-
-// The asset layer serves /x/, /x and /x/index.html for the same document; the
-// manifest keys pages by their canonical trailing-slash path.
-function cspRouteKey(pathname: string): string {
-  if (pathname === "" || pathname === "/") return "/";
-  if (pathname.endsWith("/index.html")) {
-    return pathname.slice(0, -"index.html".length);
-  }
-  if (pathname.endsWith(".html")) return pathname;
-  return pathname.endsWith("/") ? pathname : `${pathname}/`;
-}
+// R-830: this Worker no longer fronts HTML. wrangler.toml's run_worker_first
+// lists only the paths that need code: /api/*, /analytics.js, /media/* and the
+// /aegis legacy tree. Every other request is served straight from the asset
+// layer, where out/_headers carries the site-wide headers (HSTS, the
+// describedby Link, the frame-ancestors CSP, the text-surface charsets and the
+// workers.dev noindex rule) and each exported page carries its own
+// Content-Security-Policy as a <meta> baked in at build time. That is what
+// keeps a page view off the Worker's 100k/day free-plan request quota.
 
 type WorkerEnv = {
   ASSETS: AssetBinding;
@@ -838,97 +807,21 @@ function parseByteRange(header: string, size: number): ByteRange {
   return { start, end };
 }
 
-// R-417: HTML documents are served with `public, max-age=0, must-revalidate`
-// but no validator, so every navigation refetches the whole document (GET / was
-// 151,225 B with no ETag while hashed chunks and /llms.txt already answered
-// 304). Derive a strong ETag from the exported document body — identical bytes
-// give an identical tag — set it on the HTML response, and answer a matching
-// If-None-Match with 304 and no body. Only text/html is touched: hashed
-// /_next/static/** keeps its immutable policy and media, the kit PDFs, the OG
-// image and /llms.txt keep whatever validator the asset layer gives them.
-async function withHtmlValidator(
-  request: Request,
-  response: Response,
-  probeBody?: () => Promise<ArrayBuffer>,
-): Promise<Response> {
-  const contentType = (response.headers.get("content-type") ?? "").toLowerCase();
-  if (
-    response.status !== 200 ||
-    !contentType.includes("text/html") ||
-    !["GET", "HEAD"].includes(request.method)
-  ) {
-    return response;
-  }
-
-  // A HEAD carries no body to hash; RFC 9110 says it must mirror the GET, so
-  // resolve the tag from one probe request rather than hashing empty bytes.
-  const body =
-    request.method === "HEAD" && probeBody
-      ? await probeBody()
-      : await response.arrayBuffer();
-  const digest = await crypto.subtle.digest("SHA-256", body);
-  const etag = `"${Array.from(new Uint8Array(digest))
-    .map((byte) => byte.toString(16).padStart(2, "0"))
-    .join("")}"`;
-
-  const headers = new Headers(response.headers);
-  headers.set("ETag", etag);
-  // R-427: the edge weakens this tag to W/"…" whenever it compresses the
-  // document, so a browser reload sends the weak form back. RFC 9110 compares
-  // If-None-Match with the weak function, and `*` matches any existing
-  // representation; both are honoured here or a real reload always refetched
-  // the whole document.
-  const vary = headers.get("Vary");
-  if (!vary) {
-    headers.set("Vary", "Accept-Encoding");
-  } else if (!/accept-encoding/i.test(vary)) {
-    headers.set("Vary", `${vary}, Accept-Encoding`);
-  }
-
-  const weakTag = (value: string) =>
-    value.trim().replace(/^W\//i, "").replace(/^"(.*)"$/, "$1");
-  const digestValue = weakTag(etag);
-  const ifNoneMatch = request.headers.get("If-None-Match");
-  const matchesExisting = (() => {
-    if (!ifNoneMatch) return false;
-    if (ifNoneMatch.trim() === "*") return true;
-    return ifNoneMatch
-      .split(",")
-      .some((candidate) => weakTag(candidate) === digestValue);
-  })();
-  if (matchesExisting) {
-    headers.delete("Content-Length");
-    return new Response(null, { status: 304, headers });
-  }
-
-  if (request.method === "HEAD") {
-    return new Response(null, {
-      status: response.status,
-      statusText: response.statusText,
-      headers,
-    });
-  }
-
-  return new Response(body, {
-    status: response.status,
-    statusText: response.statusText,
-    headers,
-  });
-}
-
 const worker = {
   async fetch(request: Request, env: WorkerEnv) {
     const url = new URL(request.url);
 
     // Both public hosts serve content directly: AI-agent browsers and other
     // bots that refuse cross-host redirects still get the apex, while page
-    // canonicals, the sitemap, and robots keep www the indexed origin. Keep
-    // preview URLs crawlable so search engines can see the noindex header.
+    // canonicals, the sitemap, and robots keep www the indexed origin.
     const productionHosts = new Set(["www.nextgridit.com", "nextgridit.com"]);
     // The WAF page lives at /products/aegis-waf/ with every other product page.
     // Every legacy and alternate form redirects there in one hop; the search
     // string (including ?ref=github referral attribution) is preserved. Match
     // pages exactly so screenshots and future Aegis products remain separate.
+    // R-830: the /aegis tree stays worker-first (wrangler.toml) because these
+    // redirects are case-insensitive and the legacy media under /aegis/ needs
+    // the Range handling below; a static _redirects file can do neither.
     if (["GET", "HEAD"].includes(request.method) &&
         /^\/aegis(?:\/(?:waf(?:\/index\.html|\.html|\/)?|index\.html)?|\.html)?$/i.test(url.pathname) &&
         url.pathname !== "/products/aegis-waf/") {
@@ -938,14 +831,6 @@ const worker = {
         url.protocol = "https:";
         url.port = "";
       }
-      return Response.redirect(url.toString(), 308);
-    }
-    // Same-host HTTPS upgrade only; no production host redirects to another host.
-    if (productionHosts.has(url.hostname) &&
-        url.protocol !== "https:" &&
-        ["GET", "HEAD"].includes(request.method)) {
-      url.protocol = "https:";
-      url.port = "";
       return Response.redirect(url.toString(), 308);
     }
 
@@ -971,104 +856,77 @@ const worker = {
       return jsonResponse({ error: "API endpoint not found." }, { status: 404 });
     }
 
-    // Let the asset service handle slash/index.html redirects and true 404s.
-    let response = await env.ASSETS.fetch(request);
-    // Asset URL normalization is permanent; preserve its validated destination.
-    if (response.status === 307 && response.headers.has("Location")) {
-      response = new Response(response.body, {
-        status: 308,
-        headers: response.headers,
-      });
+    // R-830: the http→https upgrade moved out of the Worker. The zone's
+    // "Always Use HTTPS" setting (Ben-gated, flagged to the Orchestrator with
+    // R-830) owns plain-HTTP requests now; HSTS already covers returning
+    // browsers.
+
+    // Everything left is media the Worker fronts for Range support (R-135:
+    // the ASSETS binding returns the whole object for a Range request, so a
+    // proxied video answered 200 with the full body and Safari/iOS could not
+    // start or seek). The body is read exactly once and every branch replies
+    // from that buffer, because a consumed response cannot be returned again.
+    const response = await env.ASSETS.fetch(request);
+    if (!["GET", "HEAD"].includes(request.method) || response.status !== 200) {
+      return response;
     }
-    // llmstxt.org v2.1 discovery wiring: served documents are described by
-    // /llms.txt. Appended so the asset layer's PDF canonical Link rules stay.
-    const described = new Response(response.body, response);
-    described.headers.append("Link", '</llms.txt>; rel="describedby"');
-    // The asset layer types its text surfaces without a charset parameter, so
-    // readers default to a legacy 8-bit encoding and mojibake the em-dashes —
-    // and every HTML page is served as bare `text/html`, which is a
-    // conformance gap even though <meta charSet> keeps rendering correct.
-    // Declare the encoding on all three; other content types pass through.
-    const contentType = described.headers.get("content-type");
-    if (contentType) {
-      const bareType = contentType.split(";")[0].trim().toLowerCase();
-      if (
-        (bareType === "text/html" ||
-          bareType === "text/plain" ||
-          bareType === "text/markdown") &&
-        !/charset\s*=/i.test(contentType)
-      ) {
-        described.headers.set("content-type", `${bareType}; charset=utf-8`);
-      }
-    }
-    if (!productionHosts.has(url.hostname)) {
-      described.headers.set("X-Robots-Tag", "noindex, nofollow");
-    }
-    // R-116: per-route CSP on the HTML response. Unknown paths and the 404
-    // document get the manifest's fallback, which carries no script or default
-    // directive so it cannot break a page it was not computed for.
-    if (
-      ["GET", "HEAD"].includes(request.method) &&
-      contentType &&
-      contentType.split(";")[0].trim().toLowerCase() === "text/html"
-    ) {
-      const manifest = await loadCspManifest(env, url.origin);
-      const policy = manifest
-        ? manifest.routes[cspRouteKey(url.pathname)] ?? manifest.fallback
-        : null;
-      if (policy) described.headers.set("Content-Security-Policy", policy);
-    }
-    // R-135: honour Range ourselves. The asset layer ignores it, so a player
-    // had to re-download the whole file to seek and iOS refused to start.
-    if (["GET", "HEAD"].includes(request.method) && described.status === 200) {
-      described.headers.set("Accept-Ranges", "bytes");
-      const rangeHeader = request.headers.get("range");
-      if (rangeHeader) {
-        // The asset response carries the body as a stream without a readable
-        // content-length header, so the size comes from the bytes themselves.
-        // The body is read exactly once; every path below replies from this
-        // buffer, because a consumed response cannot be returned again.
-        const bytes = new Uint8Array(await described.arrayBuffer());
-        let size = bytes.byteLength;
-        if (size === 0 && request.method === "HEAD") {
-          // A HEAD carries no body to measure. RFC 9110 says a HEAD must mirror
-          // the GET, so resolve the length with one probe rather than answer
-          // 416 with "bytes */0".
-          const probe = await env.ASSETS.fetch(
-            new Request(url.toString(), { method: "GET" }),
-          );
-          size = new Uint8Array(await probe.arrayBuffer()).byteLength;
-        }
-        const headers = new Headers(described.headers);
-        if (size === 0) return new Response(null, { status: 200, headers });
-        const range = parseByteRange(rangeHeader, size);
-        if (range === "unsatisfiable") {
-          headers.set("Content-Range", `bytes */${size}`);
-          headers.delete("Content-Length");
-          return new Response(null, { status: 416, headers });
-        }
-        if (range) {
-          const slice = bytes.subarray(range.start, range.end + 1);
-          headers.set("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
-          headers.set("Content-Length", String(slice.byteLength));
-          return new Response(request.method === "HEAD" ? null : slice, {
-            status: 206,
-            headers,
-          });
-        }
-        // Multi-range or malformed: serve the whole object from the buffer.
-        headers.set("Content-Length", String(size));
-        return new Response(request.method === "HEAD" ? null : bytes, {
-          status: 200,
+    // The asset response's headers are immutable (wrangler/miniflare enforce
+    // this), so copy them into a response this Worker owns before touching
+    // anything. The body is still read exactly once and every branch replies
+    // from that buffer or stream, because a consumed response cannot be
+    // returned again.
+    const headers = new Headers(response.headers);
+    headers.set("Accept-Ranges", "bytes");
+    const rangeHeader = request.headers.get("range");
+    if (!rangeHeader) {
+      if (request.method === "HEAD") {
+        return new Response(null, {
+          status: response.status,
+          statusText: response.statusText,
           headers,
         });
       }
+      return new Response(response.body, {
+        status: response.status,
+        statusText: response.statusText,
+        headers,
+      });
     }
-    return withHtmlValidator(request, described, () =>
-      env.ASSETS.fetch(new Request(url.toString(), { method: "GET" })).then(
-        (probe) => probe.arrayBuffer(),
-      ),
-    );
+    // The asset response carries the body as a stream without a readable
+    // content-length header, so the size comes from the bytes themselves.
+    const bytes = new Uint8Array(await response.arrayBuffer());
+    let size = bytes.byteLength;
+    if (size === 0 && request.method === "HEAD") {
+      // A HEAD carries no body to measure. RFC 9110 says a HEAD must mirror
+      // the GET, so resolve the length with one probe rather than answer
+      // 416 with "bytes */0".
+      const probe = await env.ASSETS.fetch(
+        new Request(url.toString(), { method: "GET" }),
+      );
+      size = new Uint8Array(await probe.arrayBuffer()).byteLength;
+    }
+    if (size === 0) return new Response(null, { status: 200, headers });
+    const range = parseByteRange(rangeHeader, size);
+    if (range === "unsatisfiable") {
+      headers.set("Content-Range", `bytes */${size}`);
+      headers.delete("Content-Length");
+      return new Response(null, { status: 416, headers });
+    }
+    if (range) {
+      const slice = bytes.subarray(range.start, range.end + 1);
+      headers.set("Content-Range", `bytes ${range.start}-${range.end}/${size}`);
+      headers.set("Content-Length", String(slice.byteLength));
+      return new Response(request.method === "HEAD" ? null : slice, {
+        status: 206,
+        headers,
+      });
+    }
+    // Multi-range or malformed: serve the whole object from the buffer.
+    headers.set("Content-Length", String(size));
+    return new Response(request.method === "HEAD" ? null : bytes, {
+      status: 200,
+      headers,
+    });
   },
 };
 

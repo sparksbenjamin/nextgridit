@@ -30,29 +30,61 @@ const policyHeaders = [...canonicals]
 const builtHeaders = `${baseHeaders}\n\n${policyHeaders}\n`;
 writeFileSync(path.resolve("out/_headers"), builtHeaders);
 
-// R-116: Cloudflare Pages limits a _headers file to 100 rules and 2,000
-// characters per line and rejects an over-limit file silently, which is how an
-// earlier per-route attempt shipped and never served a header. The policy now
-// lives in the Worker, so these assertions keep _headers at the size the host
-// accepts.
+// R-830: HTML documents, the llms text surfaces and the robots/IndexNow files
+// are served straight from the asset layer, so every header the Worker used
+// to add at request time now has to come from this file. Assert each rule
+// exists here, in the same run that writes the file, so a missing rule fails
+// the build instead of shipping a silently untyped site.
+for (const [name, needle] of [
+  ["describedby Link rule", 'Link: </llms.txt>; rel="describedby"'],
+  ["site-wide CSP rule", "Content-Security-Policy: frame-ancestors 'none'"],
+  ["root HTML charset rule", "/\n  Content-Type: text/html; charset=utf-8"],
+  ["page HTML charset rule", "/*/\n  Content-Type: text/html; charset=utf-8"],
+  ["llms.txt charset rule", "/llms.txt\n  Content-Type: text/plain; charset=utf-8"],
+  ["llms-full charset rule", "/llms-full.txt\n  Content-Type: text/plain; charset=utf-8"],
+  ["robots charset rule", "/robots.txt\n  Content-Type: text/plain; charset=utf-8"],
+  ["markdown charset rule", "/*.md\n  Content-Type: text/markdown; charset=utf-8"],
+  ["workers.dev noindex rule", "https://:version.:subdomain.workers.dev/*"],
+  ["workers.dev noindex header", "X-Robots-Tag: noindex, nofollow"],
+] as const) {
+  assert.ok(builtHeaders.includes(needle), `out/_headers is missing the ${name}`);
+}
+// The production hosts must never match an X-Robots-Tag rule: the only
+// absolute-URL rule in the file is the workers.dev preview noindex.
+for (const line of builtHeaders.split("\n")) {
+  if (line.startsWith("https://")) {
+    assert.match(
+      line,
+      /^https:\/\/:version\.:subdomain\.workers\.dev\/\*$/,
+      `unexpected absolute-URL rule in out/_headers: ${line}`,
+    );
+  }
+}
+
+// Cloudflare limits a _headers file to 100 rules and 2,000 characters per
+// line and rejects an over-limit file silently — which is how R-116's
+// per-route header attempt shipped and served nothing. These assertions keep
+// _headers at the size the host accepts.
 const ruleLines = builtHeaders
   .split("\n")
   .filter((line) => line.trim() !== "" && !line.startsWith(" ") && !line.startsWith("#"));
 assert(
   ruleLines.length <= 100,
-  `out/_headers has ${ruleLines.length} rules; Cloudflare Pages accepts at most 100`,
+  `out/_headers has ${ruleLines.length} rules; Cloudflare accepts at most 100`,
 );
 const longest = Math.max(...builtHeaders.split("\n").map((line) => line.length));
 assert(
   longest <= 2000,
-  `out/_headers has a ${longest}-character line; Cloudflare Pages accepts at most 2000`,
+  `out/_headers has a ${longest}-character line; Cloudflare accepts at most 2000`,
 );
 
-// Route → Content-Security-Policy for the Worker to attach to the HTML response.
-// Next ships its RSC payload inline and per route, so the union of all hashes is
-// 1,171 values and a 63 KB header; each route carries only its own.
-// Edge-injected by Cloudflare on every real response; the local preview does
-// not show it, so it has to be named from the live inventory (R-121).
+// R-116 → R-830: the per-route Content-Security-Policy is baked into each
+// exported page as <meta http-equiv="Content-Security-Policy"> at build time,
+// because the pages are served by the asset layer, not the Worker. Next ships
+// its RSC payload inline and per route, so each page carries only its own
+// script hashes. Edge-injected by Cloudflare on every real response; the
+// local preview does not show it, so it has to be named from the live
+// inventory (R-121).
 const EDGE_BEACON = "https://static.cloudflareinsights.com";
 // The beacon POSTs its RUM payload cross-origin, not to 'self'.
 const EDGE_BEACON_ENDPOINT = "https://cloudflareinsights.com";
@@ -65,18 +97,6 @@ function htmlFiles(dir: string): string[] {
     else if (entry.name.endsWith(".html")) out.push(full);
   }
   return out.sort();
-}
-
-function routeFor(file: string): string {
-  const relative = path
-    .relative(path.resolve("out"), file)
-    .split(path.sep)
-    .join("/");
-  if (relative === "index.html") return "/";
-  if (relative.endsWith("/index.html")) {
-    return `/${relative.slice(0, -"index.html".length)}`;
-  }
-  return `/${relative}`;
 }
 
 function inlineScriptHashes(html: string): string[] {
@@ -109,67 +129,79 @@ function policyFor(hashes: string[]): string {
     `connect-src 'self' ${EDGE_BEACON_ENDPOINT}`,
     "object-src 'none'",
     "base-uri 'self'",
-    "frame-ancestors 'none'",
     "form-action 'self'",
     "upgrade-insecure-requests",
   ].join("; ");
 }
 
-// Unknown paths are served the 404 document at a path no route matches, so the
-// fallback deliberately carries no script or default directive: a hash list
-// that does not match an arbitrary unknown route would only break it.
-const fallbackPolicy =
-  "object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'";
+// The meta element cannot carry frame-ancestors (the HTML spec ignores it
+// there), so that directive lives in the site-wide _headers CSP rule instead.
+function metaPolicyFor(hashes: string[]): string {
+  return policyFor(hashes)
+    .split("; ")
+    .filter((directive) => !directive.startsWith("frame-ancestors"))
+    .join("; ");
+}
 
-const routes: Record<string, string> = {};
+function escapeAttribute(value: string): string {
+  return value.replace(/&/g, "&amp;").replace(/"/g, "&quot;");
+}
+
 const htmlPages = htmlFiles(path.resolve("out"));
+assert.ok(htmlPages.length > 0, "no HTML pages were exported");
+
 for (const file of htmlPages) {
-  const route = routeFor(file);
-  if (route === "/404.html") continue;
-  const hashes = inlineScriptHashes(readFileSync(file, "utf8"));
+  const html = readFileSync(file, "utf8");
+  const hashes = inlineScriptHashes(html);
   assert(
     hashes.length > 0,
-    `${route} has no inline scripts, so only the fallback policy would apply`,
+    `${file} has no inline scripts, so no per-page policy can be computed`,
   );
-  routes[route] = policyFor(hashes);
-}
-assert(
-  Object.keys(routes).length === htmlPages.length - 1,
-  `${Object.keys(routes).length} routes carry a policy but ${htmlPages.length} HTML pages were exported`,
-);
-
-// Assert the shape of every generated policy here, in the same run that writes
-// them, so a missing directive or a wildcard host cannot reach a deploy. (A unit
-// test cannot do this: `npm run check` runs the tests before the build, so it
-// would read the previous export.)
-for (const [route, policy] of Object.entries(routes)) {
-  assert.match(policy, /frame-ancestors 'none'/, `${route} frame-ancestors`);
-  assert.match(policy, /object-src 'none'/, `${route} object-src`);
-  assert.match(policy, /base-uri 'self'/, `${route} base-uri`);
-  assert.match(policy, /form-action 'self'/, `${route} form-action`);
+  const policy = metaPolicyFor(hashes);
+  // Assert the shape of every generated policy here, in the same run that
+  // writes it, so a missing directive or a wildcard host cannot reach a
+  // deploy. (A unit test cannot do this: `npm run check` runs the tests
+  // before the build, so it would read the previous export.)
+  assert.match(policy, /object-src 'none'/, `${file} object-src`);
+  assert.match(policy, /base-uri 'self'/, `${file} base-uri`);
+  assert.match(policy, /form-action 'self'/, `${file} form-action`);
   assert.match(
     policy,
     new RegExp(`script-src 'self' ${EDGE_BEACON} 'sha256-`),
-    `${route} names the script origin exactly`,
+    `${file} names the script origin exactly`,
   );
   assert.match(
     policy,
     new RegExp(`connect-src 'self' ${EDGE_BEACON_ENDPOINT}`),
-    `${route} names the RUM endpoint`,
+    `${file} names the RUM endpoint`,
   );
-  assert.ok(!policy.includes("unsafe-eval"), `${route} has no unsafe-eval`);
-  assert.ok(!/https:\/\/\*/.test(policy), `${route} names no wildcard host`);
-}
-assert.ok(
-  !fallbackPolicy.includes("script-src"),
-  "the fallback carries no script directive",
-);
+  assert.ok(!policy.includes("unsafe-eval"), `${file} has no unsafe-eval`);
+  assert.ok(!/https:\/\/\*/.test(policy), `${file} names no wildcard host`);
+  assert.ok(
+    !policy.includes("frame-ancestors"),
+    `${file} meta policy carries no frame-ancestors`,
+  );
 
-writeFileSync(
-  path.resolve("out/_csp-manifest.json"),
-  `${JSON.stringify({ fallback: fallbackPolicy, routes }, null, 0)}\n`,
-);
+  const meta = `<meta http-equiv="Content-Security-Policy" content="${escapeAttribute(policy)}">`;
+  const headIndex = html.indexOf("<head>");
+  assert.ok(headIndex >= 0, `${file} has no <head> element`);
+  const inserted = html.slice(0, headIndex + 6) + meta + html.slice(headIndex + 6);
+  // The meta tag must precede any script in the document, or a script could
+  // run before the policy applies.
+  const metaIndex = inserted.indexOf(meta);
+  const firstScript = inserted.indexOf("<script");
+  assert.ok(
+    firstScript < 0 || metaIndex < firstScript,
+    `${file}: CSP meta must precede the first script`,
+  );
+  assert.strictEqual(
+    inserted.indexOf(meta),
+    inserted.lastIndexOf(meta),
+    `${file} carries exactly one CSP meta`,
+  );
+  writeFileSync(file, inserted);
+}
 
 console.log(
-  `Generated canonical response headers for ${canonicals.size} policy PDFs (${ruleLines.length} rules, longest line ${longest}) and a CSP manifest for ${Object.keys(routes).length} routes.`,
+  `Generated canonical response headers for ${canonicals.size} policy PDFs (${ruleLines.length} rules, longest line ${longest}) and baked a per-page CSP meta policy into ${htmlPages.length} HTML pages.`,
 );

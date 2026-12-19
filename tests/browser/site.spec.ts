@@ -150,10 +150,32 @@ test("every route serves HSTS and its own content security policy", async ({
     expect(headers["strict-transport-security"], `${path} HSTS`).toBe(
       "max-age=2592000",
     );
+    // R-830: production hosts must never carry a noindex header — that rule
+    // is scoped to workers.dev preview URLs in out/_headers.
+    expect(headers["x-robots-tag"], `${path} no X-Robots-Tag`).toBeUndefined();
 
-    const csp = headers["content-security-policy"];
-    expect(csp, `${path} carries a content security policy`).toBeTruthy();
-    expect(csp, `${path} frame-ancestors`).toContain("frame-ancestors 'none'");
+    // R-830: each page's policy is baked into the document as a CSP <meta>
+    // (the page is served by the asset layer, not the Worker), and the
+    // site-wide _headers rule carries what a meta cannot: frame-ancestors.
+    const siteWide = headers["content-security-policy"] ?? "";
+    expect(siteWide, `${path} site-wide frame-ancestors`).toBe(
+      "frame-ancestors 'none'",
+    );
+
+    const html = await response.text();
+    const metaMatch = html.match(
+      /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/,
+    );
+    expect(metaMatch, `${path} carries a CSP meta`).toBeTruthy();
+    const csp = metaMatch![1]
+      .replace(/&quot;/g, '"')
+      .replace(/&amp;/g, "&");
+    // The meta must precede any script in the document, or a script could
+    // run before the policy applies.
+    expect(
+      html.indexOf(metaMatch![0]),
+      `${path} CSP meta precedes the first script`,
+    ).toBeLessThan(html.indexOf("<script"));
     expect(csp, `${path} object-src`).toContain("object-src 'none'");
     expect(csp, `${path} base-uri`).toContain("base-uri 'self'");
     expect(csp, `${path} form-action`).toContain("form-action 'self'");
@@ -173,12 +195,16 @@ test("every route serves HSTS and its own content security policy", async ({
     );
     expect(csp, `${path} no wildcard host`).not.toMatch(/https:\/\/\*|\s\*;/);
     expect(csp, `${path} no unsafe-eval`).not.toContain("unsafe-eval");
+    // A meta element cannot carry frame-ancestors; it lives in the header.
+    expect(csp, `${path} meta carries no frame-ancestors`).not.toContain(
+      "frame-ancestors",
+    );
 
-    // Every inline script the page actually serves must be hashed in the header,
-    // and the header must not carry hashes for scripts that are no longer there.
-    const served = inlineHashes(await response.text());
+    // Every inline script the page actually serves must be hashed in the
+    // meta, and the meta must not carry hashes for scripts that are gone.
+    const served = inlineHashes(html);
     const declared = new Set(
-      [...csp!.matchAll(/'sha256-([^']+)'/g)].map((match) => match[1]),
+      [...csp.matchAll(/'sha256-([^']+)'/g)].map((match) => match[1]),
     );
     expect(declared.size, `${path} declares hashes`).toBeGreaterThan(5);
     expect(
@@ -191,14 +217,19 @@ test("every route serves HSTS and its own content security policy", async ({
     ).toEqual([]);
   }
 
-  // An unknown path is served the 404 document, which matches no route, so it
-  // gets the fallback policy only — deliberately without a script directive.
+  // An unknown path is served the 404 document. It carries its own CSP meta
+  // (the 404 is an exported page with its own inline scripts) plus the
+  // site-wide frame-ancestors header rule.
   const notFound = await request.get("/definitely-not-a-page-r116/");
   expect(notFound.status()).toBe(404);
-  const fallback = notFound.headers()["content-security-policy"] ?? "";
-  expect(fallback, "404 frame-ancestors").toContain("frame-ancestors 'none'");
-  expect(fallback, "404 object-src").toContain("object-src 'none'");
-  expect(fallback, "404 has no script directive").not.toContain("script-src");
+  expect(notFound.headers()["content-security-policy"] ?? "").toContain(
+    "frame-ancestors 'none'",
+  );
+  const notFoundHtml = await notFound.text();
+  expect(
+    notFoundHtml.match(/<meta http-equiv="Content-Security-Policy"/),
+    "404 carries a CSP meta",
+  ).toBeTruthy();
 
   // No policy violation and no policy console error while the page matrix,
   // including the contact page in all four states, actually renders.
@@ -267,9 +298,12 @@ test("all sitemap destinations are served; missing routes and legacy redirects w
     "/guides/does-not-exist/",
   ])
     expect((await request.get(path)).status()).toBe(404);
+  // R-830: pages are served by the asset layer, whose trailing-slash
+  // normalization is a native 307 (the Worker used to rewrite it to 308).
+  // One hop to the same destination; 307-not-308 is the documented trade-off.
   for (const path of ["/about", "/about.html", "/about/index.html"]) {
     const response = await request.get(path, { maxRedirects: 0 });
-    expect(response.status()).toBe(308);
+    expect(response.status()).toBe(307);
     expect(response.headers().location).toBe("/about/");
   }
   const legacy = await request.get("/services/security-hardening/", {
@@ -1452,7 +1486,9 @@ test("article anchors, FAQ disclosures, and PDF downloads are available", async 
     const response = await request.get(file);
     expect(response.status()).toBe(200);
     expect(response.headers()["content-type"]).toContain("application/pdf");
-    const canonical = /^<([^>]+)>; rel="canonical"/.exec(
+    // R-830: the /* describedby rule sorts before the per-PDF canonical rule,
+    // so the canonical pair no longer leads the joined Link header.
+    const canonical = /<([^>]+)>; rel="canonical"/.exec(
       response.headers().link ?? "",
     )?.[1];
     expect(canonical).toBeTruthy();
@@ -8631,25 +8667,48 @@ test("printed documents drop the footer navigation and keep the letterhead", asy
   }
 });
 
-// WORKERS-RSC: Next's prefetch payloads are served by the asset layer, not the
-// Worker, so a page view no longer bills ~60 Worker requests. The Worker
-// appends `</llms.txt>; rel="describedby"` and a utf-8 charset to everything it
-// serves, so the absence of that Link proves the payload bypassed it, while
-// HTML and llms.txt must still carry it.
-test("RSC prefetch payloads bypass the Worker; pages and llms.txt do not", async ({
+// R-830: every request except /api/*, /analytics.js, /media/* and the
+// /aegis tree is served straight from the asset layer, where out/_headers
+// applies — so a response that carries an _headers-provided header was NOT
+// produced by Worker code (Cloudflare does not apply _headers to
+// Worker-generated responses). That is the discriminator: during a full page
+// view every response must carry the _headers HSTS rule, proving zero
+// Worker-billed requests, while a known Worker response (the /aegis alias
+// 308) must lack it — proving the discriminator can tell them apart.
+test("a page view bills zero Worker requests (R-830)", async ({ page, request }) => {
+  for (const path of ["/", "/contact/", "/services/"]) {
+    const seen: Array<{ url: string; hsts: string | undefined }> = [];
+    page.removeAllListeners("response");
+    page.on("response", (response) => {
+      seen.push({
+        url: response.url(),
+        hsts: response.headers()["strict-transport-security"],
+      });
+    });
+    await page.goto(`${path}?cb=r830-${Date.now()}`, { waitUntil: "networkidle" });
+    expect(seen.length, `${path} made requests`).toBeGreaterThan(4);
+    for (const entry of seen) {
+      expect(
+        entry.hsts,
+        `${path}: ${entry.url} was not served by the asset layer`,
+      ).toBe("max-age=2592000");
+    }
+  }
+
+  // The guard: a response the Worker generates (the legacy alias redirect)
+  // carries none of the _headers rules, so the assertion above can fail.
+  const redirect = await request.get("/aegis", { maxRedirects: 0 });
+  expect(redirect.status()).toBe(308);
+  expect(new URL(redirect.headers()["location"]!).pathname).toBe(
+    "/products/aegis-waf/",
+  );
+  expect(redirect.headers()["strict-transport-security"]).toBeUndefined();
+});
+
+// The surfaces the Worker used to type and link now get both from _headers.
+test("pages, text surfaces and prefetch payloads all carry the static headers", async ({
   request,
 }) => {
-  for (const path of [
-    "/__next._tree.txt",
-    "/index.txt",
-    "/about/__next._tree.txt",
-    "/about/index.txt",
-    "/services/private-ai/__next.services.$d$slug.__PAGE__.txt",
-  ]) {
-    const response = await request.get(path);
-    expect(response.status(), path).toBe(200);
-    expect(response.headers().link ?? "", path).not.toContain("rel=\"describedby\"");
-  }
   for (const path of ["/", "/about/", "/llms.txt", "/robots.txt"]) {
     const response = await request.get(path);
     expect(response.status(), path).toBe(200);
