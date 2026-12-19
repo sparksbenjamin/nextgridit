@@ -51,20 +51,40 @@ test("article previews retain publication facts while service pages remain websi
   assert.equal("publishedTime" in service.openGraph, false);
 });
 
+test("homepage title is the R-831 revenue-launch title, brand-suffixed and ≤ 60 chars", () => {
+  const metadata = createMetadata({
+    title: "Cybersecurity & IT Consulting in Upstate SC",
+    description: "Home description",
+    path: "/",
+  });
+  const title = metadata.title;
+  assert.equal(typeof title, "object");
+  const rendered =
+    typeof title === "object" && title !== null && "absolute" in title
+      ? String(title.absolute)
+      : "";
+  assert.equal(rendered, "Cybersecurity & IT Consulting in Upstate SC | NextGridIT");
+  assert.equal(metadata.openGraph?.title, rendered);
+  assert.ok(
+    rendered.length <= 60,
+    `rendered homepage title is ${rendered.length} chars: ${rendered}`,
+  );
+});
+
 test("absolute titles render exactly as given, without the brand suffix", () => {
   const metadata = createMetadata({
     title:
-      "NextGridIT | Hosted & Local AI Implementation and Cybersecurity in Upstate SC",
+      "NextGridIT | Absolute Title Probe",
     description: "Home description",
     path: "/",
     absoluteTitle: true,
   });
   assert.deepEqual(metadata.title, {
     absolute:
-      "NextGridIT | Hosted & Local AI Implementation and Cybersecurity in Upstate SC",
+      "NextGridIT | Absolute Title Probe",
   });
   assert.equal(
     metadata.openGraph?.title,
-    "NextGridIT | Hosted & Local AI Implementation and Cybersecurity in Upstate SC",
+    "NextGridIT | Absolute Title Probe",
   );
 });
