@@ -66,6 +66,9 @@ export type Service = {
   relatedServices?: string[];
   relatedGuides?: string[];
   relatedPages?: { href: string; label: string }[];
+  // Optional hero CTA override: a service whose commercial entry point is a
+  // named offer (R-835 lead offer) links there instead of the booking link.
+  primaryCta?: { label: string; href: string };
   // One optional sentence-level pointer rendered under the service description,
   // for links that belong in the copy rather than the related-pages nav.
   deploymentNote?: { text: string; linkLabel: string; href: string };
@@ -136,6 +139,13 @@ export const services: Service[] = [
     ],
     pricing:
       "$1,500 fixed for the Readiness Review: questionnaire walkthrough, evidence verification, evidence pack, prioritized fix list, and the one-hour walkthrough. Fixes quoted before work starts — from $2,000 for a scoped hardening project, or $125/hour for ad hoc work. An annual renewal re-check is $750. The scoping call is free.",
+    // R-835: the lead offer's named CTA (Content handoff 2026-12-19 §R-835
+    // "Service page CTA"). The brief form has no package select, so the CTA
+    // goes to the brief door without a query param.
+    primaryCta: {
+      label: "Bring your renewal questionnaire",
+      href: "/contact/#brief",
+    },
     delivery:
       "Remote-first: the questionnaire, evidence review, and walkthrough all work well remotely. On-site available across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties when walking the environment is the faster path to evidence. Scoped to your renewal date.",
     buyerPersonas: [

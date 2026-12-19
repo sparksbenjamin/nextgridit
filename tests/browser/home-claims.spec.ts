@@ -8,6 +8,22 @@ test("home hero carries the non-partnership notice", async ({ page }) => {
     hero.getByText(/does not imply a partnership or endorsement/i),
   ).toHaveCount(1);
   await expect(hero).toContainText("Claude, OpenAI, Grok");
+
+  // R-835: the lead offer sits directly under the H1 with its price and its
+  // claims boundary; the primary CTA carries the package query.
+  const offer = hero.locator(".hero-lead-offer");
+  await expect(offer).toContainText("Lead offer");
+  await expect(offer).toContainText("$1,500 fixed");
+  await expect(offer).toContainText(
+    "No promised coverage or premium outcome",
+  );
+  const cta = offer.getByRole("link", {
+    name: "Bring your renewal questionnaire",
+  });
+  await expect(cta).toHaveAttribute(
+    "href",
+    "/contact/?package=Cyber%20Insurance%20Readiness%20Review#brief",
+  );
 });
 
 test("home hero fits the first viewport and the mobile menu still works", async ({

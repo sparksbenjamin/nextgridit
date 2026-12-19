@@ -244,6 +244,10 @@ const professionalServiceSchema = {
     "@type": "PostalAddress",
     addressLocality: "Seneca",
     addressRegion: "SC",
+    // R-836: public ZIP confirmed by Ben 2026-12-19 (vault GBP and Citations
+    // Package, conflict-ledger rows 5 and 8). Service-area business: no
+    // street address.
+    postalCode: "29678",
     addressCountry: "US",
   },
   // Owner-confirmed operating area: the five Upstate counties, with Seneca as
@@ -336,6 +340,9 @@ const organizationSchema = {
     "@type": "PostalAddress",
     addressLocality: "Seneca",
     addressRegion: "SC",
+    // R-836: public ZIP confirmed by Ben 2026-12-19; no street address
+    // (service-area business).
+    postalCode: "29678",
     addressCountry: "US",
   },
   knowsAbout: knowledgeAreas,

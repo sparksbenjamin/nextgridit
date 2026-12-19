@@ -16,14 +16,16 @@ const read = () => {
     return { top: Math.round(r.top), bottom: Math.round(r.bottom), height: Math.round(r.height) };
   };
   const main = document.querySelector("main");
-  const cta = [...document.querySelectorAll('main a[href="/contact/#brief"]')].find(
-    (a) => a.getBoundingClientRect().height > 0,
-  );
+  // R-835: the lead offer's CTA is the hero's primary action now — the old
+  // readiness CTA is a demoted text link below the AI choices row.
+  const cta = document.querySelector("main .hero-lead-offer .button-primary");
+  const offer = document.querySelector("main .hero-lead-offer");
   const choices = document.querySelector("main .hero-ai-choices");
   const doc = document.documentElement;
   return {
     innerHeight: window.innerHeight,
     cta: box(cta ?? null),
+    offer: box(offer),
     ctaLabel: cta ? (cta.textContent || "").trim().slice(0, 60) : null,
     choices: box(choices),
     h1: main ? main.querySelectorAll("h1").length : 0,
@@ -35,29 +37,30 @@ const read = () => {
   };
 };
 
-test("hero readiness CTA and the AI choices row sit inside the first screen", async ({
-  page,
-}) => {
-  // The filed cell: the CTA must be wholly visible without scrolling.
+test("hero lead-offer CTA sits inside the first screen", async ({ page }) => {
+  // R-835 replaces the R-564 filed cell: the element that must be wholly
+  // visible without scrolling is the lead offer (label, line, CTA, note).
+  // The AI choices row and the demoted readiness links sit below it and are
+  // no longer required inside the 390x844 fold — the offer displaced them.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/?cb=r564-390");
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
   const phone = await page.evaluate(read);
 
-  expect(phone.cta, "390x844: the readiness CTA exists").not.toBeNull();
+  expect(phone.cta, "390x844: the lead-offer CTA exists").not.toBeNull();
+  expect(phone.offer, "390x844: the lead-offer block exists").not.toBeNull();
   expect(phone.ctaLabel, "390x844: CTA label").toBe(
-    "Request a Security & AI Readiness Review",
+    "Bring your renewal questionnaire",
   );
   expect(phone.cta!.top, "390x844: CTA top >= 0").toBeGreaterThanOrEqual(0);
   expect(
     phone.cta!.bottom,
     `390x844: CTA bottom ${phone.cta!.bottom} inside ${phone.innerHeight}`,
   ).toBeLessThanOrEqual(phone.innerHeight);
-  expect(phone.choices, "390x844: the AI choices row exists").not.toBeNull();
   expect(
-    phone.choices!.bottom,
-    `390x844: AI choices bottom ${phone.choices!.bottom} inside ${phone.innerHeight}`,
+    phone.offer!.bottom,
+    `390x844: offer block bottom ${phone.offer!.bottom} inside ${phone.innerHeight}`,
   ).toBeLessThanOrEqual(phone.innerHeight);
   expect(phone.h1, "390x844: one main h1").toBe(1);
   expect(phone.doc, "390x844: document containment").toEqual({

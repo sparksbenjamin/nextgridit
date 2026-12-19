@@ -85,9 +85,15 @@ async function measure(page: import("@playwright/test").Page) {
           };
         })()
       : null;
+    const barStyle = bar ? getComputedStyle(bar) : null;
     return {
       bar: rect(bar),
-      barPosition: bar ? getComputedStyle(bar).position : null,
+      barPosition: bar ? barStyle!.position : null,
+      // R-835: the homepage hero's [data-hero-cta] now sits on the lead-offer
+      // block near the top of the hero, so MobileStickyBar suppresses the
+      // contact bar while it is on screen (html[data-hero-cta="visible"]).
+      barRendered: !!bar && barStyle!.display !== "none" && rect(bar)!.height > 0,
+      heroCtaVisible: document.documentElement.dataset.heroCta === "visible",
       heading: rect(heading),
       headingFontSize: heading
         ? Number.parseFloat(getComputedStyle(heading).fontSize)
@@ -115,11 +121,20 @@ test("landscape hero clears the fixed contact bar on every colliding template", 
   for (const path of [...CTA_TEMPLATES, ...HEADING_TEMPLATES, ...CLEAR_TEMPLATES]) {
     await page.goto(`${path}?cb=r345-landscape`);
     await page.evaluate(() => document.fonts.ready);
+    // R-835: "/" sets html[data-hero-cta] only after hydration; wait for it
+    // so the bar's suppressed state is settled before measuring.
+    if (path === "/") {
+      await page
+        .waitForFunction(
+          () => document.documentElement.hasAttribute("data-hero-cta"),
+          null,
+          { timeout: 4000 },
+        )
+        .catch(() => {});
+    }
     const m = await measure(page);
     const label = `${path} at 844x390`;
 
-    expect(m.bar, `${label} renders the contact bar`).not.toBeNull();
-    expect(m.barPosition, `${label} bar is fixed`).toBe("fixed");
     expect(m.widths, `${label} width equality`).toEqual({
       scroll: 844,
       client: 844,
@@ -128,6 +143,26 @@ test("landscape hero clears the fixed contact bar on every colliding template", 
 
     // The heading never reaches into the bar band.
     expect(m.heading, `${label} has a heading`).not.toBeNull();
+
+    // R-835: on "/" the lead-offer block carries [data-hero-cta], so the
+    // sticky bar is deliberately suppressed while it is on screen — nothing
+    // can collide with a bar that is not painted. The contract there is that
+    // the offer CTA itself fits inside the viewport.
+    if (path === "/" && m.heroCtaVisible) {
+      expect(m.barRendered, `${label} bar suppressed with the offer visible`).toBe(
+        false,
+      );
+      expect(m.cta, `${label} has the offer CTA`).not.toBeNull();
+      expect(m.cta!.y, `${label} offer CTA top >= 0`).toBeGreaterThanOrEqual(0);
+      expect(
+        bottom(m.cta!),
+        `${label} offer CTA inside the viewport`,
+      ).toBeLessThanOrEqual(LANDSCAPE.height);
+      continue;
+    }
+
+    expect(m.bar, `${label} renders the contact bar`).not.toBeNull();
+    expect(m.barPosition, `${label} bar is fixed`).toBe("fixed");
     expect(bottom(m.heading!), `${label} h1 above the bar`).toBeLessThanOrEqual(
       m.bar!.y,
     );
@@ -148,11 +183,29 @@ test("landscape hero clears the fixed contact bar on every colliding template", 
   }
 
   // The two templates whose defect was the heading must carry a CTA clearing
-  // the bar too once the hero is compressed.
+  // the bar too once the hero is compressed. R-835: on "/" the bar is
+  // suppressed while the lead offer is visible, so the CTA only has to fit
+  // the viewport; /products/aegis-waf/ keeps the bar-clearance contract.
   for (const path of HEADING_TEMPLATES) {
     await page.goto(`${path}?cb=r345-landscape-cta`);
     await page.evaluate(() => document.fonts.ready);
+    if (path === "/") {
+      await page
+        .waitForFunction(
+          () => document.documentElement.hasAttribute("data-hero-cta"),
+          null,
+          { timeout: 4000 },
+        )
+        .catch(() => {});
+    }
     const m = await measure(page);
+    if (path === "/" && m.heroCtaVisible) {
+      expect(
+        bottom(m.cta!),
+        `${path} offer CTA inside the viewport`,
+      ).toBeLessThanOrEqual(LANDSCAPE.height);
+      continue;
+    }
     if (m.cta && m.cta.y < LANDSCAPE.height) {
       expect(
         bottom(m.cta),
@@ -182,7 +235,10 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // font metrics reads this CTA at 743/817 (production measures the
       // same), but the gate's browser measures 759/833 — keep the gate's
       // values, they are the release contract.
-      cta: { top: 759, bottom: 833 },
+      // R-835 note: the measured CTA is now the lead offer's button (the old
+      // readiness button is a demoted text link far below). Re-measured on
+      // this export: 500/574. The h1 rows above are untouched.
+      cta: { top: 500, bottom: 574 },
     },
     {
       // R-531 phone leg moved this row on purpose: the trail now wraps instead
@@ -239,10 +295,14 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
       // old copy, so the h1 box and the CTA below it moved down 62 px. The
       // pin was also stale before R-831 (production measured 338/673-725);
       // re-measured on this export: 400 and 735-787.
+      // R-835: the measured CTA is now the lead offer's button, directly
+      // under the h1; the old readiness button is a demoted text link below
+      // the AI choices row. Re-measured on this export: 529/580. The h1 rows
+      // (151/400) are the R-831 contract and are untouched.
       path: "/",
       heading: { top: 151, bottom: 400 },
       fontSize: 60.48,
-      cta: { top: 735, bottom: 787 },
+      cta: { top: 529, bottom: 580 },
     },
     {
       path: "/services/cybersecurity-services/",

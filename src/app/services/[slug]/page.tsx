@@ -141,7 +141,17 @@ export default async function ServiceDetailPage({
           title={service.title}
           description={service.summary}
         >
-          <BookingLink className="button-primary" />
+          {/* R-835: services with a named offer entry point (the Cyber
+              Insurance Readiness lead offer) use it as the primary CTA;
+              every other service keeps the shared booking link. */}
+          {service.primaryCta ? (
+            <Link href={service.primaryCta.href} className="button-primary">
+              {service.primaryCta.label}
+              <IconArrowRight size={18} aria-hidden="true" />
+            </Link>
+          ) : (
+            <BookingLink className="button-primary" />
+          )}
           <a href="#scope" className="text-link">
             What you receive
             <IconArrowRight size={17} aria-hidden="true" />

@@ -111,6 +111,32 @@ export function HomePage2026() {
               <br />
               <span>for Upstate SC businesses.</span>
             </h1>
+            {/* R-835: Cyber Insurance Readiness is the lead offer (Ben,
+                2026-12-19). The block sits directly under the H1 so the
+                offer, its price, and its CTA are above the fold at 390 and
+                1366; the hero's previous CTAs are demoted to text links
+                below. The package query rides before the hash — the #brief
+                door must stay a clean fragment, and the brief form records
+                the query through its landingPage attribution. */}
+            <div className="hero-lead-offer" data-hero-cta>
+              <p className="hero-lead-offer-label">Lead offer</p>
+              <p className="hero-lead-offer-line">
+                Cyber insurance renewal coming? The Readiness Review walks
+                your carrier&rsquo;s questionnaire line by line and verifies
+                every answer with evidence — $1,500 fixed.
+              </p>
+              <Link
+                href="/contact/?package=Cyber%20Insurance%20Readiness%20Review#brief"
+                className="button-primary"
+              >
+                Bring your renewal questionnaire
+                <IconArrowRight size={18} aria-hidden="true" />
+              </Link>
+              <p className="hero-lead-offer-note">
+                Fixes quoted before work starts. No promised coverage or
+                premium outcome — just answers that are true and provable.
+              </p>
+            </div>
             <p className="studio-hero-description">
               Security assessments, hosted and local AI implementation, and
               audit-ready infrastructure for regulated practices and growing
@@ -142,8 +168,11 @@ export function HomePage2026() {
               Claude, OpenAI, and Grok are named as providers we can work with;
               naming them does not imply a partnership or endorsement.
             </p>
-            <div className="studio-hero-actions" data-hero-cta>
-              <Link href="/contact/#brief" className="button-primary">
+            {/* R-835: both hero actions are demoted to secondary text links —
+                the lead offer block above now owns the primary button and
+                the [data-hero-cta] hook that drives the mobile sticky bar. */}
+            <div className="studio-hero-actions studio-hero-actions--secondary">
+              <Link href="/contact/#brief" className="text-link">
                 {readinessCta}
                 <IconArrowRight size={18} aria-hidden="true" />
               </Link>
