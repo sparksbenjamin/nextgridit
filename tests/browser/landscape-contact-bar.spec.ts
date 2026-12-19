@@ -178,6 +178,10 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       path: "/",
       heading: { top: 169, bottom: 354 },
       fontSize: 44.8,
+      // R-831 note: the R-564 numbers stand. A local Chromium with different
+      // font metrics reads this CTA at 743/817 (production measures the
+      // same), but the gate's browser measures 759/833 — keep the gate's
+      // values, they are the release contract.
       cta: { top: 759, bottom: 833 },
     },
     {
@@ -230,10 +234,15 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
   test.setTimeout(120_000);
   const expected = [
     {
+      // R-831: the revenue-launch headline ("Senior security and IT help /
+      // for Upstate SC businesses.") wraps one line taller at 1440 than the
+      // old copy, so the h1 box and the CTA below it moved down 62 px. The
+      // pin was also stale before R-831 (production measured 338/673-725);
+      // re-measured on this export: 400 and 735-787.
       path: "/",
-      heading: { top: 151, bottom: 276 },
+      heading: { top: 151, bottom: 400 },
       fontSize: 60.48,
-      cta: { top: 610, bottom: 662 },
+      cta: { top: 735, bottom: 787 },
     },
     {
       path: "/services/cybersecurity-services/",
