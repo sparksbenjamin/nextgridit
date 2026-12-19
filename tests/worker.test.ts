@@ -1,4 +1,6 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import path from "node:path";
 import { afterEach, test } from "node:test";
 import worker from "../src/worker";
 import { looksLikeDomain } from "../src/lib/surface-scan";
@@ -259,11 +261,15 @@ test("API misses return JSON; page requests are delegated to assets", async () =
 });
 
 
-test("production hosts upgrade to https on their own host without losing path or query", async () => {
+// R-830: the http→https upgrade left the Worker. The zone-level "Always Use
+// HTTPS" setting (Ben-gated; flagged to the Orchestrator with R-830) owns
+// plain-HTTP requests, so the Worker must not redirect or rewrite them.
+test("plain-HTTP page requests pass through to the asset layer unredirected", async () => {
   for (const source of ["http://www.nextgridit.com/services/?ref=test", "http://nextgridit.com/services/?ref=test"]) {
     const response = await worker.fetch(new Request(source), env);
-    assert.equal(response.status, 308);
-    assert.equal(response.headers.get("location"), source.replace("http://", "https://"));
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get("location"), null);
+    assert.equal(await response.text(), "static asset");
   }
 });
 
@@ -283,15 +289,21 @@ test("bot discovery files serve on the apex in one hop", async () => {
   }
 });
 
-test("preview assets carry noindex while production assets remain indexable", async () => {
-  const productionHosts = ["www.nextgridit.com", "nextgridit.com"];
-  for (const host of ["preview.example.workers.dev", "localhost:8787", ...productionHosts]) {
-    const response = await worker.fetch(new Request(`https://${host}/about/`), env);
-    assert.equal(
-      response.headers.get("x-robots-tag"),
-      productionHosts.includes(host) ? null : "noindex, nofollow",
-      host,
-    );
+// R-830: the Worker no longer sets X-Robots-Tag. The workers.dev preview
+// noindex rule lives in public/_headers as a host-scoped absolute-URL rule,
+// and no rule in that file may match a production host.
+test("preview noindex is a static _headers rule that never touches production hosts", async () => {
+  const headers = readFileSync(path.join(import.meta.dirname, "../public/_headers"), "utf8");
+  assert.match(headers, /https:\/\/:version\.:subdomain\.workers\.dev\/\*\n  X-Robots-Tag: noindex, nofollow/);
+  for (const line of headers.split("\n")) {
+    if (line.startsWith("https://")) {
+      assert.match(line, /^https:\/\/:version\.:subdomain\.workers\.dev\/\*$/, `unexpected absolute-URL rule: ${line}`);
+    }
+  }
+  // The Worker itself must not stamp a noindex on anything it still serves.
+  for (const host of ["preview.example.workers.dev", "localhost:8787", "www.nextgridit.com", "nextgridit.com"]) {
+    const response = await worker.fetch(new Request(`https://${host}/media/products/exploit-detections/walkthrough.mp4`), env);
+    assert.equal(response.headers.get("x-robots-tag"), null, host);
   }
 });
 
@@ -318,21 +330,31 @@ test("Aegis WAF migration preserves query strings and normalizes product aliases
   }
 });
 
-test("asset normalization is permanent and missing pages keep their 404", async () => {
+// R-830: the Worker no longer rewrites the asset layer's trailing-slash
+// normalization to 308. It passes the native 307 (or 404) through untouched;
+// the one-hop destination is unchanged. 307 rather than 308 is the documented
+// trade-off of serving pages without the Worker.
+test("asset redirects and misses pass through the Worker untouched", async () => {
   for (const status of [307, 404]) {
-    const response = await worker.fetch(new Request("https://www.nextgridit.com/about"), {
-      ASSETS: { fetch: async () => new Response(null, { status, headers: status === 307 ? { location: "/about/" } : {} }) },
+    const response = await worker.fetch(new Request("https://www.nextgridit.com/media/x.mp4"), {
+      ASSETS: { fetch: async () => new Response(null, { status, headers: status === 307 ? { location: "/media/x.mp4" } : {} }) },
     });
-    assert.equal(response.status, status === 307 ? 308 : 404);
-    if (status === 307) assert.equal(response.headers.get("location"), "/about/");
+    assert.equal(response.status, status);
+    if (status === 307) assert.equal(response.headers.get("location"), "/media/x.mp4");
   }
 });
 
-test("served pages carry the llms.txt describedby link header", async () => {
-  for (const host of ["www.nextgridit.com", "nextgridit.com"]) {
-    const response = await worker.fetch(new Request(`https://${host}/about/`), env);
-    assert.equal(response.headers.get("link"), '</llms.txt>; rel="describedby"', host);
-  }
+// R-830: the describedby Link, the charsets, the per-route CSP and the HTML
+// ETag all moved to _headers and build-time markup. The Worker must not add
+// any of them to what it still serves.
+test("the Worker adds no response headers of its own to asset responses", async () => {
+  const response = await worker.fetch(new Request("https://www.nextgridit.com/media/products/exploit-detections/walkthrough.mp4"), {
+    ASSETS: { fetch: async () => new Response("asset", { headers: { "content-type": "video/mp4" } }) },
+  });
+  assert.equal(response.headers.get("link"), null);
+  assert.equal(response.headers.get("content-security-policy"), null);
+  assert.equal(response.headers.get("etag"), null);
+  assert.equal(response.headers.get("content-type"), "video/mp4");
 });
 
 test("the analytics script proxies first-party from the configured origin", async () => {
@@ -392,74 +414,34 @@ test("analytics paths stay inert when no origin is configured", async () => {
   assert.match(await beacon.text(), /API endpoint not found/);
 });
 
-test("the describedby link header appends to, never replaces, existing Link rules", async () => {
-  const canonical = '<https://www.nextgridit.com/resources/policy-starter-kit/ai-acceptable-use-policy/>; rel="canonical"';
-  const response = await worker.fetch(
-    new Request("https://www.nextgridit.com/resources/policy-starter-kit/ai-acceptable-use-policy.pdf"),
-    { ASSETS: { fetch: async () => new Response("pdf", { headers: { link: canonical } }) } },
-  );
-  assert.equal(
-    response.headers.get("link"),
-    `${canonical}, </llms.txt>; rel="describedby"`,
-  );
-});
-
-test("llms text surfaces declare their utf-8 charset", async () => {
-  const assetsEnv = {
-    ...env,
-    ASSETS: {
-      fetch: async (request: Request) => {
-        const path = new URL(request.url).pathname;
-        if (path === "/llms.txt" || path === "/llms-full.txt") {
-          return new Response("llms", { headers: { "content-type": "text/plain" } });
-        }
-        if (path === "/llms/about.md" || path === "/contact.md") {
-          return new Response("# heading", { headers: { "content-type": "text/markdown" } });
-        }
-        if (path === "/already-typed.txt") {
-          return new Response("typed", { headers: { "content-type": "text/plain; charset=UTF-8" } });
-        }
-        if (path === "/policies/example.pdf") {
-          return new Response("pdf", { headers: { "content-type": "application/pdf" } });
-        }
-        return new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } });
-      },
-    },
-  };
-  for (const [path, expected] of [
-    ["/llms.txt", "text/plain; charset=utf-8"],
-    ["/llms-full.txt", "text/plain; charset=utf-8"],
-    ["/llms/about.md", "text/markdown; charset=utf-8"],
-    ["/contact.md", "text/markdown; charset=utf-8"],
+// R-830: the charset and Link behaviour moved to _headers, so this pins the
+// exact rules the asset layer will apply, while the Worker keeps its hands off.
+test("the static _headers rules type the text surfaces and link every response to llms.txt", async () => {
+  const headers = readFileSync(path.join(import.meta.dirname, "../public/_headers"), "utf8");
+  for (const [name, needle] of [
+    ["describedby Link", 'Link: </llms.txt>; rel="describedby"'],
+    ["site-wide CSP", "Content-Security-Policy: frame-ancestors 'none'"],
+    ["llms.txt charset", "/llms.txt\n  Content-Type: text/plain; charset=utf-8"],
+    ["llms-full.txt charset", "/llms-full.txt\n  Content-Type: text/plain; charset=utf-8"],
+    ["robots charset", "/robots.txt\n  Content-Type: text/plain; charset=utf-8"],
+    ["markdown charset", "/*.md\n  Content-Type: text/markdown; charset=utf-8"],
+    ["HTML charset", "/*/\n  Content-Type: text/html; charset=utf-8"],
   ] as const) {
-    const response = await worker.fetch(new Request(`https://www.nextgridit.com${path}`), assetsEnv);
-    assert.equal(response.headers.get("content-type"), expected, path);
-    assert.match(response.headers.get("link") ?? "", /describedby/, path);
+    assert.ok(headers.includes(needle), `public/_headers is missing the ${name} rule`);
   }
 });
 
-test("content types that already declare a charset, and non-text assets, pass through unchanged", async () => {
-  const canonical = '<https://www.nextgridit.com/policies/example/>; rel="canonical"';
-  const assetsEnv = {
-    ...env,
-    ASSETS: {
-      fetch: async (request: Request) => {
-        const path = new URL(request.url).pathname;
-        if (path === "/already-typed.txt") {
-          return new Response("typed", { headers: { "content-type": "text/plain; charset=UTF-8" } });
-        }
-        if (path === "/policies/example.pdf") {
-          return new Response("pdf", { headers: { "content-type": "application/pdf", link: canonical } });
-        }
-        return new Response("<html>", { headers: { "content-type": "text/html; charset=utf-8" } });
-      },
-    },
-  };
-  const typed = await worker.fetch(new Request("https://www.nextgridit.com/already-typed.txt"), assetsEnv);
-  assert.equal(typed.headers.get("content-type"), "text/plain; charset=UTF-8");
-  const pdf = await worker.fetch(new Request("https://www.nextgridit.com/policies/example.pdf"), assetsEnv);
-  assert.equal(pdf.headers.get("content-type"), "application/pdf");
-  assert.equal(pdf.headers.get("link"), `${canonical}, </llms.txt>; rel="describedby"`);
-  const html = await worker.fetch(new Request("https://www.nextgridit.com/about/"), assetsEnv);
-  assert.equal(html.headers.get("content-type"), "text/html; charset=utf-8");
+// R-135 stays: the media the Worker still fronts must answer ranges.
+test("media range requests are answered with 206 from the buffer", async () => {
+  const body = new Uint8Array(4096).fill(7);
+  const response = await worker.fetch(
+    new Request("https://www.nextgridit.com/media/products/exploit-detections/walkthrough.mp4", {
+      headers: { Range: "bytes=0-1023" },
+    }),
+    { ASSETS: { fetch: async () => new Response(body, { headers: { "content-type": "video/mp4" } }) } },
+  );
+  assert.equal(response.status, 206);
+  assert.equal(response.headers.get("content-range"), "bytes 0-1023/4096");
+  assert.equal(response.headers.get("accept-ranges"), "bytes");
+  assert.equal(new Uint8Array(await response.arrayBuffer()).byteLength, 1024);
 });

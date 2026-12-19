@@ -8,34 +8,23 @@ keep_vars = true
 [assets]
 directory = "out"
 binding = "ASSETS"
-# WORKERS-RL: negative patterns, not a positive list. Anything not named here
-# keeps worker-first, so a new page, API route or media file is safe by default,
-# and a spent free-tier quota still serves static assets instead of 429ing the
-# whole site. Only the trees the Worker adds nothing to are served directly:
-# hashed js/css/woff2 (immutable, asset-layer ETag, no CSP/charset/Range need),
-# imagery, the brand svg set, the social card and the icon. HTML documents,
-# /api/*, /analytics.js, llms/robots/sitemap and every media path stay
-# worker-first; /aegis/* is deliberately NOT negated because that prefix carries
-# the PR-03 legacy 308.
-#
-# WORKERS-RSC: Next's <Link> prefetch pulls ~60 RSC segment payloads per page
-# view (`<route>/__next.<segment>.txt` and `<route>/index.txt`), and each one
-# billed a Worker request — roughly 70% of the daily quota. They are static
-# export output the Worker only passed through, so the asset layer serves them.
-# `*` matches across `/`. Only Next's own payload names are negated: robots.txt,
-# llms*.txt and the IndexNow key stay worker-first for their charset/Link
-# headers. Prefetch's HTML HEAD probe hits the page URL and stays worker-first.
+# R-830: a positive list. The Worker runs ONLY where it adds behavior: the API
+# routes (contact form, surface scan, Umami relay), the Umami script proxy, the
+# media tree (Range/206 support, R-135 — iOS will not play without it), and the
+# /aegis legacy tree (case-insensitive 308 aliases plus legacy media that needs
+# Range; a static _redirects file can do neither). Everything else — every HTML
+# page, the llms/robots/sitemap surfaces, RSC prefetch payloads, images and
+# hashed assets — is served straight from the asset layer, where out/_headers
+# carries the site-wide response headers and each page carries its own CSP as
+# a build-time <meta>. A page view therefore bills zero Worker requests against
+# the free plan's 100,000/day quota (measured ~25/page view before R-830).
 run_worker_first = [
-  "/*",
-  "!/_next/static/*",
-  "!/*/__next.*.txt",
-  "!/__next.*.txt",
-  "!/*/index.txt",
-  "!/index.txt",
-  "!/images/*",
-  "!/brand/*",
-  "!/og-image.png",
-  "!/favicon.ico",
+  "/api/*",
+  "/analytics.js",
+  "/media/*",
+  "/aegis",
+  "/aegis.html",
+  "/aegis/*",
 ]
 html_handling = "force-trailing-slash"
 not_found_handling = "404-page"
