@@ -4263,11 +4263,12 @@ test("navigation transitions keep short landscape menus usable", async ({
   // eight when R-51 added project fit and the FAQ, nine when R-69 gave the
   // product catalogue a visible desktop path, ten with R-94's resources hub,
   // eleven with R-195's services hub, twelve with R-290's industries hub.
-  // R-720: five sit in the row and nine under "More"; all fourteen remain
+  // R-720: five sit in the row and ten under "More" once R-832 added
+  // Pricing; all fifteen remain
   // real links inside the desktop nav.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav a.nav-link");
-  await expect(desktopLinks).toHaveCount(14);
+  await expect(desktopLinks).toHaveCount(15);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
@@ -6829,7 +6830,7 @@ test("industries is in both primary navs and the header row still fits", async (
     });
 
     expect(state.hasIndustries, `industries in desktop nav at ${viewport.width}`).toBe(true);
-    expect(state.linkCount, `all fourteen desktop labels at ${viewport.width}`).toBe(14);
+    expect(state.linkCount, `all fifteen desktop labels at ${viewport.width}`).toBe(15);
     expect(
       state.scrollWidth,
       `no horizontal overflow at ${viewport.width}`,
@@ -7253,7 +7254,7 @@ test("mobile header navigation works without JavaScript", async ({
   await noJsPage.goto("/?cb=r317-nojs");
 
   const links = noJsPage.locator(".noscript-nav a");
-  await expect(links, "no-JS header destinations").toHaveCount(14);
+  await expect(links, "no-JS header destinations").toHaveCount(15);
   // R-466: the static nav is a native <details> so it cannot pin 850 px of
   // sticky header over the page at 320 px. It ships collapsed.
   const disclosure = noJsPage.locator(".noscript-nav");

@@ -144,7 +144,8 @@ test.describe("trail parity across case studies and the reference detail templat
       )
       .sort();
     // 1 hub + 4 studies + 22 technologies + 6 industries + 5 service areas
-    // + 20 service details (R-531; R-833/R-835 added two)
+    // + 20 service details (R-531; R-833/R-835 added two). R-832's /pricing/
+    // is outside this filter's template families, so the count is unchanged.
     expect(routes.length, "route inventory").toBe(58);
   });
 

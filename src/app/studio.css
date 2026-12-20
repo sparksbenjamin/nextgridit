@@ -592,6 +592,97 @@ h2 {
 .studio-process-list {
   list-style: none;
 }
+/* R-832: the pricing page — fixed-price package cards and the terms block.
+   Prices are verbatim from the pricing note; no review/rating markup. */
+.pricing-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 1.5rem;
+  margin-top: 2.5rem;
+}
+.pricing-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  padding: 1.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--studio-radius);
+  background: var(--surface);
+  scroll-margin-top: 6rem;
+}
+.pricing-card h2 {
+  font-size: 1.35rem;
+  font-weight: 500;
+}
+.pricing-price {
+  font-family: var(--font-ibm-plex-mono);
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+.pricing-who {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+.pricing-exclusions {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  gap: 0.4rem;
+}
+.pricing-exclusions li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.5;
+}
+.pricing-exclusions svg {
+  flex-shrink: 0;
+  margin-top: 0.15rem;
+  color: var(--muted);
+}
+.pricing-turnaround {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.pricing-cta {
+  margin-top: auto;
+  justify-content: center;
+}
+.pricing-terms {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+.pricing-terms h2 {
+  font-size: 1.6rem;
+  font-weight: 500;
+  margin-bottom: 1.25rem;
+}
+.pricing-terms dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1.25rem 2rem;
+}
+.pricing-terms dt {
+  font-family: var(--font-ibm-plex-mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--accent);
+  margin-bottom: 0.35rem;
+}
+.pricing-terms dd {
+  color: var(--muted);
+  font-size: 0.9rem;
+  line-height: 1.65;
+}
+.pricing-terms .theme-copy {
+  margin-top: 1.5rem;
+  font-size: 0.9rem;
+}
 .studio-process-list li {
   display: grid;
   grid-template-columns: 42px 1fr;

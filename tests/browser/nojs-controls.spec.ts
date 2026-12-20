@@ -186,7 +186,7 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
 
   const sitemap = await page.request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
-  expect((await sitemap.text()).match(/<loc>/g)?.length, "sitemap URLs").toBe(103);
+  expect((await sitemap.text()).match(/<loc>/g)?.length, "sitemap URLs").toBe(104);
 
   const missing = await page.request.get("/definitely-not-a-page-r445/");
   expect(missing.status(), "true 404").toBe(404);

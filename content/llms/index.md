@@ -38,3 +38,4 @@ start_here:
 ---
 
 - [All Services](https://www.nextgridit.com/services/): Overview of NextGridIT consulting and engineering services.
+- [Pricing](https://www.nextgridit.com/pricing/): Fixed-price security and IT packages for Upstate SC businesses — every engagement a fixed fee with a written scope, the scoping call free, assessment fees credited toward remediation booked within 60 days.
