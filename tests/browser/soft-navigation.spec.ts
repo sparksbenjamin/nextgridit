@@ -58,7 +58,16 @@ test("soft navigation resets scroll, focuses main and announces", async ({
     await expect
       .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
       .toBeGreaterThan(1999);
-    const target = await visibleBodyHref(page);
+    // R-837: the refocused homepage has link-less stretches (the finding
+    // card body), so a fixed 2400px scroll can land with no visible in-body
+    // link. Keep scrolling until one is on screen — the measured reset is
+    // unaffected, only the click target moves.
+    let target = await visibleBodyHref(page);
+    for (let guard = 0; target === null && guard < 10; guard += 1) {
+      await page.mouse.wheel(0, 600);
+      await page.waitForTimeout(150);
+      target = await visibleBodyHref(page);
+    }
     expect(target, `visible in-body link at ${viewport.width}`).not.toBeNull();
     const before = page.url();
     // Activate the already-visible link without Playwright's own
