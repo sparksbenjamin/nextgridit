@@ -48,6 +48,7 @@ const packages: PricingPackage[] = [
     notInScope: [
       "Fixes (quoted from $2,000 or $125/h)",
       "Any promise of coverage, approval, or a premium outcome — those decisions belong to the carrier",
+      "Annual renewal re-check available at $750",
     ],
     turnaround: "Typically 1-2 weeks, scoped to the renewal date.",
     ctaLabel: "Bring your renewal questionnaire",
