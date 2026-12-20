@@ -94,7 +94,13 @@ test("Aegis WAF has one canonical landing page with product-specific metadata", 
   expect(sitemap).not.toContain("<loc>https://www.nextgridit.com/aegis/WAF/</loc>");
   expect(sitemap).not.toContain("<loc>https://www.nextgridit.com/aegis/</loc>");
   await page.goto("/");
-  await expect(page.getByRole("link", { name: "Explore Aegis WAF", exact: true })).toHaveAttribute("href", "/products/aegis-waf/");
+  // R-837: the Aegis homepage feature moved off the page; the trust row keeps
+  // Aegis WAF discoverable from / through the products hub.
+  await expect(
+    page.getByRole("link", {
+      name: "MIT-licensed Aegis WAF and SSH-MCP",
+    }),
+  ).toHaveAttribute("href", "/products/");
 });
 
 test("Aegis stays discoverable, readable and useful without JavaScript", async ({

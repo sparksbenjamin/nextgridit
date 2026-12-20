@@ -117,6 +117,10 @@ export function HomePage2026() {
                 Explore all services
               </Link>
               <span aria-hidden="true"> · </span>
+              <Link className="text-link" href="/services/ai-security/">
+                AI security
+              </Link>
+              <span aria-hidden="true"> · </span>
               <Link className="text-link" href="/process/">
                 How projects work
               </Link>
@@ -129,6 +133,16 @@ export function HomePage2026() {
               <IconMapPin size={15} aria-hidden="true" />
               Based in Seneca. Remote and scoped on-site work across Greenville,
               Spartanburg, Anderson, Pickens and Oconee counties.
+            </p>
+            {/* R-837: the pillars row moved off the homepage; its service-areas
+                line is restored here verbatim (R-441's in-body contract) so
+                the link stays within the first viewports. */}
+            <p className="theme-copy studio-all-services">
+              Serving Seneca, Clemson, Anderson, Easley and Greenville.{" "}
+              <Link className="text-link" href="/service-areas/">
+                See the service areas
+                <IconArrowRight size={18} aria-hidden="true" />
+              </Link>
             </p>
             <ul className="hero-trust-row" aria-label="Practice highlights">
               {trust.map((item) => (
@@ -217,6 +231,10 @@ export function HomePage2026() {
           </Link>
           <Link className="text-link" href="/services/">
             Not sure where you fit?
+            <IconArrowRight size={18} aria-hidden="true" />
+          </Link>
+          <Link className="text-link" href="/resources/">
+            Browse resources
             <IconArrowRight size={18} aria-hidden="true" />
           </Link>
         </div>

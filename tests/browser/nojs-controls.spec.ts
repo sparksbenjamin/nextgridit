@@ -26,65 +26,6 @@ test.afterEach(async () => {
   }
 });
 
-test("no-JS home presents the finder as static destination groups", async ({
-  browser,
-}) => {
-  for (const { width, height } of VIEWPORTS) {
-    const { page } = await noJsPage(browser, width, height);
-    await page.goto("/");
-
-    const state = await page.evaluate(() => {
-      const visible = (element: Element | null) => Boolean(element?.getClientRects().length);
-      const finder = document.querySelector(".service-finder");
-      const links = finder
-        ? [...finder.querySelectorAll(".finder-links a[href]")]
-        : [];
-      return {
-        visibleTabs: finder
-          ? [...finder.querySelectorAll('[role="tab"]')].filter(visible).length
-          : 0,
-        finderLinks: links.length,
-        visibleLinks: links.filter(visible).length,
-        hrefs: links.map((link) => link.getAttribute("href")),
-        h1: [...document.querySelectorAll("main h1")].filter(visible).length,
-        scrollWidth: document.documentElement.scrollWidth,
-        clientWidth: document.documentElement.clientWidth,
-      };
-    });
-
-    expect(
-      state.visibleTabs,
-      `${width}px: no inert finder tab may be visible without JS`,
-    ).toBe(0);
-    expect(state.finderLinks, `${width}px: ten finder links`).toBe(10);
-    expect(
-      state.visibleLinks,
-      `${width}px: all ten finder links are reachable`,
-    ).toBe(10);
-    expect(new Set(state.hrefs).size, `${width}px: ten distinct paths`).toBe(10);
-    expect(state.h1, `${width}px: one visible main heading`).toBe(1);
-    expect(
-      state.scrollWidth,
-      `${width}px: no horizontal overflow on the home page`,
-    ).toBeLessThanOrEqual(state.clientWidth + 1);
-  }
-});
-
-test("every no-JS finder destination answers 200", async ({ browser }) => {
-  const { page } = await noJsPage(browser, 1440, 900);
-  await page.goto("/");
-  const hrefs = await page.evaluate(() =>
-    [...document.querySelectorAll(".service-finder .finder-links a[href]")].map(
-      (link) => link.getAttribute("href") as string,
-    ),
-  );
-  expect(hrefs.length).toBe(10);
-  for (const href of hrefs) {
-    const response = await page.request.get(href, { maxRedirects: 0 });
-    expect(response.status(), href).toBe(200);
-  }
-});
-
 test("no-JS labs hides the scan form and names the real doors", async ({
   browser,
 }) => {

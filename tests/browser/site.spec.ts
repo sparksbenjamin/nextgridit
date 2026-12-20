@@ -7107,20 +7107,15 @@ test("forced colours keep a non-colour selected cue", async ({ page }) => {
     ).toBeGreaterThan(0);
     expect(tabs.state).toEqual(["true", "false"]);
 
+    // R-837: the homepage service-finder tabs moved off the page; the home
+    // tab-group cell is retired with them (the /contact/ tab cell above still
+    // covers the tab pattern, and the theme toggle stays).
     await page.goto("/?cb=r305-fc");
     await page.waitForTimeout(400);
-    const home = await readCue(
-      '[role="tab"][aria-selected="true"]',
-      '[role="tab"][aria-selected="false"]',
-    );
     const toggle = await readCue(
       '.theme-toggle-button[aria-pressed="true"]',
       '.theme-toggle-button[aria-pressed="false"]',
     );
-    expect(
-      diff(home.selected, home.unselected).length,
-      `home tab group at ${viewport.width}: non-colour cue`,
-    ).toBeGreaterThan(0);
     expect(
       diff(toggle.selected, toggle.unselected).length,
       `theme toggle at ${viewport.width}: non-colour cue`,
