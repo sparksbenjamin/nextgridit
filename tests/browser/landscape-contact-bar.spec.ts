@@ -238,7 +238,10 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // R-835 note: the measured CTA is now the lead offer's button (the old
       // readiness button is a demoted text link far below). Re-measured on
       // this export: 500/574. The h1 rows above are untouched.
-      cta: { top: 500, bottom: 574 },
+      // R-837 note: the hero description moved between the H1 and the offer
+      // (Content §1 order), so the CTA sits lower again. Re-measured on this
+      // export: 657/731. The h1 rows (169/354) are untouched.
+      cta: { top: 657, bottom: 731 },
     },
     {
       // R-531 phone leg moved this row on purpose: the trail now wraps instead
@@ -299,10 +302,13 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
       // under the h1; the old readiness button is a demoted text link below
       // the AI choices row. Re-measured on this export: 529/580. The h1 rows
       // (151/400) are the R-831 contract and are untouched.
+      // R-837: the hero description moved between the H1 and the offer, so
+      // the CTA sits lower. Re-measured on this export: 673/724. The h1 rows
+      // (151/400) remain the R-831 contract.
       path: "/",
       heading: { top: 151, bottom: 400 },
       fontSize: 60.48,
-      cta: { top: 529, bottom: 580 },
+      cta: { top: 673, bottom: 724 },
     },
     {
       path: "/services/cybersecurity-services/",

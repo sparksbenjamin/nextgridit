@@ -17,7 +17,7 @@ export function SampleFindingSection() {
     >
       <div className="studio-section-heading" data-reveal>
         <div>
-          <p className="eyebrow">Security assessments</p>
+          <p className="eyebrow">What the work looks like on the page.</p>
           <h2 id="sample-finding-heading">What a finding looks like.</h2>
         </div>
         <p>

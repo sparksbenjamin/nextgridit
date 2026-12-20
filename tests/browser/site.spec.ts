@@ -4346,48 +4346,6 @@ test("section motion runs once, respects changed preferences, and content works 
   await context.close();
 });
 
-test("service finder supports touch, keyboard selection, and real service destinations", async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.goto("/");
-  const tabs = page.getByRole("tablist", {
-    name: "What do you need help with?",
-  });
-  await expect(
-    tabs.getByRole("tab", { name: "Connect", exact: true }),
-  ).toHaveAttribute("aria-selected", "true");
-  const protect = tabs.getByRole("tab", { name: "Protect", exact: true });
-  await protect.click();
-  await expect(page.getByRole("tabpanel")).toHaveCount(1);
-  await expect(page.getByRole("tabpanel").getByRole("heading")).toContainText(
-    "Know where you stand",
-  );
-  await protect.press("ArrowRight");
-  await expect(tabs.getByRole("tab", { name: "Take control" })).toBeFocused();
-  await expect(
-    page
-      .getByRole("tabpanel")
-      .getByRole("link", { name: "Changing IT providers" }),
-  ).toHaveAttribute("href", "/services/msp-transition/");
-  await page.keyboard.press("Home");
-  await expect(
-    tabs.getByRole("tab", { name: "Connect", exact: true }),
-  ).toBeFocused();
-  await expect(
-    page
-      .getByRole("tabpanel")
-      .getByRole("link", { name: "Networks, Wi-Fi & cabling" }),
-  ).toHaveAttribute("href", "/services/network-wifi/");
-  await page.keyboard.press("End");
-  await page
-    .getByRole("tabpanel")
-    .getByRole("link", { name: "Changing IT providers" })
-    .click();
-  await expect(page).toHaveURL(/\/services\/msp-transition\/$/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-});
-
 test("decorative globe has no controls, stops offscreen, and responds to reduced-motion changes", async ({
   page,
 }) => {
@@ -4526,20 +4484,18 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   expect(box!.height).toBeGreaterThanOrEqual(44);
 });
 
-test("home page shows hosted and local AI choices and the service page names the providers", async ({
+test("home page links the AI offering and the service page names the providers", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/");
-  const choices = page.getByRole("list", {
-    name: "Hosted and local AI options",
+  // R-837: the hero keeps the AI offering reachable through the lead-offer
+  // block's secondary link (the provider tiles moved off the homepage).
+  const secondary = page.getByRole("link", {
+    name: "AI implementation — hosted and local",
   });
-  await expect(choices).toBeVisible();
-  await expect(choices).toContainText("Hosted");
-  await expect(choices).toContainText("Claude, OpenAI, Grok");
-  await expect(choices).toContainText("Local");
-  await expect(choices).toContainText("Models you run yourself");
-  await page.getByRole("link", { name: "Compare hosted and local AI" }).click();
+  await expect(secondary).toBeVisible();
+  await secondary.click();
   await expect(page).toHaveURL(/\/services\/private-ai\/$/);
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Hosted and Local AI Implementation",
@@ -4559,11 +4515,12 @@ test("home page shows hosted and local AI choices and the service page names the
   for (const link of await bookingLinks.all()) {
     await expect(link).toHaveAttribute("href", siteConfig.bookingUrl);
   }
-  // The hosted/local choice stays readable in the first mobile viewport.
+  // The lead offer stays readable in the first mobile viewport.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
-  await expect(choices).toBeVisible();
-  await expect(choices).toBeInViewport();
+  await expect(
+    page.locator("main .hero-lead-offer .button-primary"),
+  ).toBeInViewport();
   // The longer service copy reflows without horizontal overflow.
   for (const width of [320, 1024]) {
     await page.setViewportSize({ width, height: 900 });
@@ -4575,36 +4532,6 @@ test("home page shows hosted and local AI choices and the service page names the
       ),
       `private-ai overflow at ${width}`,
     ).toBe(true);
-  }
-});
-
-test("hosted and local AI choices stay fully visible in the first laptop viewport", async ({
-  page,
-}) => {
-  const choices = page.getByRole("list", {
-    name: "Hosted and local AI options",
-  });
-  for (const [width, height] of [
-    [1366, 768],
-    [1280, 800],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await page.goto("/");
-    await expect(choices).toBeVisible();
-    await expect(choices).toContainText("Claude, OpenAI, Grok");
-    await expect(choices).toContainText("Models you run yourself");
-    const box = await choices.boundingBox();
-    expect(box, `choices box at ${width}x${height}`).not.toBeNull();
-    expect(box!.y).toBeGreaterThanOrEqual(0);
-    expect(
-      box!.y + box!.height,
-      `choices bottom at ${width}x${height}`,
-    ).toBeLessThanOrEqual(height);
-    // The sticky header must not cover the choices either.
-    const header = await page.locator(".site-header").boundingBox();
-    if (header && header.y + header.height > box!.y) {
-      expect(box!.y).toBeGreaterThanOrEqual(header.y + header.height);
-    }
   }
 });
 
@@ -7180,20 +7107,15 @@ test("forced colours keep a non-colour selected cue", async ({ page }) => {
     ).toBeGreaterThan(0);
     expect(tabs.state).toEqual(["true", "false"]);
 
+    // R-837: the homepage service-finder tabs moved off the page; the home
+    // tab-group cell is retired with them (the /contact/ tab cell above still
+    // covers the tab pattern, and the theme toggle stays).
     await page.goto("/?cb=r305-fc");
     await page.waitForTimeout(400);
-    const home = await readCue(
-      '[role="tab"][aria-selected="true"]',
-      '[role="tab"][aria-selected="false"]',
-    );
     const toggle = await readCue(
       '.theme-toggle-button[aria-pressed="true"]',
       '.theme-toggle-button[aria-pressed="false"]',
     );
-    expect(
-      diff(home.selected, home.unselected).length,
-      `home tab group at ${viewport.width}: non-colour cue`,
-    ).toBeGreaterThan(0);
     expect(
       diff(toggle.selected, toggle.unselected).length,
       `theme toggle at ${viewport.width}: non-colour cue`,

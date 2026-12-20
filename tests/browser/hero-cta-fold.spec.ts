@@ -20,14 +20,12 @@ const read = () => {
   // readiness CTA is a demoted text link below the AI choices row.
   const cta = document.querySelector("main .hero-lead-offer .button-primary");
   const offer = document.querySelector("main .hero-lead-offer");
-  const choices = document.querySelector("main .hero-ai-choices");
   const doc = document.documentElement;
   return {
     innerHeight: window.innerHeight,
     cta: box(cta ?? null),
     offer: box(offer),
     ctaLabel: cta ? (cta.textContent || "").trim().slice(0, 60) : null,
-    choices: box(choices),
     h1: main ? main.querySelectorAll("h1").length : 0,
     doc: {
       scrollWidth: doc.scrollWidth,
@@ -86,7 +84,8 @@ test("hero lead-offer CTA sits inside the first screen", async ({ page }) => {
   });
 
   // The wider laptops already passed; keep them as guards so a future phone
-  // tweak cannot pull the CTA out of those viewports.
+  // tweak cannot pull the CTA out of those viewports. R-837 removed the AI
+  // choices row from the hero, so the offer CTA is the only fold element.
   for (const viewport of [
     { width: 1440, height: 900 },
     { width: 1366, height: 768 },
@@ -102,8 +101,8 @@ test("hero lead-offer CTA sits inside the first screen", async ({ page }) => {
       `${label}: CTA bottom ${state.cta!.bottom} inside ${state.innerHeight}`,
     ).toBeLessThanOrEqual(state.innerHeight);
     expect(
-      state.choices!.bottom,
-      `${label}: AI choices bottom ${state.choices!.bottom} inside ${state.innerHeight}`,
+      state.offer!.bottom,
+      `${label}: offer bottom inside ${state.innerHeight}`,
     ).toBeLessThanOrEqual(state.innerHeight);
   }
 });

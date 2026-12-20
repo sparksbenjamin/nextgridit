@@ -1,22 +1,17 @@
 import { expect, test } from "@playwright/test";
 
-test("home hero carries the non-partnership notice", async ({ page }) => {
+test("home hero leads with the Cyber Insurance Readiness offer", async ({ page }) => {
   await page.goto("/");
 
   const hero = page.locator("section.connected-hero");
-  await expect(
-    hero.getByText(/does not imply a partnership or endorsement/i),
-  ).toHaveCount(1);
-  await expect(hero).toContainText("Claude, OpenAI, Grok");
-
-  // R-835: the lead offer sits directly under the H1 with its price and its
-  // claims boundary; the primary CTA carries the package query.
   const offer = hero.locator(".hero-lead-offer");
+
+  // R-835/R-837: the lead offer sits under the H1 with its price, its claims
+  // boundary, and the package query; the AI offering is the secondary link.
   await expect(offer).toContainText("Lead offer");
+  await expect(offer).toContainText("MFA, EDR, tested backups");
   await expect(offer).toContainText("$1,500 fixed");
-  await expect(offer).toContainText(
-    "No promised coverage or premium outcome",
-  );
+  await expect(offer).toContainText("No promised coverage or premium outcome");
   const cta = offer.getByRole("link", {
     name: "Bring your renewal questionnaire",
   });
@@ -24,6 +19,16 @@ test("home hero carries the non-partnership notice", async ({ page }) => {
     "href",
     "/contact/?package=Cyber%20Insurance%20Readiness%20Review#brief",
   );
+  const secondary = offer.getByRole("link", {
+    name: "AI implementation — hosted and local",
+  });
+  await expect(secondary).toHaveAttribute("href", "/services/private-ai/");
+
+  // R-837: no provider names remain in the hero, so the naming disclaimer
+  // moved off the homepage with the tiles it governed (it still ships on the
+  // services and local-first pages, which services-provider-caveat.spec and
+  // local-first-claims.spec pin).
+  await expect(hero).toContainText("Ben leads every engagement");
 });
 
 test("home hero fits the first viewport and the mobile menu still works", async ({
@@ -42,12 +47,12 @@ test("home hero fits the first viewport and the mobile menu still works", async 
       return {
         innerHeight: window.innerHeight,
         h1: bottom("section.connected-hero h1"),
-        choices: bottom(".hero-ai-choices"),
+        // R-837: the AI choices row moved off the homepage; the lead offer
+        // block carries [data-hero-cta].
         cta: bottom("section.connected-hero [data-hero-cta]"),
       };
     });
     expect(metrics.h1).toBeLessThanOrEqual(metrics.innerHeight);
-    expect(metrics.choices).toBeLessThanOrEqual(metrics.innerHeight);
     expect(metrics.cta).toBeLessThanOrEqual(metrics.innerHeight);
   }
 
