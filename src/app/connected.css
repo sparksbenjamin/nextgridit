@@ -75,6 +75,13 @@
 .hero-lead-offer .button-primary {
   min-height: 48px;
 }
+/* R-837: the offer's primary button and the secondary AI link share one row. */
+.hero-lead-offer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 1.5rem;
+}
 .hero-lead-offer-note {
   margin: 0.45rem 0 0;
   font-size: 0.76rem;
@@ -477,20 +484,32 @@
     margin-top: 0.85rem;
   }
   /* R-835: the lead offer must stay above the fold at 390x844, so the phone
-     band gets a compact rhythm for it. */
+     band gets a compact rhythm for it. R-837 tightened it further: the
+     description now sits between the H1 and the offer, so the whole block
+     (line, honesty note, button, secondary link) must fit under 844. */
+  .connected-hero .studio-hero-description {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
   .hero-lead-offer {
-    margin: 0 0 0.9rem;
-    padding: 0.8rem 0.9rem;
+    margin: 0 0 0.75rem;
+    padding: 0.7rem 0.85rem;
   }
   .hero-lead-offer-line {
-    font-size: 0.92rem;
-    line-height: 1.45;
+    margin-bottom: 0.55rem;
+    font-size: 0.88rem;
+    line-height: 1.42;
   }
   .hero-lead-offer .button-primary {
     min-height: 44px;
   }
+  .hero-lead-offer-actions {
+    gap: 0.5rem 1.25rem;
+  }
   .hero-lead-offer-note {
-    font-size: 0.7rem;
+    margin-top: 0.4rem;
+    font-size: 0.65rem;
+    line-height: 1.35;
   }
   .connected-hero .hero-ai-choices {
     gap: 0.5rem;
@@ -735,6 +754,59 @@
   }
 }
 
+/* R-837: the engagement teaser's trailing links and the final-CTA bridge. */
+.studio-engagement-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 2rem;
+  margin-top: 1.5rem;
+}
+.home-final-cta {
+  padding-block: 1.25rem 0;
+}
+.home-msp-linkout {
+  max-width: 640px;
+  margin-top: 0.6rem;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+/* R-837.2: the real portrait in the consultant card (170x170, pre-sized,
+   same file as /about/). */
+.consultant-portrait {
+  display: block;
+  width: 170px;
+  height: 170px;
+  border-radius: 1rem;
+  object-fit: cover;
+}
+
+/* R-837: the refocused homepage is six sections with a ≤ 5,000 px budget at
+   1440, so its section rhythm runs tighter than the shared default — scoped
+   to .studio-home so no other page changes. */
+.studio-home .studio-section {
+  padding-block: clamp(2.5rem, 3.75vw, 3.75rem);
+}
+.studio-home .studio-process-list li {
+  padding-block: 0.85rem;
+}
+.studio-home .finding-card {
+  padding: 1.6rem 1.8rem;
+}
+.studio-home .finding-meta {
+  gap: 0.8rem 1.6rem;
+  margin-block: 1rem;
+}
+.studio-home .finding-body p {
+  margin-bottom: 0.7rem;
+}
+.studio-home .consultant-card {
+  padding: 1.5rem 1.75rem;
+}
+.studio-home .hero-trust-row {
+  margin: 1.25rem 0 0;
+  padding-top: 0.9rem;
+}
+
 /* R-574: at 1024x768 (and any short, wide viewport) the hero's own vertical
    rhythm pushed the primary CTA 49px past the fold while the H1 and the AI
    choices already fitted. Tighten only the space above the CTA; the R-564
@@ -747,7 +819,7 @@
     margin-block: 0.7rem 0.9rem;
   }
   .connected-hero .studio-hero-description {
-    line-height: 1.55;
+    line-height: 1.35;
   }
   .connected-hero .hero-ai-choices {
     margin-top: 0.6rem;
@@ -756,14 +828,23 @@
   .connected-hero .studio-hero-actions {
     margin-top: 1rem;
   }
-  /* R-835: short laptop viewports — trim the lead offer's own rhythm too. */
+  /* R-835: short laptop viewports — trim the lead offer's own rhythm too.
+     R-837 tightened further: the description sits between the H1 and the
+     offer now, so the whole block must fit a 1024x768 fold. */
+  .connected-hero .studio-hero-copy {
+    padding-block: 0.75rem 1.5rem;
+  }
   .hero-lead-offer {
-    margin-bottom: 0.85rem;
-    padding: 0.7rem 0.9rem;
+    margin-bottom: 0.7rem;
+    padding: 0.5rem 0.75rem;
   }
   .hero-lead-offer-line {
-    margin-bottom: 0.6rem;
-    font-size: 0.92rem;
+    margin-bottom: 0.45rem;
+    font-size: 0.85rem;
+  }
+  .hero-lead-offer-note {
+    margin-top: 0.35rem;
+    font-size: 0.7rem;
   }
 }
 
@@ -773,27 +854,35 @@
    stays rendered. Lives in connected.css (loaded last) so the base
    .hero-lead-offer rhythm cannot win the cascade. */
 @media (min-width: 480px) and (max-height: 470px) {
+  .connected-hero .studio-hero-description {
+    font-size: 0.7rem;
+    line-height: 1.15;
+    max-width: 400px;
+  }
   .hero-lead-offer {
-    margin: 0 0 0.4rem;
-    padding: 0.45rem 0.6rem;
+    margin: 0 0 0.3rem;
+    padding: 0.3rem 0.45rem;
   }
   .hero-lead-offer-label {
-    margin-bottom: 0.15rem;
-    font-size: 0.6rem;
+    margin-bottom: 0.1rem;
+    font-size: 0.56rem;
   }
   .hero-lead-offer-line {
-    margin-bottom: 0.4rem;
-    font-size: 0.78rem;
-    line-height: 1.28;
+    margin-bottom: 0.25rem;
+    font-size: 0.68rem;
+    line-height: 1.2;
   }
   .hero-lead-offer .button-primary {
-    min-height: 36px;
-    padding-block: 0.4rem;
-    font-size: 0.85rem;
+    min-height: 30px;
+    padding-block: 0.28rem;
+    font-size: 0.76rem;
+  }
+  .hero-lead-offer-actions {
+    gap: 0.4rem 1rem;
   }
   .hero-lead-offer-note {
-    margin-top: 0.3rem;
-    font-size: 0.6rem;
-    line-height: 1.3;
+    margin-top: 0.25rem;
+    font-size: 0.55rem;
+    line-height: 1.2;
   }
 }
