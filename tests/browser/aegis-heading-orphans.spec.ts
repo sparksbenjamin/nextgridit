@@ -59,8 +59,32 @@ test("/products/aegis-waf/ headings never end on a one-word line", async ({
     });
     expect(orphans, `${width}px: no one-word last lines`).toEqual([]);
 
-    // The glued-word defect stays fixed: the served text nodes keep their
-    // spaces (the removed <br /> used to strip them for extraction).
+    // The glued-word defect stays fixed for EVERY heading on the page: a
+    // hand-placed <br /> inside a heading must have real whitespace on one
+    // side of it in the served DOM, or text extraction and screen readers
+    // concatenate the halves without a space (Review's R-838 round-1 finding:
+    // three more H2s glued words exactly this way).
+    const glued = await page.evaluate(() => {
+      const out: Array<{ tag: string; text: string }> = [];
+      for (const el of document.querySelectorAll("h1, h2, h3, h4")) {
+        for (const br of el.querySelectorAll("br")) {
+          const prev = br.previousSibling?.textContent ?? "";
+          const next = br.nextSibling?.textContent ?? "";
+          if (!/\s$/.test(prev) && !/^\s/.test(next)) {
+            out.push({
+              tag: el.tagName,
+              text: (el.textContent ?? "").trim().slice(0, 60),
+            });
+            break;
+          }
+        }
+      }
+      return out;
+    });
+    expect(glued, `${width}px: every heading <br> keeps its spaces`).toEqual([]);
+
+    // The two rebalanced H2s keep their words too (they have no <br> left, so
+    // the junction check above cannot cover them).
     const path = await page
       .getByRole("heading", { level: 2 })
       .filter({ hasText: "A clear path between the internet" })
