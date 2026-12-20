@@ -7308,13 +7308,14 @@ test("mobile header navigation works without JavaScript", async ({
     "Resources",
     "Service areas",
     "Case studies",
+    "Pricing",
   ]);
   expect(metrics.scrollWidth, "no horizontal overflow at 390").toBe(
     metrics.innerWidth,
   );
 
   const focusable = [];
-  for (let index = 0; index < 14; index += 1) {
+  for (let index = 0; index < 15; index += 1) {
     await links.nth(index).focus();
     focusable.push(
       await links
