@@ -28,12 +28,15 @@ import {
 
 type ServiceRef = { slug: string };
 
+type StartHere = { heading: string; lines: string[] };
+
 type MarkdownSource = {
   file: string;
   title: string;
   summary: string;
   body: string;
   serviceOrder: string[] | null;
+  startHere: StartHere | null;
 };
 
 const TOPIC_ORDER = [
@@ -118,12 +121,34 @@ function readMarkdown(file: string): MarkdownSource {
     throw new Error(`llms: ${file} is missing frontmatter title or summary.`);
   }
   const order = parsed.data.service_order;
+  // R-840 item 1: a content-owned "Start here" section for llms.txt. The
+  // heading and lines live in index.md frontmatter (start_here) so editorial
+  // changes stay content-only; the generator only validates the shape and
+  // emits the section near the top of the index.
+  const rawStartHere = parsed.data.start_here;
+  let startHere: StartHere | null = null;
+  if (rawStartHere !== undefined && rawStartHere !== null) {
+    if (
+      typeof rawStartHere !== "object" ||
+      typeof rawStartHere.heading !== "string" ||
+      !rawStartHere.heading.trim() ||
+      !Array.isArray(rawStartHere.lines) ||
+      rawStartHere.lines.length === 0 ||
+      rawStartHere.lines.some((line: unknown) => typeof line !== "string" || !line.trim())
+    ) {
+      throw new Error(
+        "llms: index.md start_here must be { heading: string, lines: string[] } with a non-empty heading and at least one non-empty line.",
+      );
+    }
+    startHere = { heading: rawStartHere.heading, lines: rawStartHere.lines };
+  }
   return {
     file,
     title,
     summary,
     body: parsed.content.trim(),
     serviceOrder: Array.isArray(order) ? order.map(String) : null,
+    startHere,
   };
 }
 
@@ -314,6 +339,13 @@ function buildIndex(
   };
   const [first, ...rest] = INDEX_SECTIONS;
   const sections: string[] = [`## ${first.heading}\n\n${first.topics.map(link).join("\n")}`];
+  // R-840 item 1: the start_here section renders directly under the summary
+  // and stamp, before every other section, so an agent reads the offer first.
+  if (index.startHere) {
+    sections.unshift(
+      `## ${index.startHere.heading}\n\n${index.startHere.lines.join("\n")}`,
+    );
+  }
   const servicesSection = [
     `## Services`,
     "",
