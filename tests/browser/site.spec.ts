@@ -4601,7 +4601,7 @@ test("shared header fits around the compact-laptop breakpoint", async ({
 
     if (header.links.length > 0) {
       // R-290: the desktop row carries twelve labels (Industries added).
-      expect(header.links.length, `desktop nav links at ${width}`).toBe(14);
+      expect(header.links.length, `desktop nav links at ${width}`).toBe(15);
       expect(
         header.links.map((link) => link.href),
         `desktop nav carries /resources/ at ${width}`,
@@ -7292,7 +7292,7 @@ test("mobile header navigation works without JavaScript", async ({
       labels: items.map((link) => link.textContent?.trim() ?? ""),
     };
   });
-  expect(metrics.visible, "visible no-JS destinations once opened").toBe(14);
+  expect(metrics.visible, "visible no-JS destinations once opened").toBe(15);
   expect(metrics.labels).toEqual([
     "AI & Security Assessments",
     "AI Implementation",
@@ -7322,7 +7322,7 @@ test("mobile header navigation works without JavaScript", async ({
         .evaluate((element) => document.activeElement === element),
     );
   }
-  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(14);
+  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(15);
   await noJs.close();
 
   // The JS drawer keeps its behaviour and the header height.
@@ -7525,8 +7525,8 @@ test("no-JS headers hide the dead drawer trigger and keep the static nav", async
     ).toBe(false);
     expect(
       state.destinationCount,
-      `${path}: .noscript-nav still exposes its 14 destinations`,
-    ).toBe(14);
+      `${path}: .noscript-nav still exposes its 15 destinations`,
+    ).toBe(15);
     expect(
       state.firstHref,
       `${path}: static nav destinations are real paths`,
