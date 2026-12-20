@@ -243,6 +243,41 @@ for (const name of llmsArtifacts) {
     }
   }
 }
+// R-840 item 3: the reverse direction. The loop above proves every URL the
+// llms artifacts name resolves to a real page; this proves every sitemap page
+// an AI agent would act on is actually named by llms.txt or llms-full.txt —
+// so a new revenue page cannot ship invisible to the agent surface. The
+// unit suite guards sitemap-to-surface drift from the source side
+// (tests/llms-generate.test.ts); this guards the emitted export, so a
+// generated-but-stale artifact still fails the build.
+const agentClasses = [
+  "/services/",
+  "/industries/",
+  "/service-areas/",
+  "/guides/",
+  "/pricing/",
+  "/contact/",
+  "/about/",
+  "/products/",
+];
+const surfaceUrls = new Set(
+  ["llms.txt", "llms-full.txt"].flatMap((name) =>
+    [
+      ...readFileSync(path.join(output, name), "utf8").matchAll(
+        /https:\/\/www\.nextgridit\.com\/[^\s)<>]*/g,
+      ),
+    ].map(([match]) => match.split("#")[0]),
+  ),
+);
+for (const location of sitemapUrls) {
+  const pathname = new URL(location).pathname;
+  if (!agentClasses.some((prefix) => pathname.startsWith(prefix))) continue;
+  if (!surfaceUrls.has(location))
+    errors.push(
+      `llms surface: agent-relevant page unreachable from llms.txt/llms-full.txt: ${location}`,
+    );
+}
+
 // llmstxt.org v2.1: every generated page alternate must be linked from its
 // page head (rel="alternate" type="text/markdown") or it is undiscoverable.
 // Next resolves the href against metadataBase, so accept the absolute form.
