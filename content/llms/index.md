@@ -22,6 +22,20 @@ service_order:
   - ai-security
   - ai-red-team-testing
   - staff-security-briefing
+start_here:
+  heading: "Start here: fixed-price engagements"
+  lines:
+    - "- Every engagement is a fixed fee with a written scope, agreed before work starts. The scoping call is free."
+    - "- [Cyber Insurance Readiness Review](https://www.nextgridit.com/llms/services/cyber-insurance-readiness.md): $1,500 fixed — carrier questionnaire walked line by line, each control answer verified against real evidence."
+    - "- [HIPAA Security Risk Assessment](https://www.nextgridit.com/llms/services/hipaa-security-assessment.md): $3,000 fixed — one location, up to 15 workstations; additional locations $750 each."
+    - "- [Microsoft 365 Security Review](https://www.nextgridit.com/llms/services/microsoft-365.md): $1,250 fixed — read-only tenant review, up to 50 users, prioritized fix list."
+    - "- [MSP / Vendor Independence Review](https://www.nextgridit.com/llms/services/msp-transition.md): $1,500 fixed — who holds admin access, domains, licenses, backups and documentation; written transition plan."
+    - "- [External Vulnerability Assessment](https://www.nextgridit.com/llms/services/vulnerability-assessment.md): $2,500 fixed — external only, one primary domain, up to 32 public IPs."
+    - "- [AI Security & Agent Guardrails Assessment](https://www.nextgridit.com/llms/services/ai-security.md): $3,500 fixed — one AI tool or agent deployment: data-flow map, permission inventory, control validation, written policy with tested rollback."
+    - "- [Staff Security Briefing](https://www.nextgridit.com/llms/services/staff-security-briefing.md): $750 per session — 60-90 minutes, up to 30 staff, on-site in the five-county area or remote."
+    - "- Hourly and ad hoc work: $125/hour, quoted before it starts."
+    - "- Claims boundary: no promised coverage, premiums, or approval — coverage and pricing decisions belong to the carrier."
 ---
 
 - [All Services](https://www.nextgridit.com/services/): Overview of NextGridIT consulting and engineering services.
+- [Pricing](https://www.nextgridit.com/pricing/): Fixed-price security and IT packages for Upstate SC businesses — every engagement a fixed fee with a written scope, the scoping call free, assessment fees credited toward remediation booked within 60 days.

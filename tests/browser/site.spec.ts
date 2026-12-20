@@ -4263,11 +4263,12 @@ test("navigation transitions keep short landscape menus usable", async ({
   // eight when R-51 added project fit and the FAQ, nine when R-69 gave the
   // product catalogue a visible desktop path, ten with R-94's resources hub,
   // eleven with R-195's services hub, twelve with R-290's industries hub.
-  // R-720: five sit in the row and nine under "More"; all fourteen remain
+  // R-720: five sit in the row and ten under "More" once R-832 added
+  // Pricing; all fifteen remain
   // real links inside the desktop nav.
   await page.setViewportSize({ width: 1440, height: 900 });
   const desktopLinks = page.locator(".desktop-nav a.nav-link");
-  await expect(desktopLinks).toHaveCount(14);
+  await expect(desktopLinks).toHaveCount(15);
   await expect(desktopLinks.first()).toHaveAttribute(
     "href",
     "/services/cybersecurity-services/",
@@ -4600,7 +4601,7 @@ test("shared header fits around the compact-laptop breakpoint", async ({
 
     if (header.links.length > 0) {
       // R-290: the desktop row carries twelve labels (Industries added).
-      expect(header.links.length, `desktop nav links at ${width}`).toBe(14);
+      expect(header.links.length, `desktop nav links at ${width}`).toBe(15);
       expect(
         header.links.map((link) => link.href),
         `desktop nav carries /resources/ at ${width}`,
@@ -6829,7 +6830,7 @@ test("industries is in both primary navs and the header row still fits", async (
     });
 
     expect(state.hasIndustries, `industries in desktop nav at ${viewport.width}`).toBe(true);
-    expect(state.linkCount, `all fourteen desktop labels at ${viewport.width}`).toBe(14);
+    expect(state.linkCount, `all fifteen desktop labels at ${viewport.width}`).toBe(15);
     expect(
       state.scrollWidth,
       `no horizontal overflow at ${viewport.width}`,
@@ -7253,7 +7254,7 @@ test("mobile header navigation works without JavaScript", async ({
   await noJsPage.goto("/?cb=r317-nojs");
 
   const links = noJsPage.locator(".noscript-nav a");
-  await expect(links, "no-JS header destinations").toHaveCount(14);
+  await expect(links, "no-JS header destinations").toHaveCount(15);
   // R-466: the static nav is a native <details> so it cannot pin 850 px of
   // sticky header over the page at 320 px. It ships collapsed.
   const disclosure = noJsPage.locator(".noscript-nav");
@@ -7291,7 +7292,7 @@ test("mobile header navigation works without JavaScript", async ({
       labels: items.map((link) => link.textContent?.trim() ?? ""),
     };
   });
-  expect(metrics.visible, "visible no-JS destinations once opened").toBe(14);
+  expect(metrics.visible, "visible no-JS destinations once opened").toBe(15);
   expect(metrics.labels).toEqual([
     "AI & Security Assessments",
     "AI Implementation",
@@ -7307,13 +7308,14 @@ test("mobile header navigation works without JavaScript", async ({
     "Resources",
     "Service areas",
     "Case studies",
+    "Pricing",
   ]);
   expect(metrics.scrollWidth, "no horizontal overflow at 390").toBe(
     metrics.innerWidth,
   );
 
   const focusable = [];
-  for (let index = 0; index < 14; index += 1) {
+  for (let index = 0; index < 15; index += 1) {
     await links.nth(index).focus();
     focusable.push(
       await links
@@ -7321,7 +7323,7 @@ test("mobile header navigation works without JavaScript", async ({
         .evaluate((element) => document.activeElement === element),
     );
   }
-  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(14);
+  expect(focusable.filter(Boolean).length, "keyboard-reachable").toBe(15);
   await noJs.close();
 
   // The JS drawer keeps its behaviour and the header height.
@@ -7524,8 +7526,8 @@ test("no-JS headers hide the dead drawer trigger and keep the static nav", async
     ).toBe(false);
     expect(
       state.destinationCount,
-      `${path}: .noscript-nav still exposes its 14 destinations`,
-    ).toBe(14);
+      `${path}: .noscript-nav still exposes its 15 destinations`,
+    ).toBe(15);
     expect(
       state.firstHref,
       `${path}: static nav destinations are real paths`,

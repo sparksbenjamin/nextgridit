@@ -242,6 +242,18 @@ export default async function ServiceDetailPage({
         <aside className="detail-aside" id="investment">
           <h2>{pricingLabel}</h2>
           <p className="theme-copy text-sm leading-7">{service.pricing}</p>
+          {/* R-834 (joint release with R-832): the fixed entry package named
+              above links to its card on the pricing page. The pricing string
+              stays byte-identical; the package name carries the link. */}
+          {service.pricingEntry && (
+            <Link
+              className="text-link mt-3"
+              href={service.pricingEntry.href}
+            >
+              {service.pricingEntry.label}
+              <IconArrowRight size={17} aria-hidden="true" />
+            </Link>
+          )}
           <p className="theme-soft mt-4 text-xs">
             Scope, deliverables, and a clear quote are agreed before work
             begins.

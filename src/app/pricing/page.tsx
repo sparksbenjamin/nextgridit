@@ -1,0 +1,329 @@
+import Link from "next/link";
+import { IconArrowRight, IconCheck, IconX } from "@tabler/icons-react";
+import { JsonLd } from "@/components/content/JsonLd";
+import { PageIntro } from "@/components/content/PageIntro";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
+import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
+import { siteConfig } from "@/lib/site-data";
+
+// R-832: the pricing page. Prices, scope boundaries, and terms are VERBATIM
+// from vault "NextGridIT - Pricing and Packages 2026-12" via Content's copy
+// (fleet-ops/handoffs/content-revenue-launch-2026-12-19.md §R-832, updated by
+// §R-835 to put the Readiness Review first). Do not round, reword prices, or
+// add packages here without the Orchestrator changing the pricing note. No
+// AggregateRating, no review markup, no testimonials, no urgency.
+export const metadata = createMetadata({
+  title: "Pricing",
+  description:
+    "Fixed-price security and IT packages for Upstate SC businesses: HIPAA assessments, M365 and MSP reviews, vulnerability scans, AI guardrails, staff briefings.",
+  path: "/pricing/",
+});
+
+type PricingPackage = {
+  id: string;
+  name: string;
+  price: string;
+  priceValue?: number;
+  who: string;
+  inScope: string[];
+  notInScope: string[];
+  turnaround?: string;
+  ctaLabel: string;
+  ctaPackage: string;
+};
+
+const packages: PricingPackage[] = [
+  {
+    // R-835: the lead offer is card 1.
+    id: "cyber-insurance-readiness-review",
+    name: "Cyber Insurance Readiness Review",
+    price: "$1,500 fixed",
+    priceValue: 1500,
+    who: "Businesses with a cyber policy and a renewal date — an owner or office manager with a carrier questionnaire they can't answer with confidence.",
+    inScope: [
+      "Your carrier's application/renewal questionnaire walked line by line",
+      "Each control answer verified against real evidence (MFA on email and remote access, EDR coverage, backup restore records, incident response plan, training)",
+      "An underwriter-ready evidence pack, prioritized fix list, and 1-hour walkthrough",
+    ],
+    notInScope: [
+      "Fixes (quoted from $2,000 or $125/h)",
+      "Any promise of coverage, approval, or a premium outcome — those decisions belong to the carrier",
+      "Annual renewal re-check available at $750",
+    ],
+    turnaround: "Typically 1-2 weeks, scoped to the renewal date.",
+    ctaLabel: "Bring your renewal questionnaire",
+    ctaPackage: "Cyber Insurance Readiness Review",
+  },
+  {
+    id: "hipaa-security-risk-assessment",
+    name: "HIPAA Security Risk Assessment",
+    price: "$3,000 fixed",
+    priceValue: 3000,
+    who: "Small and mid-sized practices that need a security risk analysis a practice can actually act on.",
+    inScope: [
+      "One location, up to 15 workstations",
+      "Documented risk analysis with a prioritized remediation plan",
+    ],
+    notInScope: [
+      "Additional locations ($750 each)",
+      "Larger practices are quoted inside the published $3,000–$7,000 range",
+    ],
+    turnaround: "Typically 2–3 weeks.",
+    ctaLabel: "Start with the assessment",
+    ctaPackage: "HIPAA Security Risk Assessment",
+  },
+  {
+    id: "hipaa-assessment-refresh",
+    name: "HIPAA Assessment Refresh",
+    price: "$1,750 fixed",
+    priceValue: 1750,
+    who: "Practices with a prior risk analysis (any assessor) within 24 months and its documentation.",
+    inScope: [
+      "Updated risk analysis against the prior documentation",
+      "Prioritized changes since",
+    ],
+    notInScope: [
+      "A first-ever risk analysis (that is the package above)",
+      "Remediation work",
+    ],
+    turnaround: "Typically 1–2 weeks.",
+    ctaLabel: "Refresh your analysis",
+    ctaPackage: "HIPAA Assessment Refresh",
+  },
+  {
+    id: "microsoft-365-security-review",
+    name: "Microsoft 365 Security Review",
+    price: "$1,250 fixed",
+    priceValue: 1250,
+    who: "Organizations that depend on Microsoft 365 and want to know what is risky before spending on hardening.",
+    inScope: [
+      "Read-only tenant review, up to 50 users",
+      "Prioritized fix list",
+      "1-hour walkthrough",
+    ],
+    notInScope: [
+      "Any changes to the tenant — the review is read-only",
+      "Hardening work afterwards is quoted from $2,000 (published $2,000–$6,000 range)",
+    ],
+    turnaround: "Typically 1–2 weeks.",
+    ctaLabel: "Review your tenant",
+    ctaPackage: "Microsoft 365 Security Review",
+  },
+  {
+    id: "msp-vendor-independence-review",
+    name: "MSP / Vendor Independence Review",
+    price: "$1,500 fixed",
+    priceValue: 1500,
+    who: "Businesses unsure who actually holds admin access, domains, licenses, backups, and documentation.",
+    inScope: [
+      "Who holds admin access, domains, licenses, backups and documentation",
+      "Contract and exit-clause read",
+      "Written transition plan",
+    ],
+    notInScope: [
+      "Executing the transition (quoted inside the published $3,000–$8,000 MSP transition range)",
+    ],
+    turnaround: "Typically 2 weeks.",
+    ctaLabel: "Find out who holds the keys",
+    ctaPackage: "MSP / Vendor Independence Review",
+  },
+  {
+    id: "external-vulnerability-assessment",
+    name: "External Vulnerability Assessment",
+    price: "$2,500 fixed",
+    priceValue: 2500,
+    who: "Organizations that want to know what an attacker can see from the outside.",
+    inScope: [
+      "External only, one primary domain, up to 32 public IPs",
+      "Prioritized findings by real exploitability",
+    ],
+    notInScope: [
+      "Internal scanning — quoted inside the published $2,500–$6,000 range",
+    ],
+    turnaround: "Typically 2 weeks.",
+    ctaLabel: "See what's exposed",
+    ctaPackage: "External Vulnerability Assessment",
+  },
+  {
+    id: "ai-security-agent-guardrails-assessment",
+    name: "AI Security & Agent Guardrails Assessment",
+    price: "$3,500 fixed",
+    priceValue: 3500,
+    who: "Organizations running one AI tool or agent deployment (e.g. Copilot, a ChatGPT/Claude workspace, or one agent with system access).",
+    inScope: [
+      "Data-flow map, permission inventory, control validation",
+      "Written policy with tested rollback",
+    ],
+    notInScope: [
+      "Additional AI tools or agents (each is its own scope)",
+      "Implementation work",
+    ],
+    turnaround: "Typically 3–4 weeks.",
+    ctaLabel: "Put guardrails on your AI",
+    ctaPackage: "AI Security & Agent Guardrails Assessment",
+  },
+  {
+    id: "staff-security-briefing",
+    name: "Staff Security Briefing",
+    price: "$750 per session",
+    priceValue: 750,
+    who: "Practices and manufacturers where staff have never had security explained to them in plain language.",
+    inScope: [
+      "60–90 minutes, up to 30 staff, on-site in the five-county area or remote",
+      "Takeaway one-pager and attendance record",
+    ],
+    notInScope: [
+      "Certification or compliance attestation — the attendance record is documentation for the organization's own files",
+    ],
+    turnaround: "Scheduled within 2 weeks of the scoping call.",
+    ctaLabel: "Book a briefing",
+    ctaPackage: "Staff Security Briefing",
+  },
+  {
+    // A rate, not a fixed price: rendered as a plain paragraph, no Offer
+    // JSON-LD (Content's §R-832 JSON-LD instruction allows this; the choice
+    // is stated here and in the commit).
+    id: "hourly-ad-hoc",
+    name: "Hourly / ad hoc",
+    price: "$125/hour",
+    who: "Work that does not fit a package, scoped and agreed before it starts.",
+    inScope: [
+      "Remote 1-hour minimum; on-site 2-hour minimum",
+    ],
+    notInScope: [],
+    ctaLabel: "Scope the work",
+    ctaPackage: "OTHER",
+  },
+];
+
+const terms = [
+  {
+    label: "Assessment credit",
+    body: "The full assessment fee is credited toward a remediation or transition project booked with NextGridIT within 60 days.",
+  },
+  {
+    label: "Payment",
+    body: "Packages under $2,000 invoiced at delivery, net 15. $2,000 and up: 50% to schedule, 50% at delivery.",
+  },
+  {
+    label: "Travel",
+    body: "Included within Greenville, Spartanburg, Anderson, Pickens and Oconee counties.",
+  },
+  {
+    label: "MSP partner rate",
+    body: "MSPs that resell an assessment to their own client pay 20% below list; NextGridIT delivers under the arrangement agreed in writing.",
+  },
+  {
+    label: "Scoping call",
+    body: "Free, 30 minutes — a fit check and a straight answer about whether the work is worth the money.",
+  },
+  {
+    label: "Out of scope on every proposal",
+    body: "Not a certification, no guarantee of an audit outcome, no managed monitoring unless separately contracted.",
+  },
+];
+
+export default function PricingPage() {
+  const breadcrumbSchema = createBreadcrumbSchema([
+    { name: "Home", path: "/" },
+    { name: "Pricing", path: "/pricing/" },
+  ]);
+  // One Offer per fixed-price card; name and price match the card exactly.
+  // The hourly/ad-hoc card is a rate and ships as a plain paragraph, so it
+  // carries no Offer. No AggregateRating, no review markup.
+  const offerSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: "NextGridIT fixed-price packages",
+    itemListElement: packages
+      .filter((pkg) => pkg.priceValue !== undefined)
+      .map((pkg, index) => ({
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          "@type": "Offer",
+          name: pkg.name,
+          price: pkg.priceValue,
+          priceCurrency: "USD",
+          url: `${siteConfig.url}/pricing/#${pkg.id}`,
+          availability: "https://schema.org/InStock",
+        },
+      })),
+  };
+
+  return (
+    <div className="page-shell container">
+      <JsonLd id="pricing-breadcrumb-schema" data={breadcrumbSchema} />
+      <JsonLd id="pricing-offer-schema" data={offerSchema} />
+      <nav className="breadcrumbs" aria-label="Breadcrumb">
+        <Link href="/">Home</Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Pricing</span>
+      </nav>
+      <PageIntro
+        eyebrow="Fixed prices"
+        title="Pricing"
+        description="Every package below is a fixed fee with a written scope — you know the number before the work starts. If a package is not the right fit, the free scoping call says so. Assessment fees are credited toward a remediation or transition project booked within 60 days."
+      />
+      <div className="pricing-grid">
+        {packages.map((pkg) => (
+          <article className="pricing-card" key={pkg.id} id={pkg.id}>
+            <h2>{pkg.name}</h2>
+            <p className="pricing-price">{pkg.price}</p>
+            <p className="pricing-who">{pkg.who}</p>
+            {pkg.inScope.length > 0 && (
+              <ul className="check-list">
+                {pkg.inScope.map((item) => (
+                  <li key={item}>
+                    <IconCheck size={18} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {pkg.notInScope.length > 0 && (
+              <ul className="pricing-exclusions">
+                {pkg.notInScope.map((item) => (
+                  <li key={item}>
+                    <IconX size={16} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {pkg.turnaround && <p className="pricing-turnaround">{pkg.turnaround}</p>}
+            <Link
+              href={`/contact/?package=${encodeURIComponent(pkg.ctaPackage)}#brief`}
+              className="button-primary pricing-cta"
+            >
+              {pkg.ctaLabel}
+              <IconArrowRight size={18} aria-hidden="true" />
+            </Link>
+          </article>
+        ))}
+      </div>
+      <section className="pricing-terms" aria-labelledby="pricing-terms-title">
+        <h2 id="pricing-terms-title">Terms</h2>
+        <dl>
+          {terms.map((term) => (
+            <div key={term.label}>
+              <dt>{term.label}</dt>
+              <dd>{term.body}</dd>
+            </div>
+          ))}
+        </dl>
+        <p className="theme-copy">
+          Rather talk it through first?{" "}
+          <Link className="text-link" href="/contact/#book-panel">
+            Book the free scoping call
+          </Link>
+          .
+        </p>
+      </section>
+      <ProjectCTA
+        title="Know which package fits?"
+        description="Bring the questionnaire, the tenant, or the problem — the scoping call confirms the fit and the fixed number before anything starts."
+      />
+    </div>
+  );
+}

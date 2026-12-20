@@ -52,6 +52,9 @@ const catalogueNav = [
   // R-465: Case studies was footer-only for a desktop visitor. The label is the
   // one the drawer, footer and hub already use.
   ["Case studies", "/case-studies/"],
+  // R-832: the pricing page — Content's nav rule: More panel (desktop) and
+  // drawer, never a seventh desktop-row link.
+  ["Pricing", "/pricing/"],
 ] as const;
 
 // R-720: fourteen top-level labels only fit the desktop row at 9 px type with
@@ -78,6 +81,7 @@ const moreOrder = [
   "/resources/",
   "/project-fit/",
   "/faq/",
+  "/pricing/",
 ];
 const moreNav = moreOrder.map(
   (href) => allNav.find(([, navHref]) => navHref === href)!,
@@ -90,6 +94,9 @@ const secondaryNav = [
   ["Industries", "/industries/"],
   ["Guides & field notes", "/guides/"],
   ["Resources", "/resources/"],
+  // R-832: the pricing page ships in the drawer here and in the desktop
+  // "More" panel above; never a seventh desktop-row link.
+  ["Pricing", "/pricing/"],
   // R-441 (header half, refit): "Service areas" moved out of this "More" list.
   // The drawer's top-level mobile-main-link above is now the single entry —
   // keeping it here rendered two visible /service-areas/ links at 390 (the
