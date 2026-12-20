@@ -230,9 +230,7 @@ export default function AegisWafPage() {
           <div>
             <p className="aegis-kicker">Inside your environment</p>
             <h2>
-              A clear path between
-              <br />
-              the internet and your app.
+              A clear path between the internet and your app.
             </h2>
           </div>
           <p>
@@ -301,9 +299,7 @@ export default function AegisWafPage() {
           <div>
             <p className="aegis-kicker">A real request path</p>
             <h2>
-              Four requests.
-              <br />
-              Four recorded outcomes.
+              Four requests. Four recorded outcomes.
             </h2>
           </div>
           <p>
