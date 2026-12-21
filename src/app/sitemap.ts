@@ -21,6 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // policies); no invented dates. priority omitted — Google ignores it.
   return [
     { url: `${base}/` },
+    { url: `${base}/pricing/` },
     { url: `${base}/products/` },
     { url: `${base}/products/aegis-ssh-mcp/` },
     { url: `${base}/products/aegis-api-mcp/` },

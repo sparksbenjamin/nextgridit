@@ -195,10 +195,10 @@ export function HomePage2026() {
       {/* R-837.3 section 3: the Microsoft acknowledgment, unchanged. */}
       <AcknowledgmentWall />
 
-      {/* R-837.3 section 4: how an engagement works / pricing teaser. The
-          pricing link points at the Readiness Review service card until
-          R-832's /pricing/ merges (Content's interim-target instruction);
-          swap it to /pricing/ in the same joint-release window. */}
+      {/* R-837.3 section 4: how an engagement works / pricing teaser.
+          R-832's /pricing/ is live in this candidate, so the teaser link
+          points at the prices (the R-837 interim Readiness-Review target
+          is retired in the same joint-release window). */}
       <section
         className="studio-section site-shell"
         aria-labelledby="home-engagement-title"
@@ -222,11 +222,8 @@ export function HomePage2026() {
           ))}
         </ol>
         <div className="studio-engagement-links">
-          <Link
-            className="text-link"
-            href="/services/cyber-insurance-readiness/"
-          >
-            See the Readiness Review
+          <Link className="text-link" href="/pricing/">
+            See the prices
             <IconArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link className="text-link" href="/services/">

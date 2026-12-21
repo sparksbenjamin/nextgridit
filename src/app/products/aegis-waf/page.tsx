@@ -230,9 +230,7 @@ export default function AegisWafPage() {
           <div>
             <p className="aegis-kicker">Inside your environment</p>
             <h2>
-              A clear path between
-              <br />
-              the internet and your app.
+              A clear path between the internet and your app.
             </h2>
           </div>
           <p>
@@ -301,9 +299,7 @@ export default function AegisWafPage() {
           <div>
             <p className="aegis-kicker">A real request path</p>
             <h2>
-              Four requests.
-              <br />
-              Four recorded outcomes.
+              Four requests. Four recorded outcomes.
             </h2>
           </div>
           <p>
@@ -365,7 +361,7 @@ export default function AegisWafPage() {
                 Built for the work of running applications
               </p>
               <h2>
-                Application security
+                Application security{" "}
                 <br />
                 you can work with.
               </h2>
@@ -397,7 +393,7 @@ export default function AegisWafPage() {
         <div>
           <p className="aegis-kicker">Optional MCP integration</p>
           <h2>
-            Your agent.
+            Your agent.{" "}
             <br />
             <span>Your boundaries.</span>
           </h2>
@@ -549,7 +545,7 @@ export default function AegisWafPage() {
         <div className="site-shell">
           <IconShieldCheck size={42} stroke={1.5} aria-hidden="true" />
           <h2>
-            Put Aegis WAF in front
+            Put Aegis WAF in front{" "}
             <br />
             of your applications.
           </h2>

@@ -47,7 +47,36 @@ test("llms generation emits the full file tree with site-derived links", () => {
       index,
       new RegExp(`\\[Full version\\]\\(${siteConfig.url}/llms-full\\.txt\\)`),
     );
-    assert.ok(index.split("\n").length <= 60, "index stays within 1-2 screens");
+    assert.ok(index.split("\n").length <= 72, "index stays within 1-2 screens");
+    // R-840 item 1: the start_here section leads the index, ahead of every
+    // other section, with each fixed-price package and its price.
+    const startHerePosition = index.indexOf("## Start here: fixed-price engagements");
+    assert.ok(startHerePosition > 0, "llms.txt: start_here section is present");
+    assert.ok(
+      startHerePosition < index.indexOf("## Company and policy"),
+      "llms.txt: start_here section renders before the topic sections",
+    );
+    for (const price of [
+      "$1,500 fixed — carrier questionnaire",
+      "HIPAA Security Risk Assessment",
+      "$3,000 fixed",
+      "$1,250 fixed",
+      "MSP / Vendor Independence Review",
+      "$2,500 fixed",
+      "$3,500 fixed",
+      "$750 per session",
+      "$125/hour",
+      "no promised coverage, premiums, or approval",
+    ]) {
+      assert.ok(index.includes(price), `llms.txt: start_here carries ${price}`);
+    }
+    // R-840 item 4: the bare /llms/ directory path returns 404 by design, so
+    // nothing on the surface may link it — every /llms/ URL must name a file.
+    assert.doesNotMatch(
+      index,
+      /nextgridit\.com\/llms\/(?![\w.-])/,
+      "no bare /llms/ directory link",
+    );
     assert.ok(
       index.includes(`- NextGridIT on YouTube: ${siteConfig.youtube}`),
       "the channel is emitted from site config into the Contact section",
@@ -69,8 +98,12 @@ test("llms generation emits the full file tree with site-derived links", () => {
       "private-ai",
       "ai-security",
     ];
+    // R-840 item 1: the start_here section legitimately links some service
+    // twins before the Services list, so the pinned order is measured inside
+    // the Services section, not from the top of the file.
+    const servicesSection = index.slice(index.indexOf("## Services"));
     const indexPositions = expectedOrder.map((slug) =>
-      index.indexOf(`/llms/services/${slug}.md`),
+      servicesSection.indexOf(`/llms/services/${slug}.md`),
     );
     assert.ok(indexPositions.every((position) => position >= 0), "every service is indexed");
     for (let i = 1; i < indexPositions.length; i++) {
@@ -117,6 +150,12 @@ test("llms generation emits the full file tree with site-derived links", () => {
       assert.ok(full.includes(content), topic);
     }
     assert.match(full, /- Last updated: \d{4}-\d{2}-\d{2}\n$/);
+    // R-840 item 4 (continued): llms-full.txt links no bare /llms/ path either.
+    assert.doesNotMatch(
+      full,
+      /nextgridit\.com\/llms\/(?![\w.-])/,
+      "no bare /llms/ directory link",
+    );
     const fullPositions = expectedOrder.map((slug) =>
       full.indexOf(`- Service page: ${siteConfig.url}/services/${slug}/`),
     );

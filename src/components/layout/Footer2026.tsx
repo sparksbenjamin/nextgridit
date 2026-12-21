@@ -34,6 +34,8 @@ const columns = [
       ["Service areas", "/service-areas/"],
       ["Our process", "/process/"],
       ["Company facts", "/company-facts/"],
+      // R-832: the pricing page joins the footer's NextGridIT column.
+      ["Pricing", "/pricing/"],
     ],
   },
   {
