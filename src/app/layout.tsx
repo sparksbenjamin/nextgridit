@@ -36,16 +36,12 @@ const themeInitScript = `
   })();
 `;
 
-// R-98: the contact door is chosen by the URL hash, which the server cannot
-// read. Resolving it before first paint keeps the door panels from being
-// shown and then collapsed after hydration — that cost /contact/ 0.11 CLS at
-// 390 and 0.399 on a direct #book load. Without JavaScript the attribute is
-// never set and both panels stay visible, as they always were.
+// R-98/R-841: the Bookings door is gone, so only the agent disclosure's
+// visibility is resolved before first paint (the door panels no longer exist).
 const doorInitScript = `
   (() => {
     try {
       const hash = (window.location.hash || "").replace("#", "");
-      document.documentElement.dataset.door = hash === "book" ? "book" : "brief";
       document.documentElement.dataset.agent = hash === "agent" ? "open" : "closed";
 
       // R-117: between first paint and hydration the agent disclosure is a
@@ -92,7 +88,6 @@ const doorInitScript = `
         syncOpen();
       }
     } catch (error) {
-      document.documentElement.dataset.door = "brief";
       document.documentElement.dataset.agent = "closed";
     }
   })();
@@ -103,15 +98,8 @@ const doorInitScript = `
 // (and push the footer down) at ~2 s on a cold load, which measured 0.52 CLS at
 // 390. Inline, they apply before the first paint of any content.
 const doorInitStyle = `
-  html[data-door="brief"] #book-panel,
-  html[data-door="book"] #brief-panel,
-  html:not([data-door]) #book-panel { display: none; }
   html[data-agent="closed"] .contact-agent-note > .contact-agent-body { display: none; }
   html[data-agent="open"] .contact-agent-note > .contact-agent-body { display: grid; }
-  /* The brief door's own booking entry would be a second visible booking link
-     without scripting (the agent guidance already carries one), so it is only
-     shown when the door flag exists. Pre-paint, so no layout shift. */
-  html:not([data-door]) .brief-booking { display: none; }
 `;
 
 const spaceGrotesk = Space_Grotesk({

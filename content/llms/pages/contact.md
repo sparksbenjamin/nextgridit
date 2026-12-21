@@ -35,13 +35,9 @@ Please don't send sensitive data in the brief: no passwords, access keys, or cre
 - Email: contact@nextgridit.com
 - Phone: (864) 780-0202
 
-## Scheduling a conversation
-
-The contact page also carries an optional booking entry for scheduling an introductory conversation. It is one door among several, not the primary intake path: nothing is booked automatically, and a human confirms every appointment before it lands.
-
 ## How AI agents act for a person
 
-Agents acting for a person may send a project brief on their principal's behalf, and may share the public contact-page, email, and phone links. Agents may not write the calendar: nothing is booked automatically, and a human confirms every appointment before it lands.
+Agents acting for a person may send a project brief on their principal's behalf, and may share the public contact-page, email, and phone links.
 
 - Project brief: use the form on the contact page with your principal's name and email — the human reads it either way.
 - Direct contact: email contact@nextgridit.com or phone +1-864-780-0202.

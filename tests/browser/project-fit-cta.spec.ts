@@ -1,10 +1,10 @@
 import { expect, test } from "@playwright/test";
 
 // R-340 follow-up: /project-fit/ was the only decision-path page with no next
-// action in main — no ProjectCTA, no /contact/#brief link, no booking entry —
+// action in main — no ProjectCTA, no /contact/#brief link —
 // while /process/, /faq/ and /about/ all close with the shared component. This
 // lives in its own spec file so it cannot collide with site.spec.ts.
-test("project-fit closes with the shared brief and booking next step", async ({
+test("project-fit closes with the shared brief next step", async ({
   page,
   request,
 }) => {
@@ -39,16 +39,14 @@ test("project-fit closes with the shared brief and booking next step", async ({
     );
     expect(paint.opacity, `#brief opacity at ${viewport.width}px`).toBe("1");
 
-    const booking = page
-      .locator("main")
-      .getByRole("link", { name: "Book a consultation" });
+    const briefEntry = page.locator('main a[href="/contact/#brief"]');
     expect(
-      await booking.count(),
-      `booking entry in main at ${viewport.width}px`,
+      await briefEntry.count(),
+      `brief entry in main at ${viewport.width}px`,
     ).toBeGreaterThanOrEqual(1);
     await expect(
-      booking.first(),
-      `booking entry visible at ${viewport.width}px`,
+      briefEntry.first(),
+      `brief entry visible at ${viewport.width}px`,
     ).toBeVisible();
 
     await first.click();

@@ -204,6 +204,20 @@ if (exportedKeyFiles.length !== 1) {
   if (exportedContent !== exportedKey)
     errors.push("IndexNow: key file content does not match its name");
 }
+// R-841: the public Microsoft Bookings page is retired (Ben's standing
+// no-anonymous-booking decision). No exported surface — HTML, markdown, or
+// text — may reference the bookings host again.
+const bookingsFiles = filesIn(output).filter(
+  (file) =>
+    !file.endsWith(".pdf") &&
+    readFileSync(file, "utf8").includes("bookings.cloud.microsoft"),
+);
+for (const file of bookingsFiles) {
+  errors.push(
+    `bookings: ${path.relative(output, file)} still references bookings.cloud.microsoft`,
+  );
+}
+
 // llmstxt.org v2.1 page markdown alternates: [generated file, source page].
 const pageAlternates = [["contact.md", "/contact/"]];
 const llmsArtifacts = [

@@ -9,7 +9,7 @@ import { siteConfig } from "@/lib/site-data"
 // form can never send. Hide it and name the doors that do work.
 const noScriptScanStyle =
   "<style>.surface-scan-form{display:none !important}</style>"
-const noScriptScanNotice = `<p class="theme-copy mt-4">This lookup runs in your browser and needs JavaScript. Without it you can still <a class="theme-link underline" href="/contact/">contact us</a>, <a class="theme-link underline" href="/contact/#brief">send a project brief</a>, or <a class="theme-link underline" href="${siteConfig.bookingUrl}">book a working session</a>.</p>`
+const noScriptScanNotice = `<p class="theme-copy mt-4">This lookup runs in your browser and needs JavaScript. Without it you can still <a class="theme-link underline" href="/contact/">contact us</a>, <a class="theme-link underline" href="/contact/#brief">send a project brief</a>.</p>`
 
 type SurfaceScanModuleProps = {
   sectionTitle: string

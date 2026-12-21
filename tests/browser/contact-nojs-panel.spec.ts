@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
 
-// R-568: with scripting off, `/contact/` rendered the booking panel as a second
-// full panel (`#book-panel` computed display:flex, 350x344.5 at 390) above the
+// R-568/R-841: with scripting off, `/contact/` once rendered the booking panel
+// as a second full panel; the booking door is now removed entirely, so the
+// no-JS page offers the brief, mailto:, tel: and no booking panel.
 // brief, because a no-script rule forced it open. The no-JS page now shows the
 // brief, its working doors (booking, mailto:, tel:) and no booking panel.
 
@@ -51,7 +52,7 @@ const read = () => {
   };
 };
 
-test("/contact/ with JS off: brief only, no booking panel at 1440 and 390", async ({
+test("/contact/ with JS off: brief only, no booking panel, at 1440 and 390", async ({
   page,
 }) => {
   for (const viewport of [
@@ -78,14 +79,11 @@ test("/contact/ with JS off: brief only, no booking panel at 1440 and 390", asyn
       1,
     );
     expect(state.telDoors, `${label}: a tel: door`).toBeGreaterThanOrEqual(1);
+    // R-841: the booking door and the panel are gone entirely.
+    expect(state.anyBooking, `${label}: zero booking doors`).toBe(0);
     expect(
-      state.anyBooking,
-      `${label}: a booking door`,
-    ).toBeGreaterThanOrEqual(1);
-    // Measured on the computed box, not the attribute.
-    expect(
-      state.bookPanel?.visible ?? false,
-      `${label}: #book-panel has no visible box (display ${state.bookPanel?.display}, ${state.bookPanel?.width}x${state.bookPanel?.height})`,
-    ).toBe(false);
+      state.bookPanel,
+      `${label}: #book-panel is gone from the document`,
+    ).toBe(null);
   }
 });

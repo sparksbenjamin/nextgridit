@@ -1,5 +1,5 @@
 import { ServiceArtwork } from "@/components/content/ServiceArtwork";
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -150,7 +150,7 @@ export default async function ServiceDetailPage({
               <IconArrowRight size={18} aria-hidden="true" />
             </Link>
           ) : (
-            <BookingLink className="button-primary" />
+            <BriefLink className="button-primary" />
           )}
           <a href="#scope" className="text-link">
             What you receive

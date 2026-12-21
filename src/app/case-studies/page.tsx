@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/content/JsonLd";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { PageIntro } from "@/components/content/PageIntro";
 import Link from "next/link";
@@ -58,7 +58,7 @@ export default function CaseStudiesPage() {
         accent="Clearer outcomes."
         description="A look at the infrastructure, access, and security challenges NextGridIT helps resolve. These client examples are sanitized to protect private environments. The NextGrid Labs engineering case study is a public test record, not a client engagement."
       >
-        <BookingLink />
+        <BriefLink />
       </PageIntro>
       {/* R-382: visible card index. Each card links to its study page; the
           inline sections below keep their #slug ids so existing deep links

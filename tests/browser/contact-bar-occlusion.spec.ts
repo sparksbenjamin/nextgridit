@@ -35,7 +35,7 @@ test("the fixed contact bar never sits on the content it overlaps", async ({
   // 1 + 2: at rest the bar is not what the element's centre resolves to.
   for (const [path, width, height, selector] of [
     ["/case-studies/", 320, 568, "a.case-study-card"],
-    ["/case-studies/", 568, 320, 'main a[href^="https://bookings.cloud.microsoft"]'],
+    ["/case-studies/", 568, 320, 'main .page-intro a[href="/contact/#brief"]'],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto(`${path}?cb=r620-hit-${width}`);

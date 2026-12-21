@@ -47,11 +47,10 @@ test("/products/ holds at 1024x768 with root text at 200%", async ({ page }) => 
   ).toBeLessThanOrEqual(1024);
   expect(
     state.buttonRight!,
-    `the booking button stays inside the viewport (right ${state.buttonRight})`,
+    `the brief button stays inside the viewport (right ${state.buttonRight})`,
   ).toBeLessThanOrEqual(1024);
-  // The control is still there and still says what it said.
-  expect(state.actionsText).toContain("Book a consultation");
-  expect(state.actionsText).toContain("Send project details");
+  // R-841: the single primary CTA is the brief button.
+  expect(state.actionsText).toContain("Send a project brief");
 });
 
 test("/products/ holds at 1024x768 with root text at 100% (no regression)", async ({

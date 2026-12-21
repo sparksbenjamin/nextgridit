@@ -2,10 +2,9 @@
 
 import { useEffect } from "react";
 import { trackEvent } from "@/lib/analytics";
-import { siteConfig } from "@/lib/site-data";
 
-// One delegated click listener covers every booking, phone, and email anchor
-// on the site (Analytics Plan taxonomy: booking_click, phone_click,
+// One delegated click listener covers every brief, phone, and email anchor
+// on the site (Analytics Plan taxonomy: brief_click, phone_click,
 // email_click) without per-component wiring — present and future anchors
 // alike. Renders nothing; mounts only when the analytics tag is active.
 export function AnalyticsClicks() {
@@ -18,8 +17,8 @@ export function AnalyticsClicks() {
         trackEvent("phone_click");
       } else if (href.startsWith("mailto:")) {
         trackEvent("email_click");
-      } else if (href === siteConfig.bookingUrl) {
-        trackEvent("booking_click");
+      } else if (href === "/contact/#brief" || href.endsWith("/contact/#brief")) {
+        trackEvent("brief_click");
       }
     }
     document.addEventListener("click", handleClick);

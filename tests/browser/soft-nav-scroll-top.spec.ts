@@ -113,7 +113,7 @@ test("R-708 regressions: services, products and the contact hold", async ({
   const contact = await page.goto("/contact/");
   expect(contact?.status(), "/contact/").toBe(200);
   expect(await page.locator("#brief").count(), "one #brief").toBe(1);
-  expect(await page.locator("#book-tab").count(), "one #book-tab").toBe(1);
+  expect(await page.locator("#book-tab").count(), "no #book-tab (R-841)").toBe(0);
   const body = await page.evaluate(() => document.body.innerText);
   // R-720: the brief form delivers (Ben, 2026-12-16), so the page must no
   // longer warn that it does not.

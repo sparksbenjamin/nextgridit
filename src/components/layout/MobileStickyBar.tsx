@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 
 import { usePathname } from "next/navigation";
 import { IconPhone } from "@tabler/icons-react";
@@ -39,11 +39,9 @@ function setBarHidesControl(hidden: boolean) {
   else delete root.dataset.barHidesControl;
 }
 
-// A control is usable when it is wholly inside the viewport and the point at its
-// centre reaches it: that is the definition the R-790 receipt graded, and it is the
-// one the bar has to respect. A control that is only half on screen, or whose centre
-// a sticky header covers, is not something a visitor can rely on, so the bar takes the
-// job instead of going inert beside it.
+// A control is usable when it is wholly inside the viewport and the point at
+// its centre reaches it: that is the definition the R-790 receipt graded, and
+// it is the one the bar has to respect.
 const MIN_USABLE_HEIGHT = 24;
 
 function isUsableControl(element: Element) {
@@ -58,11 +56,9 @@ function isUsableControl(element: Element) {
   const hit = document.elementFromPoint(x, y);
   if (!hit) return false;
   if (hit === element || element.contains(hit)) return true;
-  // The bar itself sitting over the control's centre is not a reason to call the
-  // control unusable: the bar is the thing that has to yield (R-620/R-621/R-622), and
-  // once it stops taking pointer input the control is what the finger reaches. Without
-  // this the decision deadlocks on short screens, where the control's centre falls in
-  // the bar's band and the bar would stay active forever.
+  // The bar itself sitting over the control's centre is not a reason to call
+  // the control unusable: the bar is the thing that has to yield, and once it
+  // stops taking pointer input the control is what the finger reaches.
   return Boolean(hit.closest(".mobile-contact-bar"));
 }
 
@@ -78,23 +74,22 @@ export function MobileStickyBar() {
     }
     const observers: IntersectionObserver[] = [];
 
-    const bookingControls = [
-      ...document.querySelectorAll<Element>(
-        'main a[href^="https://bookings.cloud.microsoft"]',
-      ),
+    // R-841: the yielding observer now watches the in-body brief CTAs (the
+    // old booking links are gone). While one is actually reachable the bar is
+    // a duplicate that also sits on top of the content beneath it, so it
+    // yields; the moment the CTA slides under the header or behind the bar,
+    // the bar takes the job back (R-786/R-788/R-789/R-790).
+    const contactControls = [
+      ...document.querySelectorAll<Element>('main a[href="/contact/#brief"]'),
     ];
-    // R-790: measured on the frame the scroll lands, not from an intersection
-    // ratio — the control is only a duplicate affordance while it is actually
-    // reachable, and it stops being reachable as soon as it slides under the
-    // header or behind the bar.
     let frame = 0;
     const evaluateControls = () => {
       frame = 0;
-      if (bookingControls.length === 0) {
+      if (contactControls.length === 0) {
         setBarHidesControl(false);
         return;
       }
-      setBarHidesControl(bookingControls.some(isUsableControl));
+      setBarHidesControl(contactControls.some(isUsableControl));
     };
     const scheduleEvaluation = () => {
       if (!frame) frame = window.requestAnimationFrame(evaluateControls);
@@ -102,7 +97,6 @@ export function MobileStickyBar() {
     evaluateControls();
     window.addEventListener("scroll", scheduleEvaluation, { passive: true });
     window.addEventListener("resize", scheduleEvaluation);
-    // Late layout (fonts, lazy sections) can move a control without a scroll.
     const rechecks = [250, 900, 1800].map((delay) =>
       window.setTimeout(evaluateControls, delay),
     );
@@ -163,7 +157,7 @@ export function MobileStickyBar() {
         <IconPhone size={17} aria-hidden="true" />
         Call us
       </a>
-      <BookingLink />
+      <BriefLink />
     </div>
   );
 }

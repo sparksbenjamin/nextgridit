@@ -1,4 +1,4 @@
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -81,7 +81,7 @@ export default async function IndustryDetailPage({
           title={industry.title}
           description={industry.summary}
         >
-          <BookingLink className="button-primary" />
+          <BriefLink className="button-primary" />
         </PageIntro>
         <aside className="detail-outcomes">
           <h2>Where we focus</h2>

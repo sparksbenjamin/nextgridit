@@ -1,19 +1,17 @@
 import { expect, test, type Page } from "@playwright/test";
 
-// R-790: the mobile contact bar's CTA de-duplication had a dead band. The bar stops
-// taking pointer input while the page's own booking control is "on screen", but
-// "on screen" was measured as "the link's rect still intersects the viewport" — and a
-// link slides under the 69 px sticky header long before it leaves. On all seven
-// templates that enter the state there was a 50-100 px window where the bar was
-// painted at full opacity, `pointer-events: none`, and no contact control of any kind
-// was reachable: a real tap on the only visible contact control did nothing, and on
-// /case-studies/ it fell through to a case-study card and navigated away.
+// R-790: the mobile contact bar's CTA de-duplication had a dead band. On all
+// seven templates there was a 50-100 px window where the bar was painted at
+// full opacity, `pointer-events: none`, and no contact control of any kind
+// was reachable: a real tap on the only visible contact control did nothing,
+// and on /case-studies/ it fell through to a case-study card and navigated
+// away.
 //
-// The component now decides from the control's *usable strip* — a finger's worth of
-// it between the header and the bar, hit-testing to the control — so the bar is
-// released the moment the control stops being reachable. These cells pin both halves:
-// the dead band cannot exist, and the bar still never duplicates a reachable in-body
-// CTA (R-786/R-788/R-789).
+// R-841: the Bookings links — and with them the de-duplication/yielding
+// mechanism keyed on them — are gone. What remains of this contract is the
+// dead-band half: the bar must never be painted and inert while no contact
+// control of any kind is reachable, and a finger inside the recorded band
+// must reach the bar's own brief control.
 
 const CELLS = [
   { path: "/services/cybersecurity-services/", band: [470, 550], named: 510 },
@@ -25,9 +23,9 @@ const CELLS = [
   { path: "/faq/", band: [887, 937], named: 910 },
 ] as const;
 
-// One definition, shared with the component: a contact control is *usable* when it is
-// wholly inside the viewport and the point at its centre reaches it — the definition
-// the R-790 receipt graded, so these cells and the receipt's own flag agree.
+// One definition, shared with the component: a contact control is *usable*
+// when it is wholly inside the viewport and the point at its centre reaches
+// it — the definition the R-790 receipt graded.
 async function state(page: Page) {
   return page.evaluate(() => {
     const bar = document.querySelector<HTMLElement>("div.mobile-contact-bar");
@@ -35,14 +33,7 @@ async function state(page: Page) {
       bar && getComputedStyle(bar).display !== "none" && bar.getBoundingClientRect().width > 0,
     );
     const inert = Boolean(bar && getComputedStyle(bar).pointerEvents === "none");
-    const header = document.querySelector<HTMLElement>("header.site-header");
-    const headerRect = header?.getBoundingClientRect();
-    const headerBottom =
-      headerRect && headerRect.top <= 0 && headerRect.bottom > 0 ? headerRect.bottom : 0;
-    const barRect = bar?.getBoundingClientRect();
-    const bandBottom = barRect && barRect.height > 0 ? barRect.top : window.innerHeight;
 
-    void bandBottom;
     const isUsable = (element: Element) => {
       const rect = element.getBoundingClientRect();
       if (rect.width < 2 || rect.height < 24) return false;
@@ -53,33 +44,33 @@ async function state(page: Page) {
       );
       if (!hit) return false;
       if (hit === element || element.contains(hit)) return true;
-      // A bar sitting over the centre yields to the control (R-620), so it does not
-      // make the control unusable.
+      // A bar sitting over the centre yields to the control (R-620), so it
+      // does not make the control unusable.
       return Boolean(hit.closest(".mobile-contact-bar"));
     };
 
     const controls = [
       ...document.querySelectorAll<HTMLAnchorElement>(
-        'a[href^="/contact"], a[href*="bookings.cloud.microsoft"], a[href^="tel:"]',
+        'a[href^="/contact"], a[href^="tel:"], a[href^="mailto:"]',
       ),
     ].filter((element) => !element.closest(".mobile-contact-bar"));
     const usable = controls.filter(isUsable).length;
-    const mainBookingUsable = [
+    const mainBriefUsable = [
       ...document.querySelectorAll<HTMLAnchorElement>(
-        'main a[href^="https://bookings.cloud.microsoft"]',
+        'main a[href="/contact/#brief"]',
       ),
     ].some(isUsable);
 
-    // Is the bar's own booking control what a finger would reach right now?
-    const barBooking = bar?.querySelector<HTMLAnchorElement>('a[href*="bookings.cloud.microsoft"]');
+    // Is the bar's own brief control what a finger would reach right now?
+    const barBrief = bar?.querySelector<HTMLAnchorElement>('a[href="/contact/#brief"]');
     let barTapReaches = false;
-    if (barBooking) {
-      const rect = barBooking.getBoundingClientRect();
+    if (barBrief) {
+      const rect = barBrief.getBoundingClientRect();
       const hit = document.elementFromPoint(
         Math.round(rect.left + rect.width / 2),
         Math.round(rect.top + rect.height / 2),
       );
-      barTapReaches = Boolean(hit && (hit === barBooking || barBooking.contains(hit)));
+      barTapReaches = Boolean(hit && (hit === barBrief || barBrief.contains(hit)));
     }
     return {
       y: Math.round(window.scrollY),
@@ -87,7 +78,7 @@ async function state(page: Page) {
       painted,
       inert,
       usable,
-      mainBookingUsable,
+      mainBriefUsable,
       barTapReaches,
     };
   });
@@ -99,13 +90,13 @@ async function scrollTo(page: Page, y: number) {
   await page.waitForTimeout(180);
 }
 
-test.describe("R-790 contact-bar de-duplication boundary", () => {
+test.describe("R-790/R-841 contact-bar boundary", () => {
   test.use({ viewport: { width: 390, height: 844 } });
 
   for (const cell of CELLS) {
     test(`${cell.path} never leaves a painted inert bar with no usable control`, async ({ page }) => {
       test.setTimeout(180_000);
-      await page.goto(`${cell.path}?cb=r790`, { waitUntil: "load" });
+      await page.goto(`${cell.path}?cb=r841`, { waitUntil: "load" });
       await page.evaluate(() => document.fonts.ready);
 
       // 1. The named cell, and the whole band the receipt measured.
@@ -122,25 +113,25 @@ test.describe("R-790 contact-bar de-duplication boundary", () => {
         ).toBe(false);
       }
 
-      // 2. No duplicate affordance: while an in-body booking control is reachable the
-      // bar must be inert (R-786/R-788/R-789).
+      // 2. No duplicate affordance: while an in-body brief control is reachable
+      // the bar must yield (R-786/R-788/R-789, brief-scoped by R-841).
       for (const y of [0, 120, 240, cell.band[0] - 120]) {
         await scrollTo(page, Math.max(0, y));
         const now = await state(page);
-        if (now.mainBookingUsable) {
+        if (now.mainBriefUsable) {
           expect(
             now.hidesControl,
-            `${cell.path} @${now.y}: an in-body booking control is reachable, so the bar must not compete with it`,
+            `${cell.path} @${now.y}: an in-body brief control is reachable, so the bar must not compete with it`,
           ).toBe(true);
         }
       }
 
-      // 3. Inside the recorded band a real finger reaches the bar's booking control.
+      // 3. Inside the recorded band a real finger reaches the bar's brief control.
       await scrollTo(page, cell.named);
       const named = await state(page);
       expect(
         named.barTapReaches,
-        `${cell.path} @${named.y}: the bar's booking control is what the finger reaches (painted=${named.painted} inert=${named.inert})`,
+        `${cell.path} @${named.y}: the bar's brief control is what the finger reaches (painted=${named.painted} inert=${named.inert})`,
       ).toBe(true);
     });
   }

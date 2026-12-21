@@ -1,6 +1,6 @@
 import { JsonLd } from "@/components/content/JsonLd";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { PageIntro } from "@/components/content/PageIntro";
 import Link from "next/link";
@@ -70,7 +70,7 @@ export default async function CaseStudyPage({
         accent=""
         description={study.challenge}
       >
-        <BookingLink />
+        <BriefLink />
       </PageIntro>
       <section className="detail-section">
         <div className="detail-columns">

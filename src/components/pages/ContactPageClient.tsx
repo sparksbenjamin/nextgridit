@@ -20,7 +20,6 @@ import {
   IconStar,
 } from "@tabler/icons-react";
 import { PageIntro } from "@/components/content/PageIntro";
-import { BookingLink } from "@/components/content/BookingLink";
 import { trackEvent } from "@/lib/analytics";
 import { siteConfig } from "@/lib/site-data";
 
@@ -63,26 +62,19 @@ const initialFormState: FormState = {
   consent: false,
   website: "",
 };
-// R-438: with scripting off the door tabs cannot switch, so the tab shell is
-// hidden and the panels present themselves statically.
-// R-568: the booking panel is *not* force-shown. The head's
-// `html:not([data-door]) #book-panel` rule hides it, and the no-JS brief notice
-// below already carries the working booking, mailto: and tel: doors, so the
-// panel is redundant weight above the form (and with scripting off it rendered
-// as a second full panel at 350x344 px).
+// R-489: without JS the brief form cannot send — a click on "Send the brief"
+// reloads the page with every typed field in the query string and no delivery,
+// because the form resolves to GET on its own URL. Hide the dead control (and
+// its trailing space) so the no-JS page offers only the paths that work: the
+// mailto: and the tel: in the notice above the form. The rules sit in
+// @layer base because the site's [hidden] reset is an important declaration in
+// that layer, and important declarations reverse layer order.
 const noScriptContactStyle =
-  // R-489: without JS the brief form cannot send — a click on "Send the brief"
-  // reloads the page with every typed field in the query string and no delivery,
-  // because the form resolves to GET on its own URL. Hide the dead control (and
-  // its trailing space) so the no-JS page offers only the doors that work: the
-  // booking anchor, the mailto: and the tel: in the notice above the form. The
-  // rules sit in @layer base because the site's [hidden] reset is an important
-  // declaration in that layer, and important declarations reverse layer order.
-  "<style>@layer base{.contact-console{display:none !important}form#brief button[type=submit]{display:none !important}form#brief fieldset>button[type=submit]{margin:0 !important}}</style>";
+  "<style>@layer base{form#brief button[type=submit]{display:none !important}form#brief fieldset>button[type=submit]{margin:0 !important}}</style>";
 
 // R-438: the brief form only works through fetch, so without JS it can never
 // send. Say so and name the doors that do work.
-const noScriptBriefNotice = `<p class="form-note">This form needs JavaScript to send. Without it you can still <a href="${siteConfig.bookingUrl}">book a working session</a>, email <a href="mailto:${siteConfig.email}">${siteConfig.email}</a>, or call <a href="tel:${siteConfig.phone}">${siteConfig.phoneDisplay}</a>.</p>`;
+const noScriptBriefNotice = `<p class="form-note">This form needs JavaScript to send. Without it you can still email <a href="mailto:${siteConfig.email}">${siteConfig.email}</a> or call <a href="tel:${siteConfig.phone}">${siteConfig.phoneDisplay}</a>.</p>`;
 
 const timelineOptions = [
   { value: "no-deadline", label: "No deadline" },
@@ -96,21 +88,6 @@ const providerOptions = [
   { value: "nobody", label: "Nobody in particular" },
   { value: "complicated", label: "It’s complicated" },
 ];
-const doors = [
-  {
-    id: "book",
-    heading: "Book a working session",
-    hint: "Ready to talk now",
-    icon: IconCalendarCheck,
-  },
-  {
-    id: "brief",
-    heading: "Send a project brief",
-    hint: "Write instead",
-    icon: IconFileText,
-  },
-] as const;
-type DoorId = (typeof doors)[number]["id"];
 
 // "Is this the hydrated client?" — server HTML keeps every door visible for
 // no-JS visitors; the hydrated client snapshot switches tab hiding on.
@@ -122,8 +99,10 @@ function getServerSnapshot() {
   return false;
 }
 
-// The active door lives in the URL hash (#book / #brief / #agent): selecting a
-// tab writes the hash, and the hashchange subscription drives React state.
+// R-841: the Bookings door is gone. The URL hash still drives the two
+// anchors that exist (#brief on the form, #agent on the disclosure), and the
+// legacy #book / #book-panel hashes from the old two-door console land on the
+// form so old shared links still arrive somewhere real.
 function subscribeToHash(callback: () => void) {
   window.addEventListener("hashchange", callback);
   return () => window.removeEventListener("hashchange", callback);
@@ -134,48 +113,26 @@ function getHashSnapshot() {
 function getServerHashSnapshot() {
   return "";
 }
-// True while a door tab is switching doors: that path must not scroll, so the
-// alignment pass ignores the hashchange it causes.
-let switchingDoor = false;
-
-function setDoorHash(door: DoorId | "agent") {
-  // pushState changes the URL without the browser's anchor-jump side effects
-  // (scrolling and moving focus to the target); the dispatched event updates
-  // the React hash snapshot.
-  switchingDoor = true;
-  window.history.pushState(null, "", `#${door}`);
-  window.dispatchEvent(new Event("hashchange"));
-  switchingDoor = false;
-}
-
-// The hash names a door, but the element carrying the id is not always the
-// panel itself (#book lives on the panel, #brief on the form, #agent on the
-// disclosure). Direct loads also need a second alignment pass: the browser
-// jumps to the target before hydration, then the tab shell hides the inactive
-// panel and the document above the target shrinks, leaving it under the
-// sticky header.
-const doorTargetIds: Record<string, string> = {
-  book: "book-panel",
+const hashTargetIds: Record<string, string> = {
   brief: "brief",
   agent: "agent",
 };
 
-// R-373: a direct load can name a panel id instead of the door (#book-panel,
-// #brief-panel). Those ids carry the same meaning as their door, so normalise
-// them before the active door is derived; the supported #book / #brief / #agent
-// hashes are unchanged.
-const panelDoorAliases: Record<string, DoorId> = {
-  "book-panel": "book",
-  "brief-panel": "brief",
-};
-
-function doorFromHash(hash: string): string {
+// R-373/R-841: a direct load can name a panel id instead of the anchor
+// (#brief-panel), and the retired Bookings door's hashes (#book, #book-panel)
+// still arrive from old shared links — everything lands on the form.
+function hashTarget(hash: string): string | undefined {
   const name = hash.replace("#", "");
-  return panelDoorAliases[name] ?? name;
+  const legacy: Record<string, string> = {
+    "book-panel": "brief",
+    "brief-panel": "brief",
+    book: "brief",
+  };
+  return hashTargetIds[name] ?? legacy[name];
 }
 
 function alignHashTarget(hash: string) {
-  const id = doorTargetIds[doorFromHash(hash)];
+  const id = hashTarget(hash);
   if (!id) return;
   const target = document.getElementById(id);
   if (!target) return;
@@ -204,16 +161,9 @@ export function ContactPageClient() {
   // hears it without submitting.
   const [announcement, setAnnouncement] = useState("");
   const [sentAt, setSentAt] = useState("");
-  // True while the current hash change came from a door tab, so the scroll
-  // assist skips that run (R-85).
-  const doorSwitchRef = useRef(false);
-  // Tabs are a progressive enhancement: the client is the only place the door
-  // hash is known, so `enhanced` gates the scroll alignment below. R-98: the
-  // panels themselves are hidden from the server render instead of at
-  // hydration — rendering the inactive door in flow and collapsing it after
-  // hydration moved every following section 368 px and cost /contact/ 0.11 CLS
-  // at 390. No-JS visitors keep the written-brief door plus the two booking
-  // links in the page (one of them visible).
+  // Tabs were a progressive enhancement over the two-door console; the brief
+  // form is now the only path (R-841), so `enhanced` only gates the scroll
+  // alignment for direct #brief / #agent loads.
   const enhanced = useSyncExternalStore(
     emptySubscribe,
     getClientSnapshot,
@@ -224,11 +174,10 @@ export function ContactPageClient() {
     getHashSnapshot,
     getServerHashSnapshot,
   );
-  const activeDoor: DoorId = doorFromHash(hashDoor) === "book" ? "book" : "brief";
   // The agent path is guidance, not a conversation door: #agent still deep
-  // links to it, but it renders as a disclosure below the console so it does
-  // not carry the same weight as the two paths a person actually chooses.
-  const agentFromHash = doorFromHash(hashDoor) === "agent";
+  // links to it, but it renders as a disclosure below the form so it does
+  // not carry the same weight as the path a person actually chooses.
+  const agentFromHash = hashTarget(hashDoor) === "agent";
   // R-98: the summary toggles the disclosure itself. Toggling it used to be a
   // native open/close; with the body rendered by CSS the state has to be ours,
   // and it must not move the door — switching doors here collapsed a panel
@@ -245,18 +194,12 @@ export function ContactPageClient() {
   useEffect(() => {
     if (!enhanced) return;
     if (!window.location.hash) return;
-    // A door tab sets the hash itself. That run must not scroll the document at
-    // all: the panel sits below the console, so aligning it would push the tab
-    // that was just activated off the top of the viewport (R-85). Direct loads,
-    // pasted links and back/forward still align, including the second pass after
-    // late layout settles that R-42 needs.
-    const byDoorSwitch = doorSwitchRef.current;
-    doorSwitchRef.current = false;
+    // Direct loads, pasted links and back/forward align, including the
+    // second pass after late layout settles that R-42 needs.
     const align = () => {
-      if (switchingDoor || byDoorSwitch) return;
       alignHashTarget(window.location.hash);
     };
-    if (!byDoorSwitch) align();
+    align();
     const frame = requestAnimationFrame(align);
     window.addEventListener("load", align);
     window.addEventListener("hashchange", align);
@@ -267,16 +210,14 @@ export function ContactPageClient() {
     };
   }, [enhanced, hashDoor]);
 
-  // R-98: the panel visibility is a CSS decision keyed on the door resolved
-  // before first paint (see the door-init script in the root layout). Keep that
-  // attribute in step with the live door so hydration and tab switching change
-  // nothing that was not already painted.
+  // R-98/R-841: the agent disclosure visibility is a CSS decision keyed on the
+  // flag the pre-paint script in the root layout sets. Keep it in step with the
+  // live state so hydration changes nothing that was not already painted.
   useEffect(() => {
     // Only after the client snapshot is live: during hydration hashDoor is the
     // server value ("") and writing it would briefly close the agent panel the
     // pre-paint script had already opened (that was the 0.52 CLS at 390).
     if (!enhanced) return;
-    document.documentElement.dataset.door = activeDoor;
     document.documentElement.dataset.agent = agentOpen ? "open" : "closed";
     // R-282: keep the real disclosure state in step with the body the CSS
     // shows. Without this the server-rendered `open` attribute stayed true
@@ -285,32 +226,7 @@ export function ContactPageClient() {
     if (details instanceof HTMLDetailsElement) {
       details.open = agentOpen;
     }
-  }, [activeDoor, agentOpen, enhanced]);
-
-  function selectDoor(door: DoorId) {
-    // Flag the switch so the alignment effect leaves the scroll position alone.
-    doorSwitchRef.current = true;
-    setDoorHash(door);
-  }
-
-  function handleTabKeys(event: ReactKeyboardEvent<HTMLButtonElement>) {
-    const index = doors.findIndex((door) => door.id === activeDoor);
-    let next: number | null = null;
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      next = (index + 1) % doors.length;
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      next = (index - 1 + doors.length) % doors.length;
-    } else if (event.key === "Home") {
-      next = 0;
-    } else if (event.key === "End") {
-      next = doors.length - 1;
-    }
-    if (next === null) return;
-    event.preventDefault();
-    const door = doors[next];
-    selectDoor(door.id);
-    document.getElementById(`${door.id}-tab`)?.focus();
-  }
+  }, [agentOpen, enhanced]);
 
   function buildMailtoHref(values: FormState) {
     const subject = `NextGridIT brief from ${values.company || values.name || "Website visitor"}`;
@@ -457,63 +373,14 @@ export function ContactPageClient() {
         eyebrow="Contact"
         title="You talk to Ben."
         accent="Not a call center."
-        description="One page, two ways in: book a working session or send a structured brief. AI assistants get their own guidance below. Every path reaches the same person, and you’ll hear back within one business week."
+        description="Send a structured brief and you’ll hear back from Ben within one business week. Prefer to talk now? Call — the number is right below the form. AI assistants get their own guidance at the bottom of the page."
       />
       <noscript
         dangerouslySetInnerHTML={{ __html: noScriptContactStyle }}
       />
-      <div className="contact-console" role="tablist" aria-label="Ways to get in touch">
-        {doors.map((door) => {
-          const Icon = door.icon;
-          const selected = activeDoor === door.id;
-          return (
-            <button
-              key={door.id}
-              type="button"
-              role="tab"
-              id={`${door.id}-tab`}
-              aria-selected={selected}
-              aria-controls={`${door.id}-panel`}
-              tabIndex={selected ? 0 : -1}
-              className="contact-tab"
-              onClick={() => selectDoor(door.id)}
-              onKeyDown={handleTabKeys}
-            >
-              <Icon size={22} stroke={1.5} aria-hidden="true" />
-              <span className="contact-tab-text">
-                <span className="contact-tab-heading">{door.heading}</span>
-                <span className="contact-tab-hint">{door.hint}</span>
-              </span>
-            </button>
-          );
-        })}
-      </div>
       <div className="contact-layout">
         <div className="contact-panels">
-          <div
-            role="tabpanel"
-            id="book-panel"
-            aria-labelledby="book-tab"
-            className="contact-door"
-          >
-            <h2>Book a working session</h2>
-            <p>
-              Pick an open time on Ben’s calendar. It’s a real calendar - you
-              choose the slot, you get the invite, the time is yours. An
-              introductory conversation about what you need and whether
-              NextGridIT is the right fit, not a troubleshooting session or a
-              security assessment.
-            </p>
-            <div className="project-cta-actions">
-              <BookingLink>Choose a time</BookingLink>
-            </div>
-            <p className="form-note">Opens Microsoft Bookings in a new tab.</p>
-          </div>
-          <div
-            role="tabpanel"
-            id="brief-panel"
-            aria-labelledby="brief-tab"
-          >
+          <div id="brief-panel">
             <p className="contact-door-intro">
               If you’d rather write than talk, this is the path. Tell us what
               you’re trying to fix and a bit about the environment - that’s
@@ -523,12 +390,6 @@ export function ContactPageClient() {
             <p className="form-note contact-door-intro">
               Takes about five minutes. Only three fields are required.
             </p>
-            {/* The booking door is hidden in this state, so the brief door
-                carries its own visible booking entry — same component, label
-                and URL as the one in #book-panel. */}
-            <div className="project-cta-actions brief-booking">
-              <BookingLink>Choose a time</BookingLink>
-            </div>
             <noscript
               dangerouslySetInnerHTML={{ __html: noScriptBriefNotice }}
             />
@@ -977,13 +838,9 @@ export function ContactPageClient() {
       </div>
       {/* R-98: rendered open in the server HTML so a direct #agent load does
           not grow the document after hydration (it cost 0.52 CLS at 390). The
-          body is hidden by CSS for the brief and book doors, which reproduces
-          the closed disclosure exactly; the summary still toggles it, and
-          doing so updates the door flag. */}
-      {/* R-98: open in the markup so a direct #agent load has the guidance in
-          the first layout; the door flag hides the body for the two
-          conversation doors, which is what the closed disclosure looked like.
-          The summary toggles the same flag, so it never touches the doors. */}
+          body is hidden by CSS keyed on the agent flag, which reproduces the
+          closed disclosure exactly; the summary still toggles it, and doing so
+          updates the flag. */}
       <details
         id="agent"
         open
@@ -1005,30 +862,16 @@ export function ContactPageClient() {
         </summary>
         <div className="contact-agent-body">
           <p>
-            Agents acting for a person may read and share the public booking
-            link, and may send a project brief on their principal’s behalf.
-            Agents may not write the calendar: nothing is booked automatically,
-            and a human confirms every appointment before it lands.
+            Agents acting for a person may send a project brief on their
+            principal’s behalf, and may share the contact page, the email
+            address, and the phone number. A structured booking-request
+            endpoint is planned but not live yet; until it exists, the brief
+            and direct contact are the paths.
           </p>
           <ul>
             <li>
-              Booking link (read and share only):{" "}
-              <a
-                href={siteConfig.bookingUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                {siteConfig.bookingUrl}
-              </a>
-            </li>
-            <li>
               Project brief: use the form on this page with your principal’s
               name and email - the human reads it either way.
-            </li>
-            <li>
-              A structured booking-request endpoint is planned but not live
-              yet. Until it exists, the booking link and the brief are the
-              paths.
             </li>
           </ul>
           <p className="form-note">

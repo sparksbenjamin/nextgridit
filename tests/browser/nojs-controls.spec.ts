@@ -75,7 +75,6 @@ test("no-JS labs hides the scan form and names the real doors", async ({
       expect.arrayContaining([
         "/contact/",
         "/contact/#brief",
-        expect.stringContaining("bookings.cloud.microsoft"),
       ]),
     );
     expect(
@@ -197,11 +196,11 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
 
   await page.goto("/contact/");
   expect(await page.locator("#brief").count(), "one #brief").toBe(1);
-  expect(await page.locator("#book-tab").count(), "one #book-tab").toBe(1);
   expect(
     await page.locator('a[href*="bookings.cloud.microsoft"]').count(),
-    "booking entry present",
-  ).toBeGreaterThanOrEqual(1);
+    "zero booking entries (R-841)",
+  ).toBe(0);
+  expect(await page.locator("#book-tab").count(), "no #book-tab").toBe(0);
 
   const hold = await page.request.get("/api/contact", { maxRedirects: 0 });
   expect(hold.status(), "GET /api/contact").toBe(405);
@@ -210,13 +209,13 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
   expect(bodyless.status(), "bodyless POST /api/contact").toBe(415);
 });
 
-test("without JavaScript the dead brief submit is gone and the three doors stay", async ({
+test("without JavaScript the dead brief submit is gone and the contact doors stay", async ({
   browser,
 }) => {
-  // R-489: with scripting off, form#brief resolves to GET on its own URL, so
+  // R-489/R-841: with scripting off, form#brief resolves to GET on its own URL, so
   // clicking "Send the brief" reloaded /contact/?website=…&problem=… and lost the
   // typed brief with no delivery or confirmation. The control now has to be gone
-  // for no-JS visitors while the booking, mailto: and tel: doors stay usable.
+  // for no-JS visitors while the mailto: and tel: doors stay usable.
   const noJs = await browser.newContext({
     javaScriptEnabled: false,
     viewport: { width: 1440, height: 900 },
@@ -248,8 +247,7 @@ test("without JavaScript the dead brief submit is gone and the three doors stay"
     const all = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")];
     return {
       booking: all.filter(
-        (a) =>
-          a.href.includes("bookings.cloud.microsoft") && visible(a),
+        (a) => a.href.includes("bookings.cloud.microsoft"),
       ).length,
       mailto: all.filter(
         (a) =>
@@ -264,7 +262,7 @@ test("without JavaScript the dead brief submit is gone and the three doors stay"
       innerWidth: window.innerWidth,
     };
   });
-  expect(doors.booking, "a visible booking anchor without JS").toBeGreaterThan(0);
+  expect(doors.booking, "zero booking anchors without JS (R-841)").toBe(0);
   expect(
     doors.mailto,
     "at least one visible mailto:contact@nextgridit.com",
@@ -294,6 +292,6 @@ test("without JavaScript the dead brief submit is gone and the three doors stay"
     "the submit is visible with JS on",
   ).toBeVisible();
   await expect(jsPage.locator("#brief")).toHaveCount(1);
-  await expect(jsPage.locator("#book-tab")).toHaveCount(1);
+  await expect(jsPage.locator("#book-tab")).toHaveCount(0);
   await jsOn.close();
 });

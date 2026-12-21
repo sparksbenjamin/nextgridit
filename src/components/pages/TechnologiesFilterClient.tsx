@@ -1,6 +1,6 @@
 "use client";
 
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
@@ -193,7 +193,7 @@ export function TechnologiesFilterClient() {
             platform in mind, we can help you assess whether it fits the
             project.
           </p>
-          <BookingLink className="text-link mt-3" />
+          <BriefLink className="text-link mt-3" />
         </div>
       )}
     </div>

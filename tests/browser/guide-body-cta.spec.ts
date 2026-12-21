@@ -50,7 +50,7 @@ for (const path of GUIDES) {
         const panelTop = panel ? panel.getBoundingClientRect().top : null;
         return {
           hash: window.location.hash,
-          door: document.documentElement.dataset.door ?? null,
+          briefForm: document.querySelectorAll("form#brief").length,
           headerBottom,
           panelTop,
           clearance: panelTop === null ? null : panelTop - headerBottom,
@@ -63,7 +63,7 @@ for (const path of GUIDES) {
       });
 
       expect(m.hash, `${label}: hash`).toBe("#brief");
-      expect(m.door, `${label}: door`).toBe("brief");
+      expect(m.briefForm, `${label}: the brief form is the door`).toBe(1);
       expect(m.panelTop, `${label}: #brief present`).not.toBeNull();
       expect(
         m.clearance,

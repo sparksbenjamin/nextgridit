@@ -314,7 +314,7 @@ export default function PricingPage() {
         </dl>
         <p className="theme-copy">
           Rather talk it through first?{" "}
-          <Link className="text-link" href="/contact/#book-panel">
+          <Link className="text-link" href="/contact/#brief">
             Book the free scoping call
           </Link>
           .

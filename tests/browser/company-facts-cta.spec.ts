@@ -36,7 +36,7 @@ test("company facts has a visible contact CTA above the footer", async ({
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/company-facts/");
-  const send = page.getByRole("link", { name: "Send project details" });
+  const send = page.getByRole("link", { name: "Send a project brief" });
   await expect(send).toBeVisible();
   await send.press("Enter");
   await page.waitForURL(/\/contact\//);

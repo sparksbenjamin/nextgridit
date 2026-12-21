@@ -1,4 +1,4 @@
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -102,7 +102,7 @@ export default async function TechnologyDetailPage({
         title={`${technology.name} support.`}
         description={technology.summary}
       >
-        <BookingLink className="button-primary" />
+        <BriefLink className="button-primary" />
       </PageIntro>
       {technology.overview?.length ? (
         <section className="detail-section">

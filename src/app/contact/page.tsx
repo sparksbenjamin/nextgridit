@@ -7,7 +7,7 @@ import { siteConfig } from "@/lib/site-data";
 const pageMetadata = createMetadata({
   title: "Contact",
   description:
-    "Book an IT project consultation with NextGridIT or send your project details. Discuss IT transitions, security, and infrastructure in Seneca and Upstate SC.",
+    "Send your IT project brief to NextGridIT, or call to discuss IT transitions, security, and infrastructure in Seneca and Upstate SC.",
   path: "/contact/",
 });
 
@@ -35,11 +35,6 @@ export default function ContactPage() {
     name: "Contact NextGridIT",
     mainEntity: {
       "@id": `${siteConfig.url}/#professionalservice`,
-    },
-    potentialAction: {
-      "@type": "ReserveAction",
-      name: "Book an IT project consultation",
-      target: siteConfig.bookingUrl,
     },
   };
 

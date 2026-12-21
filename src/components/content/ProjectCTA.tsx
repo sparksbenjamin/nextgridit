@@ -1,9 +1,12 @@
-import Link from "next/link";
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 
+// R-841: the shared next-step CTA. The former booking button and the
+// "Send project details" text link both led to a conversation; with Bookings
+// gone they would be two links to the same brief form, so the component now
+// carries ONE primary CTA (the clarity bar's one-primary-CTA rule).
 export function ProjectCTA({
   title = "A clearer path forward starts here.",
-  description = "Choose a time to discuss your IT challenge, project fit, and practical next steps. Prefer to start by email? Send a few details instead.",
+  description = "Send a project brief and you’ll hear back within one business week — what you’re trying to fix, a bit about the environment, and a real first answer. Prefer to talk now? Call (864) 780-0202.",
 }: {
   title?: string;
   description?: string;
@@ -16,10 +19,7 @@ export function ProjectCTA({
         <p>{description}</p>
       </div>
       <div className="project-cta-actions">
-        <BookingLink />
-        <Link href="/contact/#brief" className="text-link">
-          Send project details
-        </Link>
+        <BriefLink />
       </div>
     </section>
   );

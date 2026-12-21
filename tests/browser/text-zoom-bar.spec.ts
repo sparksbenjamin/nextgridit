@@ -139,15 +139,15 @@ test("200% text: the bar keeps its size, one-line labels and self-hitting target
         `${label} bar height stays a bottom strip (${Math.round(m.bar!.height)} px)`,
       ).toBeLessThanOrEqual(80);
 
-      // Booking label: at most two lines, never broken mid-word.
-      const booking = m.labels[m.labels.length - 1];
-      expect(booking, `${label} booking label`).toBeTruthy();
+      // Brief label: at most two lines, never broken mid-word.
+      const brief = m.labels[m.labels.length - 1];
+      expect(brief, `${label} brief label`).toBeTruthy();
       expect(
-        booking.lines,
-        `${label} booking label lines (${booking.text} @ ${booking.fontSize} px)`,
+        brief.lines,
+        `${label} brief label lines (${brief.text} @ ${brief.fontSize} px)`,
       ).toBeLessThanOrEqual(2);
-      expect(booking.text, `${label} label text intact`).toContain(
-        "Book a consultation",
+      expect(brief.text, `${label} label text intact`).toContain(
+        "Send a project brief",
       );
 
       expect(m.overlap, `${label} bar halves do not overlap`).toBe(false);
@@ -219,7 +219,7 @@ test("200% text: /contact/#brief lands at least 8 px below the header", async ({
         headerBottom: Math.round(hb.bottom),
         panelTop: Math.round(pb.top),
         clearance: Math.round(pb.top - hb.bottom),
-        bookTab: !!document.getElementById("book-tab"),
+        briefForm: document.querySelectorAll("form#brief").length,
         widths: {
           scroll: document.documentElement.scrollWidth,
           client: document.documentElement.clientWidth,
@@ -232,7 +232,7 @@ test("200% text: /contact/#brief lands at least 8 px below the header", async ({
       m.clearance,
       `${label} #brief clear of the header (${m.panelTop} vs ${m.headerBottom})`,
     ).toBeGreaterThanOrEqual(8);
-    expect(m.bookTab, `${label} booking entry present`).toBe(true);
+    expect(m.briefForm, `${label} brief form present`).toBe(1);
     expect(m.widths, `${label} width equality`).toEqual({
       scroll: viewport.width,
       client: viewport.width,

@@ -74,7 +74,6 @@
    this offset: the hash targets sit inside a tab shell that shrinks after
    hydration. */
 #brief,
-#book-panel,
 #agent {
   /* R-622: 7rem left #brief 15.7 px below the header at 1440x900; the extra
      pixel rounds the clearance to the 16 px the row asks for. */
@@ -2286,7 +2285,7 @@ html[data-agent="open"] .contact-agent-note > summary {
   html[data-hero-cta="visible"] .mobile-contact-bar {
     display: none;
   }
-  /* R-621/R-622: while the page's own booking control is in view the bar is a
+  /* R-621/R-622/R-841: while the page's own brief CTA is in view the bar is a
      duplicate that also sits on top of the content beneath it. Hide the paint
      and the hit area but keep the box, so the guest geometry above still
      measures the bar's band. */
@@ -2678,7 +2677,6 @@ html[data-agent="open"] .contact-agent-note > summary {
     display: none !important;
   }
 
-  a[href^="https://bookings.cloud.microsoft"]::after,
   a[href^="mailto:"]::after,
   a[href^="tel:"]::after,
   a[href*="github.com/nextgridit"]::after {

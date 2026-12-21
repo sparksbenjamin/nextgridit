@@ -1,4 +1,4 @@
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight, IconBrandLinkedin, IconCheck } from "@tabler/icons-react";
@@ -70,7 +70,7 @@ export default function AboutPage() {
             Based in Seneca, South Carolina
           </p>
           <div className="founder-links">
-            <BookingLink className="text-link" />
+            <BriefLink className="text-link" />
             <a
               className="text-link"
               href={siteConfig.founderLinkedin}

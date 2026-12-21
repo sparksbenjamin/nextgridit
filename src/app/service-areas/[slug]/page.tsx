@@ -1,4 +1,4 @@
-import { BookingLink } from "@/components/content/BookingLink";
+import { BriefLink } from "@/components/content/BriefLink";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -119,7 +119,7 @@ export default async function ServiceAreaDetailPage({
           title={`IT services in ${location.city}.`}
           description={location.summary}
         >
-          <BookingLink className="button-primary" />
+          <BriefLink className="button-primary" />
         </PageIntro>
         <aside className="detail-outcomes">
           <h2>Local project types</h2>

@@ -194,5 +194,5 @@ test("soft navigation keeps hash and history contracts", async ({ page }) => {
   expect(contact.status()).toBe(200);
   const body = await contact.text();
   expect(body).toContain('id="brief"');
-  expect(body).toContain("bookings.cloud.microsoft");
+  expect(body).not.toContain("bookings.cloud.microsoft");
 });

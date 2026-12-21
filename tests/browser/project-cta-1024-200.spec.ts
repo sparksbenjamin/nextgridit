@@ -74,18 +74,18 @@ for (const path of PAGES) {
     ).toBeLessThanOrEqual(1024);
     expect(
       state.buttonRight!,
-      `booking button stays inside the viewport (right ${state.buttonRight})`,
+      `brief button stays inside the viewport (right ${state.buttonRight})`,
     ).toBeLessThanOrEqual(1024);
     // Screen confirmation: the button is inside the card, not hanging off it.
     expect(
       state.buttonRight!,
-      `booking button stays inside the card (right ${state.buttonRight} <= card ${state.cardRight})`,
+      `brief button stays inside the card (right ${state.buttonRight} <= card ${state.cardRight})`,
     ).toBeLessThanOrEqual(state.cardRight! + 0.5);
     expect(
       state.buttonLeft!,
-      `booking button starts inside the card (left ${state.buttonLeft} >= card ${state.cardLeft})`,
+      `brief button starts inside the card (left ${state.buttonLeft} >= card ${state.cardLeft})`,
     ).toBeGreaterThanOrEqual(state.cardLeft! - 0.5);
-    // The control still exists and still says what it said.
-    expect(state.label).toContain("Book a consultation");
+    // The control still exists and still says what it said (R-841 label).
+    expect(state.label).toContain("Send a project brief");
   });
 }

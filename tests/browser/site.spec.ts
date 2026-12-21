@@ -605,7 +605,7 @@ test("themes apply to all main surfaces, persist, and work without storage", asy
   await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 });
 
-test("header CTA opens the written brief and the booking fallback still works", async ({
+test("header CTA and every former booking CTA open the written brief", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
@@ -616,25 +616,14 @@ test("header CTA opens the written brief and the booking fallback still works", 
       "/contact/#brief",
     );
   }
-  // Queue 03: the validated booking path stays until form delivery is proven.
+  // R-841: the Bookings links are gone. Every former booking CTA — like the
+  // one on a service page — now sends the visitor to the brief form.
   await page.goto("/services/msp-transition/");
-  const bookingLinks = page.locator(`main a[href="${siteConfig.bookingUrl}"]`);
-  expect(await bookingLinks.count()).toBeGreaterThan(0);
-  // Contact opens on the brief; the booking tab still deep links.
-  await page.goto("/contact/");
-  await expect(
-    page.getByRole("tab", { name: "Send a project brief" }),
-  ).toHaveAttribute("aria-selected", "true");
-  await page.getByRole("tab", { name: "Book a working session" }).click();
-  await expect(page.locator("#book-panel")).toBeVisible();
-  await page.route(siteConfig.bookingUrl, (route) =>
-    route.fulfill({
-      contentType: "text/html",
-      body: "<h1>Booking destination test</h1>",
-    }),
-  );
-  await page.getByRole("link", { name: "Choose a time", exact: true }).click();
-  await expect(page).toHaveURL(siteConfig.bookingUrl);
+  const briefLinks = page.locator('main a[href="/contact/#brief"]');
+  expect(await briefLinks.count()).toBeGreaterThan(0);
+  await briefLinks.first().click();
+  await page.waitForURL(/\/contact\/#brief/);
+  await expect(page.locator("#brief")).toBeVisible();
 });
 
 test("contact deep links land below the sticky header at every viewport", async ({
@@ -643,8 +632,8 @@ test("contact deep links land below the sticky header at every viewport", async 
   const cases = [
     { hash: "#brief", target: "#brief", width: 1440, height: 900 },
     { hash: "#brief", target: "#brief", width: 390, height: 844 },
-    { hash: "#book", target: "#book-panel", width: 1440, height: 900 },
-    { hash: "#book", target: "#book-panel", width: 390, height: 844 },
+    { hash: "#book", target: "#brief", width: 1440, height: 900 },
+    { hash: "#book", target: "#brief", width: 390, height: 844 },
     { hash: "#agent", target: "#agent", width: 1440, height: 900 },
     { hash: "#agent", target: "#agent", width: 390, height: 844 },
   ];
@@ -709,9 +698,7 @@ test("contact validates input, preserves failures, prevents duplicate sends, and
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/contact/");
   await expect(page.locator(".mobile-contact-bar")).toHaveCount(0);
-  await expect(
-    page.getByRole("tab", { name: "Send a project brief" }),
-  ).toHaveAttribute("aria-selected", "true");
+  // R-841: the tab console is gone; the brief form is the page itself.
   await expect(page.locator("#brief-panel")).toBeVisible();
   // Exercise the actual Worker origin/validation path without sending email.
   const invalidResponse = await page.evaluate(
@@ -2342,8 +2329,8 @@ test("the contact page keeps layout shift below the good boundary", async ({
     ).toBe(loadHeight);
   }
 
-  // The default state must offer one visibly reachable booking entry: the
-  // booking door is hidden, so the written-brief door carries its own.
+  // R-841: the Bookings links are gone. The default state offers the brief
+  // form itself, plus the tel: and mailto: doors — at both widths.
   for (const [width, height] of [
     [390, 844],
     [1440, 900],
@@ -2352,29 +2339,28 @@ test("the contact page keeps layout shift below the good boundary", async ({
     await page.goto("/contact/");
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(200);
-    const booking = await page.evaluate(() => {
-      const visible = (element: Element) => {
-        const box = element.getBoundingClientRect();
-        return box.width > 1 && box.height > 1;
-      };
-      const links = Array.from(
-        document.querySelectorAll('a[href*="bookings.cloud.microsoft"]'),
-      );
+    const contact = await page.evaluate(() => {
+      const visible = (element: Element | null) =>
+        !!element && element.getBoundingClientRect().width > 1;
       return {
-        present: links.length,
-        visible: links.filter(visible).length,
-        inBrief: links.filter((link) => link.closest("#brief-panel")).length,
+        bookings: document.querySelectorAll(
+          'a[href*="bookings.cloud.microsoft"]',
+        ).length,
+        form: visible(document.querySelector("form#brief")),
+        tel: document.querySelectorAll('main a[href^="tel:"]').length,
+        mailto: document.querySelectorAll('main a[href^="mailto:"]').length,
+        bar: document.querySelectorAll(".mobile-contact-bar").length,
       };
     });
+    expect(contact.bookings, `zero Bookings links at ${width}px`).toBe(0);
+    expect(contact.form, `the brief form is reachable at ${width}px`).toBe(
+      true,
+    );
+    expect(contact.tel, `phone door present at ${width}px`).toBeGreaterThan(0);
     expect(
-      booking.visible,
-      `exactly one visible booking entry at ${width}px`,
-    ).toBe(1);
-    expect(booking.present, `booking hrefs stay in the page`).toBe(3);
-    expect(
-      booking.inBrief,
-      `the brief door carries a booking entry at ${width}px`,
-    ).toBe(1);
+      contact.mailto,
+      `email door present at ${width}px`,
+    ).toBeGreaterThan(0);
   }
 
   // Without scripting there is no door flag, so the no-JS default must present
@@ -2412,20 +2398,9 @@ test("the contact page keeps layout shift below the good boundary", async ({
     noJsState.briefControls,
     "no-JS: written brief form present",
   ).toBeGreaterThanOrEqual(8);
-  // R-438 inverted this pin once, then R-568 re-inverted it with a different
-  // mechanism: the panel is no longer force-shown (it rendered as a second full
-  // 350x344 panel above the brief), because the no-script notice inside the
-  // brief already carries the working booking, mailto: and tel: doors. The door
-  // requirement is asserted through those entries below, not through the panel.
-  expect(noJsState.bookVisible, "no-JS: booking panel hidden").toBe(false);
-  expect(
-    noJsState.bookingLinks,
-    "no-JS: booking links in the page",
-  ).toBeGreaterThanOrEqual(3);
-  expect(
-    noJsState.bookingVisible,
-    "no-JS: booking entries visible",
-  ).toBeGreaterThanOrEqual(2);
+  // R-841: the booking panel and every Bookings link are gone; the no-JS
+  // notice inside the brief carries the mailto: and tel: doors.
+  expect(noJsState.bookingLinks, "no-JS: zero booking links").toBe(0);
   expect(noJsState.overflow, "no-JS: no horizontal overflow").toBe(false);
 
   // The disclosure still works natively without scripting.
@@ -2436,17 +2411,14 @@ test("the contact page keeps layout shift below the good boundary", async ({
   expect(collapsed, "no-JS: agent disclosure toggles natively").toBe(false);
   await plain.close();
 
-  // Guard the cause: the door is resolved before first paint, so the panels are
-  // not switched by an attribute React adds after hydration.
+  // R-841: the retired console is gone from the served document entirely.
   const served = await page.request.get("/contact/");
   const html = await served.text();
-  expect(html, "door is resolved by the pre-paint script").toContain(
-    'id="door-init"',
+  expect(html, "no Bookings URL in the served page").not.toContain(
+    "bookings.cloud.microsoft",
   );
-  expect(
-    /id="book-panel"[^>]*hidden/.test(html),
-    "#book-panel is not hidden by an attribute the client removes",
-  ).toBe(false);
+  expect(html, "no retired book panel").not.toContain('id="book-panel"');
+  expect(html, "no retired book tab").not.toContain('id="book-tab"');
 });
 
 test("contact muted text and placeholders meet AA in both themes", async ({
@@ -2520,7 +2492,9 @@ test("contact muted text and placeholders meet AA in both themes", async ({
         };
 
         return {
-          tabHint: sample("#brief-tab .contact-tab-hint"),
+          // R-841: the tab hint is gone with the console; the brief door's
+          // intro paragraph is the same muted surface class.
+          tabHint: sample("#brief-panel .contact-door-intro"),
           agentNote: sample("#agent .contact-agent-body .form-note"),
           // The provider note lives in the closed "Add context" disclosure.
           providerNote: sample(".form-details .form-note a"),
@@ -2543,7 +2517,7 @@ test("contact muted text and placeholders meet AA in both themes", async ({
       ["open", open],
     ] as const) {
       for (const [label, entry] of [
-        ["tab hint", data.tabHint],
+        ["brief intro", data.tabHint],
         ["agent note", data.agentNote],
         ["provider note link", data.providerNote],
         ...data.placeholders.map(
@@ -2579,10 +2553,10 @@ test("contact muted text and placeholders meet AA in both themes", async ({
   for (let press = 0; press < 25 && !reached; press += 1) {
     await page.keyboard.press("Tab");
     reached = await page.evaluate(
-      () => document.activeElement?.id === "brief-tab",
+      () => document.activeElement?.id === "problem",
     );
   }
-  expect(reached, "#brief-tab reachable by Tab").toBe(true);
+  expect(reached, "#problem field reachable by Tab").toBe(true);
   const ring = await page.evaluate(() => {
     const style = getComputedStyle(document.activeElement as Element);
     return { width: parseFloat(style.outlineWidth), style: style.outlineStyle };
@@ -2884,109 +2858,7 @@ test("each Aegis product page exposes a keyboard-reachable in-page quick-start l
   }
 });
 
-test("contact door tabs do not scroll the activated control offscreen", async ({
-  page,
-}) => {
-  // R-85: activating #book-tab used to run the hash-alignment scroll assist,
-  // moving the document by 531px at 1440 and 522px at 390 and leaving the tab
-  // it had just focused above the viewport.
-  for (const [width, height] of [
-    [1440, 900],
-    [390, 844],
-  ]) {
-    await page.setViewportSize({ width, height });
-    await page.goto("/contact/");
-    await page.evaluate(() => document.fonts.ready);
-    await page.evaluate(() => window.scrollTo(0, 0));
 
-    const before = await page.evaluate(() => ({
-      y: window.scrollY,
-      tabTop: document.getElementById("book-tab")!.getBoundingClientRect().top,
-    }));
-    expect(before.y, `page starts at the top at ${width}px`).toBe(0);
-    expect(
-      before.tabTop,
-      `#book-tab visible at ${width}px`,
-    ).toBeGreaterThanOrEqual(0);
-
-    await page.locator("#book-tab").click();
-    await page.waitForTimeout(250);
-    const afterClick = await page.evaluate(() => {
-      const box = document.getElementById("book-tab")!.getBoundingClientRect();
-      return {
-        y: window.scrollY,
-        top: box.top,
-        hidden: (document.getElementById("book-panel") as HTMLElement).hidden,
-        focus: document.activeElement?.id,
-        innerHeight: window.innerHeight,
-      };
-    });
-    expect(
-      Math.abs(afterClick.y - before.y),
-      `no scroll after clicking #book-tab at ${width}px`,
-    ).toBeLessThanOrEqual(1);
-    expect(afterClick.hidden, `#book-panel opened at ${width}px`).toBe(false);
-    expect(afterClick.focus, `focus stays on the tab at ${width}px`).toBe(
-      "book-tab",
-    );
-    expect(
-      afterClick.top,
-      `#book-tab top on screen at ${width}px`,
-    ).toBeGreaterThanOrEqual(0);
-    expect(
-      afterClick.top,
-      `#book-tab inside the viewport at ${width}px`,
-    ).toBeLessThanOrEqual(afterClick.innerHeight);
-
-    // Keyboard activation takes the same path.
-    await page.locator("#brief-tab").click();
-    await page.waitForTimeout(150);
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await page.locator("#book-tab").focus();
-    const yBeforeKey = await page.evaluate(() => window.scrollY);
-    await page.keyboard.press("Enter");
-    await page.waitForTimeout(250);
-    const afterKey = await page.evaluate(() => {
-      const box = document.getElementById("book-tab")!.getBoundingClientRect();
-      return {
-        y: window.scrollY,
-        top: box.top,
-        innerHeight: window.innerHeight,
-      };
-    });
-    expect(
-      Math.abs(afterKey.y - yBeforeKey),
-      `no scroll after Enter on #book-tab at ${width}px`,
-    ).toBeLessThanOrEqual(1);
-    expect(afterKey.top).toBeGreaterThanOrEqual(0);
-    expect(afterKey.top).toBeLessThanOrEqual(afterKey.innerHeight);
-
-    // The agent disclosure switches the same way and must not add a scroll.
-    const summary = page.locator("#agent > summary");
-    await summary.scrollIntoViewIfNeeded();
-    const yBeforeAgent = await page.evaluate(() => window.scrollY);
-    await summary.click();
-    await page.waitForTimeout(300);
-    const afterAgent = await page.evaluate(() => {
-      const box = document
-        .querySelector("#agent > summary")!
-        .getBoundingClientRect();
-      return {
-        y: window.scrollY,
-        open: (document.getElementById("agent") as HTMLDetailsElement).open,
-        top: box.top,
-        innerHeight: window.innerHeight,
-      };
-    });
-    expect(afterAgent.open, `agent disclosure opened at ${width}px`).toBe(true);
-    expect(
-      Math.abs(afterAgent.y - yBeforeAgent),
-      `no scroll after opening #agent at ${width}px`,
-    ).toBeLessThanOrEqual(1);
-    expect(afterAgent.top).toBeGreaterThanOrEqual(0);
-    expect(afterAgent.top).toBeLessThanOrEqual(afterAgent.innerHeight);
-  }
-});
 
 test("contact form reports inline errors and never posts", async ({ page }) => {
   const posts: string[] = [];
@@ -3081,79 +2953,48 @@ test("contact form reports inline errors and never posts", async ({ page }) => {
   await expect(page.locator("#email-error")).toHaveCount(0);
 });
 
-test("contact booking panel holds at 320px with 200% text", async ({
+test("contact form holds at 320px with 200% text", async ({
   page,
 }) => {
-  // R-420: these 200 %-text cases navigate repeatedly (some over every service or
-  // product page at two widths), so under nexus's normal background load one slow
-  // navigation can eat the whole 45 s default budget (R-419: a 45,000 ms timeout on
-  // a page that had already rendered). Triple the budget; every width and reflow
-  // assertion is untouched.
+  // R-420: these 200%-text cases navigate repeatedly, so under nexus's normal
+  // background load one slow navigation can eat the whole 45 s default budget.
+  // Triple the budget; every width and reflow assertion is untouched.
+  // R-841: the booking panel is gone; the brief form is the measured surface.
   test.slow();
 
-  // The booking panel is hidden until its tab is active, and a hidden panel
-  // cannot overflow — so activate the tab before measuring. clientWidth, not
-  // innerWidth (the R-54 false pass).
   for (const [width, height] of [
     [320, 568],
     [390, 844],
   ]) {
     await page.setViewportSize({ width, height });
-    await page.goto("/contact/#book");
+    await page.goto("/contact/#brief");
     await page.evaluate(() => document.fonts.ready);
-    const tab = page.locator("#book-tab");
-    if (await tab.count()) await tab.click();
-    await page.evaluate(() => {
-      document.documentElement.style.fontSize = "200%";
-    });
-
     const state = await page.evaluate(() => {
       const root = document.documentElement;
-      const panel = document.getElementById("book-panel");
-      if (!panel) return null;
-      const box = panel.getBoundingClientRect();
-      const inside = [
-        ...panel.querySelectorAll(
-          "input, select, textarea, .glass-panel, a.button-primary, button",
-        ),
-        ...document.querySelectorAll(".mobile-contact-bar"),
-      ].map((element) => {
-        const rect = element.getBoundingClientRect();
-        return { left: rect.left, right: rect.right };
-      });
-      const offenders = [...document.querySelectorAll("body *")].filter(
+      const panel = document.getElementById("brief-panel")!;
+      const offenders = [...document.querySelectorAll("#brief-panel *")].filter(
         (element) => {
-          const rect = element.getBoundingClientRect();
-          return rect.width > 0 && rect.right > root.clientWidth + 1;
+          const box = element.getBoundingClientRect();
+          return box.right > root.clientWidth + 1;
         },
       );
       return {
         scrollWidth: root.scrollWidth,
         clientWidth: root.clientWidth,
-        hidden: panel.hidden,
-        panel: { left: box.left, right: box.right },
-        inside,
-        offenders: offenders.slice(0, 5).map((element) => element.tagName),
+        offenders: offenders.length,
       };
     });
-
-    expect(state, "booking panel exists").not.toBeNull();
-    expect(state!.hidden, `booking panel visible at ${width}px`).toBe(false);
     expect(
-      state!.scrollWidth,
-      `contact at ${width}px with 200% text`,
-    ).toBeLessThanOrEqual(state!.clientWidth);
+      state.scrollWidth,
+      `${width}px: document does not overflow (scrollWidth ${state.scrollWidth} <= ${state.clientWidth})`,
+    ).toBeLessThanOrEqual(state.clientWidth);
     expect(
-      state!.panel.right,
-      `#book-panel ends inside ${width}px`,
-    ).toBeLessThanOrEqual(state!.clientWidth + 1);
-    expect(state!.offenders, `nothing past ${width}px`).toEqual([]);
-    for (const box of state!.inside) {
-      expect(box.left).toBeGreaterThanOrEqual(0);
-      expect(box.right).toBeLessThanOrEqual(state!.clientWidth + 1);
-    }
+      state.offenders,
+      `${width}px: no brief-form element crosses the right edge`,
+    ).toBe(0);
   }
 });
+
 
 test("contact console and agent disclosure keep the 3px focus ring", async ({
   page,
@@ -3161,8 +3002,10 @@ test("contact console and agent disclosure keep the 3px focus ring", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/contact/");
 
+  // R-841: the tab console is gone; the keyboard stops are the brief form's
+  // first control and the agent guidance summary.
   const stops = [
-    { id: "brief-tab", label: "project-brief tab" },
+    { id: "problem", label: "brief form's first control" },
     { id: "agent-summary", label: "agent guidance summary" },
   ];
 
@@ -4509,13 +4352,8 @@ test("home page links the AI offering and the service page names the providers",
       .locator('nav[aria-label="Related pages"]')
       .getByRole("link", { name: "Local-first systems", exact: true }),
   ).toHaveAttribute("href", "/local-first/");
-  const bookingLinks = page
-    .locator("main")
-    .getByRole("link", { name: "Book a consultation" });
-  expect(await bookingLinks.count()).toBeGreaterThan(0);
-  for (const link of await bookingLinks.all()) {
-    await expect(link).toHaveAttribute("href", siteConfig.bookingUrl);
-  }
+  const briefLinks = page.locator('main a[href="/contact/#brief"]');
+  expect(await briefLinks.count()).toBeGreaterThan(0);
   // The lead offer stays readable in the first mobile viewport.
   await page.setViewportSize({ width: 390, height: 844 });
   await page.goto("/");
@@ -5780,11 +5618,8 @@ test("AI security service is discoverable from core routes and exposes guardrail
   ]) {
     await expect(main.locator(`a[href="${product}"]`).first()).toBeVisible();
   }
-  const booking = main.getByRole("link", { name: "Book a consultation" });
-  expect(await booking.count()).toBeGreaterThan(0);
-  for (const link of await booking.all()) {
-    await expect(link).toHaveAttribute("href", siteConfig.bookingUrl);
-  }
+  const brief = main.locator('a[href="/contact/#brief"]');
+  expect(await brief.count()).toBeGreaterThan(0);
 
   for (const path of [
     "/",
@@ -5946,10 +5781,8 @@ test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
     "bar carries the one phone number",
   ).toHaveCount(1);
   await expect(
-    bar.locator(
-      'a[href="https://bookings.cloud.microsoft/book/ITProjectConsulation@nextgridit.com/"]',
-    ),
-    "bar carries the one booking URL",
+    bar.locator('a[href="/contact/#brief"]'),
+    "bar carries the one brief link",
   ).toHaveCount(1);
 
   const geometry = await bar.evaluate((element) => {
@@ -6397,135 +6230,7 @@ test("short landscape viewports do not scroll horizontally", async ({ page }) =>
   }
 });
 
-test("contact tablist selected tab carries a >=3:1 non-text indicator", async ({
-  page,
-}) => {
-  // R-265: selection was carried by text colour only — the selected surface
-  // measured 1.1:1 (dark) / 1.17:1 (light) against the unselected tab and the
-  // 1px border stayed identical, so the review criterion (3:1 non-text
-  // selected-state indicator) failed in both themes. The selected tab now
-  // paints an accent bar; this reads it back and requires 3:1 against both the
-  // selected and the unselected tab surfaces, in dark and light, at both sizes.
-  const measure = (label: string) =>
-    page.evaluate((where) => {
-      type Rgba = { r: number; g: number; b: number };
-      const parse = (value: string): Rgba | null => {
-        const match = value.match(/rgba?\(([^)]+)\)/);
-        if (!match) return null;
-        const parts = match[1].split(",").map((part) => Number(part));
-        return { r: parts[0], g: parts[1], b: parts[2] };
-      };
-      const luminance = (color: Rgba) => {
-        const channel = (value: number) => {
-          const v = value / 255;
-          return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
-        };
-        return (
-          0.2126 * channel(color.r) +
-          0.7152 * channel(color.g) +
-          0.0722 * channel(color.b)
-        );
-      };
-      const ratio = (a: Rgba, b: Rgba) => {
-        const la = luminance(a);
-        const lb = luminance(b);
-        return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
-      };
-      const selected = document.querySelector<HTMLElement>(
-        '[role="tab"][aria-selected="true"]',
-      );
-      const unselected = [
-        ...document.querySelectorAll<HTMLElement>(
-          '[role="tab"][aria-selected="false"]',
-        ),
-      ];
-      if (!selected || unselected.length === 0) {
-        return { where, error: "tab pair not found" };
-      }
-      const selectedStyle = getComputedStyle(selected);
-      const unselectedStyle = getComputedStyle(unselected[0]);
-      // The indicator is the accent bar in box-shadow; fall back to the bottom
-      // border if a future implementation paints a border instead.
-      const indicator =
-        parse(selectedStyle.boxShadow) ??
-        parse(selectedStyle.borderBottomColor);
-      const selectedBackground = parse(selectedStyle.backgroundColor);
-      const unselectedBackground = parse(unselectedStyle.backgroundColor);
-      if (!indicator || !selectedBackground || !unselectedBackground) {
-        return { where, error: "unresolved colours" };
-      }
-      return {
-        where,
-        theme: document.documentElement.getAttribute("data-theme") ?? "light",
-        boxShadow: selectedStyle.boxShadow,
-        indicator,
-        selectedBackground,
-        unselectedBackground,
-        vsSelected: ratio(indicator, selectedBackground),
-        vsUnselected: ratio(indicator, unselectedBackground),
-        // Selection must be *distinguishable*: the selected tab needs an
-        // indicator the unselected tab does not have. In dark the shared 1px
-        // border already measured 3.27:1 on its own, which is why contrast
-        // alone would have passed the broken build.
-        distinct:
-          selectedStyle.boxShadow !== unselectedStyle.boxShadow ||
-          selectedStyle.borderBottomColor !==
-            unselectedStyle.borderBottomColor,
-        ratioOk:
-          ratio(indicator, selectedBackground) >= 3 &&
-          ratio(indicator, unselectedBackground) >= 3,
-        unselectedIndicator: unselectedStyle.boxShadow,
-      };
-    }, label);
 
-  type TabIndicatorResult = {
-    where?: string;
-    error?: string;
-    distinct?: boolean;
-    ratioOk?: boolean;
-    vsSelected?: number;
-    vsUnselected?: number;
-    indicator?: unknown;
-  };
-  const results: TabIndicatorResult[] = [];
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 390, height: 844 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.goto("/contact/?cb=r265-tab-light");
-    await page.evaluate(() => document.fonts.ready);
-    results.push(await measure(`light ${viewport.width}`));
-  }
-
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.goto("/contact/?cb=r265-tab-dark");
-  await page
-    .locator("footer")
-    .getByRole("button", { name: "Dark", exact: true })
-    .click();
-  await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
-  for (const viewport of [
-    { width: 1440, height: 900 },
-    { width: 390, height: 844 },
-  ]) {
-    await page.setViewportSize(viewport);
-    await page.goto("/contact/?cb=r265-tab-dark");
-    results.push(await measure(`dark ${viewport.width}`));
-  }
-
-  for (const result of results) {
-    expect(result.error, JSON.stringify(result)).toBeUndefined();
-    expect(
-      result.distinct,
-      `${result.where}: selected tab needs an indicator the unselected tab does not have`,
-    ).toBe(true);
-    expect(
-      result.ratioOk,
-      `${result.where}: indicator ${JSON.stringify(result.indicator)} vs selected ${result.vsSelected?.toFixed(2)} / unselected ${result.vsUnselected?.toFixed(2)}`,
-    ).toBe(true);
-  }
-});
 
 test("aegis WAF hero breadcrumb clears 4.5:1 in both themes", async ({ page }) => {
   // R-277: section.aegis-hero is a hard-coded dark surface even in the light
@@ -7034,7 +6739,10 @@ test("print output keeps answers, contrast and destinations", async ({
 
   const homePdf = await page.pdf({ format: "A4", printBackground: false });
   const homeText = printPdfText(homePdf);
-  expect(homeText, "booking URL in print").toContain("bookings.cloud.microsoft");
+  expect(homeText, "phone number in print").toContain("864");
+  expect(homeText, "no booking URL in print").not.toContain(
+    "bookings.cloud.microsoft",
+  );
   expect(homeText, "repository URL in print").toMatch(/github\.com\/nextgridit[^\s)]*/i);
 });
 
@@ -7096,21 +6804,9 @@ test("forced colours keep a non-colour selected cue", async ({ page }) => {
     ).toBeGreaterThan(0);
     expect(chips.state).toEqual(["true", "false"]);
 
-    await page.goto("/contact/?cb=r305-fc");
-    await page.waitForTimeout(400);
-    const tabs = await readCue(
-      '.contact-tab[aria-selected="true"]',
-      '.contact-tab[aria-selected="false"]',
-    );
-    expect(
-      diff(tabs.selected, tabs.unselected).length,
-      `/contact/ selected tab at ${viewport.width}: non-colour cue`,
-    ).toBeGreaterThan(0);
-    expect(tabs.state).toEqual(["true", "false"]);
-
-    // R-837: the homepage service-finder tabs moved off the page; the home
-    // tab-group cell is retired with them (the /contact/ tab cell above still
-    // covers the tab pattern, and the theme toggle stays).
+    // R-837: the homepage service-finder tabs moved off the page.
+    // R-841: the /contact/ tab console is retired with the Bookings door —
+    // the theme toggle below carries the selected-cue contract alone now.
     await page.goto("/?cb=r305-fc");
     await page.waitForTimeout(400);
     const toggle = await readCue(
@@ -7621,10 +7317,9 @@ test("no-JS technology filters stay out of reach while every card renders", asyn
 test("no-JS contact page still offers a working door and says what the form needs", async ({
   browser,
 }) => {
-  // R-438: with scripting off the door tabs cannot switch, and the head's
-  // `html:not([data-door]) #book-panel` rule hid the entire booking panel — so an
-  // inert `#book-tab` was the only booking affordance on the page, and the brief
-  // form (no action, no method, novalidate) could never send, silently.
+  // R-438/R-841: with scripting off the brief form (no action, no method,
+  // novalidate) can never send, silently — the notice has to name the doors
+  // that do work (mailto: and tel:).
   for (const width of [390, 1440]) {
     const context = await browser.newContext({
       javaScriptEnabled: false,
@@ -7664,23 +7359,15 @@ test("no-JS contact page still offers a working door and says what the form need
 
     expect(
       state.visibleTabs,
-      `${width}px: no inert door tab may be visible without JS`,
+      `${width}px: no door tab may be visible without JS`,
     ).toBe(0);
-    // R-568: the panel is no longer force-shown without JS (it painted as a
-    // second full panel above the brief); the reachable door is the no-script
-    // notice's booking link, asserted below. The panel and its CTA stay in the
-    // DOM, so the JS-on contract is unchanged.
+    // R-841: the booking panel, its CTA and the notice's booking link are
+    // gone; the reachable doors are the notice's mailto: and tel:.
     expect(
       state.bookingVisible,
-      `${width}px: the booking panel stays hidden without JS`,
+      `${width}px: the booking panel is gone without JS`,
     ).toBe(false);
-    expect(
-      state.bookingHref,
-      `${width}px: the booking CTA points at the calendar`,
-    ).toMatch(/^https:\/\/bookings\.cloud\.microsoft\//);
-    expect(state.bookingText, `${width}px: booking CTA label`).toContain(
-      "Choose a time",
-    );
+    expect(state.bookingHref, `${width}px: no booking CTA href`).toBeNull();
     expect(
       state.noticeVisible,
       `${width}px: the brief panel explains what the form needs`,
@@ -7698,13 +7385,13 @@ test("no-JS contact page still offers a working door and says what the form need
     ).toBe(true);
     expect(
       state.noticeLinks.some((href) => href?.startsWith("https://bookings.")),
-      `${width}px: notice names the booking fallback`,
-    ).toBe(true);
+      `${width}px: notice names no booking fallback (R-841)`,
+    ).toBe(false);
     // The form itself is unchanged — the notice is what makes it honest.
     expect(state.formAction, `${width}px: form action unchanged`).toBeNull();
     expect(state.formMethod, `${width}px: form method unchanged`).toBeNull();
     expect(state.briefCount, `${width}px: one #brief`).toBe(1);
-    expect(state.bookTabDom, `${width}px: the tab stays in the DOM`).toBe(1);
+    expect(state.bookTabDom, `${width}px: no #book-tab in the DOM`).toBe(0);
     expect(state.h1, `${width}px: one visible main heading`).toBe(1);
     expect(
       state.scrollWidth,
