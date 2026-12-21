@@ -1688,9 +1688,9 @@ export const locations: LocationPage[] = [
     city: "Anderson",
     title: "Network Infrastructure, Security, and IT Support in Anderson, SC",
     summary:
-      "Network upgrades, security hardening, vulnerability assessments, and IT support for organizations in Anderson, South Carolina.",
+      "Cyber insurance readiness, security assessments, and network work for Anderson, SC businesses — fixed prices, no retainer, remote-first with on-site days.",
     description:
-      "Anderson's growing business community needs reliable network infrastructure and practical security improvements — not enterprise-priced solutions that don't fit. NextGridIT supports Anderson-area organizations with network upgrades, vulnerability assessments, security hardening, and documentation-driven cleanup projects. With many businesses operating across Anderson County's mix of urban and rural areas, network reliability and ISP coverage gaps are common problems that need hands-on solutions. Anderson-area engagements are scoped the same way as everywhere else: a written plan first, then project work with a defined finish, documentation handed over at the end, and remote-first delivery with on-site days where hardware or a walkthrough needs them. The common starting points are a network that has grown by addition rather than design, a Microsoft 365 tenant nobody has reviewed, a security assessment needed for a customer or insurer, and a provider relationship that needs a clean exit. Each of those is scoped on its own terms rather than sold as a package.",
+      "Anderson's growing business community needs reliable network infrastructure and practical security improvements — not enterprise-priced solutions that don't fit. NextGridIT supports Anderson-area organizations with network upgrades, vulnerability assessments, security hardening, and documentation-driven cleanup projects. With many businesses operating across Anderson County's mix of urban and rural areas, network reliability and ISP coverage gaps are common problems that need hands-on solutions. Anderson-area engagements are scoped the same way as everywhere else: a written plan first, then project work with a defined finish, documentation handed over at the end, and remote-first delivery with on-site days where hardware or a walkthrough needs them. If you found this page by asking what cyber insurance costs or how to answer a carrier's questionnaire, that question is a good place to start, because it usually means a renewal date and a form nobody in the building can answer with proof. The Cyber Insurance Readiness Review is NextGridIT's lead offer for Anderson businesses with a policy: $1,500 fixed to walk your carrier's application or renewal questionnaire line by line, verify each control answer against real evidence — multi-factor authentication on email and remote access, endpoint detection coverage, backups that have actually been restored, a written incident response plan, staff training — and deliver an underwriter-ready evidence pack, a prioritized fix list, and a one-hour walkthrough. What the review does not do is promise coverage, approval, or any premium outcome; those decisions belong to the carrier. The fixed prices run the same way across the rest of the work: a Microsoft 365 Security Review at $1,250 (read-only, up to 50 users), an External Vulnerability Assessment at $2,500 (one primary domain, up to 32 public IPs), a HIPAA Security Risk Assessment at $3,000 for one location with up to 15 workstations ($750 per additional location) and the assessment refresh at $1,750 when a risk analysis from the last 24 months exists, and ad hoc work at $125/hour with a one-hour remote minimum. The full assessment fee is credited toward a remediation project booked within 60 days, travel is included across Anderson County, and there is no retainer to buy. The common starting points are a network that has grown by addition rather than design, a Microsoft 365 tenant nobody has reviewed, a security assessment needed for a customer or insurer, and a provider relationship that needs a clean exit. Each of those is scoped on its own terms rather than sold as a package. Work covers downtown Anderson, the corridors out toward the county line, and the rural stretches between; Clemson is a short drive up SC-76 when an engagement on that side of the county needs hands on hardware.",
     county: "Anderson County",
     coordinates: [-82.64167, 34.50333],
     nearbyCities: ["Clemson", "Greenville", "Seneca"],
@@ -1700,9 +1700,11 @@ export const locations: LocationPage[] = [
       "MSP transitions for growing businesses",
     ],
     relatedServices: [
+      "cyber-insurance-readiness",
       "network-wifi",
       "vulnerability-assessment",
       "infrastructure-hardening",
+      "microsoft-365",
       "msp-transition",
     ],
     faq: [
@@ -1724,7 +1726,12 @@ export const locations: LocationPage[] = [
       {
         question: "How much does IT consulting cost in Anderson?",
         answer:
-          "NextGridIT works on a project-based pricing model. We scope the work upfront and provide a clear estimate before starting. Contact us with your location, timeline, and the main problem you need solved, and we'll provide a straightforward assessment.",
+          "The prices are published, not quoted blind: a Cyber Insurance Readiness Review is $1,500 fixed, a Microsoft 365 Security Review $1,250, an External Vulnerability Assessment $2,500, a HIPAA Security Risk Assessment $3,000 for one location (up to 15 workstations, $750 per additional location), and ad hoc work $125/hour with a one-hour remote minimum. Every package is a fixed fee with a written scope. The scoping call is free.",
+      },
+      {
+        question: "What does cyber insurance readiness cost in Anderson?",
+        answer:
+          "The Cyber Insurance Readiness Review is $1,500 fixed: your carrier's application or renewal questionnaire walked line by line, each control answer verified against real evidence, an underwriter-ready evidence pack, a prioritized fix list, and a one-hour walkthrough. Fixes are quoted before work starts — from $2,000 for a scoped hardening project or $125/hour ad hoc — and an annual renewal re-check is $750. No promise of coverage or premium outcome; the deliverable is answers that are true and provable.",
       },
     ],
   },
@@ -1777,7 +1784,7 @@ export const locations: LocationPage[] = [
     metaDescription:
       "Small business IT support in Greenville, SC: HIPAA, Microsoft 365, vulnerability assessments, and network design for Greenville County organizations.",
     description:
-      "Greenville businesses do not all look alike. The city center and West End carry professional-services firms; medical practices are spread across Greenville County; and the I-85 corridor carries manufacturers and distributors with different uptime and access needs. NextGridIT scopes work around that reality — HIPAA security assessments for practices, Microsoft 365 migration and cleanup for growing teams, vulnerability assessments and penetration testing for organizations that need a clear picture, and network design for sites that are expanding or consolidating. The engagement is project-led, with the person who wrote the findings available for the follow-up.",
+      "Greenville businesses do not all look alike. The city center and West End carry professional-services firms; medical practices are spread across Greenville County; and the I-85 corridor carries manufacturers and distributors with different uptime and access needs. NextGridIT scopes work around that reality — HIPAA security assessments for practices, Microsoft 365 migration and cleanup for growing teams, vulnerability assessments and penetration testing for organizations that need a clear picture, and network design for sites that are expanding or consolidating. The engagement is project-led, with the person who wrote the findings available for the follow-up. Greenville has no shortage of IT providers selling per-user managed plans. What is harder to find here is an independent senior security assessor who does the work personally, publishes fixed prices, and sells no retainer. Professional experience behind this practice includes more than 100 medical offices assessed for HIPAA security, Medicaid compliance environments (MARS-E, NIST 800-53) worked daily, and credit in Microsoft's own security advisory for CVE-2025-33051. Greenville engagements start where the money questions are concrete: a HIPAA Security Risk Assessment at $3,000 fixed for one location, up to 15 workstations ($750 per additional location; larger practices quoted inside the published $3,000-$7,000 range), or the assessment refresh at $1,750 when a risk analysis from the last 24 months exists. A Microsoft 365 Security Review is $1,250 fixed — read-only, up to 50 users, with a prioritized fix list and a one-hour walkthrough. An External Vulnerability Assessment is $2,500 fixed for one primary domain, up to 32 public IPs. The lead offer for Greenville businesses with a cyber policy is the Cyber Insurance Readiness Review: $1,500 fixed to walk your carrier's renewal questionnaire line by line and verify every control answer against real evidence. Every package is a fixed fee with a written scope; travel is included — Greenville County is inside the five-county service area — and the full assessment fee is credited toward a remediation project booked within 60 days. Where ongoing support makes sense it is planned in blocks, not locked into a contract that is hard to leave. Work covers the city center and West End, practices across the county, and the I-85 corridor from Greer to the county line; analysis and follow-up are handled remotely where that fits, with on-site days scoped to the project.",
     county: "Greenville County",
     coordinates: [-82.3940104, 34.8526176],
     nearbyCities: ["Easley", "Anderson", "Clemson"],
@@ -1787,6 +1794,7 @@ export const locations: LocationPage[] = [
       "Vulnerability assessments and penetration testing",
     ],
     relatedServices: [
+      "cyber-insurance-readiness",
       "hipaa-security-assessment",
       "microsoft-365",
       "vulnerability-assessment",
@@ -1827,6 +1835,21 @@ export const locations: LocationPage[] = [
         question: "What does a Greenville security assessment include?",
         answer:
           "An assessment covers how work actually happens — walking the space, interviewing your people, and reviewing identity, email, access, backups, and network exposure. Findings are ranked by business impact, with a remediation roadmap your team or IT provider can execute.",
+      },
+      {
+        question: "What does a HIPAA security assessment cost in Greenville?",
+        answer:
+          "The entry package is fixed: a HIPAA Security Risk Assessment is $3,000 for one location, up to 15 workstations, with additional locations at $750 each; larger practices are quoted inside the published $3,000-$7,000 range. If a risk analysis from the last 24 months exists, the assessment refresh is $1,750. The full fee is credited toward a remediation project booked within 60 days.",
+      },
+      {
+        question: "Do you sell a monthly IT plan in Greenville?",
+        answer:
+          "No. Engagements are scoped projects with a fixed fee and a written scope — for example, a Microsoft 365 Security Review at $1,250 or an External Vulnerability Assessment at $2,500. Where ongoing support makes sense, it is planned in blocks, not locked into a retainer. The scoping call is free.",
+      },
+      {
+        question: "Can you help with a cyber insurance renewal in Greenville?",
+        answer:
+          "Yes — the Cyber Insurance Readiness Review is the lead offer: $1,500 fixed to walk your carrier's renewal questionnaire line by line, verify each control answer against real evidence (MFA, endpoint detection, tested backups, incident response plan, training), and deliver an underwriter-ready evidence pack with a prioritized fix list. No promise of coverage or premium outcome — answers that are true and provable, which is the part you control.",
       },
     ],
   },
