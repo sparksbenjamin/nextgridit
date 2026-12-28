@@ -176,7 +176,10 @@ export const services: Service[] = [
       "ransomware-response-recovery",
       "staff-security-briefing",
     ],
-    relatedPages: [{ href: "/process/", label: "How we work" }],
+    relatedPages: [
+      { href: "/process/", label: "How we work" },
+      { href: "/fix-list/", label: "This Week's Fix List — a weekly 10-minute check" },
+    ],
     faq: [
       {
         question: "Does this guarantee we get coverage or a better premium?",

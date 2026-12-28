@@ -38,7 +38,7 @@ export default function FixListHubPage() {
   return (
     <>
       <JsonLd id="fix-list-breadcrumbs" data={breadcrumbSchema} />
-      <EditionBody edition={latest} />
+      <EditionBody edition={latest} undatedH1 />
       <EditionArchive editions={editions} current={latest.editionDate} />
     </>
   );

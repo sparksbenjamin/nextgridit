@@ -131,6 +131,20 @@ export default function ResourcesPage() {
         </Link>
       </section>
 
+      <section aria-label="This Week's Fix List" className="detail-section">
+        <p className="eyebrow">Weekly</p>
+        <h2>This Week&rsquo;s Fix List</h2>
+        <p className="theme-copy max-w-prose mt-3">
+          A weekly list of what a small office should patch, cut from
+          CISA&rsquo;s exploited-vulnerability catalog: what to patch, how to
+          tell if it is yours, and how long it takes.
+        </p>
+        <Link className="text-link mt-3" href="/fix-list/">
+          Read this week&rsquo;s list
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </section>
+
       <section aria-label="Technology reference" className="detail-section">
         <p className="eyebrow">Technology reference</p>
         <h2>{technologiesTitle}</h2>

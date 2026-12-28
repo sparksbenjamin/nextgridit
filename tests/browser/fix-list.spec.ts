@@ -9,9 +9,11 @@ import { expect, test } from "@playwright/test";
 test("the fix-list hub shows the current edition with the standing honesty line", async ({
   page,
 }) => {
-  await page.goto("/fix-list/?cb=fixlist-1");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "This Week's Fix List — January 6, 2027",
+  await page.goto("/fix-list/?cb=fixlist-2");
+  // SEO finding 1 fix: the hub H1 is undated; only the edition page carries
+  // the dated H1.
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "This Week's Fix List",
   );
   await expect(
     page.locator("main"),
@@ -121,14 +123,32 @@ test("the sitemap carries the hub and editions, not the JSON or RSS files", asyn
 test("the llms surface carries the fix-list topic and edition URLs", async ({
   request,
 }) => {
-  const llms = await (await request.get("/llms.txt?cb=fixlist-1")).text();
+  const llms = await (await request.get("/llms.txt?cb=fixlist-2")).text();
   expect(llms).toContain("/llms/fix-list.md");
   const topic = await (
-    await request.get("/llms/fix-list.md?cb=fixlist-1")
+    await request.get("/llms/fix-list.md?cb=fixlist-2")
   ).text();
   expect(topic).toContain("https://www.nextgridit.com/fix-list/");
   expect(topic).toContain(
     "https://www.nextgridit.com/fix-list/2027-01-06/",
   );
   expect(topic).toContain("/fix-list/latest.json");
+});
+
+test("the fix-list hub is linked from the resources page and the lead-offer service page", async ({
+  page,
+}) => {
+  // SEO finding 2 fix: two in-site links to the hub, so the URL family is
+  // not orphaned.
+  await page.goto("/resources/?cb=fixlist-2");
+  const resourcesLink = page.locator('main a[href="/fix-list/"]');
+  await expect(resourcesLink).toHaveCount(1);
+  await expect(resourcesLink).toContainText("Read this week");
+
+  await page.goto("/services/cyber-insurance-readiness/?cb=fixlist-2");
+  const serviceLink = page.locator(
+    'nav[aria-label="Related pages"] a[href="/fix-list/"]',
+  );
+  await expect(serviceLink).toHaveCount(1);
+  await expect(serviceLink).toContainText("This Week's Fix List");
 });

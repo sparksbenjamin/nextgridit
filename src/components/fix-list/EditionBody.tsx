@@ -55,7 +55,16 @@ function ItemBlock({ item }: { item: FixListItem }) {
   );
 }
 
-export function EditionBody({ edition }: { edition: FixListEdition }) {
+export function EditionBody({
+  edition,
+  undatedH1 = false,
+}: {
+  edition: FixListEdition;
+  // SEO (releases/479eff5 seo.md, finding 1): the hub H1 stays undated so the
+  // hub and the dated edition page do not compete as near-duplicate pages;
+  // only the edition page carries the dated H1.
+  undatedH1?: boolean;
+}) {
   const items = edition.items ?? [];
   const top = (edition.topThree ?? [])
     .map((id) => items.find((item) => item.id === id))
@@ -65,7 +74,8 @@ export function EditionBody({ edition }: { edition: FixListEdition }) {
       <section className="detail-section">
         <p className="eyebrow mb-3">{formatFixListDate(edition.editionDate)}</p>
         <h1>
-          {edition.header.title} — {formatFixListDate(edition.editionDate)}
+          {edition.header.title}
+          {undatedH1 ? "" : ` — ${formatFixListDate(edition.editionDate)}`}
         </h1>
         <p className="theme-copy max-w-prose">{edition.header.intro}</p>
       </section>
