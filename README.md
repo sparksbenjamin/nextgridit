@@ -59,57 +59,28 @@ This project intentionally uses static export because the site is fully static a
 
 The API token should have permission to deploy Workers for the target account. `CLOUDFLARE_ACCOUNT_ID` is supported by Wrangler as an environment variable and helps ensure the deploy targets the correct account.
 
-## Contact Form Email Delivery
+## Contact Form Lead Capture
 
-The contact form can send mail directly through Microsoft 365 by using the Cloudflare Worker and Microsoft Graph.
+The contact form posts to `/api/contact`. The Worker writes the lead to the Twenty CRM and calls nothing else. It sends no email and holds no Microsoft 365 credentials.
 
-### Required Worker secrets
-
-For local `wrangler dev` preview, copy `.dev.vars.example` to `.dev.vars` and fill in:
+Set these two Worker secrets. For local `wrangler dev`, copy `.dev.vars.example` to `.dev.vars` instead.
 
 ```bash
-M365_TENANT_ID=
-M365_CLIENT_ID=
-M365_CLIENT_SECRET=
-CONTACT_FORM_FROM_EMAIL=contact@nextgridit.com
-CONTACT_FORM_TO_EMAIL=contact@nextgridit.com
+wrangler secret put TWENTY_API_URL
+wrangler secret put TWENTY_API_KEY
 ```
 
-For deployed environments, set the same values as Worker secrets:
+Use the limited "Website Lead Intake" key, never an Admin key.
 
-```bash
-wrangler secret put M365_TENANT_ID
-wrangler secret put M365_CLIENT_ID
-wrangler secret put M365_CLIENT_SECRET
-wrangler secret put CONTACT_FORM_FROM_EMAIL
-wrangler secret put CONTACT_FORM_TO_EMAIL
-```
+The opportunity record is the lead, and it carries the visitor's contact details. Company and person links are best effort, so a returning visitor (Twenty keeps emails unique) or a failed link never loses an inquiry. The form reports success only after the opportunity is saved. Otherwise it keeps the entered details and offers a prefilled `mailto:` link.
 
-### Microsoft 365 setup
-
-1. Create or choose a mailbox that will send the form messages, for example `contact@nextgridit.com`.
-2. Create an Entra app registration for the website contact form.
-3. Add the Microsoft Graph application permission `Mail.Send`.
-4. Grant admin consent for that permission.
-5. Create a client secret and store it as `M365_CLIENT_SECRET`.
-6. Use the sending mailbox address as `CONTACT_FORM_FROM_EMAIL`.
-7. Use the destination mailbox address as `CONTACT_FORM_TO_EMAIL`.
-
-If you want the app limited to one mailbox instead of broad tenant mail-send rights, add an Exchange application access restriction for the chosen contact mailbox after the basic flow is working.
-
-### Fallback behavior
-
-The form submits to `/api/contact`. If delivery cannot be confirmed, it preserves the entered details and offers a prefilled `mailto:` link. A success message appears only after the API accepts the message.
-
-### CRM lead sync (optional)
-
-Set `TWENTY_API_URL` and `TWENTY_API_KEY` as Worker secrets to create a matching company, person, and opportunity in Twenty after the email is delivered. The Worker records `leadSource = WEBSITE`, stores the original message in `inquiryDetails`, and copies any UTM and referrer fields. With either variable absent the form behaves exactly as before; a CRM failure is logged and never turns a delivered inquiry into an error.
+Alerts for new leads run behind the CRM, not in the Worker.
 
 ## Review checks
 
 Run `npm run check` (or `npm run site:check`) for lint, TypeScript, Worker regression tests, and the production static export. Every build also checks internal links, fragment targets, sitemap destinations, and page headings. These commands do not pull, commit, push, or deploy. `npm run site:sync` retains the existing PowerShell publishing workflow.
 
-The Worker regression tests mock Microsoft Graph and DNS; they never send real email. End-to-end mailbox delivery still requires the configured Microsoft 365 secrets and permissions.
+The Worker regression tests mock Twenty and DNS; they never write real CRM records.
 
 API routes run through the Worker before static assets. Requests accept JSON only, reject cross-origin browser submissions, and limit streamed bodies to 16 KiB. Provider calls have timeouts. These controls and the honeypot do not replace a Cloudflare rate limiting rule if automated abuse becomes a problem.
 

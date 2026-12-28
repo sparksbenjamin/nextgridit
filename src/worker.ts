@@ -16,21 +16,9 @@ type AssetBinding = {
 type WorkerEnv = {
   ASSETS: AssetBinding;
   UMAMI_ORIGIN?: string;
-  CONTACT_FORM_FROM_EMAIL?: string;
-  CONTACT_FORM_TO_EMAIL?: string;
-  M365_CLIENT_ID?: string;
-  M365_CLIENT_SECRET?: string;
-  M365_TENANT_ID?: string;
   TWENTY_API_URL?: string;
   TWENTY_API_KEY?: string;
 };
-
-type ContactSecretKey =
-  | "CONTACT_FORM_FROM_EMAIL"
-  | "CONTACT_FORM_TO_EMAIL"
-  | "M365_CLIENT_ID"
-  | "M365_CLIENT_SECRET"
-  | "M365_TENANT_ID";
 
 type ContactFormPayload = {
   company?: string;
@@ -270,53 +258,8 @@ function parseSurfaceScanPayload(payload: unknown): NormalizedSurfaceScan {
   return { domain };
 }
 
-function getRequiredEnvValue(env: WorkerEnv, key: ContactSecretKey) {
-  const value = env[key];
-
-  if (!value) {
-    throw new ContactConfigError(`Missing required environment value: ${key}`);
-  }
-
-  return value;
-}
-
-async function getGraphAccessToken(env: WorkerEnv) {
-  const tenantId = getRequiredEnvValue(env, "M365_TENANT_ID");
-  const clientId = getRequiredEnvValue(env, "M365_CLIENT_ID");
-  const clientSecret = getRequiredEnvValue(env, "M365_CLIENT_SECRET");
-
-  const tokenResponse = await fetch(
-    `https://login.microsoftonline.com/${encodeURIComponent(tenantId)}/oauth2/v2.0/token`,
-    {
-      method: "POST",
-      signal: AbortSignal.timeout(8000),
-      headers: {
-        "content-type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({
-        client_id: clientId,
-        client_secret: clientSecret,
-        grant_type: "client_credentials",
-        scope: "https://graph.microsoft.com/.default",
-      }),
-    },
-  );
-
-  if (!tokenResponse.ok) {
-    throw new Error(`Microsoft token request failed: ${tokenResponse.status}`);
-  }
-
-  const data = (await tokenResponse.json()) as { access_token?: string };
-
-  if (!data.access_token) {
-    throw new Error("Microsoft token response did not include an access token.");
-  }
-
-  return data.access_token;
-}
-
-// Reference IDs correlate the visitor acknowledgment, the notification email,
-// and the Twenty opportunity (format from the CRM routing design).
+// Reference IDs correlate the visitor's on-page confirmation with the Twenty
+// opportunity (format from the CRM routing design).
 function buildReferenceId(date = new Date()) {
   const random = crypto.randomUUID().replace(/-/g, "").slice(0, 6).toUpperCase();
   const yyyy = date.getUTCFullYear();
@@ -346,116 +289,48 @@ function describeBrief(form: NormalizedContactForm) {
   return lines.join("\n\n");
 }
 
-function buildContactEmailBody(form: NormalizedContactForm, request: Request, reference: string) {
-  const requestUrl = new URL(request.url);
-  const submittedAt = new Date().toISOString();
-  const ipAddress = request.headers.get("cf-connecting-ip") ?? "Unavailable";
-  const userAgent = request.headers.get("user-agent") ?? "Unavailable";
-
-  return [
-    "New contact form submission from nextgridit.com",
-    "",
-    `Reference: ${reference}`,
-    `Submitted at (UTC): ${submittedAt}`,
-    `Page: ${requestUrl.origin}/contact/`,
-    `Name: ${form.name || "Not provided"}`,
-    `Company: ${form.company || "Not provided"}`,
-    `Reply-to email: ${form.email}`,
-    `Phone: ${form.phone || "Not provided"}`,
-    `Source: ${form.utmSource || "direct"}`,
-    `Medium: ${form.utmMedium || "none"}`,
-    `Campaign: ${form.utmCampaign || "none"}`,
-    `Landing page: ${form.landingPage || requestUrl.pathname}`,
-    `Referrer: ${form.referrer || "none"}`,
-    `IP address: ${ipAddress}`,
-    `User agent: ${userAgent}`,
-    "",
-    "Project brief:",
-    describeBrief(form),
-  ].join("\n");
-}
-
-async function sendContactEmail(form: NormalizedContactForm, request: Request, env: WorkerEnv, reference: string) {
-  const sender = getRequiredEnvValue(env, "CONTACT_FORM_FROM_EMAIL");
-  const recipient = getRequiredEnvValue(env, "CONTACT_FORM_TO_EMAIL");
-  const accessToken = await getGraphAccessToken(env);
-  const subject = `[${reference}] NextGridIT inquiry from ${form.company || form.name || "Website visitor"}`;
-  const body = buildContactEmailBody(form, request, reference);
-
-  const graphResponse = await fetch(
-    `https://graph.microsoft.com/v1.0/users/${encodeURIComponent(sender)}/sendMail`,
-    {
-      method: "POST",
-      signal: AbortSignal.timeout(8000),
-      headers: {
-        authorization: `Bearer ${accessToken}`,
-        "content-type": "application/json",
-      },
-      body: JSON.stringify({
-        message: {
-          subject,
-          body: {
-            contentType: "Text",
-            content: body,
-          },
-          toRecipients: [
-            {
-              emailAddress: {
-                address: recipient,
-              },
-            },
-          ],
-          replyTo: [
-            {
-              emailAddress: {
-                address: form.email,
-              },
-            },
-          ],
-          internetMessageHeaders: [
-            {
-              name: "x-nextgridit-source",
-              value: "website-contact-form",
-            },
-          ],
-        },
-        saveToSentItems: true,
-      }),
-    },
-  );
-
-  if (!graphResponse.ok) {
-    throw new Error(`Microsoft Graph sendMail failed: ${graphResponse.status}`);
-  }
-}
-
 type TwentyRecordResponse = {
   data?: Record<string, { id?: string }>;
 };
 
-async function createTwentyRecord(env: WorkerEnv, path: string, body: unknown) {
+type TwentyPeopleResponse = {
+  data?: { people?: { id?: string }[] };
+};
+
+type TwentyConfig = { apiKey: string; baseUrl: string };
+
+function getTwentyConfig(env: WorkerEnv): TwentyConfig {
   const baseUrl = env.TWENTY_API_URL?.trim().replace(/\/+$/, "");
   const apiKey = env.TWENTY_API_KEY?.trim();
 
   if (!baseUrl || !apiKey) {
-    return null;
+    throw new ContactConfigError("TWENTY_API_URL and TWENTY_API_KEY are required.");
   }
 
-  const response = await fetch(`${baseUrl}${path}`, {
-    method: "POST",
-    signal: AbortSignal.timeout(8000),
+  return { apiKey, baseUrl };
+}
+
+// The four possible calls add up to less than the form's own 20 s limit, so a
+// slow CRM reaches the visitor as an answer rather than a browser timeout.
+const LINK_TIMEOUT_MS = 4000;
+const LEAD_TIMEOUT_MS = 7000;
+
+async function callTwenty(config: TwentyConfig, path: string, timeoutMs: number, body?: unknown) {
+  const response = await fetch(`${config.baseUrl}${path}`, {
+    method: body === undefined ? "GET" : "POST",
+    signal: AbortSignal.timeout(timeoutMs),
     headers: {
-      authorization: `Bearer ${apiKey}`,
+      authorization: `Bearer ${config.apiKey}`,
       "content-type": "application/json",
     },
-    body: JSON.stringify(body),
+    body: body === undefined ? undefined : JSON.stringify(body),
   });
 
   if (!response.ok) {
-    throw new Error(`Twenty ${path} failed: ${response.status}`);
+    throw new Error(`Twenty ${path.split("?")[0]} failed: ${response.status}`);
   }
 
-  return (await response.json()) as TwentyRecordResponse;
+  return (await response.json()) as unknown;
 }
 
 function splitContactName(form: NormalizedContactForm) {
@@ -474,20 +349,39 @@ function normalizeUsPhone(value: string) {
   return national.length === 10 ? national : "";
 }
 
-async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv, reference: string) {
-  if (!env.TWENTY_API_URL?.trim() || !env.TWENTY_API_KEY?.trim()) {
-    return;
+async function createCompany(form: NormalizedContactForm, config: TwentyConfig, reference: string) {
+  if (!form.company) {
+    return undefined;
   }
 
-  let companyId: string | undefined;
-
-  if (form.company) {
-    const company = await createTwentyRecord(env, "/rest/companies", {
+  try {
+    const result = (await callTwenty(config, "/rest/companies", LINK_TIMEOUT_MS, {
       name: form.company,
-    });
-    companyId = company?.data?.createCompany?.id;
+    })) as TwentyRecordResponse;
+    return result.data?.createCompany?.id;
+  } catch (error) {
+    console.error(`Company link failed for ${reference}.`, error);
+    return undefined;
   }
+}
 
+async function findPersonByEmail(email: string, config: TwentyConfig) {
+  const filter = encodeURIComponent(`emails.primaryEmail[eq]:${JSON.stringify(email)}`);
+  const result = (await callTwenty(
+    config,
+    `/rest/people?filter=${filter}&limit=1`,
+    LINK_TIMEOUT_MS,
+  )) as TwentyPeopleResponse;
+
+  return result.data?.people?.[0]?.id;
+}
+
+async function createOrFindPerson(
+  form: NormalizedContactForm,
+  config: TwentyConfig,
+  reference: string,
+  companyId?: string,
+) {
   const personBody: Record<string, unknown> = {
     name: splitContactName(form),
     emails: { primaryEmail: form.email },
@@ -506,12 +400,37 @@ async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv, ref
     personBody.companyId = companyId;
   }
 
-  const person = await createTwentyRecord(env, "/rest/people", personBody);
-  const personId = person?.data?.createPerson?.id;
+  try {
+    const result = (await callTwenty(config, "/rest/people", LINK_TIMEOUT_MS, personBody)) as TwentyRecordResponse;
+    return result.data?.createPerson?.id;
+  } catch (createError) {
+    // Twenty keeps primary emails unique, so a returning visitor's create is
+    // refused. Link the new inquiry to the person already on file.
+    try {
+      const existingId = await findPersonByEmail(form.email, config);
+      if (existingId) {
+        return existingId;
+      }
+    } catch (lookupError) {
+      console.error(`Person lookup failed for ${reference}.`, lookupError);
+    }
 
-  if (!companyId && !personId) {
-    return;
+    console.error(`Person link failed for ${reference}.`, createError);
+    return undefined;
   }
+}
+
+// The opportunity carries the visitor's contact details itself, so the lead can
+// be answered even when the company or person link could not be made.
+function describeLead(form: NormalizedContactForm, reference: string) {
+  const contact = [form.name, form.company, form.email, form.phone].filter(Boolean).join(" | ");
+
+  return `[${reference}]\nContact: ${contact}\n\n${describeBrief(form)}`;
+}
+
+async function createTwentyLead(form: NormalizedContactForm, config: TwentyConfig, reference: string) {
+  const companyId = await createCompany(form, config, reference);
+  const personId = await createOrFindPerson(form, config, reference, companyId);
 
   const opportunityBody: Record<string, unknown> = {
     name: (
@@ -521,7 +440,7 @@ async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv, ref
     ).slice(0, 200),
     stage: "NEW",
     leadSource: "WEBSITE",
-    inquiryDetails: `[${reference}]\n${describeBrief(form)}`,
+    inquiryDetails: describeLead(form, reference),
     referenceId: reference,
     consentOptIn: form.consent,
   };
@@ -551,7 +470,8 @@ async function createTwentyLead(form: NormalizedContactForm, env: WorkerEnv, ref
   if (form.landingPage) opportunityBody.landingPage = form.landingPage;
   if (form.referrer) opportunityBody.referrer = form.referrer;
 
-  await createTwentyRecord(env, "/rest/opportunities", opportunityBody);
+  // The opportunity is the lead. If this write fails, the visitor is told.
+  await callTwenty(config, "/rest/opportunities", LEAD_TIMEOUT_MS, opportunityBody);
 }
 
 async function handleContactRequest(request: Request, env: WorkerEnv) {
@@ -609,15 +529,7 @@ async function handleContactRequest(request: Request, env: WorkerEnv) {
   const reference = buildReferenceId();
 
   try {
-    await sendContactEmail(form, request, env, reference);
-
-    // Email delivery is the source of truth for the inquiry. CRM sync failures
-    // are logged but never turn a delivered inquiry into a visible error.
-    try {
-      await createTwentyLead(form, env, reference);
-    } catch (error) {
-      console.error(`Contact form CRM sync failed for ${reference}.`, error);
-    }
+    await createTwentyLead(form, getTwentyConfig(env), reference);
 
     return jsonResponse({ ok: true, reference }, { status: 202 });
   } catch (error) {

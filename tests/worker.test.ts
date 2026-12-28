@@ -9,11 +9,8 @@ const originalFetch = globalThis.fetch;
 afterEach(() => { globalThis.fetch = originalFetch; });
 const env = {
   ASSETS: { fetch: async () => new Response("static asset") },
-  CONTACT_FORM_FROM_EMAIL: "contact@example.com",
-  CONTACT_FORM_TO_EMAIL: "owner@example.com",
-  M365_TENANT_ID: "tenant",
-  M365_CLIENT_ID: "client",
-  M365_CLIENT_SECRET: "secret",
+  TWENTY_API_URL: "https://crm.example.com/",
+  TWENTY_API_KEY: "crm-key",
 };
 function post(path: string, payload: unknown, headers: Record<string, string> = {}) {
   return new Request(`https://www.nextgridit.com${path}`, {
@@ -23,39 +20,73 @@ function post(path: string, payload: unknown, headers: Record<string, string> = 
 }
 const inquiry = { email: "visitor@example.com", company: "Example", details: "Please review our network." };
 
-test("contact delivers through Graph with a fixed recipient and visitor reply-to", async () => {
-  const calls: string[] = [];
+function mockTwenty(options: { failPeople?: number; existingPersonId?: string; failCompanies?: number; failOpportunities?: number } = {}) {
+  const calls: { method: string; url: string; body?: Record<string, unknown> }[] = [];
   globalThis.fetch = async (input, init) => {
-    calls.push(String(input));
-    if (calls.length === 1) return Response.json({ access_token: "token" });
-    const body = JSON.parse(String(init?.body));
-    assert.equal(body.message.toRecipients[0].emailAddress.address, env.CONTACT_FORM_TO_EMAIL);
-    assert.match(body.message.subject, /^\[NGI-\d{8}-[A-Z0-9]{6}\] NextGridIT inquiry from Example$/);
-    assert.equal(body.message.replyTo[0].emailAddress.address, inquiry.email);
-    assert.match(body.message.body.content, /Please review our network/);
-    assert.equal(new Headers(init?.headers).get("authorization"), "Bearer token");
-    return new Response(null, { status: 202 });
+    const url = String(input);
+    const method = init?.method ?? "GET";
+    assert.ok(url.startsWith("https://crm.example.com/rest/"), `Unexpected destination: ${url}`);
+    assert.equal(new Headers(init?.headers).get("authorization"), "Bearer crm-key");
+    calls.push({ method, url, body: init?.body ? JSON.parse(String(init.body)) : undefined });
+    if (method === "GET") {
+      return Response.json({ data: { people: options.existingPersonId ? [{ id: options.existingPersonId }] : [] } });
+    }
+    if (url.endsWith("/rest/companies")) {
+      if (options.failCompanies) return new Response("private-provider-details", { status: options.failCompanies });
+      return Response.json({ data: { createCompany: { id: "company-1" } } });
+    }
+    if (url.endsWith("/rest/people")) {
+      if (options.failPeople) return new Response("private-provider-details", { status: options.failPeople });
+      return Response.json({ data: { createPerson: { id: "person-1" } } });
+    }
+    if (options.failOpportunities) return new Response("private-provider-details", { status: options.failOpportunities });
+    return Response.json({ data: { createOpportunity: { id: "opportunity-1" } } });
   };
+  return calls;
+}
+
+test("the form needs only the CRM and calls nothing else", async () => {
+  const calls = mockTwenty();
   const response = await worker.fetch(post("/api/contact/", inquiry), env);
   assert.equal(response.status, 202);
-  const payload = (await response.json()) as { ok: boolean; reference?: string };
-  assert.equal(payload.ok, true);
-  assert.match(payload.reference ?? "", /^NGI-\d{8}-[A-Z0-9]{6}$/);
-  assert.equal(calls.length, 2);
+  assert.match(((await response.json()) as { reference: string }).reference, /^NGI-\d{8}-[A-Z0-9]{6}$/);
+  assert.deepEqual(calls.map((c) => new URL(c.url).pathname), ["/rest/companies", "/rest/people", "/rest/opportunities"]);
+  assert.match(String(calls[2].body?.inquiryDetails), /Contact: .*visitor@example\.com/);
 });
 
-test("contact form creates a Twenty lead when CRM sync is configured", async () => {
+test("a returning visitor's second inquiry links to the existing person", async () => {
+  const calls = mockTwenty({ failPeople: 400, existingPersonId: "person-existing" });
+  const response = await worker.fetch(post("/api/contact", inquiry), env);
+  assert.equal(response.status, 202);
+  const lookup = calls.find((c) => c.method === "GET");
+  assert.equal(new URL(lookup!.url).searchParams.get("filter"), 'emails.primaryEmail[eq]:"visitor@example.com"');
+  assert.equal(calls.at(-1)?.body?.pointOfContactId, "person-existing");
+});
+
+test("a lead is still captured when company and person links both fail", async () => {
+  const calls = mockTwenty({ failCompanies: 500, failPeople: 500 });
+  const response = await worker.fetch(post("/api/contact", { ...inquiry, phone: "864-555-0100" }), env);
+  assert.equal(response.status, 202);
+  const lead = calls.at(-1)!;
+  assert.ok(lead.url.endsWith("/rest/opportunities"));
+  assert.equal("companyId" in lead.body!, false);
+  assert.equal("pointOfContactId" in lead.body!, false);
+  assert.match(String(lead.body?.inquiryDetails), /visitor@example\.com \| 864-555-0100/);
+});
+
+test("a failed lead write is reported to the visitor, never as success", async () => {
+  mockTwenty({ failOpportunities: 500 });
+  const response = await worker.fetch(post("/api/contact", inquiry), env);
+  assert.equal(response.status, 502);
+  assert.doesNotMatch(await response.text(), /private-provider-details/);
+});
+
+test("contact form creates a linked Twenty lead", async () => {
   const calls: string[] = [];
   const crmBodies: unknown[] = [];
   globalThis.fetch = async (input, init) => {
     const url = String(input);
     calls.push(url);
-    if (url.includes("login.microsoftonline.com")) {
-      return Response.json({ access_token: "token" });
-    }
-    if (url.includes("graph.microsoft.com")) {
-      return new Response(null, { status: 202 });
-    }
     crmBodies.push(init?.body ? JSON.parse(String(init.body)) : {});
     if (url.endsWith("/rest/companies")) {
       return Response.json({ data: { createCompany: { id: "company-1" } } });
@@ -68,11 +99,6 @@ test("contact form creates a Twenty lead when CRM sync is configured", async () 
     }
     throw new Error(`Unexpected request: ${url}`);
   };
-  const crmEnv = {
-    ...env,
-    TWENTY_API_URL: "https://crm.example.com/",
-    TWENTY_API_KEY: "crm-key",
-  };
   const response = await worker.fetch(
     post("/api/contact/", {
       ...inquiry,
@@ -84,10 +110,10 @@ test("contact form creates a Twenty lead when CRM sync is configured", async () 
       landingPage: "/contact/",
       referrer: "https://www.google.com/",
     }),
-    crmEnv,
+    env,
   );
   assert.equal(response.status, 202);
-  assert.equal(calls.length, 5);
+  assert.equal(calls.length, 3);
   assert.deepEqual(crmBodies[0], { name: "Example" });
   assert.deepEqual((crmBodies[1] as { name: unknown }).name, {
     firstName: "Ben",
@@ -118,12 +144,6 @@ test("structured brief fields map onto the Twenty opportunity", async () => {
   const crmBodies: unknown[] = [];
   globalThis.fetch = async (input, init) => {
     const url = String(input);
-    if (url.includes("login.microsoftonline.com")) {
-      return Response.json({ access_token: "token" });
-    }
-    if (url.includes("graph.microsoft.com")) {
-      return new Response(null, { status: 202 });
-    }
     crmBodies.push(init?.body ? JSON.parse(String(init.body)) : {});
     if (url.endsWith("/rest/companies")) {
       return Response.json({ data: { createCompany: { id: "company-1" } } });
@@ -151,7 +171,7 @@ test("structured brief fields map onto the Twenty opportunity", async () => {
       consent: true,
       utmSource: "google",
     }),
-    { ...env, TWENTY_API_URL: "https://crm.example.com/", TWENTY_API_KEY: "crm-key" },
+    env,
   );
   assert.equal(response.status, 202);
   const payload = (await response.json()) as { reference?: string };
@@ -179,7 +199,7 @@ test("structured brief fields map onto the Twenty opportunity", async () => {
   assert.equal(opportunity.stage, "NEW");
 });
 
-test("honeypot submissions do not send mail", async () => {
+test("honeypot submissions do not reach the CRM", async () => {
   globalThis.fetch = async () => { throw new Error("No external request expected"); };
   const response = await worker.fetch(post("/api/contact", { ...inquiry, website: "bot" }), env);
   assert.equal(response.status, 202);

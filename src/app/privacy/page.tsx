@@ -55,10 +55,9 @@ export default function PrivacyPage() {
             information without explicit written permission.
           </p>
           <p>
-            Inquiry information is kept in the NextGridIT Microsoft 365 mailbox
-            used for business communication. When CRM sync is enabled, a record
-            is also created in NextGridIT&apos;s customer relationship system
-            (Twenty) containing what you submitted — name, organization,
+            Contact form inquiries are kept in NextGridIT&apos;s customer
+            relationship system (Twenty), which NextGridIT hosts itself. The
+            record contains what you submitted — name, organization,
             email address, phone number if provided, your brief answers, the
             page and referral source that brought you to the form, and the
             reference ID issued with your inquiry — so the conversation can be
@@ -85,9 +84,10 @@ export default function PrivacyPage() {
           </p>
           <p>
             When you submit the contact form, the message is processed by
-            NextGridIT&apos;s Cloudflare-hosted website worker and delivered to
-            a Microsoft 365 mailbox for business communication and response
-            handling.
+            NextGridIT&apos;s Cloudflare-hosted website worker and saved to that
+            customer relationship system. If you email instead, or once a
+            conversation continues by email, messages are kept in the NextGridIT
+            Microsoft 365 mailbox.
           </p>
           <p>
             If you would like to request deletion of information you previously
