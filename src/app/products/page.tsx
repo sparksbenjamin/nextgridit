@@ -34,7 +34,7 @@ type ProductCard = {
 const openSource: ProductCard[] = [
   {
     name: "Aegis WAF",
-    status: "v0.1.0-rc1 · release candidate",
+    status: "v1.0.0 release candidate",
     href: "/products/aegis-waf/",
     action: "Explore Aegis WAF",
     claim:
@@ -109,12 +109,12 @@ const faq = [
   {
     question: "What is the relationship between NextGridIT's services and products?",
     answer:
-      "Services are engagements — assessments, transitions, hardening. Products are tooling NextGridIT builds. Aegis WAF is free and open source (MIT application code) and self-hosted; NextGridIT can separately be hired to plan and configure a deployment as a service engagement.",
+      "Services are engagements — assessments, transitions, hardening. Products are tooling NextGridIT builds. Aegis WAF is free, open source (AGPL-3.0) and self-hosted; NextGridIT can separately be hired to plan and configure a deployment as a service engagement.",
   },
   {
     question: "Is Aegis WAF free?",
     answer:
-      "Yes. The application code is MIT-licensed; you supply and operate the hosting infrastructure, and dependencies retain their own licenses. There is no paid tier.",
+      "Yes. Aegis WAF is free and open source under AGPL-3.0 — every feature included, self-host it for as many applications as you like. You supply and operate the hosting infrastructure; dependencies retain their own licenses. There is no paid tier.",
   },
   {
     question: "Do the Aegis tools share a control plane?",
@@ -129,7 +129,7 @@ const faq = [
   {
     question: "Are all NextGridIT products free and open source?",
     answer:
-      "Aegis WAF, Aegis SSH-MCP, Aegis API-MCP and DNS Blocking are free and open source (MIT). Aegis DNS and Aegis AI DLP are development previews, and exploit-detections is published research. Exposure Intelligence will be a separate hosted SaaS; pricing has not been announced. Each product page states its own model.",
+      "Aegis SSH-MCP, Aegis API-MCP and DNS Blocking are free and open source (MIT). Aegis WAF is free and open source under AGPL-3.0. Aegis DNS and Aegis AI DLP are development previews, and exploit-detections is published research. Exposure Intelligence will be a separate hosted SaaS; pricing has not been announced. Each product page states its own model.",
   },
 ];
 

@@ -92,7 +92,7 @@ const faq = [
   ],
   [
     "Is Aegis WAF free to use?",
-    "Aegis WAF application code is available under the MIT license. You supply and operate the hosting infrastructure; dependencies retain their own licenses. NextGridIT can separately help you plan and configure a deployment.",
+    "Aegis WAF is free and open source under AGPL-3.0 — free to self-host for as many applications as you like; share changes under the same licence and keep the credit notice. You supply and operate the hosting infrastructure; dependencies retain their own licenses. NextGridIT can separately help you plan and configure a deployment.",
   ],
   [
     "Can I protect both websites and APIs?",
@@ -104,11 +104,11 @@ const faq = [
   ],
   [
     "What should I evaluate before deployment?",
-    "Start with one representative application and test legitimate traffic, rule matches, and performance in your environment. The project is under active development; administrator MFA and automatic access/audit-log retention are not yet implemented. A WAF complements application updates and upstream network protection. Review the linked deployment guide, security model, and current limitations as part of your evaluation.",
+    "Start with one representative application and test legitimate traffic, rule matches, and performance in your environment. The project is under active development. A WAF complements application updates and upstream network protection. Review the linked deployment guide, security model, and current limitations as part of your evaluation.",
   ],
   [
     "Can I resell or white-label Aegis WAF?",
-    "The application code is MIT licensed, so commercial use and self-hosting at client sites are permitted and no partner program is required — there is also no partner, reseller or white-label program today. NextGridIT can separately help you plan a deployment; that is consulting, not a product tier.",
+    "Yes, with the AGPL-3.0 terms: you may charge for hosting or supporting Aegis, and you may build on it, but modified versions you distribute or offer over a network must come with their source under the same licence, and the credit notice stays. There is no partner, reseller or white-label program today. NextGridIT can separately help you plan a deployment; that is consulting, not a product tier.",
   ],
 ];
 export default function AegisWafPage() {
@@ -155,7 +155,7 @@ export default function AegisWafPage() {
           <div className="aegis-hero-grid">
             <div>
               <p className="aegis-kicker">
-                v0.1.0-rc1 · Release candidate
+                v1.0.0 release candidate
               </p>
               <h1>
                 Aegis WAF.{" "}
@@ -183,7 +183,7 @@ export default function AegisWafPage() {
                 </a>
               </div>
               <ul className="aegis-facts" aria-label="Project facts">
-                <li>MIT licensed</li>
+                <li>AGPL-3.0 licensed</li>
                 <li>Coraza + OWASP CRS</li>
                 <li>Docker + PostgreSQL</li>
               </ul>
@@ -256,7 +256,8 @@ export default function AegisWafPage() {
             />
           </picture>
           <figcaption>
-            Original architecture illustration based on the v0.1.0-rc1 release candidate deployed locally.{" "}
+            Original architecture illustration based on the v0.1.0-rc1 build
+            deployed locally.{" "}
             <a href={`${docs}/architecture.md`}>
               Read the architecture
               <IconArrowUpRight size={15} aria-hidden="true" />
@@ -288,9 +289,8 @@ export default function AegisWafPage() {
             alt="Aegis WAF operating flow. Client traffic enters the protected listener; TLS and route selection come from a cached configuration snapshot; client identity resolves through trusted proxies; a policy is selected by priority; the protection engines decide allow, observe, challenge or block; admitted requests forward to the upstream application, and every decision is recorded without blocking the response."
           />
           <figcaption>
-            Operating flow of the v0.1.0-rc1 release-candidate build: the request
-            decision path on the left, the configuration control plane on the
-            right.
+            Operating flow of the v0.1.0-rc1 build: the request decision path
+            on the left, the configuration control plane on the right.
           </figcaption>
         </figure>
       </section>
@@ -303,10 +303,10 @@ export default function AegisWafPage() {
             </h2>
           </div>
           <p>
-            Captured against a throwaway local deployment of the v0.1.0-rc1
-            release candidate: one forwarded request, one upstream 404 passed
-            through, and two probes the baseline policy blocked. The
-            demonstration is 28 seconds, with narration and English captions.
+            Recorded on the v0.1.0-rc1 build (November 2026): one forwarded
+            request, one upstream 404 passed through, and two probes the
+            baseline policy blocked. The demonstration is 28 seconds, with
+            narration and English captions.
           </p>
         </div>
         <figure className="aegis-flow-figure aegis-walkthrough-figure">
@@ -491,9 +491,10 @@ export default function AegisWafPage() {
           <p>
             Update with a pinned image tag and check schema compatibility before
             downgrading. Back up PostgreSQL together with the external
-            encryption key and test a restore. Access and audit-log retention is
-            manual in PostgreSQL, so plan storage and shipping yourself along
-            with metrics and alerts. Support is GitHub issues, best effort;
+            encryption key and test a restore. New installations keep 24
+            hours of traffic-log history by default; PostgreSQL holds the
+            history, so plan database storage and retention beyond the
+            default, along with metrics and alerts. Support is GitHub issues, best effort;
             deployment help is a separate conversation. There is no SLA.
           </p>
         </div>

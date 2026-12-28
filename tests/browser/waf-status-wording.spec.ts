@@ -1,8 +1,10 @@
 import { expect, test } from "@playwright/test";
 
-// R-662: the Aegis WAF page shows the `v0.1.0-rc1 · Release candidate` chip while
-// three sentences described a shipped release / shipped deployment. The wording now
-// matches the chip; this case pins both sides of that agreement at both widths.
+// Aegis WAF page refresh (2026-12-27): the WAF repo is now at a v1.0.0
+// release candidate (latest pre-release tag v1.0.0-rc7) and relicensed to
+// AGPL-3.0, so the chip uses the stable "v1.0.0 release candidate" label
+// that survives rc bumps, and the walkthrough honestly names the dated
+// v0.1.0-rc1 capture build. This case pins both sides at both widths.
 const WIDTHS = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
@@ -23,12 +25,12 @@ for (const { width, height } of WIDTHS) {
 
     // The chip is the product's status claim and must stay exactly as approved.
     // innerText follows rendered casing: .aegis-kicker is text-transform: uppercase,
-    // so the chip reads "V0.1.0-RC1 · RELEASE CANDIDATE" here and the source text
+    // so the chip reads "V1.0.0 RELEASE CANDIDATE" here and the source text
     // is what the page declares. Match case-insensitively rather than fight the CSS.
     expect(
       text,
-      `${width}px: the status chip still reads v0.1.0-rc1 · Release candidate`,
-    ).toMatch(/v0\.1\.0-rc1 · release candidate/i);
+      `${width}px: the status chip still reads v1.0.0 release candidate`,
+    ).toMatch(/v1\.0\.0 release candidate/i);
 
     // Nothing on the page may describe a shipped release or a shipped deployment.
     expect(
@@ -36,10 +38,10 @@ for (const { width, height } of WIDTHS) {
       `${width}px: no shipped-release / shipped-deployment wording`,
     ).toBe(false);
 
-    // The release-candidate wording that replaced it is present and factual.
+    // The walkthrough honestly names the dated capture build.
     expect(
       text,
-      `${width}px: the walkthrough names the release candidate`,
+      `${width}px: the walkthrough names the capture build`,
     ).toContain("v0.1.0-rc1");
     expect(
       text,

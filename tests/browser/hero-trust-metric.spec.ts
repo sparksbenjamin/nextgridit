@@ -46,7 +46,7 @@ test.describe("R-804 hero trust claim", () => {
       "20+ years of professional IT experience",
     );
     expect(facts.texts.join(" | "), "the Aegis item is untouched").toContain(
-      "MIT-licensed Aegis WAF and SSH-MCP",
+      "Open-source Aegis WAF and SSH-MCP",
     );
     expect(facts.texts.join(" | "), "the MSRC item is untouched").toContain(
       "MSRC advisory credit for CVE-2025-33051",

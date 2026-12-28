@@ -98,7 +98,7 @@ test("Aegis WAF has one canonical landing page with product-specific metadata", 
   // Aegis WAF discoverable from / through the products hub.
   await expect(
     page.getByRole("link", {
-      name: "MIT-licensed Aegis WAF and SSH-MCP",
+      name: "Open-source Aegis WAF and SSH-MCP",
     }),
   ).toHaveAttribute("href", "/products/");
 });
@@ -129,7 +129,7 @@ test("Aegis stays discoverable, readable and useful without JavaScript", async (
     .locator("details")
     .filter({ hasText: "Is Aegis WAF free to use?" });
   await licenseFaq.locator("summary").click();
-  await expect(licenseFaq).toContainText("MIT license");
+  await expect(licenseFaq).toContainText("AGPL-3.0");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

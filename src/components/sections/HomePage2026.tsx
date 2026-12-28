@@ -33,7 +33,7 @@ const trust = [
     label: "medical offices assessed for HIPAA security",
     href: "/about/",
   },
-  { label: "MIT-licensed Aegis WAF and SSH-MCP", href: "/products/" },
+  { label: "Open-source Aegis WAF and SSH-MCP", href: "/products/" },
   { label: "MSRC advisory credit for CVE-2025-33051", href: "/about/" },
 ];
 
