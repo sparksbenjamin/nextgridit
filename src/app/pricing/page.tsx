@@ -199,7 +199,7 @@ const packages: PricingPackage[] = [
 const terms = [
   {
     label: "Assessment credit",
-    body: "The full assessment fee is credited toward a remediation or transition project booked with NextGridIT within 60 days.",
+    body: "When you book a remediation or transition project within 60 days of your assessment, NextGridIT credits the lesser of the assessment fee you paid and half the project fee toward that project. The credit applies to one project, is not transferable, and cannot be combined with the MSP partner rate or any other discount.",
   },
   {
     label: "Payment",

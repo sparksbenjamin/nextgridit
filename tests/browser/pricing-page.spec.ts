@@ -28,7 +28,7 @@ test("pricing page publishes every fixed-price package with its terms", async ({
   // call, and the out-of-scope rule.
   const terms = page.locator(".pricing-terms");
   await expect(terms).toContainText(
-    "The full assessment fee is credited toward a remediation or transition project booked with NextGridIT within 60 days.",
+    "When you book a remediation or transition project within 60 days of your assessment, NextGridIT credits the lesser of the assessment fee you paid and half the project fee toward that project. The credit applies to one project, is not transferable, and cannot be combined with the MSP partner rate or any other discount.",
   );
   await expect(terms).toContainText("net 15");
   await expect(terms).toContainText("20% below list");
