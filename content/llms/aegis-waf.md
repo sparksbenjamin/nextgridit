@@ -7,11 +7,17 @@ summary: "The NextGridIT product portfolio: free, open-source Aegis tools — Ae
 
 Product hub: https://www.nextgridit.com/products/
 
-[Aegis WAF](https://www.nextgridit.com/products/aegis-waf/) is an open-source, self-hosted reverse proxy and web application firewall developed by NextGridIT. Status: v0.1.0-rc1 · release candidate.
+[Aegis WAF](https://www.nextgridit.com/products/aegis-waf/) is an open-source, self-hosted reverse proxy and web application firewall developed by NextGridIT. Status: v1.0.0 release candidate (latest pre-release v1.0.0-rc7, 2026-12-27).
 
 Aegis WAF focuses on practical web application protection, configurable security policies, and differentiated handling of API, Server-Sent Events (SSE), and traditional website endpoints.
 
+Shipped capabilities include: administrator TOTP MFA with recovery codes and owner/operator/read-only roles; OIDC administrator sign-in (single provider, PKCE) with local password as recovery; an application sign-in gate via OIDC (auth code + PKCE) or LDAP with group/role restrictions and session revocation; per-application client risk scoring with a tier ladder up to a 24-hour block (permanent blocks are never automatic); OpenAPI 3.0/3.1 contract import with Observe-only validation of a documented subset; verified crawler identity (vendor IP ranges, FCrDNS) with optional per-application behavioural bot signals and selective self-hosted image/audio CAPTCHA; a high-availability reference deployment (two replicas behind a TCP load balancer) with optional shared Redis/Dragonfly rate counters; and a management MCP endpoint for AI-agent operation with scoped expiring keys and enforced offline impact simulation before live protection changes. Aegis WAF has no built-in AI inference or traffic analysis. New installations keep 24 hours of traffic-log history by default.
+
+Current limitations (docs/limitations.md, 2026-12-25): request body inspection is bounded (64 KiB custom default, 1 MiB baseline, configurable 4 KiB–1 MiB range); response inspection is opt-in; streaming detections occur after delivery and cannot retract sent bytes; WebSocket and binary-gRPC bodies are not inspected; bot scoring is heuristic and CAPTCHA does not prove bot identity; API contract validation is Observe-only; rate budgets are per replica unless optional Redis/Dragonfly shared counters are configured; no network-layer DDoS, CDN or multi-tenant capability; support is best-effort via GitHub Issues.
+
 It is intended for organizations and technical operators who want control over their web application security infrastructure and deployment environment.
+
+Aegis WAF is free and open source under AGPL-3.0 — free to self-host for as many applications as you like; share changes under the same licence and keep the credit notice. Community rules and the agent skill are MIT, and earlier published versions remain available under MIT. You supply and operate the hosting infrastructure; dependencies retain their own licenses. There is no paid tier.
 
 Repository: https://github.com/nextgridit-team/Aegis-WAF
 
@@ -81,4 +87,4 @@ It is a research resource — not a general-purpose detection product, and not a
 
 Repository: https://github.com/nextgridit-team/exploit-detections
 
-Each tool is independently adoptable and enforces its own boundary; there is no shared control plane. DNS Blocking feeds an existing resolver rather than running a boundary of its own. Free and open source (MIT) applies to Aegis WAF, Aegis SSH-MCP, Aegis API-MCP and DNS Blocking — not to Exposure Intelligence.
+Each tool is independently adoptable and enforces its own boundary; there is no shared control plane. DNS Blocking feeds an existing resolver rather than running a boundary of its own. Free and open source (MIT) applies to Aegis SSH-MCP, Aegis API-MCP and DNS Blocking. Aegis WAF is free and open source under AGPL-3.0 — community rules and the agent skill are MIT; earlier published versions stay MIT — not to Exposure Intelligence.
