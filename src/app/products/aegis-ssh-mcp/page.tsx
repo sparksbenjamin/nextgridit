@@ -396,6 +396,13 @@ export default function AegisSshMcpPage() {
             All NextGridIT products
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
+          <Link
+            href="/services/ai-security/#mcp-server-security-review"
+            className="text-link"
+          >
+            MCP Server Security Review
+            <IconArrowRight size={17} aria-hidden="true" />
+          </Link>
           <a
             href={`${repo}/issues`}
             target="_blank"

@@ -326,6 +326,13 @@ export default function AegisApiMcpPage() {
             MIT license
             <IconArrowUpRight size={17} aria-hidden="true" />
           </a>
+          <Link
+            href="/services/ai-security/#mcp-server-security-review"
+            className="text-link"
+          >
+            MCP Server Security Review
+            <IconArrowRight size={17} aria-hidden="true" />
+          </Link>
         </div>
       </section>
       <section className="detail-section">

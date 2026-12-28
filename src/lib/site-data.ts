@@ -87,6 +87,18 @@ export type Service = {
     link?: { href: string; label: string };
     links?: { href: string; label: string }[];
   };
+  // R-846 (MCP Server Security Review, CFO decisions item 10): an offer
+  // section rendered on the owning service page. Wording is the CFO's
+  // boundary rule verbatim — do not blur it against the Guardrails
+  // Assessment.
+  mcpReview?: {
+    eyebrow: string;
+    title: string;
+    intro: string;
+    includes: string[];
+    boundary: string;
+    cta: { href: string; label: string };
+  };
   faq: { question: string; answer: string }[];
 };
 
@@ -1266,6 +1278,25 @@ export const services: Service[] = [
       { href: "/products/aegis-ssh-mcp/", label: "Aegis SSH-MCP" },
       { href: "/products/aegis-api-mcp/", label: "Aegis API-MCP" },
     ],
+    mcpReview: {
+      eyebrow: "Fixed-price offer",
+      title: "MCP Server Security Review — $2,500 fixed",
+      intro:
+        "One MCP server or agent API you built or deploy, up to 10 tools, remote. We test access and credentials, tool permissions, input handling, prompt-injection paths and logging; you get a findings report, a walkthrough call, and one retest of the reported findings within 30 days. Written authorization from the owner before any testing. Not a certification.",
+      includes: [
+        "Access and credentials: how the server authenticates callers and what each identity can reach",
+        "Tool permissions: the scope each tool grants, credentials it holds, and failure behavior",
+        "Input handling and prompt-injection paths into tools and retrieval sources",
+        "Logging: what is recorded, what an owner can audit after the fact",
+        "Findings report, walkthrough call, and one retest of the reported findings within 30 days",
+      ],
+      boundary:
+        "If the AI tool is a third-party product your team adopted (Copilot, a ChatGPT or Claude workspace), or you need data-flow mapping, permission inventory, policy and tested rollback, that is the AI Security & Agent Guardrails Assessment.",
+      cta: {
+        href: "/pricing/#mcp-server-security-review",
+        label: "See the MCP Server Security Review pricing",
+      },
+    },
     faq: [
       {
         question: "What is AI security, and how is it different from AI implementation?",

@@ -307,6 +307,30 @@ export default async function ServiceDetailPage({
           ))}
         </section>
       )}
+      {service.mcpReview && (
+        <section className="detail-section" id="mcp-server-security-review">
+          <p className="eyebrow mb-3">{service.mcpReview.eyebrow}</p>
+          <h2>{service.mcpReview.title}</h2>
+          <p className="theme-copy mb-6 max-w-prose">
+            {service.mcpReview.intro}
+          </p>
+          <ul className="check-list">
+            {service.mcpReview.includes.map((item) => (
+              <li key={item}>
+                <IconCheck size={18} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="theme-copy mt-6 max-w-prose">
+            {service.mcpReview.boundary}
+          </p>
+          <Link className="text-link mt-5" href={service.mcpReview.cta.href}>
+            {service.mcpReview.cta.label}
+            <IconArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </section>
+      )}
       {service.relatedCaseStudies.map((slug) => {
         const study = getCaseStudy(slug);
         return (

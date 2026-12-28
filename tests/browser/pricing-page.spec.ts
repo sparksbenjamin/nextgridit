@@ -13,10 +13,11 @@ test("pricing page publishes every fixed-price package with its terms", async ({
   await expect(page).toHaveTitle("Pricing | NextGridIT");
 
   const cards = page.locator(".pricing-card");
-  expect(await cards.count(), "nine package cards").toBe(9);
+  expect(await cards.count(), "ten package cards").toBe(10);
 
-  // Verbatim prices from the pricing note (Readiness Review is card 1, R-835).
-  const prices = ["$1,500 fixed", "$3,000 fixed", "$1,750 fixed", "$1,250 fixed", "$1,500 fixed", "$2,500 fixed", "$3,500 fixed", "$750 per session", "$125/hour"];
+  // Verbatim prices from the pricing note (Readiness Review is card 1, R-835;
+  // MCP Server Security Review follows the AI Guardrails card, R-846).
+  const prices = ["$1,500 fixed", "$3,000 fixed", "$1,750 fixed", "$1,250 fixed", "$1,500 fixed", "$2,500 fixed", "$3,500 fixed", "$2,500 fixed", "$750 per session", "$125/hour"];
   for (let i = 0; i < prices.length; i += 1) {
     await expect(cards.nth(i).locator(".pricing-price")).toHaveText(prices[i]!);
   }
@@ -43,7 +44,7 @@ test("pricing page publishes every fixed-price package with its terms", async ({
   // Every card CTA preselects its package through the brief door
   // (query before the hash so the #brief fragment stays resolvable).
   const ctas = cards.locator('a[href*="#brief"]');
-  expect(await ctas.count()).toBe(9);
+  expect(await ctas.count()).toBe(10);
   const firstCta = await ctas.first().getAttribute("href");
   expect(firstCta).toBe(
     "/contact/?package=Cyber%20Insurance%20Readiness%20Review#brief",
@@ -59,7 +60,7 @@ test("pricing offers ship one Offer per fixed-price card and none for the hourly
   const schema = JSON.parse(
     await page.locator("#pricing-offer-schema").innerText(),
   );
-  expect(schema.itemListElement).toHaveLength(8);
+  expect(schema.itemListElement).toHaveLength(9);
   const names = schema.itemListElement.map(
     (item: { item: { name: string } }) => item.item.name,
   );
@@ -80,6 +81,7 @@ test("pricing offers ship one Offer per fixed-price card and none for the hourly
   expect(offers["Cyber Insurance Readiness Review"]).toBe(1500);
   expect(offers["HIPAA Security Risk Assessment"]).toBe(3000);
   expect(offers["Staff Security Briefing"]).toBe(750);
+  expect(offers["MCP Server Security Review"]).toBe(2500);
 });
 
 test("pricing is reachable from the header More panel, the drawer and the footer", async ({

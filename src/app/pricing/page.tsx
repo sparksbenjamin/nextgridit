@@ -164,6 +164,26 @@ const packages: PricingPackage[] = [
     ctaPackage: "AI Security & Agent Guardrails Assessment",
   },
   {
+    id: "mcp-server-security-review",
+    name: "MCP Server Security Review",
+    price: "$2,500 fixed",
+    priceValue: 2500,
+    who: "Teams that built or deploy an MCP server or agent API and want an independent security review before it touches real systems.",
+    inScope: [
+      "One MCP server or agent API you built or deploy, up to 10 tools, remote",
+      "Access and credentials, tool permissions, input handling, prompt-injection paths, logging",
+      "Findings report, walkthrough call, and one retest of the reported findings within 30 days",
+    ],
+    notInScope: [
+      "Third-party AI products your team adopted (Copilot, ChatGPT or Claude workspaces) — that is the AI Security & Agent Guardrails Assessment",
+      "Any certification",
+      "Written authorization from the owner is required before any testing",
+    ],
+    turnaround: "Typically 1–2 weeks, plus the retest inside 30 days.",
+    ctaLabel: "Review your MCP server",
+    ctaPackage: "MCP Server Security Review",
+  },
+  {
     id: "staff-security-briefing",
     name: "Staff Security Briefing",
     price: "$750 per session",
