@@ -44,6 +44,7 @@ const packages: PricingPackage[] = [
       "Your carrier's application/renewal questionnaire walked line by line",
       "Each control answer verified against real evidence (MFA on email and remote access, EDR coverage, backup restore records, incident response plan, training)",
       "An underwriter-ready evidence pack, prioritized fix list, and 1-hour walkthrough",
+      "Scope: one carrier application or renewal questionnaire, one policy, one organization of up to 25 employees at up to 2 locations, one identity platform (Microsoft 365 or Google Workspace). Additional questionnaires, locations, or a second platform are quoted at $125/hour and agreed before that work starts.",
     ],
     notInScope: [
       "Fixes (quoted from $2,000 or $125/h)",
@@ -203,7 +204,7 @@ const terms = [
   },
   {
     label: "Payment",
-    body: "Packages under $2,000 invoiced at delivery, net 15. $2,000 and up: 50% to schedule, 50% at delivery.",
+    body: "Every package is 50% to schedule and 50% at delivery, net 15. The Staff Security Briefing is payable at booking.",
   },
   {
     label: "Travel",
@@ -211,7 +212,7 @@ const terms = [
   },
   {
     label: "MSP partner rate",
-    body: "MSPs that resell an assessment to their own client pay 20% below list; NextGridIT delivers under the arrangement agreed in writing.",
+    body: "MSPs that resell an assessment to their own client pay 20% below list. The partner rate applies to assessments only, not remediation or transition projects. It cannot be combined with the assessment credit. The Staff Security Briefing is not offered at the partner rate. NextGridIT delivers under the arrangement agreed in writing.",
   },
   {
     label: "Scoping call",
@@ -263,7 +264,7 @@ export default function PricingPage() {
       <PageIntro
         eyebrow="Fixed prices"
         title="Pricing"
-        description="Every package below is a fixed fee with a written scope — you know the number before the work starts. If a package is not the right fit, the free scoping call says so. Assessment fees are credited toward a remediation or transition project booked within 60 days."
+        description="Every package below is a fixed fee with a written scope — you know the number before the work starts. If a package is not the right fit, the free scoping call says so. Up to the full assessment fee is credited toward a follow-on project booked within 60 days, capped at half the project fee."
       />
       <div className="pricing-grid">
         {packages.map((pkg) => (
