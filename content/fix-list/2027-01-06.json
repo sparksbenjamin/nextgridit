@@ -37,7 +37,7 @@
       "id": 3,
       "product": "Movable Type CMS",
       "who": "Offices whose public website is an old Movable Type install. If you have never heard of it, your site is probably not it.",
-      "what": "Critical vulnerabilities in the Listing Framework and Data API — remote code execution and SQL injection — when the admin panel or Data API is reachable from the internet (this week's CISA entries: CVE-2026-139968, CVE-2026-125615, CVE-2026-144980).",
+      "what": "Critical vulnerabilities in the Listing Framework, the installation wizard and the Data API: remote code execution in the Listing Framework used by the admin panel and Data API, which may be exploitable when the admin panel or Data API is reachable from the internet (CVE-2026-139968), OS command injection in the installation wizard mt-wizard.cgi (CVE-2026-125615), and information disclosure through Data API list endpoints (CVE-2026-144980) (CISA entries this week: CVE-2026-125615 and CVE-2026-144980, added December 23; CVE-2026-139968, added December 28).",
       "tell": "Your web maintainer can tell you the CMS. Affected: Movable Type 5.1 and later below the fixed releases.",
       "do": "Upgrade to 9.3.3 (branch 9.x), 9.0.13 (branch 9.0) or 8.8.9 (branch 8.x), released December 22, 2026. Cannot upgrade today? Disable the Data API (mt-data-api.cgi) and restrict admin-panel access to trusted IPs as a temporary measure — upgrading is the only full fix.",
       "minutes": 60,
