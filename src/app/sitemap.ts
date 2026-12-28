@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { getAllGuides } from "@/lib/guides";
 import { getAllPolicies } from "@/lib/policies";
+import { getFixListEditions } from "@/lib/fix-list";
 import {
   caseStudies,
   industries,
@@ -49,6 +50,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
       url: `${base}/technologies/${technology.slug}/`,
     })),
     { url: `${base}/faq/` },
+    { url: `${base}/fix-list/` },
+    ...getFixListEditions().map((edition) => ({
+      url: `${base}/fix-list/${edition.editionDate}/`,
+    })),
     { url: `${base}/process/` },
     { url: `${base}/case-studies/` },
     ...caseStudies.map((study) => ({

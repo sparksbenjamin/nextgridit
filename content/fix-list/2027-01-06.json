@@ -1,0 +1,72 @@
+{
+  "editionDate": "2027-01-06",
+  "dataWindow": { "from": "2026-12-22", "to": "2026-12-28" },
+  "quietWeek": false,
+  "header": {
+    "title": "This Week's Fix List",
+    "intro": "Cut from CISA's list of vulnerabilities already being exploited. We keep only what a small office actually runs."
+  },
+  "topThree": [1, 2, 3],
+  "items": [
+    {
+      "id": 1,
+      "product": "Apple iPhone and iPad (iOS and iPadOS)",
+      "who": "Any office with iPhones or iPads. Not Macs — this one is the phone and tablet backup path.",
+      "what": "A code-execution flaw in MobileBackup; processing a maliciously crafted SQLite database during backup may lead to arbitrary code execution (CVE-2026-145459).",
+      "tell": "Settings → General → About. Version below 27.3.1 on an iPhone or iPad.",
+      "do": "Settings → General → Software Update, install 27.3.1 or later. Fixed in iOS 27.3.1 and iPadOS 27.3.1, released December 21, 2026.",
+      "minutes": 15,
+      "vendorUrl": "https://support.apple.com/en-us/150281",
+      "cisaDateAdded": "2026-12-22",
+      "cveIds": ["CVE-2026-145459"]
+    },
+    {
+      "id": 2,
+      "product": "SonicWall SMA 1000 series (models 6210, 7210, 8200v)",
+      "who": "Offices using a SonicWall SMA 1000 series appliance for remote access. Not the SMA 100 series, and not SonicWall firewall SSL-VPN — those are not affected by this one.",
+      "what": "An authentication bypass in the management console REST API. A remote, unauthenticated attacker who can reach the management interface can read the appliance configuration and change security-relevant settings; with SSH reachable, takeover of the appliance's operating system is possible (CVE-2026-152654; SonicWall rates it 9.8 and has seen suspected exploitation attempts, with customer impact unconfirmed).",
+      "tell": "Management console shows the firmware version. Affected: 12.4.3-03670 (platform-hotfix) and older 12.4.x on models 6210, 7210, 8200v. Models on 12.5.x are not affected.",
+      "do": "Upgrade to platform-hotfix 12.4.3-04052 or higher. Until then, restrict management access (TCP 8443) and SSH (TCP 22) to trusted administrator addresses at the upstream firewall — SonicWall says do not rely on the appliance's own SSH settings, because the flaw lets an attacker change them. If the management interface has ever been reachable from outside, SonicWall's advisory lists what to check for compromise.",
+      "minutes": 30,
+      "vendorUrl": "https://psirt.global.sonicwall.com/vuln-detail/SNWLID-2026-0024",
+      "cisaDateAdded": "2026-12-28",
+      "cisaDueDate": "2026-12-31",
+      "cveIds": ["CVE-2026-152654"]
+    },
+    {
+      "id": 3,
+      "product": "Movable Type CMS",
+      "who": "Offices whose public website is an old Movable Type install. If you have never heard of it, your site is probably not it.",
+      "what": "Critical vulnerabilities in the Listing Framework and Data API — remote code execution and SQL injection — when the admin panel or Data API is reachable from the internet (this week's CISA entries: CVE-2026-139968, CVE-2026-125615, CVE-2026-144980).",
+      "tell": "Your web maintainer can tell you the CMS. Affected: Movable Type 5.1 and later below the fixed releases.",
+      "do": "Upgrade to 9.3.3 (branch 9.x), 9.0.13 (branch 9.0) or 8.8.9 (branch 8.x), released December 22, 2026. Cannot upgrade today? Disable the Data API (mt-data-api.cgi) and restrict admin-panel access to trusted IPs as a temporary measure — upgrading is the only full fix.",
+      "minutes": 60,
+      "vendorUrl": "https://movabletype.org/news/2026/12/mt-933-released.html",
+      "cisaDateAdded": "2026-12-23",
+      "cveIds": ["CVE-2026-139968", "CVE-2026-125615", "CVE-2026-144980"]
+    }
+  ],
+  "ignore": [
+    {
+      "product": "Rocket Software Rocket Terminal Emulator",
+      "note": "Enterprise terminal emulation software.",
+      "cisaDateAdded": "2026-12-28"
+    },
+    {
+      "product": "Quantum CatDV media-asset server",
+      "note": "Video production teams.",
+      "cisaDateAdded": "2026-12-23"
+    },
+    {
+      "product": "ServiceNow AI Platform",
+      "note": "Enterprise service management.",
+      "cisaDateAdded": "2026-12-22"
+    }
+  ],
+  "insuranceCheck": {
+    "question": "Cyber insurance applications ask some version of \"are administrative interfaces restricted to trusted networks?\" Here is how to answer it with evidence instead of a guess.",
+    "check": "On a phone with Wi-Fi off (so you are outside your office network), try to open your office's remote-access box or firewall login page — the one your IT person uses to manage it. If the login page loads on your phone, that device's admin screen is reachable from the whole internet, and your insurance answer is \"no\" until someone fixes it. Ten minutes; this week's SonicWall item is exactly this class of problem.",
+    "offerText": "If you want the rest of the questionnaire answered the same way — every control checked against real evidence, in a pack an underwriter accepts — that is the Cyber Insurance Readiness Review: $1,500 fixed, one questionnaire, one policy, one hour of your time.",
+    "offerHref": "/services/cyber-insurance-readiness/"
+  }
+}

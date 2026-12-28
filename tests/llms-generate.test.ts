@@ -15,6 +15,7 @@ const TOPICS = [
   "industries",
   "service-areas",
   "guides-and-resources",
+  "fix-list",
   "process-and-fit",
   "contact-and-intake",
 ];

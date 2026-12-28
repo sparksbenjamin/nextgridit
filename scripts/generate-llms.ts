@@ -6,6 +6,10 @@ import matter from "gray-matter";
 import { getAllGuides } from "../src/lib/guides";
 import { getAllPolicies } from "../src/lib/policies";
 import {
+  formatFixListDate,
+  getFixListEditions,
+} from "../src/lib/fix-list";
+import {
   caseStudies,
   industries,
   locations,
@@ -47,6 +51,7 @@ const TOPIC_ORDER = [
   "industries.md",
   "service-areas.md",
   "guides-and-resources.md",
+  "fix-list.md",
   "process-and-fit.md",
   "contact-and-intake.md",
 ] as const;
@@ -69,11 +74,11 @@ const INDEX_SECTIONS: Array<{
       "industries.md",
       "service-areas.md",
       "guides-and-resources.md",
+      "fix-list.md",
       "process-and-fit.md",
     ],
     extraLines: () => [
-      `- Base URL: ${siteConfig.url}/`,
-      `- [Full version](${siteConfig.url}/llms-full.txt): Every topic file in this index concatenated into a single fetch.`,
+      `- Base URL: ${siteConfig.url}/ — [Full version](${siteConfig.url}/llms-full.txt): every topic file in this index concatenated into a single fetch.`,
     ],
   },
   {
@@ -256,6 +261,15 @@ function guidePages() {
     .join("\n");
 }
 
+function fixListPages() {
+  return getFixListEditions()
+    .map(
+      (edition) =>
+        `- This Week's Fix List — ${formatFixListDate(edition.editionDate)}: ${siteConfig.url}/fix-list/${edition.editionDate}/`,
+    )
+    .join("\n");
+}
+
 function policyKitPages() {
   return getAllPolicies()
     .map(
@@ -285,6 +299,9 @@ function topicContent(topic: MarkdownSource) {
   }
   if (topic.file === "guides-and-resources.md") {
     content += `\n## Guides\n\n${guidePages()}\n\n## Policy Starter Kit\n\n${policyKitPages()}\n\n## Case Studies\n\n${caseStudyPages()}\n`;
+  }
+  if (topic.file === "fix-list.md") {
+    content += `\n## Editions\n\n${fixListPages()}\n`;
   }
   return content;
 }
@@ -428,6 +445,7 @@ export function generateLlms(options: { target?: string; serviceList?: ServiceRe
     "llms/industries.md",
     "llms/service-areas.md",
     "llms/guides-and-resources.md",
+    "llms/fix-list.md",
     "llms/process-and-fit.md",
     "llms/contact-and-intake.md",
   ];
