@@ -152,6 +152,10 @@ export const services: Service[] = [
     ],
     pricing:
       "$1,500 fixed for the Readiness Review: questionnaire walkthrough, evidence verification, evidence pack, prioritized fix list, and the one-hour walkthrough. The fixed price covers one carrier application or renewal questionnaire, one policy, one organization of up to 25 employees at up to 2 locations, and one identity platform (Microsoft 365 or Google Workspace); additional questionnaires, locations, or a second platform are quoted at $125/hour and agreed before that work starts. Fixes quoted before work starts — from $2,000 for a scoped hardening project, or $125/hour for ad hoc work. An annual renewal re-check is $750. The scoping call is free.",
+    // SEO page-audit batch 1 (fleet-ops/handoffs/seo-fix-cyber-insurance-offer-link.md):
+    // the sibling pages anchor their pricing card; this page's readers had to
+    // find the $1,500 card themselves.
+    pricingEntry: { label: "Cyber Insurance Readiness Review", href: "/pricing/#cyber-insurance-readiness-review" },
     // R-835: the lead offer's named CTA (Content handoff 2026-12-19 §R-835
     // "Service page CTA"). The brief form has no package select, so the CTA
     // goes to the brief door without a query param.
