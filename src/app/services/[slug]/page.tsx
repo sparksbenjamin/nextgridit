@@ -231,9 +231,11 @@ export default async function ServiceDetailPage({
                 <div>
                   <h3>{step.title}</h3>
                   <p>{step.description}</p>
-                  <span className="step-duration">
-                    Typical stage: {step.duration}
-                  </span>
+                  {step.duration && (
+                    <span className="step-duration">
+                      Typical stage: {step.duration}
+                    </span>
+                  )}
                 </div>
               </li>
             ))}
@@ -329,6 +331,52 @@ export default async function ServiceDetailPage({
             {service.mcpReview.cta.label}
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
+        </section>
+      )}
+      {service.codingOffer && (
+        <section className="detail-section" id="the-two-sizes">
+          <p className="eyebrow mb-3">Two fixed prices</p>
+          <h2>The two sizes</h2>
+          <p className="theme-copy mb-6 max-w-prose">
+            {service.codingOffer.subheadline}
+          </p>
+          <div className="related-grid">
+            {service.codingOffer.sizes.map((size) => (
+              <article className="related-link" key={size.name}>
+                <h3>
+                  {size.name} — {size.price}
+                </h3>
+                <p>{size.copy}</p>
+              </article>
+            ))}
+          </div>
+          <div className="detail-columns mt-6">
+            <div>
+              <h3 className="mb-3 text-base">Paying for it</h3>
+              <p className="theme-copy max-w-prose">{service.codingOffer.deposit}</p>
+            </div>
+            <div>
+              <h3 className="mb-3 text-base">When the scope moves</h3>
+              <p className="theme-copy max-w-prose">{service.codingOffer.changeRule}</p>
+            </div>
+          </div>
+        </section>
+      )}
+      {service.codingOffer && (
+        <section className="detail-section" id="check-before-you-hire">
+          <p className="eyebrow mb-3">Check first</p>
+          <h2>{service.codingOffer.proofTitle}</h2>
+          <ul className="check-list">
+            {service.codingOffer.proofItems.map((item) => (
+              <li key={item}>
+                <IconCheck size={18} aria-hidden="true" />
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+          <p className="theme-copy mt-6 max-w-prose">
+            {service.codingOffer.proofClosing}
+          </p>
         </section>
       )}
       {service.relatedCaseStudies.map((slug) => {

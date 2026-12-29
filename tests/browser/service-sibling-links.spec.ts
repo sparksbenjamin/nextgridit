@@ -33,7 +33,7 @@ test("every service detail links its siblings in the body", async ({ page }) => 
       .map((href) => href.replace("/services/", "")),
   );
   const hub = new Set(hubSlugs);
-  expect(hub.size, " /services/ lists twenty distinct services").toBe(20);
+  expect(hub.size, " /services/ lists twenty-one distinct services").toBe(21);
 
   for (const slug of SLUGS) {
     const path = `/services/${slug}/`;

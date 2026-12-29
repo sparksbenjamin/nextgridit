@@ -101,8 +101,8 @@ test("R-708 regressions: services, products and the contact hold", async ({
   expect(services?.status(), "/services/").toBe(200);
   expect(
     await page.locator("main .service-card").count(),
-    "twenty service cards",
-  ).toBe(20);
+    "twenty-one service cards",
+  ).toBe(21);
 
   const products = await page.goto("/products/");
   expect(products?.status(), "/products/").toBe(200);

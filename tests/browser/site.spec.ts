@@ -544,7 +544,7 @@ test("services hub lists every service and the schema count matches the cards", 
   const hrefs = await page.evaluate(() =>
     [...document.querySelectorAll("a.service-card")].map((a) => a.getAttribute("href") ?? ""),
   );
-  expect(hrefs.length, "service-card count").toBe(20);
+  expect(hrefs.length, "service-card count").toBe(21);
   expect(
     hrefs.filter((href) => !href.includes("#scope")),
     "every service-card href carries #scope",
@@ -1699,7 +1699,7 @@ test("services hub cards hold at 200% text on small viewports", async ({
     });
 
     expect(state.cards, `services hub renders its cards at ${width}px`).toBe(
-      20,
+      21,
     );
     expect(
       state.scrollWidth,
@@ -5953,8 +5953,8 @@ test("the header links the services hub and clears the CTA at every desktop widt
   expect(landing.status(), "Enter lands the services hub 200").toBe(200);
   expect(
     await page.locator(".service-card").count(),
-    "hub renders 20 service cards",
-  ).toBe(20);
+    "hub renders 21 service cards",
+  ).toBe(21);
   const numberOfItems = await page.evaluate(() => {
     const blocks = [
       ...document.querySelectorAll('script[type="application/ld+json"]'),
@@ -5991,7 +5991,7 @@ test("the header links the services hub and clears the CTA at every desktop widt
     }
     return null;
   });
-  expect(numberOfItems, "hub ItemList numberOfItems").toBe(20);
+  expect(numberOfItems, "hub ItemList numberOfItems").toBe(21);
 });
 
 test("the drawer links the services hub once and Escape restores focus", async ({
@@ -6037,7 +6037,7 @@ test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
   const cases: Array<[string, string, number | null]> = [
     ["/", ".theme-toggle", null],
     ["/products/", ".product-card", 8],
-    ["/services/", ".service-card", 20],
+    ["/services/", ".service-card", 21],
     ["/compliance/", ".glass-panel", 5],
     ["/resources/", ".resource-card", null],
     ["/guides/", ".resource-card", null],

@@ -40,7 +40,7 @@ export const testimonials: Testimonial[] = [];
 export type ProcessStep = {
   title: string;
   description: string;
-  duration: string;
+  duration?: string;
 };
 
 export type Service = {
@@ -98,6 +98,19 @@ export type Service = {
     includes: string[];
     boundary: string;
     cta: { href: string; label: string };
+  };
+  // Coding and automation offer (fleet-ops/handoffs/coding-offer-brief-2026-12-29.md):
+  // the two fixed sizes, the deposit and change-rule blocks (pricing-note
+  // wording, rendered verbatim — never paraphrased), and the checkable-proof
+  // list. AI agents write the code under Ben's review.
+  codingOffer?: {
+    subheadline: string;
+    sizes: { name: string; price: string; copy: string }[];
+    deposit: string;
+    changeRule: string;
+    proofTitle: string;
+    proofItems: string[];
+    proofClosing: string;
   };
   faq: { question: string; answer: string }[];
 };
@@ -1484,6 +1497,126 @@ export const services: Service[] = [
         question: "Can the session cover a specific incident or requirement?",
         answer:
           "Yes — that is what the scoping call is for. If the organization has had a near-miss, a specific system staff misuse, or an audit expectation to address, the scenarios are built around that instead of a generic outline.",
+      },
+    ],
+  },
+  {
+    // Coding and automation offer — Content brief 2026-12-29
+    // (fleet-ops/handoffs/coding-offer-brief-2026-12-29.md), prices from
+    // finance decisions items 11-12 only. Proof limits bind: public Aegis
+    // repos, this site, the two Founder-Interview jobs as professional
+    // experience; no client names, no unconfirmed results. No freelance
+    // floors or first-jobs exception on the page ([VERIFY 1] default).
+    slug: "coding-automation",
+    shortLabel: "Coding & Automation",
+    title: "Coding and automation projects.",
+    metaTitle: "Coding and Automation Projects",
+    metaDescription:
+      "Fixed-price coding and automation: $750 for one automation or integration, $2,500 for a small tool or agent pipeline. AI agents write the code; Ben reviews it.",
+    kicker: "Services",
+    summary:
+      "Fixed-price coding and automation: $750 for one automation or integration, $2,500 for a small tool or agent pipeline. AI agents write the code; Ben reviews it.",
+    description:
+      "If you have one task that should stop being manual — a sync between two systems, a report someone copies by hand every Monday, a dashboard for the numbers you actually run on — that is a small build, and it has a fixed price. NextGridIT builds small automations, scripts, integrations, and internal tools for offices that do not need a development team on staff.",
+    audience:
+      "Small offices and solo operators with a named, bounded task. If you can describe the job in a paragraph and say what \"done\" looks like, it is probably a Starter. If it needs its own interface, several moving parts, or more than one integration, it is probably a Custom Build. If it needs a development team, a compliance program, or someone to own a system for years, it is not this offer — and we will say so.",
+    outcomes: [
+      "One automation, script, integration, or small internal tool, built to written acceptance tests",
+      "AI agents write the code; Ben Sparks reviews, tests, and signs off every change",
+      "The acceptance tests and a short runbook at handover",
+    ],
+    deliverables: [
+      "Automation Starter — one automation, script, or single integration, $750 fixed",
+      "Custom Build — a small internal tool, dashboard, or multi-step agent pipeline, $2,500 fixed",
+      "Acceptance tests agreed in writing before the build starts",
+      "Changes quoted at $125/hour in 30-minute increments, agreed in writing before they start",
+    ],
+    process: [
+      { title: "You describe the task", description: "The project brief form asks what it is, what it touches, and what \"done\" looks like." },
+      { title: "We agree the acceptance tests", description: "A short written list: the exact checks the finished work has to pass. This is the whole scope." },
+      { title: "AI agents write the code", description: "Ben directs the build and reviews every change; nothing reaches you unreviewed." },
+      { title: "Acceptance testing", description: "The tests from step 2 run against the real thing. Bugs found here are fixed at no charge — they are the work." },
+      { title: "Handover", description: "You get the working automation, the tests, and a short runbook. The final 50% is due at delivery, net 15." },
+    ],
+    pricing:
+      "Two fixed prices: $750 for the Automation Starter — one automation, script, or single integration with acceptance tests agreed before the build. $2,500 for a Custom Build — a small internal tool, dashboard, or multi-step agent pipeline, up to three integrations, up to four weeks. 50% to schedule, 50% at delivery, net 15. On freelance platforms the same shape applies: the first milestone is funded before the build starts.",
+    pricingEntry: { label: "Coding and Automation", href: "/pricing/#coding-automation" },
+    primaryCta: {
+      label: "Tell us about the task",
+      href: "/contact/#brief",
+    },
+    delivery:
+      "Remote delivery: small builds, scripts, and integrations are specified, built, and handed over remotely. Scoped on-site work from Seneca across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties when hardware or a walkthrough needs it.",
+    buyerPersonas: [
+      "Small-office owners and office managers with one repetitive task that should stop being manual",
+      "Solo operators who want a small tool built once, with a price before committing",
+      "Buyers arriving from freelance platforms who want to see who they are hiring",
+    ],
+    relatedCaseStudies: [],
+    relatedIndustries: ["small-business"],
+    relatedLocations: ["seneca-sc", "greenville-sc"],
+    technologies: ["REST APIs", "Scheduled scripts", "Data syncs", "Dashboards", "Agent workflows"],
+    relatedServices: ["private-ai", "ai-security", "infrastructure-hardening"],
+    relatedPages: [
+      { href: "/contact/#brief", label: "Tell us about the task" },
+    ],
+    // [VERIFY 2]: the FAQ handover answer carries the Delivery lane's coding
+    // project kit terms verbatim when the kit lands (due Dec 31); the drafted
+    // wording below is the kit-independent part only.
+    codingOffer: {
+      subheadline:
+        "AI agents write the code. Ben Sparks reviews, tests, and signs off every line before you see it. Two fixed prices, agreed scope, no open-ended clock.",
+      sizes: [
+        {
+          name: "Automation Starter",
+          price: "$750 fixed",
+          copy: "One automation, script, or single integration: a data sync, a scheduled report, a scrape-to-email, one API hookup, or one agent workflow. Before the build starts we agree the acceptance tests in writing — the exact checks the finished work has to pass. The build is done when those tests pass.",
+        },
+        {
+          name: "Custom Build",
+          price: "$2,500 fixed",
+          copy: "A small internal tool, dashboard, or multi-step agent pipeline, up to three integrations, delivered within up to four weeks. Same discipline, bigger shape: acceptance tests agreed in writing before the build, and the deliverable is what passes them.",
+        },
+      ],
+      // Both blocks are the pricing note's exact wording — render verbatim.
+      deposit:
+        "50% to schedule, 50% at delivery, net 15. On freelance platforms the same shape applies: the first milestone is funded before the build starts.",
+      changeRule:
+        "Scope is the agreed acceptance tests. Anything not in the tests is a change, quoted at $125/hour in 30-minute increments and agreed in writing before it starts. Bugs found during acceptance testing are never a change — they are the work. New ideas after the build starts go to a phase-two quote.",
+      proofTitle: "What you can check before you hire us",
+      proofItems: [
+        "The Aegis repositories. NextGridIT's open-source security tools are public on GitHub (github.com/nextgridit-team) — read the code, the docs, and the release notes yourself.",
+        "This site. nextgridit.com is built and run by NextGridIT.",
+        "Ben's professional experience includes a full MSP transition for an electrical company — systems migrated, contractor access revoked — and deploying provider-backed AI for clients.",
+      ],
+      proofClosing:
+        "We do not post client names or outcome numbers on this page. What you can verify is the work itself: public repositories, a working site, and a scope you approve in writing before any build starts.",
+    },
+    faq: [
+      {
+        question: "Who actually writes the code?",
+        answer:
+          "AI agents write the code, under Ben's review. Ben Sparks directs the build, reviews and tests every change, and signs off before anything is delivered. You are not buying unsupervised model output, and you are not paying a developer's hourly rate for typing.",
+      },
+      {
+        question: "What does it cost?",
+        answer:
+          "$750 fixed for the Automation Starter — one automation, script, or single integration with acceptance tests agreed before the build. $2,500 fixed for a Custom Build — a small internal tool, dashboard, or multi-step agent pipeline, up to three integrations, up to four weeks. 50% to schedule, 50% at delivery, net 15.",
+      },
+      {
+        question: "What happens if I need changes mid-build?",
+        answer:
+          "Scope is the agreed acceptance tests. Anything not in the tests is a change, quoted at $125/hour in 30-minute increments and agreed in writing before it starts. Bugs found during acceptance testing are never a change — they are the work. New ideas after the build starts go to a phase-two quote.",
+      },
+      {
+        question: "What do you hand over?",
+        answer:
+          "The working automation, the acceptance tests, and a short runbook for running it.",
+      },
+      {
+        question: "How do we start?",
+        answer:
+          "The project brief form: /contact/#brief. Describe the task; we reply with the acceptance tests and the fixed price before anything is scheduled.",
       },
     ],
   },

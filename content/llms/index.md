@@ -22,6 +22,7 @@ service_order:
   - ai-security
   - ai-red-team-testing
   - staff-security-briefing
+  - coding-automation
 start_here:
   heading: "Start here: fixed-price engagements"
   lines:
@@ -37,5 +38,4 @@ start_here:
     - "- Claims boundary: no promised coverage, premiums, or approval — coverage and pricing decisions belong to the carrier."
 ---
 
-- [All Services](https://www.nextgridit.com/services/): Overview of NextGridIT consulting and engineering services.
-- [Pricing](https://www.nextgridit.com/pricing/): Fixed-price security and IT packages for Upstate SC businesses — every engagement a fixed fee with a written scope, the scoping call free, assessment fees up to the full fee credited toward follow-on projects booked within 60 days, capped at half the project fee.
+- [All Services](https://www.nextgridit.com/services/): Overview of NextGridIT consulting and engineering services — and [Pricing](https://www.nextgridit.com/pricing/): fixed-price security and IT packages for Upstate SC businesses; every engagement a fixed fee with a written scope, the scoping call free, assessment fees up to the full fee credited toward follow-on projects booked within 60 days, capped at half the project fee.
