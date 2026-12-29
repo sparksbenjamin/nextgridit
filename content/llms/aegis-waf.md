@@ -7,7 +7,7 @@ summary: "The NextGridIT product portfolio: free, open-source Aegis tools — Ae
 
 Product hub: https://www.nextgridit.com/products/
 
-[Aegis WAF](https://www.nextgridit.com/products/aegis-waf/) is an open-source, self-hosted reverse proxy and web application firewall developed by NextGridIT. Status: v1.0.0 release candidate (latest pre-release v1.0.0-rc7, 2026-12-27).
+[Aegis WAF](https://www.nextgridit.com/products/aegis-waf/) is an open-source, self-hosted reverse proxy and web application firewall developed by NextGridIT. Status: v1.0.0 · released 2026-12-28 (v1.0.1-rc1 is the current pre-release).
 
 Aegis WAF focuses on practical web application protection, configurable security policies, and differentiated handling of API, Server-Sent Events (SSE), and traditional website endpoints.
 

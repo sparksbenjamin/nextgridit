@@ -34,7 +34,7 @@ type ProductCard = {
 const openSource: ProductCard[] = [
   {
     name: "Aegis WAF",
-    status: "v1.0.0 release candidate",
+    status: "v1.0.0 · released 2026-12-28",
     href: "/products/aegis-waf/",
     action: "Explore Aegis WAF",
     claim:
