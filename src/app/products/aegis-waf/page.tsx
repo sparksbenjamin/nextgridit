@@ -155,7 +155,7 @@ export default function AegisWafPage() {
           <div className="aegis-hero-grid">
             <div>
               <p className="aegis-kicker">
-                v1.0.0 release candidate
+                v1.0.0 · released 2026-12-28
               </p>
               <h1>
                 Aegis WAF.{" "}
@@ -399,10 +399,10 @@ export default function AegisWafPage() {
           </h2>
           <p>
             Let your own agent investigate telemetry and prepare changes. Keys
-            carry scopes, an expiry and source restrictions; their resource
-            authority spans the workspace rather than selected applications,
-            which is why changes still pass an offline impact simulation before
-            enforcement.
+            carry scopes, an expiry and source restrictions; permissions cover
+            the whole workspace by default, and a key can instead be bounded
+            to selected applications. Changes pass an offline impact
+            simulation before enforcement.
           </p>
           <p className="aegis-muted">
             No built-in model. No inference dependency in the request path. You
