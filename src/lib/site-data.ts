@@ -1611,7 +1611,7 @@ export const services: Service[] = [
       {
         question: "What do you hand over?",
         answer:
-          "The working automation, the acceptance tests, and a short runbook for running it.",
+          "The working automation, the acceptance tests, and a runbook. The handover pack covers how to install and run it — written for the person who will operate it and proven by an install-from-doc acceptance test — how to check it is working, common problems and fixes, dependencies and licenses, the signed acceptance test record, and the credentials used during the project, returned or revoked at handover. Code ownership is set out in the written scope you sign before work starts.",
       },
       {
         question: "How do we start?",
