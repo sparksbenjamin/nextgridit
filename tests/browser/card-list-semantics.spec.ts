@@ -14,7 +14,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 const PAGES = [
   { path: "/services/", cards: 20, lists: 6, card: "a.service-card", heading: "h3" },
-  { path: "/products/", cards: 8, lists: 3, card: "article.product-card", heading: "h2" },
+  { path: "/products/", cards: 8, lists: 4, card: "article.product-card", heading: "h2" },
   { path: "/guides/", cards: 11, lists: 2, card: "article.resource-card, article.featured-guide", heading: "h2" },
   { path: "/technologies/", cards: 22, lists: 1, card: "article.resource-card", heading: "h2" },
 ] as const;

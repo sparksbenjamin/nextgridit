@@ -115,34 +115,36 @@ test("/products/aegis-waf/ keeps its boxes below the 851 px two-column break", a
   test.setTimeout(180_000);
   // Values measured on 1dbf4278 before this fix; the short-landscape block is
   // scoped to min-width 851 px, so every one of these must be byte-identical.
+  // Row E (2026-12-29): re-measured on the rewritten hero (single-line h1,
+  // longer lede, README banner figure) from the built export.
   const expected = [
     {
       viewport: { width: 844, height: 390 },
       bar: 335,
-      heading: { top: 212, left: 34, bottom: 297 },
-      secondary: { top: 402, left: 207, bottom: 454 },
-      primary: { top: 402, left: 34, bottom: 454 },
+      heading: { top: 212, left: 34, bottom: 240 },
+      secondary: { top: 413, left: 207, bottom: 465 },
+      primary: { top: 413, left: 34, bottom: 465 },
     },
     {
       viewport: { width: 812, height: 375 },
       bar: 320,
-      heading: { top: 212, left: 32, bottom: 294 },
-      secondary: { top: 399, left: 205, bottom: 451 },
-      primary: { top: 399, left: 32, bottom: 451 },
+      heading: { top: 212, left: 32, bottom: 239 },
+      secondary: { top: 412, left: 205, bottom: 464 },
+      primary: { top: 412, left: 32, bottom: 464 },
     },
     {
       viewport: { width: 667, height: 375 },
       bar: 320,
-      heading: { top: 212, left: 27, bottom: 285 },
-      secondary: { top: 390, left: 200, bottom: 442 },
-      primary: { top: 390, left: 27, bottom: 442 },
+      heading: { top: 212, left: 27, bottom: 236 },
+      secondary: { top: 409, left: 200, bottom: 461 },
+      primary: { top: 409, left: 27, bottom: 461 },
     },
     {
       viewport: { width: 736, height: 414 },
       bar: 359,
-      heading: { top: 212, left: 29, bottom: 286 },
-      secondary: { top: 392, left: 202, bottom: 444 },
-      primary: { top: 392, left: 29, bottom: 444 },
+      heading: { top: 212, left: 29, bottom: 237 },
+      secondary: { top: 410, left: 202, bottom: 462 },
+      primary: { top: 410, left: 29, bottom: 462 },
     },
     // The portrait rows move by design in the R-345 portrait pass (the hero
     // actions now clear the bar); the landscape rows above are what prove the
@@ -150,9 +152,9 @@ test("/products/aegis-waf/ keeps its boxes below the 851 px two-column break", a
     {
       viewport: { width: 390, height: 844 },
       bar: 789,
-      heading: { top: 295, left: 20, bottom: 430 },
-      secondary: { top: 718, left: 20, bottom: 769 },
-      primary: { top: 658, left: 20, bottom: 708 },
+      heading: { top: 295, left: 20, bottom: 340 },
+      secondary: { top: 716, left: 20, bottom: 768 },
+      primary: { top: 657, left: 20, bottom: 707 },
     },
     {
       // R-545 moved this portrait row by a uniform -30 px: the breadcrumb band
@@ -162,9 +164,9 @@ test("/products/aegis-waf/ keeps its boxes below the 851 px two-column break", a
       // this test exists to prove about the min-width: 851px scoping.
       viewport: { width: 320, height: 568 },
       bar: 513,
-      heading: { top: 265, left: 20, bottom: 376 },
-      secondary: { top: 694, left: 20, bottom: 745 },
-      primary: { top: 634, left: 20, bottom: 684 },
+      heading: { top: 265, left: 20, bottom: 302 },
+      secondary: { top: 764, left: 20, bottom: 816 },
+      primary: { top: 705, left: 20, bottom: 755 },
     },
   ];
 

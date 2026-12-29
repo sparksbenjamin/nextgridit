@@ -31,14 +31,16 @@ type ProductCard = {
   primary?: boolean;
 };
 
-const openSource: ProductCard[] = [
+// Row E (2026-12-29): four bands in SEO's row-C order. The Aegis idea is
+// stated once, in the band-1 intro — not pasted from the handoff.
+const aegisLine: ProductCard[] = [
   {
     name: "Aegis WAF",
-    status: "v1.0.0 · released 2026-12-28",
+    status: "v1.0.0 · free, open source (AGPL-3.0)",
     href: "/products/aegis-waf/",
     action: "Explore Aegis WAF",
     claim:
-      "A self-hosted web application firewall and reverse proxy: Coraza and the OWASP Core Rule Set check requests before they reach your application, with per-application policies and ACME certificates in one dashboard.",
+      "A self-hosted web application firewall and reverse proxy: the OWASP Core Rule Set checks requests before they reach your application, with per-application policies, automatic HTTPS, and optional agent operation where the tool — not the prompt — enforces the limits.",
     primary: true,
   },
   {
@@ -47,7 +49,7 @@ const openSource: ProductCard[] = [
     href: "/products/aegis-ssh-mcp/",
     action: "Explore Aegis SSH-MCP",
     claim:
-      "Gives an MCP client a fixed set of commands over SSH: each request is checked against the host's rule profile, run in a fresh session and logged, without handing the agent a shell or your keys.",
+      "Gives an MCP client a fixed set of rule-checked SSH commands: every request is checked against the host's rule profile, run in a fresh session and logged. The agent never gets a shell or your keys.",
   },
   {
     name: "Aegis API-MCP",
@@ -55,8 +57,30 @@ const openSource: ProductCard[] = [
     href: "/products/aegis-api-mcp/",
     action: "Explore Aegis API-MCP",
     claim:
-      "Exposes a hand-picked list of HTTP endpoints as MCP tools: one JSON file per upstream API, its own bearer token, and the API credentials kept on the server.",
+      "Exposes a hand-picked list of HTTP endpoints as MCP tools: one JSON file per upstream API, its own bearer token, and the upstream credentials kept on the server.",
   },
+];
+
+const aegisInDevelopment: ProductCard[] = [
+  {
+    name: "Aegis DNS",
+    status: "In development · DNS firewall · source public",
+    href: "/products/aegis-dns/",
+    action: "See the development status",
+    claim:
+      "A self-hosted DNS firewall in development: scoped credentials, a permanent block that its creator cannot activate alone, reversible policies, and a verifiable audit chain.",
+  },
+  {
+    name: "Aegis AI DLP",
+    status: "In development",
+    href: "/products/aegis-ai-dlp/",
+    action: "Inquire about the roadmap",
+    claim:
+      "A self-hosted service in development, private preview, aimed at stopping AI-assisted workflows from leaking data before submission. No public install, no launch date.",
+  },
+];
+
+const defenderTools: ProductCard[] = [
   {
     name: "DNS Blocking",
     status: "Feeds · continuously updated",
@@ -65,36 +89,6 @@ const openSource: ProductCard[] = [
     claim:
       "Generated hosts, exact-host security and RPZ feeds you point an existing resolver at — Pi-hole, AdGuard Home, Unbound or NextDNS.",
   },
-];
-
-const inDevelopment: ProductCard[] = [
-  {
-    name: "Aegis DNS",
-    status: "In development · DNS firewall · source public",
-    href: "/products/aegis-dns/",
-    action: "See the development status",
-    claim:
-      "A self-hosted DNS firewall in development for agent-operated defense in depth, whose public demo verifies DNS blocking and allowing rather than an end-to-end agent integration.",
-  },
-  {
-    name: "Aegis AI DLP",
-    status: "In development",
-    href: "/products/aegis-ai-dlp/",
-    action: "Inquire about the roadmap",
-    claim:
-      "A self-hosted service in development with no public install and no launch date, so the roadmap is available on inquiry.",
-  },
-  {
-    name: "Exposure Intelligence",
-    status: "In development",
-    href: "/products/exposure-intelligence/",
-    action: "What we can say so far",
-    claim:
-      "A separate hosted SaaS in development — not open source, not available today, and no features, pricing, or dates announced.",
-  },
-];
-
-const research: ProductCard[] = [
   {
     name: "Exploit Detections",
     status: "v1.0.0 · detection content",
@@ -102,6 +96,17 @@ const research: ProductCard[] = [
     action: "Read the research",
     claim:
       "Detection and mitigation research for defenders: a v1.0.0 detection package (detections/, catalog.json, schema/, tests/) plus published methodology, gaps and mitigations with limitations stated.",
+  },
+];
+
+const alsoInDevelopment: ProductCard[] = [
+  {
+    name: "Exposure Intelligence",
+    status: "In development",
+    href: "/products/exposure-intelligence/",
+    action: "What we can say so far",
+    claim:
+      "A separate hosted SaaS in development — not open source, not available today, and no features, pricing, or dates announced.",
   },
 ];
 
@@ -293,12 +298,16 @@ export default function ProductsPage() {
         </p>
       </section>
       <section className="detail-section">
-        <h2>Free and open source.</h2>
-        <ProductCards cards={openSource} />
+        <h2>The Aegis line — enforcement for AI agents.</h2>
+        <p className="theme-copy max-w-prose mb-4">
+          A prompt asks an agent to behave. An Aegis tool enforces the limit
+          itself, whatever the prompt says. Free, open source, self-hosted.
+        </p>
+        <ProductCards cards={aegisLine} />
       </section>
       <section className="detail-section">
-        <h2>In development.</h2>
-        <ProductCards cards={inDevelopment} />
+        <h2>The Aegis line, in development.</h2>
+        <ProductCards cards={aegisInDevelopment} />
         <p className="form-note">
           Where a page shows an outcome, it comes from a synthetic or
           sanitized fixture, at the exact revision stated, with the observed
@@ -306,8 +315,15 @@ export default function ProductsPage() {
         </p>
       </section>
       <section className="detail-section">
-        <h2>Research.</h2>
-        <ProductCards cards={research} />
+        <h2>Defender tools.</h2>
+        <p className="theme-copy max-w-prose mb-4">
+          Not agent tools — these stand on their own.
+        </p>
+        <ProductCards cards={defenderTools} />
+      </section>
+      <section className="detail-section">
+        <h2>Also in development.</h2>
+        <ProductCards cards={alsoInDevelopment} />
       </section>
       <section className="detail-section">
         <h2>How the products relate to services.</h2>

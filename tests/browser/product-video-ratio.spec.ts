@@ -11,7 +11,6 @@ test.describe("product walkthrough players reserve the media aspect ratio", () =
     [390, 844],
   ] as const) {
     for (const path of [
-      "/products/aegis-waf/",
       "/products/aegis-ssh-mcp/",
     ] as const) {
       test(`${path} at ${width}x${height}`, async ({ page }) => {

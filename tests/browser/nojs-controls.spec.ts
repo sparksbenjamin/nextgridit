@@ -92,28 +92,25 @@ test("no-JS Aegis showcase presents only screens that exist", async ({
     const { page } = await noJsPage(browser, width, height);
     await page.goto("/products/aegis-waf/");
 
+    // Row E (2026-12-29): the rc1 screenshot showcase is retired. Without JS
+    // the page presents its README graphics as plain figures — every image
+    // visible, no interactive tabs left behind.
     const state = await page.evaluate(() => {
       const visible = (element: Element | null) => Boolean(element?.getClientRects().length);
-      const panels = [...document.querySelectorAll('[role="tabpanel"]')];
-      const dangling = [...document.querySelectorAll("[aria-controls]")]
-        .filter(visible)
-        .filter((element) => {
-          const target = element.getAttribute("aria-controls") ?? "";
-          return !target || !document.getElementById(target);
-        })
-        .map((element) => element.getAttribute("aria-controls"));
+      const images = [...document.querySelectorAll("main figure img")];
       const canonical = document.querySelector('link[rel="canonical"]');
       const ogUrl = document.querySelector('meta[property="og:url"]');
       return {
         visibleTabs: [...document.querySelectorAll('[role="tab"]')].filter(visible).length,
-        panels: panels.length,
-        visiblePanels: panels.filter(visible).length,
-        visibleImages: panels.filter(visible).reduce(
-          (count, panel) => count + [...panel.querySelectorAll("img")].filter(visible).length,
-          0,
-        ),
-        captions: panels.filter(visible).map((panel) => panel.querySelector("h2")?.textContent?.trim() ?? null),
-        dangling,
+        images: images.length,
+        visibleImages: images.filter(visible).length,
+        dangling: [...document.querySelectorAll("[aria-controls]")]
+          .filter(visible)
+          .filter((element) => {
+            const target = element.getAttribute("aria-controls") ?? "";
+            return !target || !document.getElementById(target);
+          })
+          .map((element) => element.getAttribute("aria-controls")),
         canonical: canonical?.getAttribute("href") ?? null,
         ogUrl: ogUrl?.getAttribute("content") ?? null,
         h1: [...document.querySelectorAll("main h1")].filter(visible).length,
@@ -128,19 +125,13 @@ test("no-JS Aegis showcase presents only screens that exist", async ({
     ).toBe(0);
     expect(state.dangling, `${width}px: no dangling aria-controls`).toEqual([]);
     expect(
-      state.visiblePanels,
-      `${width}px: every screenshot the page advertises is presented`,
-    ).toBe(state.panels);
-    expect(state.visiblePanels, `${width}px: three screenshot panels`).toBe(3);
-    expect(
       state.visibleImages,
-      `${width}px: each panel shows its real image`,
-    ).toBe(3);
-    expect(state.captions, `${width}px: captions`).toEqual([
-      "See the traffic reaching your applications.",
-      "Choose the detections your application needs.",
-      "Manage certificates alongside protection.",
-    ]);
+      `${width}px: every figure image the page advertises is presented`,
+    ).toBe(state.images);
+    expect(
+      state.images,
+      `${width}px: the README graphics and screenshot all render`,
+    ).toBeGreaterThanOrEqual(6);
     expect(state.h1, `${width}px: one visible main heading`).toBe(1);
     expect(state.canonical, `${width}px: canonical`).toBe(
       "https://www.nextgridit.com/products/aegis-waf/",

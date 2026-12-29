@@ -1510,69 +1510,41 @@ test("article anchors, FAQ disclosures, and PDF downloads are available", async 
   ).toBe(pdfNames.length);
 });
 
-test("Aegis WAF media renders with captions, a poster and a storyboard fallback", async ({
+test("Aegis WAF renders the README graphics with no retired media left", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/products/aegis-waf/");
-  const video = page.locator("#walkthrough video");
-  await expect(video).toHaveAttribute("preload", "metadata");
-  await expect(video).toHaveJSProperty("defaultMuted", false);
-  await expect(video).toHaveAttribute(
-    "poster",
-    "/aegis/waf-request-path-walkthrough.png",
-  );
-  const captions = page.locator('#walkthrough video track[kind="captions"]');
-  await expect(captions).toHaveAttribute(
-    "src",
-    "/aegis/waf-request-path-walkthrough.vtt",
-  );
-  await expect(captions).toHaveAttribute("srclang", "en");
-  const captionsResponse = await page.request.get(
-    "/aegis/waf-request-path-walkthrough.vtt",
-  );
-  expect(captionsResponse.status()).toBe(200);
-  expect(captionsResponse.headers()["content-type"]).toContain("text/vtt");
-  await video.evaluate((element) => {
-    const track = (element as HTMLVideoElement).textTracks[0];
-    if (track) track.mode = "showing";
-  });
-  await expect
-    .poll(
-      () =>
-        video.evaluate(
-          (element) =>
-            (element as HTMLVideoElement).textTracks[0]?.cues?.length ?? 0,
-        ),
-      { timeout: 10000 },
-    )
-    .toBeGreaterThan(0);
-  const flow = page.locator(".aegis-operating-flow img");
-  await flow.scrollIntoViewIfNeeded();
-  await expect(flow).toBeVisible();
-  await expect
-    .poll(() =>
-      flow.evaluate((element) => (element as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
-  await page.locator(".aegis-walkthrough-storyboard summary").click();
-  const storyboard = page.locator(".aegis-walkthrough-storyboard img");
-  await storyboard.scrollIntoViewIfNeeded();
-  await expect(storyboard).toBeVisible();
-  await expect
-    .poll(() =>
-      storyboard.evaluate(
-        (element) => (element as HTMLImageElement).naturalWidth,
-      ),
-    )
-    .toBeGreaterThan(0);
+  // Row E (2026-12-29): the rc1 walkthrough video, captions and storyboard
+  // are retired; the README's own graphics replace them.
+  expect(await page.locator("video").count()).toBe(0);
+  expect(
+    await page.locator(".aegis-walkthrough-storyboard").count(),
+  ).toBe(0);
+  // Every README graphic loads a real image at phone width.
+  for (const source of [
+    "/aegis/readme-banner-light.png",
+    "/aegis/request-path-light.png",
+    "/aegis/states-light.png",
+    "/aegis/results-light.png",
+    "/aegis/speed-light.png",
+    "/aegis/live-page-light.png",
+  ]) {
+    const image = page.locator(`img[src="${source}"]`);
+    await image.scrollIntoViewIfNeeded();
+    await expect(image).toBeVisible();
+    await expect
+      .poll(() =>
+        image.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+      )
+      .toBeGreaterThan(0);
+  }
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
     ),
   ).toBe(true);
 });
-
 test("the contact markdown alternate carries the same coverage", async ({
   request,
 }) => {

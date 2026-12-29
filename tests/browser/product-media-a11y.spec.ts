@@ -1,7 +1,6 @@
 import { expect, test } from "@playwright/test";
 
 const walkthroughPages = [
-  "/products/aegis-waf/",
   "/products/aegis-ssh-mcp/",
   "/products/aegis-dns/",
   "/products/aegis-ai-dlp/",
@@ -21,15 +20,13 @@ for (const path of walkthroughPages) {
   });
 }
 
-test("SSH-MCP and WAF turn captions on by default", async ({ page }) => {
-  for (const path of ["/products/aegis-ssh-mcp/", "/products/aegis-waf/"]) {
-    await page.goto(path);
-    await expect
-      .poll(() =>
-        page
-          .locator("video")
-          .evaluate((video: HTMLVideoElement) => video.textTracks[0]?.mode),
-      )
-      .toBe("showing");
-  }
+test("SSH-MCP turns captions on by default", async ({ page }) => {
+  await page.goto("/products/aegis-ssh-mcp/");
+  await expect
+    .poll(() =>
+      page
+        .locator("video")
+        .evaluate((video: HTMLVideoElement) => video.textTracks[0]?.mode),
+    )
+    .toBe("showing");
 });

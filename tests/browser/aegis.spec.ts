@@ -1,49 +1,26 @@
 import { expect, test } from "@playwright/test";
 const repository = "https://github.com/nextgridit-team/Aegis-WAF";
 
-test("Aegis screenshot explorer supports keyboard selection and real image destinations", async ({
+test("the WAF hero carries the README banner and the GitHub link", async ({
   page,
 }) => {
   await page.goto("/products/aegis-waf/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
     "Aegis WAF",
   );
-  const tabs = page.getByRole("tablist", { name: "Product screenshots" });
-  await tabs.getByRole("tab", { name: "Traffic visibility" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(tabs.getByRole("tab", { name: "Policy control" })).toBeFocused();
-  await expect(page.getByRole("tabpanel").getByRole("img")).toHaveAttribute(
-    "src",
-    "/aegis/curated-set-builder.webp",
-  );
-  await page.keyboard.press("End");
-  await expect(
-    tabs.getByRole("tab", { name: "TLS certificates" }),
-  ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("link", { name: "Open full-size screenshot" }),
-  ).toHaveAttribute(
-    "href",
-    `${repository}/blob/main/docs/screenshots/certificates-current.png`,
-  );
-  await page.keyboard.press("Home");
-  await expect(
-    tabs.getByRole("tab", { name: "Traffic visibility" }),
-  ).toHaveAttribute("aria-selected", "true");
+  // The rc1 screenshot explorer is retired; the README's own banner graphic
+  // replaces the hero art, with a real image behind it.
+  const banner = page.locator('img[src="/aegis/readme-banner-light.png"]');
+  await expect(banner).toHaveCount(1);
+  await expect
+    .poll(() =>
+      banner.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
   await page.setViewportSize({ width: 390, height: 844 });
   // R-206: the WAF page now carries the sitewide mobile contact bar, so this
   // route is no longer the exception among product pages.
   await expect(page.locator(".mobile-contact-bar")).toHaveCount(1);
-  await tabs.getByRole("tab", { name: "Policy control" }).click();
-  await expect(page.getByRole("tabpanel")).toHaveCount(1);
-  await expect
-    .poll(() =>
-      page
-        .getByRole("tabpanel")
-        .getByRole("img")
-        .evaluate((image) => (image as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
   await expect(
     page.getByRole("link", { name: "Explore on GitHub" }).first(),
   ).toHaveAttribute("href", repository);
@@ -87,8 +64,9 @@ test("Aegis WAF has one canonical landing page with product-specific metadata", 
   expect(schema.name).toBe("Aegis WAF");
   expect(schema.url).toBe("https://www.nextgridit.com/products/aegis-waf/");
   expect(schema.sameAs).toBe(repository);
-  await expect(page.locator("#use-cases")).toContainText("HTTP APIs and streaming services");
-  await expect(page.locator("#get-started")).toContainText("Start with one application.");
+  await expect(page.locator("#what-it-is")).toContainText("guard at the door");
+  await expect(page.locator("#get-started")).toContainText("One line in a terminal.");
+  expect(await page.locator("#what-it-refuses h3").count()).toBeGreaterThanOrEqual(6);
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("<loc>https://www.nextgridit.com/products/aegis-waf/</loc>");
   expect(sitemap).not.toContain("<loc>https://www.nextgridit.com/aegis/WAF/</loc>");
@@ -114,22 +92,19 @@ test("Aegis stays discoverable, readable and useful without JavaScript", async (
   const page = await context.newPage();
   await page.goto(`${baseURL}/products/aegis-waf/`);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // R-447: without JS the showcase presents every screenshot it advertises, so
-  // this is three visible panels with three visible images, not one.
-  await expect(page.getByRole("tabpanel")).toHaveCount(3);
-  for (let index = 0; index < 3; index += 1) {
-    const panel = page.getByRole("tabpanel").nth(index);
-    await expect(panel).toBeVisible();
-    await expect(panel.getByRole("img")).toBeVisible();
+  // R-447's successor: without JS the page still presents every figure it
+  // advertises — the retired rc1 showcase is gone, so the README graphics
+  // render as plain figures with real images.
+  const figures = page.locator("main figure img");
+  expect(await figures.count()).toBeGreaterThanOrEqual(6);
+  for (const image of await figures.all()) {
+    await expect(image).toBeVisible();
   }
   await expect(
-    page.getByRole("link", { name: "Install Aegis WAF" }),
-  ).toHaveAttribute("href", `${repository}#quickstart`);
-  const licenseFaq = page
-    .locator("details")
-    .filter({ hasText: "Is Aegis WAF free to use?" });
-  await licenseFaq.locator("summary").click();
-  await expect(licenseFaq).toContainText("AGPL-3.0");
+    page.getByRole("link", { name: "Explore on GitHub" }).first(),
+  ).toHaveAttribute("href", `${repository}`);
+  // The licence section carries the AGPL statement without any FAQ.
+  await expect(page.locator("#licence")).toContainText("AGPL v3.0");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

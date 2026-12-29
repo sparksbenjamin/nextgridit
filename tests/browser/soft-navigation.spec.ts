@@ -159,8 +159,8 @@ test("soft navigation keeps hash and history contracts", async ({ page }) => {
 
   // Hash clicks still scroll to their target, never to the top.
   await page.goto("/products/aegis-waf/?cb=r342-hash");
-  await page.locator('main a[href="#walkthrough"]').first().click();
-  await expect(page).toHaveURL(/#walkthrough$/);
+  await page.locator('main a[href="#get-started"]').first().click();
+  await expect(page).toHaveURL(/#get-started$/);
   await expect
     .poll(() => page.evaluate(() => window.scrollY), { timeout: 5000 })
     .toBeGreaterThan(0);

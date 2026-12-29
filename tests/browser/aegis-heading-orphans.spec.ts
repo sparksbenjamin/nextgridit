@@ -85,15 +85,15 @@ test("/products/aegis-waf/ headings never end on a one-word line", async ({
 
     // The two rebalanced H2s keep their words too (they have no <br> left, so
     // the junction check above cannot cover them).
-    const path = await page
+    const prompt = await page
       .getByRole("heading", { level: 2 })
-      .filter({ hasText: "A clear path between the internet" })
+      .filter({ hasText: "The prompt asks. Aegis refuses." })
       .textContent();
-    expect(path).toContain("between the internet");
-    const four = await page
+    expect(prompt).toContain("Aegis refuses.");
+    const terminal = await page
       .getByRole("heading", { level: 2 })
-      .filter({ hasText: "Four requests" })
+      .filter({ hasText: "One line in a terminal." })
       .textContent();
-    expect(four).toContain("requests. Four recorded");
+    expect(terminal).toContain("One line in a terminal.");
   }
 });
