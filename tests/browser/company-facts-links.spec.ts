@@ -23,8 +23,8 @@ test("company facts links its service and industry catalogue", async ({
 
   expect(
     [...new Set(serviceLinks.map((link) => link.href))],
-    "20 unique service hrefs",
-  ).toHaveLength(20);
+    "21 unique service hrefs",
+  ).toHaveLength(21);
   expect(
     [...new Set(industryLinks.map((link) => link.href))],
     "6 unique industry hrefs",

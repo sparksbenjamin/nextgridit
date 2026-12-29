@@ -16,7 +16,7 @@ test("every service page defines #professionalservice exactly once", async ({
   const servicePages = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)]
     .map((match) => new URL(match[1]).pathname)
     .filter((path) => /^\/services\/[a-z0-9-]+\/$/.test(path));
-  expect(servicePages.length, "20 /services/*/ pages in the sitemap").toBe(20);
+  expect(servicePages.length, "21 /services/*/ pages in the sitemap").toBe(21);
 
   const bodies: string[] = [];
 

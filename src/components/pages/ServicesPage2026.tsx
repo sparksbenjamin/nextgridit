@@ -23,6 +23,12 @@ const definedGroups = [
     slugs: ["private-ai", "ai-security", "ai-red-team-testing"],
   },
   {
+    id: "coding",
+    label: "Coding & automation",
+    title: "Make one task stop being manual.",
+    slugs: ["coding-automation"],
+  },
+  {
     id: "networks",
     label: "Networks & cloud",
     title: "Make the everyday work better.",

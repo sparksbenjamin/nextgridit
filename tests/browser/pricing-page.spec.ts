@@ -13,11 +13,12 @@ test("pricing page publishes every fixed-price package with its terms", async ({
   await expect(page).toHaveTitle("Pricing | NextGridIT");
 
   const cards = page.locator(".pricing-card");
-  expect(await cards.count(), "ten package cards").toBe(10);
+  expect(await cards.count(), "eleven package cards").toBe(11);
 
   // Verbatim prices from the pricing note (Readiness Review is card 1, R-835;
-  // MCP Server Security Review follows the AI Guardrails card, R-846).
-  const prices = ["$1,500 fixed", "$3,000 fixed", "$1,750 fixed", "$1,250 fixed", "$1,500 fixed", "$2,500 fixed", "$3,500 fixed", "$2,500 fixed", "$750 per session", "$125/hour"];
+  // MCP Server Security Review follows the AI Guardrails card, R-846; Coding &
+  // Automation follows the MCP card, R-849).
+  const prices = ["$1,500 fixed", "$3,000 fixed", "$1,750 fixed", "$1,250 fixed", "$1,500 fixed", "$2,500 fixed", "$3,500 fixed", "$2,500 fixed", "$750 / $2,500 fixed", "$750 per session", "$125/hour"];
   for (let i = 0; i < prices.length; i += 1) {
     await expect(cards.nth(i).locator(".pricing-price")).toHaveText(prices[i]!);
   }
@@ -44,7 +45,7 @@ test("pricing page publishes every fixed-price package with its terms", async ({
   // Every card CTA preselects its package through the brief door
   // (query before the hash so the #brief fragment stays resolvable).
   const ctas = cards.locator('a[href*="#brief"]');
-  expect(await ctas.count()).toBe(10);
+  expect(await ctas.count()).toBe(11);
   const firstCta = await ctas.first().getAttribute("href");
   expect(firstCta).toBe(
     "/contact/?package=Cyber%20Insurance%20Readiness%20Review#brief",
@@ -60,7 +61,7 @@ test("pricing offers ship one Offer per fixed-price card and none for the hourly
   const schema = JSON.parse(
     await page.locator("#pricing-offer-schema").innerText(),
   );
-  expect(schema.itemListElement).toHaveLength(9);
+  expect(schema.itemListElement).toHaveLength(10);
   const names = schema.itemListElement.map(
     (item: { item: { name: string } }) => item.item.name,
   );
@@ -82,6 +83,7 @@ test("pricing offers ship one Offer per fixed-price card and none for the hourly
   expect(offers["HIPAA Security Risk Assessment"]).toBe(3000);
   expect(offers["Staff Security Briefing"]).toBe(750);
   expect(offers["MCP Server Security Review"]).toBe(2500);
+  expect(offers["Coding & Automation"]).toBe(750);
 });
 
 test("pricing is reachable from the header More panel, the drawer and the footer", async ({
@@ -107,7 +109,7 @@ test("pricing is reachable from the header More panel, the drawer and the footer
   ).toBeVisible();
 });
 
-test("the five entry-package services link their pricing card", async ({
+test("the entry-package services link their pricing card", async ({
   page,
 }) => {
   const cases = [
@@ -116,6 +118,7 @@ test("the five entry-package services link their pricing card", async ({
     ["/services/msp-transition/", "/pricing/#msp-vendor-independence-review"],
     ["/services/vulnerability-assessment/", "/pricing/#external-vulnerability-assessment"],
     ["/services/ai-security/", "/pricing/#ai-security-agent-guardrails-assessment"],
+    ["/services/coding-automation/", "/pricing/#coding-automation"],
   ] as const;
   for (const [path, href] of cases) {
     await page.goto(path);

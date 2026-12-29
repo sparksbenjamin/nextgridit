@@ -184,6 +184,26 @@ const packages: PricingPackage[] = [
     ctaPackage: "MCP Server Security Review",
   },
   {
+    id: "coding-automation",
+    name: "Coding & Automation",
+    price: "$750 / $2,500 fixed",
+    priceValue: 750,
+    who: "Small offices and solo operators with one named, bounded task — an automation, script, integration, or small internal tool — who want a fixed price before committing.",
+    inScope: [
+      "Automation Starter — one automation, script, or single integration, $750 fixed",
+      "Custom Build — a small internal tool, dashboard, or multi-step agent pipeline, up to three integrations, up to four weeks, $2,500 fixed",
+      "Acceptance tests agreed in writing before the build; the deliverable is what passes them",
+    ],
+    notInScope: [
+      "Work that needs a development team, a compliance program, or multi-year system ownership",
+      "Anything not in the agreed acceptance tests — quoted at $125/hour in 30-minute increments, agreed in writing before it starts",
+      "Bugs found during acceptance testing are never a change — they are the work",
+    ],
+    turnaround: "Starter typically 1–2 weeks; Custom Build up to four weeks.",
+    ctaLabel: "Tell us about the task",
+    ctaPackage: "Coding & Automation",
+  },
+  {
     id: "staff-security-briefing",
     name: "Staff Security Briefing",
     price: "$750 per session",

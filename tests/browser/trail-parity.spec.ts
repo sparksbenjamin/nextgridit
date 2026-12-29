@@ -146,7 +146,7 @@ test.describe("trail parity across case studies and the reference detail templat
     // 1 hub + 4 studies + 22 technologies + 6 industries + 5 service areas
     // + 20 service details (R-531; R-833/R-835 added two). R-832's /pricing/
     // is outside this filter's template families, so the count is unchanged.
-    expect(routes.length, "route inventory").toBe(58);
+    expect(routes.length, "route inventory").toBe(59);
   });
 
   test("every route: one trail, crumbs equal the schema", async ({
@@ -199,7 +199,7 @@ test.describe("trail parity across case studies and the reference detail templat
     const serviceRoutes = routes.filter((path) =>
       /^\/services\/[a-z0-9-]+\/$/.test(path),
     );
-    expect(serviceRoutes.length, "20 service details").toBe(20);
+    expect(serviceRoutes.length, "21 service details").toBe(21);
 
     for (const route of serviceRoutes) {
       await page.goto(route);
@@ -307,7 +307,7 @@ test.describe("trail parity across case studies and the reference detail templat
     const serviceRoutes = routes.filter((path) =>
       /^\/services\/[a-z0-9-]+\/$/.test(path),
     );
-    expect(serviceRoutes.length, "20 service details").toBe(20);
+    expect(serviceRoutes.length, "21 service details").toBe(21);
 
     for (const zoom of [false, true]) {
       for (const route of serviceRoutes) {

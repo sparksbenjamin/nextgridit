@@ -153,8 +153,8 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
   expect(
     services.match(/class="service-card"/g)?.length,
     "/services/ cards",
-  ).toBe(20);
-  expect(services, "/services/ numberOfItems").toContain('"numberOfItems":20');
+  ).toBe(21);
+  expect(services, "/services/ numberOfItems").toContain('"numberOfItems":21');
 
   const products = await (await page.request.get("/products/")).text();
   expect(
@@ -176,7 +176,7 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
 
   const sitemap = await page.request.get("/sitemap.xml");
   expect(sitemap.status()).toBe(200);
-  expect((await sitemap.text()).match(/<loc>/g)?.length, "sitemap URLs").toBe(106);
+  expect((await sitemap.text()).match(/<loc>/g)?.length, "sitemap URLs").toBe(107);
 
   const missing = await page.request.get("/definitely-not-a-page-r445/");
   expect(missing.status(), "true 404").toBe(404);
