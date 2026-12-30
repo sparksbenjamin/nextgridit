@@ -90,7 +90,7 @@ export default function AegisDnsPage() {
         eyebrow="In development · source public"
         title="Aegis"
         accent="DNS firewall."
-        description="A self-hosted DNS firewall in development, built for a scoped policy change an operator can apply, verify and reverse."
+        description="A self-hosted DNS firewall in development: a resolver that answers permitted names and refuses blocked ones — the limits are in the tool, not the prompt."
       >
         <a
           className="button-primary"
@@ -100,6 +100,10 @@ export default function AegisDnsPage() {
         >
           <IconBrandGithub size={18} aria-hidden="true" />
           Read the reviewed guide
+        </a>
+        <a className="text-link" href="#where-it-stands">
+          See the development status
+          <IconArrowRight size={17} aria-hidden="true" />
         </a>
         <a
           className="text-link"
@@ -185,21 +189,17 @@ export default function AegisDnsPage() {
             a measured response time or a turnkey workflow.
           </p>
         </div>
-        <h2 className="mt-10">What it is.</h2>
+        <h2 className="mt-10" id="what-it-is">What it is.</h2>
         <p className="theme-copy max-w-prose">
-          Aegis DNS is a self-hosted filtering DNS resolver. It checks each
-          question against a local policy snapshot: matching block rules answer
-          immediately, and permitted questions follow the configured upstream
-          route. It serves UDP and TCP. The design keeps the decision local —
-          the policy is read from disk rather than fetched per query.
-        </p>
-        <p className="theme-copy max-w-prose mt-4">
-          It is being built for agent-operated defense in depth. The direction
-          is that an authorized AI agent can change policy through a management
-          API or MCP, so a response does not wait on a person opening a console.
-          The REST management surface is exercised by the public acceptance
-          test above. The management API and MCP surface ship in main as
-          development artifacts; neither is a released interface.
+          Aegis DNS is a DNS threat detection, intelligence and response
+          platform in development. What runs today is the layer underneath
+          that aim: a self-hosted DNS firewall — a resolver answering
+          permitted names from an upstream and refusing blocked ones, driven
+          from policy snapshots you can change at runtime through a REST API
+          or MCP server. It runs as a container, keeps working while its
+          management surface is down, and records every change in an audit
+          chain you can verify. It is not a SIEM, a case manager or a general
+          log store.
         </p>
       </section>
       <section className="detail-section">
@@ -344,6 +344,81 @@ docker compose -f examples/local-demo/compose.yaml down`}</code>
             <IconArrowUpRight size={17} aria-hidden="true" />
           </a>
         </div>
+      </section>
+      <section className="detail-section" id="what-it-refuses">
+        <p className="eyebrow mb-3">What the tool refuses</p>
+        <h2>The prompt asks. Aegis refuses.</h2>
+        <div className="resource-grid">
+          {[
+            {
+              title: "Credentials are scoped, and scopes do not imply each other beyond the stated chain.",
+              text: "A session can call only the tools its credential's scopes allow: admin implies respond implies read; evidence implies nothing, not even read. An out-of-scope call is refused with the scope it needs.",
+            },
+            {
+              title: "The creator of a permanent block cannot activate it.",
+              text: "A permanent enforce policy created by an agent arrives as pending_approval; a second, distinct admin approves it, and the approval compiles the new policy generation.",
+            },
+            {
+              title: "Temporary blocks follow different rules — time is their limit.",
+              text: "A respond-scoped credential can apply a temporary policy that carries a time-to-live and an incident id and expires on its own, without the second-admin approval a permanent policy needs.",
+            },
+            {
+              title: "A responder cannot roll back.",
+              text: "A read+respond credential is not even offered the revert operation, and direct rollback calls are refused: rollback is admin-only, and an admin revert can itself be refused by policy while a stored policy would re-apply the rule.",
+            },
+          ].map((item) => (
+            <article key={item.title} className="related-link">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+      <section className="detail-section" id="what-it-does-not-stop">
+        <p className="eyebrow mb-3">What it does not stop</p>
+        <h2>Stated plainly.</h2>
+        <ul className="plain-list">
+          <li>
+            Detection is in the management plane. Nothing on the answer path
+            waits for it.
+          </li>
+          <li>
+            It is a working demonstration, not a production sign-off. No
+            independent security review, no load test beyond synthetic
+            fixtures, no multi-node or HA behaviour, no real-upstream
+            behaviour beyond the shipped stub.
+          </li>
+          <li>
+            In development: the wider detection platform (findings, response,
+            agent-native operation) is planned in tracked milestones, not
+            built.
+          </li>
+        </ul>
+      </section>
+      <section className="detail-section" id="where-it-stands">
+        <p className="eyebrow mb-3">Where it stands</p>
+        <h2>In development, source public.</h2>
+        <p className="theme-copy max-w-prose">
+          Published images build from tested changes on main; upgrades apply
+          the schema step on start, refuse a store written by a newer
+          release, and the only rollback is the backup taken before
+          upgrading.
+        </p>
+      </section>
+      <section className="detail-section" id="agent-tools">
+        <p className="eyebrow mb-3">One offer</p>
+        <h2>Built your own agent tools?</h2>
+        <p className="theme-copy max-w-prose">
+          Want them checked? The{" "}
+          <Link
+            className="text-link"
+            href="/services/ai-security/#mcp-server-security-review"
+          >
+            MCP Server Security Review
+          </Link>{" "}
+          checks one MCP server or agent API — access and credentials, tool
+          permissions, input handling, prompt-injection paths and logging.
+        </p>
       </section>
       <section className="detail-section">
         <h2>What is public, and what is not.</h2>

@@ -25,8 +25,15 @@ const PRODUCTS = [
 // 390×844 h1/CTA boxes measured on 9962082 before this fix; the rule is scoped
 // to max-height 640px, so these must be identical.
 const PINS_390: Record<string, { h1: [number, number]; cta: [number, number] }> = {
-  "/products/aegis-dns/": { h1: [191, 230], cta: [367, 418] },
-  "/products/aegis-api-mcp/": { h1: [191, 230], cta: [336, 388] },
+  // Row F (2026-12-29): the aegis-dns hero description is one line longer
+  // ("the limits are in the tool, not the prompt"), so its CTA moved
+  // 367/418 -> 397/448 — same box as ai-dlp/exploit-detections, still clear
+  // of the bar. Re-measured on this export.
+  "/products/aegis-dns/": { h1: [191, 230], cta: [397, 448] },
+  // Row F (2026-12-29): the aegis-api-mcp hero description is one line
+  // longer (enforcement clause); CTA re-measured 367/418 — same box the
+  // dns hero had before its row-F re-measure — still clear of the bar.
+  "/products/aegis-api-mcp/": { h1: [191, 230], cta: [367, 418] },
   "/products/aegis-ai-dlp/": { h1: [191, 230], cta: [397, 448] },
   "/products/exploit-detections/": { h1: [191, 230], cta: [397, 448] },
   "/products/dns-blocking/": { h1: [191, 230], cta: [336, 388] },

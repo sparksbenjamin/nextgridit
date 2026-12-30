@@ -91,7 +91,7 @@ export default function AegisApiMcpPage() {
         eyebrow="1.0 · Free · Open source · MIT licensed"
         title="Aegis"
         accent="API-MCP."
-        description="Give an agent a fixed set of HTTP operations — not an arbitrary HTTP client."
+        description="Give an AI agent a hand-picked list of HTTP endpoints as MCP tools — the limits are in the tool, not the prompt."
       >
         <a
           className="button-primary"
@@ -111,20 +111,45 @@ export default function AegisApiMcpPage() {
           <IconArrowRight size={17} aria-hidden="true" />
         </Link>
       </PageIntro>
-      <section className="detail-section">
-        <h2>What it does.</h2>
+      <section className="detail-section" id="what-it-is">
+        <p className="eyebrow mb-3">What it is</p>
+        <h2>A bridge, not a client.</h2>
         <p className="theme-copy max-w-prose">
-          Aegis API-MCP is an MCP-native bridge between an MCP client and an
-          HTTP API. You list the endpoints an agent may use in a JSON config
-          file; each file becomes one MCP endpoint, one bearer-token boundary
-          and one set of tools. The agent calls the tools it was given and
-          nothing else, while the upstream API token stays on the server.
+          A thin MCP-native HTTP API bridge. One JSON config file becomes
+          one MCP endpoint with its own token and its own set of tools —
+          only the upstream API operations you listed.
         </p>
         <p className="theme-copy max-w-prose mt-4">
-          It is the middle path between no API access at all and full arbitrary
-          HTTP tooling: keep the upstream API authoritative, make the
-          integration surface explicit, and keep the blast radius small.
+          It is the middle path between no API access at all and full
+          arbitrary HTTP tooling: keep the upstream API authoritative, make
+          the integration surface explicit, and keep the blast radius small.
         </p>
+      </section>
+      <section className="detail-section" id="what-it-refuses">
+        <p className="eyebrow mb-3">What the tool refuses</p>
+        <h2>The prompt asks. Aegis refuses.</h2>
+        <div className="resource-grid">
+          {[
+            {
+              title: "Only declared operations exist.",
+              text: "Each config exposes only the endpoints in exposed_endpoints as tools; anything not declared is not a tool the agent can call. There is no automatic API discovery or introspection.",
+            },
+            {
+              title: "The upstream credential never reaches the agent.",
+              text: "Upstream auth — bearer, basic, static header or static query — lives in the config on the Aegis host, not in the prompt.",
+            },
+            {
+              title: "Each prefix has its own bearer-token boundary.",
+              text: "One config, one endpoint, one token.",
+            },
+          ].map((item) => (
+            <article key={item.title} className="related-link">
+              <IconShieldCheck size={22} stroke={1.5} aria-hidden="true" />
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </div>
       </section>
       <section className="detail-section" id="walkthrough">
         <h2>A 64-second run on a synthetic fixture.</h2>
@@ -263,8 +288,9 @@ export default function AegisApiMcpPage() {
           </p>
         </div>
       </section>
-      <section className="detail-section">
-        <h2>What it does not do.</h2>
+      <section className="detail-section" id="what-it-does-not-stop">
+        <p className="eyebrow mb-3">What it does not stop</p>
+        <h2>Stated plainly.</h2>
         <ul className="plain-list">
           {limits.map((item) => (
             <li key={item}>{item}</li>
@@ -334,6 +360,15 @@ export default function AegisApiMcpPage() {
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
         </div>
+      </section>
+      <section className="detail-section" id="where-it-stands">
+        <p className="eyebrow mb-3">Where it stands</p>
+        <h2>Operational.</h2>
+        <p className="theme-copy max-w-prose">
+          SSE and stdio transports, hot reload, per-prefix isolation,
+          bearer/basic/static-header/static-query upstream auth. MIT
+          licensed.
+        </p>
       </section>
       <section className="detail-section">
         <h2>Related product.</h2>

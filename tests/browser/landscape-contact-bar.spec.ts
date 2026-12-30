@@ -257,9 +257,11 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
     },
     {
       path: "/products/aegis-dns/",
+      // Row F (2026-12-29): one-line-longer hero description (enforcement
+      // clause); CTA re-measured 397/448, still above the bar.
       heading: { top: 191, bottom: 230 },
       fontSize: 36.8,
-      cta: { top: 367, bottom: 418 },
+      cta: { top: 397, bottom: 448 },
     },
   ];
 

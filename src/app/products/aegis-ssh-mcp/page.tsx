@@ -7,57 +7,67 @@ import {
   IconBrandGithub,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import { PageIntro } from "@/components/content/PageIntro";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
+import { PageIntro } from "@/components/content/PageIntro";
 
 const repo = "https://github.com/nextgridit-team/Aegis-SSH-MCP";
 const docs = `${repo}/blob/main/docs`;
 
+// Row F (2026-12-29): copy from Content's note, written against the README
+// at e97d16b4 and the safety map (row D: PASS). First screen states the
+// enforcement idea; each section answers in order what it is / what the
+// tool refuses / how that works / what it does not stop / how to start /
+// where it stands. Title is SEO-ruled ("Rule-Checked SSH for AI Agents").
 export const metadata: Metadata = createMetadata({
-  title: "Aegis SSH-MCP — Safe SSH for AI Agents",
+  title: "Aegis SSH-MCP — Rule-Checked SSH for AI Agents",
   description:
     "A free, open-source MCP bridge that lets AI agents run rule-checked commands on Linux hosts over SSH — audited, and never handed a shell.",
   path: "/products/aegis-ssh-mcp/",
 });
 
-const boundaries = [
+const refusals = [
   {
-    title: "Client to gateway",
-    text: "Fixed-host endpoints are isolated: each has its own Bearer API key, and a key for one fixed host cannot run commands on another. Dynamic profiles are different — the aegis_ssh_<alias> tool takes a host argument, so one dynamic key can reach any host that profile's SSH user can reach.",
+    title: "A command outside the host's rule profile is refused before SSH is attempted.",
+    text: "Each host points at one rule profile; starter profiles (readonly, ops, docker, proxmox, kubernetes, network-diagnostics and more) ship in the repo.",
   },
   {
-    title: "Gateway to host",
-    text: "Standard SSH with key or password authentication, and optional host-key pinning that aborts the connection if the host key changes. Private keys stay on the gateway and never reach the agent.",
+    title: "Shell behaviour is refused, not assumed away.",
+    text: "Chaining, redirects and command substitution are rejected during parsing; only a limited set of pipeline filters is allowed; executable, argument and full-command blacklists then whitelists apply.",
   },
   {
-    title: "Gateway container",
-    text: "A shell-less distroless image running as a non-root user, with no shells or package managers inside.",
+    title: "The agent never gets a shell.",
+    text: "No persistent shell, no pseudo-terminal, no SSH agent forwarding, no hidden session state — a fresh non-interactive session per request.",
   },
   {
-    title: "Target host",
-    text: "Aegis SSH-MCP is a bridge, not a sandbox. The target's own Linux permissions, sudoers, and auditd enforce the final boundary — a dedicated least-privileged SSH user is the documented recommendation.",
+    title: "Unpinned hosts are refused.",
+    text: "A host config without a valid pinned host key fails to load and the gateway will not dial it; dynamic profiles refuse unlisted hosts before connecting.",
+  },
+  {
+    title: "Wrong token, no access.",
+    text: "Each host endpoint requires its own bearer token.",
+  },
+  {
+    title: "Every attempt is logged — allowed or refused.",
+    text: "The audit log records what was asked and what happened, whichever way it went.",
   },
 ];
 
-const shipped = [
-  "MCP over HTTP/SSE and stdio transports",
-  "16 bundled rule profiles",
-  "Hot reload of configs and rules — rule updates need no restart",
-  "SSH key authentication (Ed25519/RSA) and password authentication",
-  "Host-key fingerprint pinning",
-  "Optional output redaction that masks secrets before results return to the agent",
-  "Deployment via Docker Compose",
-];
-
-const limits = [
-  "Early stage: an early-stage API and an operational runtime, maintained best-effort by a single maintainer.",
-  "No human-approval workflow: commands are rule-checked, not approved by a person before running.",
-  "Not a sandbox: the target host's own permissions remain the real boundary.",
-  "No SSO, session recording, or compliance reporting.",
-  "Anti-replay nonces and request-ID correlation into auditd are not yet available.",
+const notStops = [
+  {
+    title: "It is not a sandbox.",
+    text: "No full OS-level sandboxing: a command allowed by the profile runs with the SSH user's real Linux permissions.",
+  },
+  {
+    title: "There is no human approval step.",
+    text: "An allowed command runs; Aegis does not hold it for a person.",
+  },
+  {
+    title: "It does not replace your host's security.",
+    text: "SSH, Linux permissions, sudo, auditd and host hardening stay in charge — Aegis keeps them in charge while giving the agent a narrower way in.",
+  },
 ];
 
 export default function AegisSshMcpPage() {
@@ -95,43 +105,72 @@ export default function AegisSshMcpPage() {
         eyebrow="1.00 · Free · Open source · MIT licensed"
         title="Aegis"
         accent="SSH-MCP."
-        description="SSH your AI agent can use — without giving it a shell."
+        description="Let an AI agent run approved SSH commands on your Linux hosts — without handing it a shell, a terminal, or your keys."
       >
-        <a className="text-link" href="#quick-start">
-          Jump to the quick start
-          <IconArrowRight size={17} aria-hidden="true" />
-        </a>
+        <p className="theme-copy max-w-prose mt-4">
+          The limits are in the tool, not the prompt: every command is
+          checked against the host&rsquo;s rule profile before SSH is even
+          attempted, chaining and redirects are refused, the host key is
+          pinned, the session is short-lived, and every attempt is logged.
+          What the prompt says does not change what the gateway allows.
+        </p>
+        <div className="product-actions">
+          <a className="text-link" href="#quick-start">
+            Jump to the quick start
+            <IconArrowRight size={17} aria-hidden="true" />
+          </a>
+          <a
+            href={repo}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-link"
+          >
+            Explore on GitHub
+            <IconArrowUpRight size={17} aria-hidden="true" />
+          </a>
+        </div>
       </PageIntro>
-      <section className="detail-section">
-        <h2>What it does.</h2>
+
+      <section className="detail-section" id="what-it-is">
+        <p className="eyebrow mb-3">What it is</p>
+        <h2>A bridge, not a terminal.</h2>
         <p className="theme-copy max-w-prose">
-          Aegis SSH-MCP is an MCP-native bridge between an MCP client and
-          your Linux hosts. When an agent requests a command, the request is
-          checked against that host&apos;s rule profile, run in a fresh
-          non-interactive SSH session, logged, and disconnected. No persistent
-          shell is ever handed to the agent — the agent never holds your SSH
-          keys and never gets a terminal.
+          A small MCP-native bridge between your MCP client and your
+          servers. Your agent asks Aegis to run a command; Aegis checks it,
+          opens a short-lived SSH session only if the command is allowed,
+          returns the result, and disconnects. It is built for people who
+          want agentic infrastructure workflows without giving an AI
+          unrestricted terminal access.
         </p>
       </section>
-      <section className="detail-section">
-        <h2>How it works.</h2>
-        <ol className="plain-list">
-          <li>The gateway checks the Bearer token for the requested endpoint.</li>
-          <li>
-            The command is parsed, and unsafe shell behavior — chaining,
-            redirects, command substitution — is rejected before anything runs.
-          </li>
-          <li>
-            The parsed command is checked against the host&apos;s rule profile:
-            blacklist first, whitelist second. If any check fails, SSH is
-            never attempted.
-          </li>
-          <li>A short-lived, non-interactive SSH session runs the command.</li>
-          <li>
-            The result returns to the agent, the attempt lands in the audit
-            log — allowed and rejected both — and the session disconnects.
-          </li>
-        </ol>
+
+      <section className="detail-section" id="what-it-refuses">
+        <p className="eyebrow mb-3">What the tool refuses</p>
+        <h2>The prompt asks. Aegis refuses.</h2>
+        <p className="theme-copy max-w-prose">
+          The refusals hold whatever the agent is told to do:
+        </p>
+        <div className="resource-grid">
+          {refusals.map((boundary) => (
+            <article key={boundary.title} className="related-link">
+              <IconShieldCheck size={22} stroke={1.5} aria-hidden="true" />
+              <h3>{boundary.title}</h3>
+              <p>{boundary.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="detail-section" id="how-that-works">
+        <p className="eyebrow mb-3">How that works</p>
+        <h2>Checked before it ever connects.</h2>
+        <p className="theme-copy max-w-prose">
+          For each command request: bearer-token check → parse →
+          shell-feature rejection → rule-profile check → only then a fresh,
+          non-interactive SSH session → run, capture, log, disconnect. The
+          validation happens before Aegis even connects to the host. Aegis
+          itself runs as a shell-less distroless container, non-root.
+        </p>
         <figure className="mt-6">
           <img
             src="/aegis/ssh-mcp-operator-flow.svg"
@@ -150,15 +189,101 @@ export default function AegisSshMcpPage() {
           </figcaption>
         </figure>
       </section>
+
+      <section className="detail-section" id="what-it-does-not-stop">
+        <p className="eyebrow mb-3">What it does not stop</p>
+        <h2>Stated plainly.</h2>
+        <div className="resource-grid">
+          {notStops.map((item) => (
+            <article key={item.title} className="related-link">
+              <h3>{item.title}</h3>
+              <p>{item.text}</p>
+            </article>
+          ))}
+        </div>
+      </section>
+
+      <section className="detail-section" id="quick-start">
+        <h2>Quick start.</h2>
+        <p className="theme-copy max-w-prose mb-4">
+          Aegis runs from the Compose file in the repository; the release
+          image is published to GitHub Container Registry. These are the
+          same steps as the repository README.
+        </p>
+        <ol className="plain-list">
+          <li>
+            Create <code>configs/</code> and <code>keys/</code> next to{" "}
+            <code>docker-compose.yml</code> — plus <code>certs/</code> only
+            if you enable TLS. The bundled <code>rules/</code> profiles are
+            ready to use.
+          </li>
+          <li>
+            Put the SSH private key for a dedicated, least-privileged user
+            in <code>keys/</code>, then add a host config such as{" "}
+            <code>configs/docker.json</code>: the alias,{" "}
+            <code>ssh_user</code>, <code>key_path</code>, one of the
+            bundled read-only <code>rule_profile</code> names, and the
+            host&rsquo;s real <code>SHA256:</code> fingerprint. A config
+            whose fingerprint does not match makes the gateway refuse to
+            start.
+          </li>
+          <li>
+            Start it with <code>docker compose pull</code> and{" "}
+            <code>docker compose up -d</code>;{" "}
+            <code>docker compose logs -f aegis-ssh-mcp</code> follows the
+            log. The shipped Compose file publishes the SSE port on
+            loopback only with TLS disabled — enable TLS before publishing
+            it further.
+          </li>
+          <li>
+            Point the MCP client at{" "}
+            <code>http://localhost:8443/mcp/&lt;alias&gt;/sse</code> with
+            the bearer token from that host&rsquo;s{" "}
+            <code>api_keys</code>.
+          </li>
+        </ol>
+        <a
+          href={`${repo}#quick-start`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-link"
+        >
+          Getting started with Aegis SSH-MCP
+          <IconArrowUpRight size={17} aria-hidden="true" />
+        </a>
+      </section>
+
+      <section className="detail-section" id="where-it-stands">
+        <p className="eyebrow mb-3">Where it stands</p>
+        <h2>An early-stage API and an operational runtime.</h2>
+        <p className="theme-copy max-w-prose">
+          What ships: MCP over HTTP/SSE and stdio transports; 16 bundled
+          rule profiles; hot reload of configs and rules — rule updates
+          need no restart; SSH key authentication (Ed25519/RSA) and
+          password authentication; host-key fingerprint pinning; optional
+          output redaction that masks secrets before results return to the
+          agent; deployment via Docker Compose. MIT licensed, free and open
+          source, no paid tier.
+        </p>
+        <p className="theme-copy max-w-prose mt-4">
+          Honest limits: maintained best-effort by a single maintainer; no
+          SSO, session recording, or compliance reporting. Anti-replay
+          nonces and request-ID correlation into auditd are not yet
+          available.
+        </p>
+      </section>
+
       <section className="detail-section" id="walkthrough">
+        <p className="eyebrow mb-3">Recorded walkthrough</p>
         <h2>Six steps on one host.</h2>
         <p className="theme-copy max-w-prose">
-          A 28-second capture from a throwaway local deployment: the published
-          bridge image, a fixture SSH host with a key-only, no-sudo account, and
-          one host config on the shipped readonly-safe profile. It shows tool
-          discovery, two allowed diagnostics, a refused sensitive read, a
-          rejected shell chain, and a package install that never reaches the
-          host. This is a fixture, not a coverage or performance claim.
+          A 28-second capture from a throwaway local deployment: the
+          published bridge image, a fixture SSH host with a key-only,
+          no-sudo account, and one host config on the shipped readonly-safe
+          profile. It shows tool discovery, two allowed diagnostics, a
+          refused sensitive read, a rejected shell chain, and a package
+          install that never reaches the host. This is a fixture, not a
+          coverage or performance claim.
         </p>
         <figure className="mt-6">
           <video
@@ -186,14 +311,11 @@ export default function AegisSshMcpPage() {
             </p>
           </video>
           <figcaption id="ssh-walkthrough-caption" className="theme-copy mt-2 text-xs">
-            Lenore narrates each decision. The recording includes English captions. Recorded
-            2026-12-08 02:15 UTC. Host-key pinning is enforced: pin the
-            fingerprint of the key type the client negotiates.{" "}
-            <a
-              className="text-link"
-              href="/aegis/ssh-mcp-walkthrough.srt"
-              download
-            >
+            Lenore narrates each decision. The recording includes English
+            captions. Recorded 2026-12-08 02:15 UTC. Host-key pinning is
+            enforced: pin the fingerprint of the key type the client
+            negotiates.{" "}
+            <a className="text-link" href="/aegis/ssh-mcp-walkthrough.srt" download>
               Download the SRT
             </a>
           </figcaption>
@@ -219,7 +341,7 @@ export default function AegisSshMcpPage() {
             </li>
             <li>
               <strong>df -h — PASS.</strong> A second whitelisted diagnostic
-              returns the fixture&apos;s real filesystem state. Recorded:{" "}
+              returns the fixture&rsquo;s real filesystem state. Recorded:{" "}
               <code>duration_ms 42</code>.
             </li>
             <li>
@@ -245,140 +367,26 @@ export default function AegisSshMcpPage() {
           </p>
         </details>
       </section>
-      <section className="detail-section">
-        <h2>The tool surface.</h2>
+
+      <section className="detail-section" id="agent-tools">
+        <p className="eyebrow mb-3">One offer</p>
+        <h2>Built your own agent tools?</h2>
         <p className="theme-copy max-w-prose">
-          Each fixed host is its own MCP endpoint —{" "}
-          <code>/mcp/&lt;alias&gt;/sse</code> — with one host-scoped tool.
-          Dynamic profiles expose <code>aegis_ssh_&lt;alias&gt;</code> and take{" "}
-          <code>host</code> and <code>command</code> arguments.
+          Want them checked? The{" "}
+          <Link
+            className="text-link"
+            href="/services/ai-security/#mcp-server-security-review"
+          >
+            MCP Server Security Review
+          </Link>{" "}
+          checks one MCP server or agent API — access and credentials, tool
+          permissions, input handling, prompt-injection paths and logging.
         </p>
-        <Link className="text-link" href={`${repo}#core-concepts`}>
-          Read Core concepts
-          <IconArrowUpRight size={17} aria-hidden="true" />
-        </Link>
       </section>
+
       <section className="detail-section">
-        <h2>Security boundaries.</h2>
-        <div className="resource-grid">
-          {boundaries.map((boundary) => (
-            <article key={boundary.title} className="related-link">
-              <IconShieldCheck size={22} stroke={1.5} aria-hidden="true" />
-              <h3>{boundary.title}</h3>
-              <p>{boundary.text}</p>
-            </article>
-          ))}
-        </div>
-        <Link className="text-link" href={`${docs}/security.md`}>
-          Read the security model
-          <IconArrowUpRight size={17} aria-hidden="true" />
-        </Link>
-      </section>
-      <section className="detail-section">
-        <h2>What ships today.</h2>
-        <ul className="check-list">
-          {shipped.map((item) => (
-            <li key={item}>
-              <IconArrowRight size={18} aria-hidden="true" />
-              <span>{item}</span>
-            </li>
-          ))}
-        </ul>
-        <Link className="text-link" href={`${docs}/rules.md`}>
-          Read the rules documentation
-          <IconArrowUpRight size={17} aria-hidden="true" />
-        </Link>
-      </section>
-      <section className="detail-section" id="quick-start">
-        <h2>Quick start.</h2>
-        <p className="theme-copy max-w-prose mb-4">
-          Aegis runs from the Compose file in the repository; the release image
-          is published to GitHub Container Registry. These are the same steps as
-          the repository README.
-        </p>
-        <ol className="plain-list">
-          <li>
-            Create <code>configs/</code> and <code>keys/</code> next to{" "}
-            <code>docker-compose.yml</code> — plus <code>certs/</code> only if
-            you enable TLS. The bundled <code>rules/</code> profiles are ready to
-            use.
-          </li>
-          <li>
-            Put the SSH private key for a dedicated, least-privileged user in{" "}
-            <code>keys/</code>, then add a host config such as{" "}
-            <code>configs/docker.json</code>: the alias, <code>ssh_user</code>,{" "}
-            <code>key_path</code>, one of the bundled read-only{" "}
-            <code>rule_profile</code> names, and the host&apos;s real{" "}
-            <code>SHA256:</code> fingerprint. A config whose fingerprint does not
-            match makes the gateway refuse to start.
-          </li>
-          <li>
-            Start it with <code>docker compose pull</code> and{" "}
-            <code>docker compose up -d</code>;{" "}
-            <code>docker compose logs -f aegis-ssh-mcp</code> follows the log.
-            The shipped Compose file publishes the SSE port on loopback only with
-            TLS disabled — enable TLS before publishing it further.
-          </li>
-          <li>
-            Point the MCP client at{" "}
-            <code>http://localhost:8443/mcp/&lt;alias&gt;/sse</code> with the
-            bearer token from that host&apos;s <code>api_keys</code>.
-          </li>
-        </ol>
-      </section>
-      <section className="detail-section">
-        <h2>Fit, plainly.</h2>
-        <p className="theme-copy max-w-prose mb-4">
-          This is not built for environments that require human approval before
-          a command runs, SSO, session recording, or compliance evidence. If you
-          need those, it is the wrong tool today.
-        </p>
-        <p className="theme-copy max-w-prose mb-3">
-          If you accept rule-checked execution, deploy it read-only with a
-          dedicated least-privileged SSH user. Assign one of the bundled
-          read-only profiles:
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {[
-            "readonly-safe",
-            "debian-readonly",
-            "ubuntu-readonly",
-            "rhel-readonly",
-            "proxmox-readonly",
-            "docker-readonly",
-            "kubernetes-readonly",
-            "logs-readonly",
-            "package-readonly",
-          ].map((profile) => (
-            <span
-              key={profile}
-              className="theme-chip px-3 py-1 font-mono text-xs"
-            >
-              {profile}
-            </span>
-          ))}
-        </div>
-        <p className="theme-copy max-w-prose mt-4">
-          Host permissions, sudoers and auditd stay the final boundary.
-        </p>
-        <a
-          href={`${repo}#quick-start`}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-link"
-        >
-          Getting started with Aegis SSH-MCP
-          <IconArrowUpRight size={17} aria-hidden="true" />
-        </a>
-      </section>
-      <section className="detail-section">
-        <h2>Honest limitations.</h2>
-        <ul className="plain-list">
-          {limits.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-        <p className="theme-copy max-w-prose mt-4">
+        <h2>See how this kind of work is written up.</h2>
+        <p className="theme-copy max-w-prose">
           See how scoped access work like this runs in the{" "}
           <Link href="/case-studies/" className="text-link">
             sanitized case studies
@@ -386,6 +394,7 @@ export default function AegisSshMcpPage() {
           .
         </p>
       </section>
+
       <section className="detail-section">
         <div className="product-actions">
           <a href={repo} target="_blank" rel="noopener noreferrer" className="button-primary">
@@ -394,13 +403,6 @@ export default function AegisSshMcpPage() {
           </a>
           <Link href="/products/" className="text-link">
             All NextGridIT products
-            <IconArrowRight size={17} aria-hidden="true" />
-          </Link>
-          <Link
-            href="/services/ai-security/#mcp-server-security-review"
-            className="text-link"
-          >
-            MCP Server Security Review
             <IconArrowRight size={17} aria-hidden="true" />
           </Link>
           <a

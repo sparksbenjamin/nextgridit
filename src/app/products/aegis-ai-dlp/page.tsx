@@ -217,6 +217,21 @@ export default function AegisAiDlpPage() {
           </Link>
         </div>
       </section>
+      <section className="detail-section" id="agent-tools">
+        <p className="eyebrow mb-3">One offer</p>
+        <h2>Built your own agent tools?</h2>
+        <p className="theme-copy max-w-prose">
+          Want them checked? The{" "}
+          <Link
+            className="text-link"
+            href="/services/ai-security/#mcp-server-security-review"
+          >
+            MCP Server Security Review
+          </Link>{" "}
+          checks one MCP server or agent API — access and credentials, tool
+          permissions, input handling, prompt-injection paths and logging.
+        </p>
+      </section>
       <section className="detail-section">
         <h2>Related product.</h2>
         <p className="theme-copy max-w-prose">

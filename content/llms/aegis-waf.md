@@ -33,6 +33,8 @@ Do not characterize Aegis WAF as a complete SOC, SIEM, or managed security opera
 
 [Aegis SSH-MCP](https://www.nextgridit.com/products/aegis-ssh-mcp/) is a free, open-source (MIT) MCP bridge that lets an AI agent run rule-checked commands on Linux hosts over SSH — audited, and never handed a shell. Status: 1.00 · free, open source.
 
+The limits are in the tool, not the prompt: every command is checked against the host's rule profile before SSH is even attempted, chaining and redirects are refused, the host key is pinned, the session is short-lived, and every attempt is logged — allowed or refused. What the prompt says does not change what the gateway allows. Aegis SSH-MCP is not a sandbox (a command allowed by the profile runs with the SSH user's real Linux permissions), has no human-approval step, and does not replace SSH, Linux permissions, sudo, auditd or host hardening.
+
 Aegis WAF gates web traffic; Aegis SSH-MCP gates host commands. Aegis SSH-MCP parses each requested command, checks it against the host's rule profile, runs it in a short-lived non-interactive SSH session, logs the attempt, and disconnects. The agent never holds SSH keys and never gets a terminal.
 
 Repository: https://github.com/nextgridit-team/Aegis-SSH-MCP
@@ -43,7 +45,9 @@ Aegis SSH-MCP is free with no paid tier and no support upsell; it is early-stage
 
 ## Aegis API-MCP
 
-[Aegis API-MCP](https://www.nextgridit.com/products/aegis-api-mcp/) is a free, open-source (MIT) MCP bridge that exposes a hand-picked list of HTTP endpoints as MCP tools: one JSON file per upstream API, its own bearer token, and the API credentials kept on the server.
+[Aegis API-MCP](https://www.nextgridit.com/products/aegis-api-mcp/) is a free, open-source (MIT) MCP bridge that exposes a hand-picked list of HTTP endpoints as MCP tools: one JSON file per upstream API, its own bearer token, and the upstream credentials kept on the server.
+
+The limits are in the tool, not the prompt: only the operations declared in the config file exist as tools — there is no automatic API discovery or introspection — the upstream credential never reaches the agent, and each prefix has its own bearer-token boundary. An agent told to call something undeclared finds that it simply does not exist. Declared operations still run with the upstream credential's full authority (including writes, if declared), responses return as-is with no schema validation or approval workflow, and it does not replace upstream IAM, rate limits or audit controls.
 
 An agent can invoke only the configured HTTP methods and paths; upstream API credentials stay in the config on the server.
 
@@ -61,7 +65,9 @@ Repository: https://github.com/nextgridit-team/DNS_Blocking
 
 ## Aegis DNS
 
-[Aegis DNS](https://www.nextgridit.com/products/aegis-dns/) is a self-hosted DNS firewall built for agent-operated defense in depth. Status: in development · source public. There is no version tag and no supported release. `main` is public, CI publishes commit-tagged development images for the resolver and management planes, and the local demo builds its own isolated fixture — development artifacts, not a supported release.
+[Aegis DNS](https://www.nextgridit.com/products/aegis-dns/) is a self-hosted DNS firewall in development. Status: in development · source public. There is no version tag and no supported release. `main` is public, CI publishes commit-tagged development images for the resolver and management planes, and the local demo builds its own isolated fixture — development artifacts, not a supported release.
+
+The limits are in the tool, not the prompt: credentials are scoped (admin implies respond implies read; evidence implies nothing), the creator of a permanent block cannot activate it (a second, distinct admin approves), temporary blocks carry a time-to-live and expire on their own, and a read+respond credential is not even offered the revert operation — rollback is admin-only, and an admin revert can itself be refused by policy while a stored policy would re-apply the rule. Every change lands in an audit chain that can be verified. It is a working demonstration of the enforcement and audit design, not a production sign-off: no independent security review, no load test beyond synthetic fixtures, no multi-node or HA behaviour. For people who built their own agent tools, NextGridIT offers the MCP Server Security Review: https://www.nextgridit.com/services/ai-security/#mcp-server-security-review
 
 Product direction: an authorized AI agent changes policy through the management API or MCP. The intended operator scenario: an indicator is identified, a scoped block is requested, the DNS answer is verified, and a mistaken indicator can be rolled back. Automated threats compress response time; programmable controls can shorten the path from decision to enforcement.
 
@@ -73,7 +79,7 @@ Aegis DNS is an independent layer alongside the Aegis WAF, Aegis SSH-MCP and Aeg
 
 ## Aegis AI DLP
 
-[Aegis AI DLP](https://www.nextgridit.com/products/aegis-ai-dlp/) is a self-hosted service. Status: in development · private preview. Not available, with no public install, code download, or launch date; do not describe capabilities beyond its project page.
+[Aegis AI DLP](https://www.nextgridit.com/products/aegis-ai-dlp/) is a self-hosted service. Status: in development · private preview. Not available, with no public install, code download, or launch date; do not describe capabilities beyond its project page. For people who built their own agent tools, NextGridIT offers the MCP Server Security Review: https://www.nextgridit.com/services/ai-security/#mcp-server-security-review
 
 Inquiries: https://www.nextgridit.com/contact/
 
