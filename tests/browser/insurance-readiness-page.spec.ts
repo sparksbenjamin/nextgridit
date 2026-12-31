@@ -92,7 +92,7 @@ test("the drawing pauses, names itself and captions itself", async ({
     drawing.getByRole("button", { name: "Play animation" }),
   ).toBeVisible();
   // The labels are real HTML text at 14px or more.
-  for (const label of ["questionnaire", "evidence", "proven / fix list"]) {
+  for (const label of ["questionnaire", "evidence", "result"]) {
     const tag = drawing.locator(".style-drawing-tag", { hasText: label });
     await expect(tag).toBeVisible();
     const size = await tag.evaluate(

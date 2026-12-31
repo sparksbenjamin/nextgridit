@@ -1248,7 +1248,9 @@ html[data-theme="dark"] .meet-aegis-link {
 }
 @media (max-width: 700px) {
   .style-band-inner {
-    padding: 24px 16px 48px;
+    /* Round 4 item 2: no horizontal padding override — the width formula
+       already carries the gutter, matching the sections below. */
+    padding: 24px 0 48px;
   }
   .style-fact-row {
     grid-template-columns: 1fr;
@@ -1504,11 +1506,17 @@ html[data-theme="dark"] .meet-aegis-link {
   position: relative;
   margin-top: 32px;
   max-width: 560px;
-  margin-left: auto;
+}
+@media (min-width: 1024px) {
+  /* Desktop only: the drawing sits toward the band's right edge. */
+  .style-band-drawing {
+    margin-left: auto;
+  }
 }
 /* Round 3 item 3: the tags use the row grid so "evidence" sits centred
    over the gate wall. */
 .style-drawing-tags {
+  position: relative;
   display: grid;
   grid-template-columns: 170px 1fr 18px;
   gap: 12px;
@@ -1525,8 +1533,11 @@ html[data-theme="dark"] .meet-aegis-link {
   width: max-content;
 }
 .style-drawing-tags .style-drawing-tag:nth-child(3) {
-  grid-column: 3;
-  justify-self: end;
+  /* The right label hangs off the narrow mark column, from the drawing's
+    right edge, so it can never be squeezed into the track. */
+  position: absolute;
+  right: 0;
+  top: 0;
   white-space: nowrap;
 }
 @media (max-width: 700px) {
@@ -1535,7 +1546,7 @@ html[data-theme="dark"] .meet-aegis-link {
     gap: 10px;
   }
   .style-drawing-tags .style-drawing-tag:nth-child(2) {
-    margin-left: calc(55% + 3px);
+    margin-left: calc(40% + 3px);
   }
 }
 .style-drawing-tag {
@@ -1645,8 +1656,10 @@ html[data-theme="dark"] .meet-aegis-link {
     grid-template-columns: 130px 1fr 14px;
     gap: 10px;
   }
+  /* Round 4 item 1: on a phone the gate sits earlier in the track so the
+     centred "evidence" label cannot reach the right-hand "result" label. */
   .idw-gate-wall {
-    left: calc(130px + 10px + (100% - 130px - 10px - 14px - 10px) * 0.55);
+    left: calc(130px + 10px + (100% - 130px - 10px - 14px - 10px) * 0.4);
   }
   .idw-label {
     white-space: normal;

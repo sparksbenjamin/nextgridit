@@ -65,8 +65,12 @@ export function InsuranceDrawing() {
       ctx.clearRect(0, 0, W, H);
 
       // The gate itself is a DOM wall through every row (.idw-gate-wall);
-      // the canvas draws only the travelling pixels, 6px.
-      const gate = W * 0.55;
+      // the canvas draws only the travelling pixels, 6px. The wall's CSS
+      // position (55% desktop, 40% phone) decides where the dots resolve.
+      const wall = root.querySelector(".idw-gate-wall");
+      const gate = wall
+        ? wall.getBoundingClientRect().left - canvas.getBoundingClientRect().left
+        : W * 0.55;
       const midY = H / 2;
 
       // The travelling dot-matrix line: the questionnaire question in
@@ -165,7 +169,7 @@ export function InsuranceDrawing() {
       <div className="style-drawing-tags" aria-hidden="true">
         <span className="style-drawing-tag">questionnaire</span>
         <span className="style-drawing-tag">evidence</span>
-        <span className="style-drawing-tag">proven / fix list</span>
+        <span className="style-drawing-tag">result</span>
       </div>
       <p className="style-drawing-alt">
         Questionnaire lines pass through an evidence check and come out
@@ -196,7 +200,8 @@ export function InsuranceDrawing() {
           {paused ? "Play animation" : "Pause animation"}
         </button>
         <span className="style-drawing-caption">
-          Illustration, not a live review.
+          Filled: proven. Hollow: on the fix list. Illustration, not a live
+          review.
         </span>
       </div>
     </div>
