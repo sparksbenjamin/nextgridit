@@ -26,7 +26,10 @@ test("sample finding keeps the report shape shown on the homepage", () => {
   assert.ok(sampleFinding.severity.length > 0);
   assert.ok(sampleFinding.status.length > 0);
   assert.ok(sampleFinding.title.length > 10);
-  assert.ok(sampleFinding.meta.length >= 4);
+  // Round 2 item 9: the retest result is said once (in the fix text,
+  // with the Verified fixed mark), so the Retested meta row is gone —
+  // three report rows remain.
+  assert.ok(sampleFinding.meta.length >= 3);
   for (const item of sampleFinding.meta) {
     assert.ok(item.label.length > 0, "meta labels are required");
     assert.ok(item.value.length > 0, "meta values are required");

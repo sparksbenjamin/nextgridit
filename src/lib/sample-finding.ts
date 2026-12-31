@@ -28,7 +28,8 @@ export const sampleFinding: SampleFinding = {
     { label: "Where", value: "vpn.████████.com" },
     { label: "Weakness", value: "CWE-307 · No attempt limit" },
     { label: "Confirmed", value: "Day 3 of 5 · 10:26" },
-    { label: "Retested", value: "No longer reproducible" },
+    // The retest result is said once — in the fix text, with the Verified
+    // fixed mark beside it in the card (round 2, item 9).
   ],
   impact:
     "Anyone who knows a staff email address could keep guessing reset codes until one worked — with no lockout and no alert to your team. On a network that handles patient or financial records, that is a locked front door with an open window beside it.",

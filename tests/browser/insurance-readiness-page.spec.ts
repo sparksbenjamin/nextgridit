@@ -75,14 +75,15 @@ test("the drawing pauses, names itself and captions itself", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(PATH);
   await page.evaluate(() => document.fonts.ready);
-  // Visual fix 2: the drawing lives in the band's right half.
+  // Round 2: the drawing lives in the band's right half; its alt text is
+  // real HTML (.style-drawing-alt) and the question labels are HTML too.
   const drawing = page.locator(".style-band-drawing").first();
   await expect(drawing).toBeVisible();
-  const canvas = drawing.locator("canvas[role='img']");
-  await expect(canvas).toHaveAttribute(
-    "aria-label",
+  await expect(drawing.locator(".style-drawing-alt")).toContainText(
     "Questionnaire lines pass through an evidence check and come out either proven or on the fix list. Illustration, not a live review.",
   );
+  const labels = drawing.locator(".idw-label");
+  expect(await labels.count()).toBeGreaterThanOrEqual(4);
   await expect(drawing).toContainText("Illustration, not a live review.");
   const pause = drawing.getByRole("button", { name: "Pause animation" });
   await expect(pause).toBeVisible();
@@ -178,11 +179,11 @@ test("the page reads fully without JavaScript", async ({ browser }) => {
   await expect(main).toContainText("Questionnaire walkthrough");
   await expect(main).toContainText("$1,500 fixed");
   await expect(main).toContainText("Does this guarantee we get coverage");
-  // The drawing carries its alt text in the HTML.
-  await expect(page.locator("canvas[role='img']")).toHaveAttribute(
-    "aria-label",
-    /Questionnaire lines pass through an evidence check/,
+  // The drawing's alt text and question labels are real HTML.
+  await expect(page.locator(".style-drawing-alt")).toContainText(
+    "Questionnaire lines pass through an evidence check",
   );
+  expect(await page.locator(".idw-label").count()).toBeGreaterThanOrEqual(4);
   await context.close();
 });
 

@@ -93,6 +93,7 @@ export default function CyberInsuranceReadinessPage() {
             <span aria-current="page">{service.title}</span>
           </nav>
         }
+        drawing={<InsuranceDrawing />}
       >
         <p className="style-band-jumps">
           <a href="#scope" className="text-link">
@@ -103,9 +104,6 @@ export default function CyberInsuranceReadinessPage() {
           </a>
         </p>
       </OpeningBand>
-      <div className="style-band-right">
-        <InsuranceDrawing />
-      </div>
 
       <div className="page-shell container">
         <section className="style-section" id="scope" aria-labelledby="what-you-get">
@@ -250,6 +248,13 @@ export default function CyberInsuranceReadinessPage() {
                   </li>
                 ))}
               </ul>
+              <div className="style-related-chips">
+                {service.technologies.map((technology) => (
+                  <span key={technology} className="theme-chip px-3 py-1 text-xs">
+                    {technology}
+                  </span>
+                ))}
+              </div>
             </div>
             <div>
               <h3 className="style-related-label">Who it is for</h3>
@@ -284,13 +289,6 @@ export default function CyberInsuranceReadinessPage() {
                   );
                 })}
               </ul>
-              <div className="style-related-chips">
-                {service.technologies.map((technology) => (
-                  <span key={technology} className="theme-chip px-3 py-1 text-xs">
-                    {technology}
-                  </span>
-                ))}
-              </div>
             </div>
           </div>
           <p className="style-body">

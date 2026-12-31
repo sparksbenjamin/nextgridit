@@ -20,6 +20,7 @@ export function OpeningBand({
   buttonHref,
   limit,
   breadcrumb,
+  drawing,
   id,
   children,
 }: {
@@ -32,12 +33,14 @@ export function OpeningBand({
   buttonHref: string;
   limit?: string;
   breadcrumb?: ReactNode;
+  drawing?: ReactNode;
   id?: string;
   children?: ReactNode;
 }) {
   return (
     <section id={id} className="style-band">
       <div className="style-band-inner">
+        <div className="style-band-copy">
         {breadcrumb}
         <p className="style-eyebrow">{eyebrow}</p>
         <h1 className="style-h1">{title}</h1>
@@ -57,6 +60,8 @@ export function OpeningBand({
         )}
         {limit && <p className="style-limit">{limit}</p>}
         {children}
+        </div>
+        {drawing && <div className="style-band-drawing-slot">{drawing}</div>}
       </div>
     </section>
   );

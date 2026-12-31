@@ -1027,18 +1027,33 @@ html[data-theme="dark"] .meet-aegis-link {
    surface in dark/hacker themes. Smallest body text 16px, notes 14px.
    ============================================================ */
 .style-band {
+  /* Round 2 item 7: the homepage opening band's dark green, in both
+     themes — a fixed dark surface like .connected-hero. */
   background: #0b211d;
   color: #f1f6ec;
 }
-:root[data-theme="dark"] .style-band,
-:root[data-theme="hacker"] .style-band {
-  background: var(--background-elevated);
-  color: var(--foreground);
-}
 .style-band-inner {
+  /* Round 2 item 6: the same box the sections below use (measured: the
+     .page-shell container content starts at (viewport-1280)/2), so the
+     band's text shares their left edge. */
   max-width: 1280px;
-  margin: 0 auto;
-  padding: 32px 24px 64px;
+  margin-inline: auto;
+  padding: 32px 0 64px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 16px 48px;
+  align-items: start;
+}
+.style-band-copy {
+  min-width: 0;
+}
+.style-band-drawing-slot {
+  min-width: 0;
+}
+@media (max-width: 1023px) {
+  .style-band-inner {
+    grid-template-columns: 1fr;
+  }
 }
 .style-band-closing .style-band-inner {
   padding: 48px 24px;
@@ -1406,7 +1421,7 @@ html[data-theme="dark"] .meet-aegis-link {
    so the number is a styled span used by every service page. */
 .style-steps {
   list-style: none;
-  margin: 0;
+  margin: 0 0 64px;
   padding: 0;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1485,41 +1500,98 @@ html[data-theme="dark"] .meet-aegis-link {
    in both themes; labels are real HTML text at 14px or more. */
 .style-band-drawing {
   position: relative;
-  width: 100%;
+  margin-top: 32px;
+  max-width: 560px;
+  margin-left: auto;
 }
-.style-band-drawing canvas {
-  display: block;
-  width: 100%;
-  height: auto;
+.style-drawing-tags {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
 }
 .style-drawing-tag {
-  position: absolute;
   font-size: 14px;
-  font-family: var(--font-mono, ui-monospace, monospace);
   color: #a9beb2;
-  letter-spacing: 0.06em;
+  letter-spacing: 0.04em;
 }
-.style-drawing-tag-in { left: 0; top: -6px; }
-.style-drawing-tag-gate { left: 38%; top: -6px; }
-.style-drawing-tag-out { right: 0; top: -6px; }
+.style-drawing-alt {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  margin: -1px;
+}
+.idw-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.idw-row {
+  display: grid;
+  grid-template-columns: minmax(120px, max-content) 1fr 18px;
+  align-items: center;
+  gap: 12px;
+}
+.idw-label {
+  font-size: 14px;
+  line-height: 1.35;
+  color: #e8f0e2;
+  white-space: nowrap;
+}
+.idw-row-fix .idw-label {
+  color: #f0cfae;
+}
+.idw-track {
+  position: relative;
+  display: block;
+  height: 22px;
+  min-width: 0;
+}
+.idw-track canvas {
+  display: block;
+  width: 100%;
+  height: 22px;
+}
+.idw-mark {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+.idw-mark-proven {
+  background: #9fd489;
+}
+.idw-mark-fix {
+  border: 2px solid #f0b37a;
+}
 .style-drawing-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  margin-top: 8px;
+  margin-top: 14px;
 }
 .style-band .style-drawing-caption {
   font-size: 14px;
   color: #a9beb2;
 }
-@media (max-width: 900px) {
-  .style-band-right {
-    padding: 0 16px 24px;
+@media (max-width: 700px) {
+  /* Round 2 item 3: at most four phone lines, stacked, label beside its
+     square. */
+  .idw-row:nth-child(n + 5) {
+    display: none;
   }
-  /* Phone: the drawing runs top to bottom like the Aegis WAF checks. */
-  .style-drawing-tag-gate { left: 50%; transform: translateX(-50%); top: -6px; }
-  .style-drawing-tag-out { right: auto; left: 0; top: auto; bottom: -6px; }
+  .idw-row {
+    grid-template-columns: minmax(110px, max-content) 1fr 14px;
+    gap: 10px;
+  }
+  .idw-label {
+    white-space: normal;
+  }
+  .style-band-drawing {
+    margin-top: 0;
+  }
 }
 
 /* Site-alignment finding 5.2/5.3: the finding card is two columns on
@@ -1566,4 +1638,57 @@ html[data-theme="dark"] .meet-aegis-link {
   text-transform: uppercase;
   color: var(--muted);
   font-family: var(--font-mono, ui-monospace, monospace);
+}
+
+/* Round 2, items 9-11 (homepage). */
+/* Item 9: the finding card is the full container width, two even columns. */
+.finding-card {
+  grid-template-columns: 1fr 1fr;
+}
+.studio-home .finding-card {
+  /* Round 2 item 9: the card is the full container width (studio.css
+     capped it at 780px), two even columns. */
+  max-width: none;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+}
+/* Item 10: the service-areas link sits under the location sentence. */
+/* Round 2 item 10: the location block is a column — sentence, then the
+   service-areas link under it (a flex rule made them share rows). */
+.studio-home .studio-location {
+  display: block;
+}
+.studio-location p {
+  margin: 0;
+}
+.studio-location-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 6px;
+  white-space: nowrap;
+  /* One compact line: 15px text, 16px icon — the .text-link default
+     padding made the box nearly 3x the font tall. */
+  font-size: 15px;
+  line-height: 1.3;
+  padding-block: 2px;
+}
+.studio-location-link svg {
+  width: 16px;
+  height: 16px;
+}
+/* Item 11: on a phone the trust row (CVE line) clears the rings circle. */
+@media (max-width: 640px) {
+  .connected-hero .hero-trust-row {
+    margin-bottom: 28px;
+  }
+  .connected-hero .defense-rings {
+    margin-top: 24px;
+  }
+}
+/* Item 5 (phone): 48px between steps and the price panel. */
+@media (max-width: 700px) {
+  .style-steps {
+    margin-bottom: 48px;
+  }
 }

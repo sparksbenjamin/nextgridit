@@ -4292,9 +4292,11 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   // Site-alignment finding 5.3: the fix and the retest result moved to the
   // card's right column (aside .finding-card-next), after the report.
   const fixIndex = cardText.indexOf("the fix.");
-  const retestIndex = cardText.indexOf("retested:");
   expect(fixIndex).toBeGreaterThan(metaIndex);
-  expect(retestIndex).toBeGreaterThan(fixIndex);
+  // Round 2 item 9: the retest result is said once (inside the fix text,
+  // in the card's right column) with the Verified fixed mark beside it.
+  expect(cardText.split("no longer reproducible").length - 1).toBe(1);
+  expect(cardText).toContain("verified fixed");
   await expect(card.getByRole("heading", { level: 3 })).toContainText(
     "Password reset",
   );

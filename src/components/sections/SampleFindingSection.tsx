@@ -71,7 +71,7 @@ export function SampleFindingSection() {
           </p>
           <p className="finding-retest">
             <IconCheck size={15} aria-hidden="true" />
-            Retested: {finding.meta.find((item) => item.label === "Retested")?.value}
+            {finding.status}
           </p>
         </aside>
         <p className="finding-caption">{finding.caption}</p>

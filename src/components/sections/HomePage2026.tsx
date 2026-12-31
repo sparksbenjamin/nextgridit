@@ -131,19 +131,20 @@ export function HomePage2026() {
                 All guides
               </Link>
             </p>
-            <p className="studio-location">
-              <IconMapPin size={15} aria-hidden="true" />
-              Based in Seneca. Remote and scoped on-site work across
-              Greenville, Spartanburg, Anderson, Pickens and Oconee
-              counties.{" "}
-              {/* Rings release (visual look, item 5): the Serving sentence is
-                  gone; its R-441 service-areas link survives beside the
-                  Based-in-Seneca line. */}
-              <Link className="text-link" href="/service-areas/">
+            <div className="studio-location">
+              <p>
+                <IconMapPin size={15} aria-hidden="true" />
+                Based in Seneca. Remote and scoped on-site work across
+                Greenville, Spartanburg, Anderson, Pickens and Oconee
+                counties.
+              </p>
+              {/* Round 2 item 10: the R-441 service-areas link sits under the
+                  sentence on its own line, so it never wraps mid-phrase. */}
+              <Link className="text-link studio-location-link" href="/service-areas/">
                 See the service areas
                 <IconArrowRight size={18} aria-hidden="true" />
               </Link>
-            </p>
+            </div>
             <ul className="hero-trust-row" aria-label="Practice highlights">
               {trust.map((item) => (
                 <li key={item.label}>
