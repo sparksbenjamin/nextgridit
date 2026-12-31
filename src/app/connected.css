@@ -2739,3 +2739,21 @@ main > div.page-shell.container {
      not shrink the closing gap below the contract. */
   margin-bottom: 64px !important;
 }
+
+
+/* Batch 3b round 1, item 5: 64px above each group, 8px from the
+   heading to its line, 24px from the line to the cards. The rule is
+   on the section, so it holds when filters hide neighbouring
+   groups. */
+.tech-group {
+  margin-top: 64px;
+}
+.tech-group:first-of-type {
+  margin-top: 0;
+}
+.tech-group h2 {
+  margin: 0 0 8px;
+}
+.tech-group .tech-group-line {
+  margin: 0 0 24px;
+}

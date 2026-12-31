@@ -1,4 +1,5 @@
 import { ReadingContents } from "@/components/content/ReadingContents";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -84,37 +85,31 @@ export default async function GuideDetailPage({
   });
 
   return (
-    <div className="page-shell container mx-auto min-h-[70vh] px-4 py-24">
+    <>
       <JsonLd id={`guide-breadcrumb-${guide.slug}`} data={breadcrumbSchema} />
-      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/guides/">Guides</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{guide.title}</span>
-      </nav>
       <JsonLd id={`guide-article-${guide.slug}`} data={articleSchema} />
-
-      <div className="page-intro break-words">
-        {guide.eyebrow ? (
-          <p className="theme-accent-strong mb-4 break-words text-sm font-mono uppercase tracking-[0.12em] sm:tracking-[0.3em]">
-            {guide.eyebrow}
-          </p>
-        ) : null}
-        <h1 className="theme-heading mb-6">{guide.title}</h1>
-        <div className="theme-rule mb-6 w-16" />
-        <p className="theme-copy max-w-3xl text-lg leading-relaxed">
-          {guide.summary}
+      {/* R-512: visible counterpart to the BreadcrumbList — same R-454
+          markup. Batch 3b round 1: the shared opening band; label, H1,
+          summary and the author/date line unchanged. */}
+      <OpeningBand
+        eyebrow={guide.eyebrow ?? "Guide"}
+        title={guide.title}
+        headline={guide.summary}
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/guides/">Guides</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{guide.title}</span>
+          </nav>
+        }
+      >
+        <p className="style-limit">
+          By NextGridIT — Published {formatGuideDate(guide.publishedAt)} —{" "}
+          {guide.readingTimeMinutes} min read
+          {guide.updatedAt ? ` — Updated ${formatGuideDate(guide.updatedAt)}` : ""}
         </p>
-        <div className="theme-soft mt-6 flex flex-wrap gap-4 font-mono text-xs uppercase tracking-[0.18em]">
-          <span>By NextGridIT</span>
-          <span>Published {formatGuideDate(guide.publishedAt)}</span>
-          <span>{guide.readingTimeMinutes} min read</span>
-          {guide.updatedAt ? (
-            <span>Updated {formatGuideDate(guide.updatedAt)}</span>
-          ) : null}
-        </div>
         <div className="mt-6 flex flex-wrap gap-3">
           {guide.tags.map((tag) => (
             <span key={tag} className="theme-chip px-4 py-2 text-sm">
@@ -122,7 +117,8 @@ export default async function GuideDetailPage({
             </span>
           ))}
         </div>
-      </div>
+      </OpeningBand>
+      <div className="page-shell container mx-auto min-h-[70vh] px-4 py-24">
 
       <section className="reading-layout">
         <ReadingContents headings={guide.headings} title="In this guide" label="Guide sections — compact" mobile />
@@ -215,5 +211,6 @@ export default async function GuideDetailPage({
         </Link>
       </div>
     </div>
+    </>
   );
 }

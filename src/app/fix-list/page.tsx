@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { EditionArchive, EditionBody } from "@/components/fix-list/EditionBody";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { JsonLd } from "@/components/content/JsonLd";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import {
@@ -39,7 +40,12 @@ export default function FixListHubPage() {
     <>
       <JsonLd id="fix-list-breadcrumbs" data={breadcrumbSchema} />
       <EditionBody edition={latest} undatedH1 />
-      <EditionArchive editions={editions} current={latest.editionDate} />
+      <div className="page-shell container">
+        <EditionArchive editions={editions} current={latest.editionDate} />
+      </div>
+      {/* Batch 3b round 1, item 3: the standard closing band, existing
+          words only. */}
+      <ProjectCTA />
     </>
   );
 }

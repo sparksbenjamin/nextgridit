@@ -68,10 +68,11 @@ test("the dated edition page carries its own facts and the insurance check offer
   );
   await expect(review).toHaveCount(1);
   await expect(review).toContainText("$1,500 fixed");
-  // Archive links back to the hub and lists the edition.
+  // Archive links back to the hub and lists the edition; the band
+  // breadcrumb carries the same hub link (batch 3b round 1).
   await expect(
     page.locator('main a[href="/fix-list/"]'),
-  ).toHaveCount(1);
+  ).toHaveCount(2);
 });
 
 test("latest.json serves the current edition's facts verbatim", async ({

@@ -70,9 +70,13 @@ export function EditionBody({
   const top = (edition.topThree ?? [])
     .map((id) => items.find((item) => item.id === id))
     .filter((item): item is FixListItem => Boolean(item));
+  // Batch 3b round 1: the top three already render above; "The list"
+  // carries only the REST, and drops out when there is none.
+  const rest = items.filter((item) => !top.includes(item));
   return (
     <>
-      {/* Batch 3b: the shared opening band — H1 and intro unchanged. */}
+      {/* Batch 3b: the shared opening band — H1 and intro unchanged;
+          the trail is the band breadcrumb (round 1, item 3). */}
       <OpeningBand
         eyebrow="This week's fix list"
         title={
@@ -81,12 +85,24 @@ export function EditionBody({
             : `${edition.header.title} — ${formatFixListDate(edition.editionDate)}`
         }
         headline={edition.header.intro}
-      >
-        <p className="style-limit">
-          Edition of {formatFixListDate(edition.editionDate)}
-        </p>
-      </OpeningBand>
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/fix-list/">This Week&#x27;s Fix List</Link>
+            {!undatedH1 ? (
+              <>
+                <span aria-hidden="true">/</span>
+                <span aria-current="page">
+                  {formatFixListDate(edition.editionDate)}
+                </span>
+              </>
+            ) : null}
+          </nav>
+        }
+      />
 
+      <div className="page-shell container">
       {edition.quietWeek ? (
         <section className="detail-section">
           <h2>A quiet week</h2>
@@ -109,14 +125,16 @@ export function EditionBody({
             </section>
           )}
 
-          <section className="detail-section">
-            <h2>The list</h2>
-            <div className="related-grid">
-              {items.map((item) => (
-                <ItemBlock key={item.id} item={item} />
-              ))}
-            </div>
-          </section>
+          {rest.length > 0 && (
+            <section className="detail-section">
+              <h2>The list</h2>
+              <div className="related-grid">
+                {rest.map((item) => (
+                  <ItemBlock key={item.id} item={item} />
+                ))}
+              </div>
+            </section>
+          )}
 
           {edition.ignore && edition.ignore.length > 0 && (
             <section className="detail-section">
@@ -196,6 +214,7 @@ export function EditionBody({
           .
         </p>
       </section>
+      </div>
     </>
   );
 }

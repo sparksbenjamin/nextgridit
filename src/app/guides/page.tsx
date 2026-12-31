@@ -50,7 +50,6 @@ export default function GuidesPage() {
 
   return (
     <>
-    <div className="page-shell container">
       <JsonLd id="guides-breadcrumb-schema" data={breadcrumbSchema} />
       {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
 <JsonLd id="guides-collection-schema" data={collectionSchema} />
@@ -70,6 +69,7 @@ export default function GuidesPage() {
           </nav>
         }
       />
+      <div className="page-shell container">
       {featuredGuide && (
         <ul className="featured-guide-list" role="list">
         <li role="listitem">

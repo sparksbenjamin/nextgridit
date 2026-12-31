@@ -170,9 +170,13 @@ export function TechnologiesFilterClient() {
         );
         if (cards.length === 0) return null;
         return (
-          <section key={group} aria-labelledby={`tech-group-${group.replace(/[^a-z]/gi, "")}`}>
+          <section
+            key={group}
+            className="tech-group"
+            aria-labelledby={`tech-group-${group.replace(/[^a-z]/gi, "")}`}
+          >
             <h2 id={`tech-group-${group.replace(/[^a-z]/gi, "")}`}>{group}</h2>
-            <p className="theme-copy">{line}</p>
+            <p className="tech-group-line theme-copy">{line}</p>
             <ul className="resource-grid" role="list">
               {cards.map((item) => (
                 <li key={item.slug} role="listitem">

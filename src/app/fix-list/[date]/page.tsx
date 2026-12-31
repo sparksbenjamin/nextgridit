@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { EditionArchive, EditionBody } from "@/components/fix-list/EditionBody";
+import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { JsonLd } from "@/components/content/JsonLd";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import {
@@ -74,7 +75,12 @@ export default async function FixListEditionPage({
         </Link>
       </nav>
       <EditionBody edition={edition} />
-      <EditionArchive editions={getFixListEditions()} current={edition.editionDate} />
+      <div className="page-shell container">
+        <EditionArchive editions={getFixListEditions()} current={edition.editionDate} />
+      </div>
+      {/* Batch 3b round 1, item 3: the standard closing band, existing
+          words only. */}
+      <ProjectCTA />
     </>
   );
 }
