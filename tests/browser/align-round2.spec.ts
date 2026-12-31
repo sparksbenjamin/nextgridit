@@ -575,3 +575,84 @@ test("map pin sits beside the location sentence", async ({ page }) => {
   ).toBeLessThanOrEqual(8);
   expect(m.pinRight, "pin sits left of the text").toBeLessThanOrEqual(m.textLeft!);
 });
+
+
+// ============================================================
+// Round 4 (visual check on 7080d54): three items.
+// ============================================================
+
+// 1. No two drawing header labels overlap, at every width.
+test("drawing header labels never overlap", async ({ page }) => {
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/services/cyber-insurance-readiness/?cb=r4-labels-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const tags = [...document.querySelectorAll(".style-drawing-tag")].map(
+        (el) => {
+          const r = el.getBoundingClientRect();
+          return { text: (el.textContent ?? "").trim(), left: r.left, right: r.right };
+        },
+      );
+      return tags;
+    });
+    expect(m.length, "three header labels").toBe(3);
+    expect(m.map((t) => t.text)).toContain("result");
+    for (let i = 0; i < m.length; i++)
+      for (let j = i + 1; j < m.length; j++) {
+        const a = m[i];
+        const b = m[j];
+        const gap = Math.min(a.right, b.right) - Math.max(a.left, b.left) <= 0
+          ? Math.abs(Math.max(a.left, b.left) - Math.min(a.right, b.right))
+          : -1;
+        expect(
+          gap === -1 ? false : gap >= 8,
+          `${width}px: "${a.text}" and "${b.text}" keep 8px or more`,
+        ).toBe(true);
+      }
+  }
+});
+
+// 2. The band text aligns with the sections at phone and tablet too.
+test("band left edge matches sections at 390, 768 and 1024", async ({ page }) => {
+  for (const width of [390, 768, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/services/cyber-insurance-readiness/?cb=r4-edge-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const h1 = document.querySelector(".style-band h1")!;
+      const heading = [...document.querySelectorAll("main h2")].find((h) =>
+        (h.textContent ?? "").includes("What you get"),
+      )!;
+      return {
+        h1Left: h1.getBoundingClientRect().left,
+        headingLeft: heading.getBoundingClientRect().left,
+      };
+    });
+    expect(
+      Math.abs(m.h1Left - m.headingLeft),
+      `${width}px: band text and sections share the left edge`,
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
+// 3. Below 1024 the drawing starts at the text's left edge.
+test("drawing starts at the text edge below 1024", async ({ page }) => {
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/services/cyber-insurance-readiness/?cb=r4-start-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const h1 = document.querySelector(".style-band h1")!;
+      const drawing = document.querySelector(".style-band-drawing")!;
+      return {
+        h1Left: h1.getBoundingClientRect().left,
+        drawingLeft: drawing.getBoundingClientRect().left,
+      };
+    });
+    expect(
+      Math.abs(m.drawingLeft - m.h1Left),
+      `${width}px: drawing starts at the text's left edge`,
+    ).toBeLessThanOrEqual(1);
+  }
+});
