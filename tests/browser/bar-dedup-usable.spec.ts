@@ -21,9 +21,11 @@ const CELLS = [
   // Batch 2: the hub is a true index now, so the band sits lower and
   // shorter; re-measured on the shared band (probe 2026-12-31).
   { path: "/case-studies/", band: [600, 700], named: 650 },
-  { path: "/case-studies/aegis-dns-policy-enforcement/", band: [554, 644], named: 600 },
-  { path: "/case-studies/m365-admin-reset/", band: [524, 604], named: 560 },
-  { path: "/case-studies/vendor-lockout-recovery/", band: [554, 634], named: 590 },
+  // Batch 3b: the detail pages carry the shared band, so the bar's
+  // boundary moved; re-measured (probe 2026-12-31, first non-inert y).
+  { path: "/case-studies/aegis-dns-policy-enforcement/", band: [640, 730], named: 660 },
+  { path: "/case-studies/m365-admin-reset/", band: [620, 710], named: 640 },
+  { path: "/case-studies/vendor-lockout-recovery/", band: [600, 690], named: 620 },
   { path: "/faq/", band: [887, 937], named: 910 },
 ] as const;
 

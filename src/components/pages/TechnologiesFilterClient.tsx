@@ -215,7 +215,7 @@ export function TechnologiesFilterClient() {
         );
       })}
       {filtered.length === 0 && (
-        <div className="detail-section">
+        <div className="detail-section" id="tech-no-matches">
           <h2>No direct matches.</h2>
           <p className="theme-copy mt-3">
             Try a broader search or reset the filters. If you have a specialized

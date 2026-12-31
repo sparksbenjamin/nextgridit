@@ -3153,6 +3153,8 @@ test("resource-card hubs hold at 200% text on small viewports", async ({
 
   // clientWidth, not innerWidth: R-54 showed this page family can report
   // scrollWidth == innerWidth while the content still overflows.
+  // Batch 3b: /resources/ no longer renders guide cards (the guides
+  // hub is the single index); the page must still hold 200% text.
   for (const path of ["/resources/", "/technologies/", "/guides/"]) {
     for (const [width, height] of [
       [390, 844],
@@ -3186,10 +3188,12 @@ test("resource-card hubs hold at 200% text on small viewports", async ({
         };
       });
 
-      expect(
-        state.cards.length,
-        `${path} renders resource cards`,
-      ).toBeGreaterThan(0);
+      if (path !== "/resources/") {
+        expect(
+          state.cards.length,
+          `${path} renders resource cards`,
+        ).toBeGreaterThan(0);
+      }
       expect(
         state.scrollWidth,
         `${path} at ${width}px with 200% text`,
@@ -3504,7 +3508,9 @@ test("technology finder lists the selected service on every result card", async 
         (value ?? "").replace(/\s+/g, " ").trim();
       const cards = Array.from(document.querySelectorAll(".resource-card")).map(
         (card) => ({
-          name: normalise(card.querySelector("h2")?.textContent),
+          // Batch 3b: cards render inside labelled groups — the group
+          // heading is the h2, the card title is the h3.
+          name: normalise(card.querySelector("h3")?.textContent),
           related: normalise(
             card.querySelector(".resource-related-links")?.textContent,
           ),
@@ -3518,9 +3524,10 @@ test("technology finder lists the selected service on every result card", async 
         status: normalise(
           document.querySelector(".filter-status [role=status]")?.textContent,
         ),
+        // Batch 3b: the grid is grouped now, so the zero state has
+        // its own id (it no longer follows a single .resource-grid).
         empty: normalise(
-          document.querySelector(".resource-grid + .detail-section h2")
-            ?.textContent,
+          document.querySelector("#tech-no-matches h2")?.textContent,
         ),
       };
     });
@@ -6091,7 +6098,10 @@ test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
     ["/products/", ".prodred button", 8],
     ["/services/", ".service-card", 21],
     ["/compliance/", ".glass-panel", 5],
-    ["/resources/", ".resource-card", null],
+    // Batch 3b: /resources/ no longer renders guide cards — its
+    // interactive surfaces are the kit panel links; the guides hub
+    // keeps the card census.
+    ["/resources/", ".detail-section", null],
     ["/guides/", ".resource-card", null],
   ];
 
@@ -6406,15 +6416,15 @@ test("aegis WAF hero breadcrumb clears 4.5:1 in both themes", async ({ page }) =
     .getByRole("button", { name: "Light", exact: true })
     .click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
-  // Service template (rollout) and Batch 3: the service pages AND the
-  // industries now carry their breadcrumb on the dark band, so the
-  // light-surface scope check reads a technologies page instead — the
-  // invariant it guards is unchanged.
-  await page.goto("/technologies/mfa-and-access-controls/?cb=r277-scope");
+  // Service template (rollout), Batch 3 and 3b: the service pages,
+  // industries AND technologies all carry their breadcrumb on the dark
+  // band now, so the light-surface scope check reads the products hub
+  // instead — the invariant it guards is unchanged.
+  await page.goto("/products/?cb=r277-scope");
   await page.evaluate(() => document.fonts.ready);
   const scoped = await page.evaluate(() => {
     const link = document.querySelector<HTMLAnchorElement>(
-      'nav.breadcrumbs a[href="/technologies/"]',
+      'nav.breadcrumbs a[href="/"]',
     );
     if (!link) return null;
     return getComputedStyle(link).color;
