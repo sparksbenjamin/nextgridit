@@ -1,7 +1,7 @@
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import Link from "next/link";
 import { JsonLd } from "@/components/content/JsonLd";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import {
   createBreadcrumbSchema,
   createFaqSchema,
@@ -16,6 +16,29 @@ export const metadata = createMetadata({
   path: "/faq/",
 });
 
+// Batch 3: two FAQ answers run past 60 words — split at sentence
+// boundaries, no word changes.
+function splitAnswer(answer: string): string[] {
+  const sentences = answer
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .filter((sentence) => sentence.trim().length > 0);
+  const blocks: string[] = [];
+  let current: string[] = [];
+  let words = 0;
+  for (const sentence of sentences) {
+    const count = sentence.trim().split(/\s+/).length;
+    if (words + count > 60 && current.length > 0) {
+      blocks.push(current.join(" "));
+      current = [];
+      words = 0;
+    }
+    current.push(sentence.trim());
+    words += count;
+  }
+  if (current.length > 0) blocks.push(current.join(" "));
+  return blocks;
+}
+
 export default function FaqPage() {
   const faqSchema = createFaqSchema(faqs);
   const breadcrumbSchema = createBreadcrumbSchema([
@@ -24,30 +47,38 @@ export default function FaqPage() {
   ]);
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd id="faq-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">FAQ</span>
-      </nav>
       <JsonLd id="faq-page-schema" data={faqSchema} />
-      <PageIntro
+      {/* Batch 3: the shared opening band — H1 and intro words unchanged;
+          the question list moves to the shared pattern. */}
+      <OpeningBand
         eyebrow="Common questions"
-        title="Straight answers."
-        accent="Useful next steps."
-        description="What to expect from NextGridIT, which projects are a good fit, and how an engagement begins."
+        title="Straight answers. Useful next steps."
+        headline="What to expect from NextGridIT, which projects are a good fit, and how an engagement begins."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">FAQ</span>
+          </nav>
+        }
       />
-      <div className="faq-list">
+      <div className="page-shell container">
+      <div className="style-questions faq-list">
         {faqs.map((item) => (
           <details key={item.question}>
             <summary>{item.question}</summary>
-            <p>{item.answer}</p>
+            {splitAnswer(item.answer).map((block) => (
+              <p key={block.slice(0, 32)}>{block}</p>
+            ))}
           </details>
         ))}
       </div>
       <ProjectCTA title="Have a question about your environment?" />
-    </div>
+      </div>
+    </>
   );
 }

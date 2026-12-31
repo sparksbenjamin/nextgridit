@@ -1,7 +1,7 @@
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 
@@ -37,20 +37,23 @@ export default function LocalFirstPage() {
   ]);
 
   return (
-    <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
+    <>
+      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="local-first-breadcrumb-schema" data={breadcrumbSchema} />
       {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Local-First Systems</span>
-      </nav>
-
-      <PageIntro
+<OpeningBand
         eyebrow="Operating Model"
-        title="Local-First"
-        accent="and Hybrid Systems"
-        description="NextGridIT supports cloud, hybrid, and on-prem environments, favoring local visibility and on-site control whenever that creates a better operating outcome than defaulting everything into the cloud."
+        title="Local-First and Hybrid Systems"
+        headline="NextGridIT supports cloud, hybrid, and on-prem environments, favoring local visibility and on-site control whenever that creates a better operating outcome than defaulting everything into the cloud."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Local-First Systems</span>
+          </nav>
+        }
       />
 
       <section className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
@@ -76,12 +79,15 @@ export default function LocalFirstPage() {
             <p>
               Hosted frontier models are one of the three core options, not an
               exception. We configure Claude, OpenAI models, and Grok alongside
-              local and hybrid deployments, choosing per workload. Claude,
-              OpenAI, and Grok are named as providers we can work with; naming
-              them does not imply a partnership or endorsement. Provider names
-              describe integrations NextGridIT can implement; they do not imply
-              a partnership, reseller relationship, or a blanket guarantee that
-              hosted work stays free of external data transfer.
+              local and hybrid deployments, choosing per workload.
+            </p>
+            <p>
+              Claude, OpenAI, and Grok are named as providers we can work
+              with; naming them does not imply a partnership or endorsement.
+              Provider names describe integrations NextGridIT can implement;
+              they do not imply a partnership, reseller relationship, or a
+              blanket guarantee that hosted work stays free of external data
+              transfer.
             </p>
             <p>
               This is especially relevant for camera systems, local NVR
@@ -161,5 +167,6 @@ export default function LocalFirstPage() {
 
       <ProjectCTA title="Planning a system that has to run on-site?" />
     </div>
+    </>
   );
 }

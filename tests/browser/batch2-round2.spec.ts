@@ -23,6 +23,22 @@ const PAGES = [
   "/products/dns-blocking/",
   "/products/exploit-detections/",
   "/products/exposure-intelligence/",
+  // Batch 3a: industries (medical offices is the longest), service
+  // areas (Seneca per Content's blocks, Anderson/Greenville for the
+  // whole price paragraphs), and the single-page ports.
+  "/industries/medical-offices/",
+  "/industries/manufacturing-defense/",
+  "/industries/municipalities/",
+  "/service-areas/seneca-sc/",
+  "/service-areas/anderson-sc/",
+  "/service-areas/greenville-sc/",
+  "/compliance/",
+  "/process/",
+  "/faq/",
+  "/local-first/",
+  "/resources/policy-starter-kit/",
+  "/project-fit/",
+  "/company-facts/",
 ];
 
 test("sentence links sit flush with the following punctuation", async ({
@@ -72,7 +88,9 @@ test("the closing band matches the page column on all ten pages", async ({
     await page.evaluate(() => document.fonts.ready);
     const state = await page.evaluate(() => {
       const cta = document.querySelector("main .project-cta");
-      const column = document.querySelector("main .page-shell .detail-section, main .page-shell section");
+      // The column is the page-shell container itself — grid pages put
+      // narrow cards in the first section, which is not the column.
+      const column = cta?.closest(".page-shell") ?? document.querySelector("main .page-shell");
       if (!cta) return { missing: true as const };
       const num = (n: number | null) => (typeof n === "number" ? n : 0);
       const c = cta.getBoundingClientRect();
@@ -181,4 +199,29 @@ test("every band button uses the band's own button", async ({ page }) => {
     });
     expect(wrong, `${path}: ${JSON.stringify(wrong)}`).toEqual([]);
   }
+});
+
+test("labs: the gap above the mail-provider block is under 200px", async ({
+  page,
+}) => {
+  // Batch-3 correction: the 650px min-height sat on the Published
+  // research section's page-shell, leaving a 427px gap above the scan
+  // module. Measured at 1440.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/labs/?cb=b3-gap");
+  await page.evaluate(() => document.fonts.ready);
+  const gap = await page.evaluate(() => {
+    const links = [...document.querySelectorAll("main a")];
+    const research = links.find((a) =>
+      (a.textContent ?? "").includes("Read the research"),
+    );
+    const heading = [...document.querySelectorAll("main h2")].find((h) =>
+      (h.textContent ?? "").includes("Look Up Your Mail Provider"),
+    );
+    if (!research || !heading) return null;
+    return Math.round(
+      heading.getBoundingClientRect().top - research.getBoundingClientRect().bottom,
+    );
+  });
+  expect(gap, "the drawn gap").toBeLessThan(200);
 });

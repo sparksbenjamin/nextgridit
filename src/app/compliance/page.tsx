@@ -1,4 +1,5 @@
 import { JsonLd } from "@/components/content/JsonLd";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -20,7 +21,7 @@ export const metadata: Metadata = createMetadata({
 const frameworks = [
   {
     title: "HIPAA-Aware Support",
-    icon: <IconHeartbeat className="w-7 h-7 text-[#39ff14]" />,
+    icon: <IconHeartbeat className="w-7 h-7 theme-accent" />,
     appliesTo:
       "Medical offices, healthcare-adjacent practices, and organizations handling protected information.",
     support:
@@ -39,7 +40,7 @@ const frameworks = [
   },
   {
     title: "PCI DSS-Aware Projects",
-    icon: <IconCreditCard className="w-7 h-7 text-[#00f0ff]" />,
+    icon: <IconCreditCard className="w-7 h-7 theme-accent" />,
     appliesTo:
       "Organizations that process payments and need cleaner network boundaries, documentation, and security practices.",
     support:
@@ -55,7 +56,7 @@ const frameworks = [
   },
   {
     title: "NIST-Informed Security Practices",
-    icon: <IconShieldCheck className="w-7 h-7 text-[#b026ff]" />,
+    icon: <IconShieldCheck className="w-7 h-7 theme-accent" />,
     appliesTo:
       "Municipal, regulated, and security-conscious organizations that want a stronger operational baseline.",
     support:
@@ -85,31 +86,27 @@ export default function CompliancePage() {
   ]);
 
   return (
-    <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
+    <>
       <JsonLd id="compliance-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-509: this page declared a BreadcrumbList no visitor could see. Same
-          trail and same markup the /about/ template (R-454) renders. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Compliance and Frameworks</span>
-      </nav>
-      <div className="max-w-4xl mb-14">
-        <p className="theme-accent-strong mb-4 text-sm font-mono uppercase tracking-[0.3em]">
-          Compliance and frameworks
-        </p>
-        <h1 className="theme-heading mb-6  text-4xl font-bold   md:text-5xl">
-          Compliance-Aware{" "}
-          <span className="theme-accent">Security Operations</span>
-        </h1>
-        <div className="theme-rule mb-6 h-1 w-24" />
-        <p className="theme-copy text-lg leading-relaxed">
-          NextGridIT helps organizations improve real systems and daily
-          operations in ways that support compliance expectations. We focus on
-          technical execution, documentation, and risk reduction rather than
-          empty checklist language.
-        </p>
-      </div>
+      {/* Batch 3: the shared opening band — H1 words unchanged; the neon
+          icons and the typewriter label are gone (one label style, one
+          icon style). No text changes. */}
+      <OpeningBand
+        eyebrow="Compliance and frameworks"
+        title="Compliance-Aware Security Operations"
+        headline="NextGridIT helps organizations improve real systems and daily operations in ways that support compliance expectations."
+        body="We focus on technical execution, documentation, and risk reduction rather than empty checklist language."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Compliance and Frameworks</span>
+          </nav>
+        }
+      />
+      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
 
       <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
         {frameworks.map((framework) => (
@@ -208,6 +205,7 @@ export default function CompliancePage() {
       </section>
 
       <ProjectCTA />
-    </div>
+      </div>
+    </>
   );
 }

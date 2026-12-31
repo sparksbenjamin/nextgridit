@@ -2371,7 +2371,9 @@ main p .text-link {
 /* The band's own link colour, as the service band jumps already use:
    pale sage on the fixed #0b211d surface in light, the theme's muted
    tone in dark/hacker. */
-.style-band .text-link {
+/* :not(.breadcrumbs *) — the WAF hero breadcrumb keeps its own
+   4.5:1 muted green (the site.spec 6262 contract). */
+.style-band .text-link:not(.breadcrumbs *) {
   color: #c1d1c8;
 }
 :root[data-theme="dark"] .style-band .text-link,
@@ -2553,4 +2555,17 @@ main p.theme-copy + p.theme-copy {
   min-height: 0;
   padding-top: 40px;
   padding-bottom: 40px;
+}
+
+
+/* ============================================================
+   Batch 3: shared number style for the process roadmap
+   ============================================================ */
+.roadmap-index {
+  font-family: inherit;
+  font-style: normal;
+  font-weight: 600;
+  font-size: 2rem;
+  line-height: 1;
+  letter-spacing: 0.02em;
 }

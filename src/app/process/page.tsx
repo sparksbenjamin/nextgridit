@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/content/JsonLd";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import {
   createBreadcrumbSchema,
   createItemListSchema,
@@ -67,21 +67,27 @@ export default function ProcessPage() {
   });
 
   return (
-    <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
+    <>
       <JsonLd id="process-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="process-itemlist-schema" data={processSchema} />
-      {/* R-454: visible counterpart of the breadcrumb schema above. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Process</span>
-      </nav>
-      <PageIntro
+      {/* Batch 3: the shared opening band — H1 and intro words unchanged;
+          the italic-serif step numbers become the shared number style. */}
+      <OpeningBand
         eyebrow="How Work Starts"
-        title="Good work."
-        accent="No loose ends."
-        description="NextGridIT uses a project-led process built around practical assessment, prioritized improvements, and a cleaner handoff at the end of the engagement."
+        title="Good work. No loose ends."
+        headline="Practical assessment, prioritized improvements, and a cleaner handoff."
+        body="NextGridIT uses a project-led process built around practical assessment, prioritized improvements, and a cleaner handoff at the end of the engagement."
+        buttonLabel="Check whether your project fits"
+        buttonHref="/project-fit/"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Process</span>
+          </nav>
+        }
       />
+      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
 
       <ol className="project-roadmap" role="list">
         {processSteps.map((step) => (
@@ -111,6 +117,7 @@ export default function ProcessPage() {
         </Link>
       </p>
       <ProjectCTA title="Let’s work out a clear next step." />
-    </div>
+      </div>
+    </>
   );
 }

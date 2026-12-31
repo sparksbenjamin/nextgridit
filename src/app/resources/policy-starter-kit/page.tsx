@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight, IconDownload } from "@tabler/icons-react";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { getAllPolicies } from "@/lib/policies";
 import {
   createBreadcrumbSchema,
@@ -44,23 +44,27 @@ export default function PolicyStarterKitPage() {
   });
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd id="policy-kit-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/resources/">Resources</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Policy Starter Kit</span>
-      </nav>
       <JsonLd id="policy-kit-collection-schema" data={collectionSchema} />
-      <PageIntro
+      {/* Batch 3: the shared opening band — H1 and intro words unchanged. */}
+      <OpeningBand
         eyebrow="Small business IT policy starter kit"
-        title="Good practices."
-        accent="Put into words."
-        description="Plain-language starting points for AI use, devices, passwords, vendor access, and IT transitions. Read online, download a PDF, and adapt the documents to your organization."
+        title="Good practices. Put into words."
+        headline="Plain-language starting points for AI use, devices, passwords, vendor access, and IT transitions. Read online, download a PDF, and adapt the documents to your organization."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/resources/">Resources</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Policy Starter Kit</span>
+          </nav>
+        }
       />
+      <div className="page-shell container">
       <section className="detail-section detail-columns">
         <div>
           <h2>A useful starting point.</h2>
@@ -123,5 +127,6 @@ export default function PolicyStarterKitPage() {
       </p>
       <ProjectCTA title="Need help putting policy into practice?" />
     </div>
+    </>
   );
 }

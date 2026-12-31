@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { JsonLd } from "@/components/content/JsonLd";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig, industries, services, technologies } from "@/lib/site-data";
@@ -62,19 +62,23 @@ export default function CompanyFactsPage() {
   ]);
 
   return (
-    <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
+    <>
+      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="company-facts-breadcrumb-schema" data={breadcrumbSchema} />
       {/* R-509: visible counterpart to the BreadcrumbList above. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Company Facts</span>
-      </nav>
-      <PageIntro
+<OpeningBand
         eyebrow="Canonical Facts"
-        title="Company"
-        accent="Facts"
-        description="This page is intentionally plain and explicit. It gives a stable summary of what NextGridIT is, what it offers, and how it operates."
+        title="Company Facts"
+        headline="This page is intentionally plain and explicit. It gives a stable summary of what NextGridIT is, what it offers, and how it operates."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Company Facts</span>
+          </nav>
+        }
       />
 
       <section className="glass-panel border border-[var(--border)] p-8">
@@ -116,5 +120,6 @@ export default function CompanyFactsPage() {
 
       <ProjectCTA title="Need the facts checked against your environment?" />
     </div>
+    </>
   );
 }

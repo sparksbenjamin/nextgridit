@@ -42,7 +42,9 @@ test("local-first shows a contact CTA above the footer at both widths", async ({
 
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/local-first/");
-  const send = page.getByRole("link", { name: "Send a project brief" });
+  const send = page
+        .getByRole("link", { name: "Send a project brief" })
+        .first();
   await expect(send).toBeVisible();
   await send.focus();
 

@@ -169,7 +169,7 @@ export function LabsPageClient({
         </div>
       </section>
 
-      <section className="border-b border-[var(--border)]">
+      <section className="border-b border-[var(--border)] labs-scan">
         <div className="page-shell container mx-auto px-4 py-16 sm:px-6 lg:px-8">
           <p className="theme-copy max-w-3xl leading-relaxed">
             The tools we build — the Aegis line, the DNS feeds and the rest —
@@ -196,15 +196,15 @@ export function LabsPageClient({
         </div>
       </section>
 
-      {/* Round-2 fixes 2+3: the scan block sheds its tall empty shell,
-          and the closing band sits in the page column like About's. */}
-      <div className="labs-scan">
-        <SurfaceScanModule
-          anchorId="surface-scan"
-          sectionTitle="Look Up Your Mail Provider"
-          sectionDescription="Identify public mail routing from MX records and start a conversation about your security assessment."
-        />
-      </div>
+      {/* Round-2 fix 2: the closing band sits in the page column like
+          About's. (Round-2 fix 3 moved to the Published research section
+          below — that section's page-shell carried the 650px min-height.)
+       */}
+      <SurfaceScanModule
+        anchorId="surface-scan"
+        sectionTitle="Look Up Your Mail Provider"
+        sectionDescription="Identify public mail routing from MX records and start a conversation about your security assessment."
+      />
 
       <div className="page-shell container">
         <ProjectCTA title="Ready to apply any of this to your environment?" />

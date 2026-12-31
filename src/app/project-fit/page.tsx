@@ -1,7 +1,7 @@
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { industries, services } from "@/lib/site-data";
@@ -58,20 +58,24 @@ export default function ProjectFitPage() {
   ]);
 
   return (
-    <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
+    <>
+      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
       <JsonLd id="project-fit-breadcrumb-schema" data={breadcrumbSchema} />
 
       {/* R-454: visible counterpart of the breadcrumb schema above. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Project Fit</span>
-      </nav>
-      <PageIntro
+<OpeningBand
         eyebrow="Qualification Guide"
-        title="Project"
-        accent="Fit"
-        description="This page is designed to make fit easier to judge. It shows the kinds of organizations, systems, and project goals that usually line up well with NextGridIT."
+        title="Project Fit"
+        headline="This page is designed to make fit easier to judge. It shows the kinds of organizations, systems, and project goals that usually line up well with NextGridIT."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Project Fit</span>
+          </nav>
+        }
       />
 
       <section className="grid gap-8 md:grid-cols-3">
@@ -213,5 +217,6 @@ export default function ProjectFitPage() {
 
       <ProjectCTA title="Let’s talk through whether this is a good fit." />
     </div>
+    </>
   );
 }

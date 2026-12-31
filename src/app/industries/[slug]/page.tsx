@@ -1,11 +1,11 @@
-import { BriefLink } from "@/components/content/BriefLink";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { notFound } from "next/navigation";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import {
   getIndustry,
@@ -17,6 +17,33 @@ import {
 type Params = {
   slug: string;
 };
+
+// Batch 3 (site-alignment-copy-batch3.md): the record's description is
+// split into paragraphs at sentence boundaries — never shortened, no
+// paragraph over 60 words. Every local fact, price line and limit
+// sentence stays.
+function splitDescription(description: string): string[] {
+  const sentences = description
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .filter((sentence) => sentence.trim().length > 0);
+  const blocks: string[] = [];
+  let current: string[] = [];
+  let words = 0;
+  for (const sentence of sentences) {
+    const count = sentence.trim().split(/\s+/).length;
+    if (words + count > 60 && current.length > 0) {
+      blocks.push(current.join(" "));
+      current = [];
+      words = 0;
+    }
+    current.push(sentence.trim());
+    words += count;
+  }
+  if (current.length > 0) {
+    blocks.push(current.join(" "));
+  }
+  return blocks;
+}
 
 export function generateStaticParams() {
   return industries.map((industry) => ({ slug: industry.slug }));
@@ -60,60 +87,80 @@ export default async function IndustryDetailPage({
   ]);
 
   const relatedLocations = relatedLocationsFor(industry.relatedServices);
+  const servicesOffered = industry.relatedServices
+    .map(getService)
+    .filter((service) => service !== undefined);
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd
         id={`industry-breadcrumb-${industry.slug}`}
         data={breadcrumbSchema}
       />
-      {/* R-526: schema is Home / Industries / <title>; the trail now matches. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/industries/">Industries</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{industry.title}</span>
-      </nav>
-      <div className="detail-hero">
-        <PageIntro
-          eyebrow="An approach that fits your organization"
-          title={industry.title}
-          description={industry.summary}
-        >
-          <BriefLink className="button-primary" />
-        </PageIntro>
-        <aside className="detail-outcomes">
-          <h2>Where we focus</h2>
-          <ul className="check-list text-sm">
-            {industry.needs.map((need) => (
-              <li key={need}>
-                <IconCheck size={18} aria-hidden="true" />
-                <span>{need}</span>
-              </li>
-            ))}
-          </ul>
-        </aside>
-      </div>
+      {/* Batch 3: the shared opening band — H1 and the record's summary
+          sentence unchanged; the services the page itself lists are the
+          fact panel (no generated values). */}
+      <OpeningBand
+        eyebrow="An approach that fits your organization"
+        title={industry.title}
+        headline={industry.summary}
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/industries/">Industries</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{industry.title}</span>
+          </nav>
+        }
+        drawing={
+          <BandFacts
+            rows={[
+              [
+                "Services offered here",
+                servicesOffered
+                  .map((service) => service!.shortLabel)
+                  .join(", "),
+              ],
+            ]}
+          />
+        }
+      />
+      <div className="page-shell container">
+      <section className="detail-section">
+        <p className="eyebrow mb-3">What the work looks like</p>
+        <h2>Where we focus</h2>
+        <ul className="check-list text-sm">
+          {industry.needs.map((need) => (
+            <li key={need}>
+              <IconCheck size={18} aria-hidden="true" />
+              <span>{need}</span>
+            </li>
+          ))}
+        </ul>
+      </section>
       <section className="detail-section">
         <p className="eyebrow mb-3">Our approach</p>
         <h2>How we help</h2>
-        <p>{industry.description}</p>
+        {splitDescription(industry.description).map((block) => (
+          <p className="theme-copy" key={block.slice(0, 32)}>
+            {block}
+          </p>
+        ))}
       </section>
       <section className="detail-section">
         <h2>Services for this sector</h2>
         <div className="resource-grid">
-          {industry.relatedServices
-            .map(getService)
-            .filter((service) => service !== undefined)
-            .map((service) => (
+          {servicesOffered.map((service) => (
               <Link
-                href={`/services/${service.slug}/`}
-                key={service.slug}
+                href={`/services/${service!.slug}/`}
+                key={service!.slug}
                 className="related-link"
               >
-                <h3>{service.title}</h3>
-                <p>{service.summary}</p>
+                <h3>{service!.title}</h3>
+                <p>{service!.summary}</p>
                 <span className="text-link">
                   Explore the service
                   <IconArrowRight size={17} aria-hidden="true" />
@@ -161,6 +208,7 @@ export default async function IndustryDetailPage({
         </nav>
       </section>
       <ProjectCTA />
-    </div>
+      </div>
+    </>
   );
 }

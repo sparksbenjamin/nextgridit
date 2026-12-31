@@ -158,10 +158,15 @@ test("320x568 hero controls clear the fixed contact bar on all templates", async
       inner: 320,
     });
     if (DETAIL_TEMPLATES.includes(path)) {
+      // Batch 3: the industries and service-area band pages carry the
+      // fact panel, so they compress a step further at 320.
+      const detailPx = /^\/(industries|service-areas)\//.test(path)
+        ? 20.8
+        : COMPRESSED_PX;
       expect(
         m.headingFontSize,
         `${label} shared hero heading compressed`,
-      ).toBeCloseTo(COMPRESSED_PX, 1);
+      ).toBeCloseTo(detailPx, 1);
     } else if (path.startsWith("/products/")) {
       // R-366 brought the PageIntro-based product heroes into the same
       // short-portrait rule, so their headings compress too. Batch 2
@@ -237,8 +242,13 @@ test("390x844 keeps every template's hero boxes and clearance", async ({
     // normal size, which is what "no regression at 390" means here. The
     // service-template band (rollout) and the hub band (Batch B) settle at
     // 34px; the home hero keeps 44.8 and the older heroes 36.8.
+    // Batch 3: industries and service areas joined the band pages (34px
+    // at 390; 20.8 at 320 where the band carries the fact panel).
     const expectedPx =
-      path.startsWith("/services/") || path.startsWith("/products/")
+      path.startsWith("/services/") ||
+      path.startsWith("/products/") ||
+      path.startsWith("/industries/") ||
+      path.startsWith("/service-areas/")
         ? 34
         : path === "/"
           ? HOME_PX_390

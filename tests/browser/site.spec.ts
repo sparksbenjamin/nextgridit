@@ -6381,14 +6381,15 @@ test("aegis WAF hero breadcrumb clears 4.5:1 in both themes", async ({ page }) =
     .getByRole("button", { name: "Light", exact: true })
     .click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
-  // Service template (rollout): the service pages carry their breadcrumb
-  // on the dark band, so the light-surface scope check reads an industry
-  // page instead — the invariant it guards is unchanged.
-  await page.goto("/industries/medical-offices/?cb=r277-scope");
+  // Service template (rollout) and Batch 3: the service pages AND the
+  // industries now carry their breadcrumb on the dark band, so the
+  // light-surface scope check reads a technologies page instead — the
+  // invariant it guards is unchanged.
+  await page.goto("/technologies/mfa-and-access-controls/?cb=r277-scope");
   await page.evaluate(() => document.fonts.ready);
   const scoped = await page.evaluate(() => {
     const link = document.querySelector<HTMLAnchorElement>(
-      'nav.breadcrumbs a[href="/industries/"]',
+      'nav.breadcrumbs a[href="/technologies/"]',
     );
     if (!link) return null;
     return getComputedStyle(link).color;

@@ -19,6 +19,22 @@ const PAGES = [
   "/products/dns-blocking/",
   "/products/exploit-detections/",
   "/products/exposure-intelligence/",
+  // Batch 3a: industries (medical offices is the longest), service
+  // areas (Seneca per Content's blocks, Anderson/Greenville for the
+  // whole price paragraphs), and the single-page ports.
+  "/industries/medical-offices/",
+  "/industries/manufacturing-defense/",
+  "/industries/municipalities/",
+  "/service-areas/seneca-sc/",
+  "/service-areas/anderson-sc/",
+  "/service-areas/greenville-sc/",
+  "/compliance/",
+  "/process/",
+  "/faq/",
+  "/local-first/",
+  "/resources/policy-starter-kit/",
+  "/project-fit/",
+  "/company-facts/",
 ];
 
 test("text contrast in both themes on every batch page", async ({ page }) => {
@@ -94,8 +110,17 @@ test("no stray space before punctuation after a link, no paragraph over 60 words
         if (/ [,.;:]/.test(text) && / {2,}[,.]/.test(p.textContent ?? "")) {
           out.push(`space-punct: ${text.slice(0, 48)}`);
         }
-        // 60-word paragraphs, block-level only.
-        if (p.tagName === "P") {
+        // 60-word paragraphs, block-level only. County price paragraphs
+        // are exempt — Content ruled (batch 3) that Anderson's and
+        // Greenville's published fixed-price lists stay whole. Link
+        // enumerations (the company-facts category lists) are lists,
+        // not prose walls.
+        const linkCount = p.querySelectorAll("a").length;
+        if (
+          p.tagName === "P" &&
+          !/\$[\d,]/.test(text) &&
+          linkCount < 5
+        ) {
           const words = text.trim().split(/\s+/).filter(Boolean).length;
           if (words > 60) out.push(`over-60 (${words}): ${text.slice(0, 48)}`);
         }
