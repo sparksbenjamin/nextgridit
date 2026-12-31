@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { expect, test } from "@playwright/test";
 
 // Aegis WAF page redesign (2026-12-30): Ben's design replaces the row-E
@@ -73,6 +75,31 @@ for (const { width, height } of WIDTHS) {
     ).toBe(false);
   });
 }
+
+test("the llms twin carries the data file's test date and version", () => {
+  // R-852 fix round: the twin drifted twice after the v1.0.1 bump — the
+  // Propose hedge said "newer than v1.0.0" and the results paragraph said
+  // "tested December 28, 2026". The twin must mirror content/waf-results.json
+  // (the single source) and the service AI page must state the current
+  // release. Exploit Detections v1.0.0 lines are correct and untouched.
+  const results = JSON.parse(
+    readFileSync(join(process.cwd(), "content", "waf-results.json"), "utf8"),
+  ) as { protection: { tested: string } };
+  const twin = readFileSync(
+    join(process.cwd(), "content", "llms", "aegis-waf.md"),
+    "utf8",
+  );
+  expect(twin).toContain(`tested ${results.protection.tested} with GoTestWAF`);
+  expect(twin).not.toContain("tested December 28, 2026");
+  expect(twin).toContain("in the newest build only, not in v1.0.1");
+
+  const aiSecurity = readFileSync(
+    join(process.cwd(), "content", "llms", "services", "ai-security.md"),
+    "utf8",
+  );
+  expect(aiSecurity).toContain("released at v1.0.1");
+  expect(aiSecurity).not.toContain("released at v1.0.0");
+});
 
 test("the live-page screenshot renders with its honest caption", async ({
   page,
