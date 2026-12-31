@@ -111,15 +111,14 @@ test("the In development tag is clear of the lane traffic line", async ({
     await page.goto(`/products/?cb=visual-tag-${width}`);
     await page.evaluate(() => document.fonts.ready);
     const state = await page.evaluate(() => {
-      const tag = [...document.querySelectorAll("span")].find((s) =>
-        /^In development$/.test(s.textContent?.trim() ?? ""),
-      );
-      const group = tag?.closest('[role="group"]');
+      const tag = document.querySelector(".lane-picker-tag");
+      const group = document.querySelector('[role="group"]');
       if (!tag || !group) return null;
       const t = tag.getBoundingClientRect();
       const g = group.getBoundingClientRect();
       // Lane 3's traffic line sits at y = 424 in group coordinates
-      // (mapY(3) = 3*118+70); sprites are ~12px tall.
+      // (mapY(3) = 3*118+70); sprites are ~12px tall. The tag renders
+      // below the picker, so its centre must clear the line's band.
       const tagCenter = t.top - g.top + t.height / 2;
       return { tagCenter, lineY: 424 };
     });

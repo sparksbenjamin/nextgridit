@@ -967,6 +967,10 @@ export function ProductsRedesign() {
   .prodred .devrow { grid-template-columns: minmax(0, 1fr) !important; }
   .prodred .pad { padding: 28px 24px !important; }
 }
+/* Visual follow-up 4 (2026-12-30): the FAQ marker uses --accent, which is
+   pale in the dark theme; this page keeps light surfaces in both themes,
+   so the marker is pinned to its light-theme green. */
+.prodred .faq-list summary::after { color: #17633d; }
       `}</style>
       {/* Visual fixes (2026-12-30): every section pins both its surface and
           its text colour, so the page keeps Ben's design in BOTH site themes
@@ -1115,36 +1119,10 @@ export function ProductsRedesign() {
                     </span>
                   </span>
                   <span
-                    style={{
-                      display: "flex",
-                      flexDirection: "column",
-                      alignItems: "flex-end",
-                      gap: 6,
-                    }}
+                    className="wide-only"
+                    style={{ fontSize: 15, lineHeight: 1.4 }}
                   >
-                    <span
-                      className="wide-only"
-                      style={{ fontSize: 15, lineHeight: 1.4 }}
-                    >
-                      {g.dest}
-                    </span>
-                    {g.dev ? (
-                      <span
-                        style={{
-                          fontSize: 12,
-                          lineHeight: 1.2,
-                          fontWeight: 600,
-                          letterSpacing: "0.06em",
-                          textTransform: "uppercase",
-                          color: "#e8b7a0",
-                          border: "1px solid #7a5c4d",
-                          borderRadius: 6,
-                          padding: "3px 8px",
-                        }}
-                      >
-                        In development
-                      </span>
-                    ) : null}
+                    {g.dest}
                   </span>
                 </button>
               ))}
@@ -1196,6 +1174,34 @@ export function ProductsRedesign() {
                   pointerEvents: "none",
                 }}
               />
+            </div>
+            {/* Visual follow-up 3: the Aegis DNS tag sits below the lane
+                picker, clear of the traffic lines at every width. */}
+            <div
+              style={{
+                marginLeft: "30%",
+                marginTop: 4,
+                display: "flex",
+              }}
+            >
+              <span
+                className="lane-picker-tag"
+                style={{
+                  fontSize: 12,
+                  lineHeight: 1.2,
+                  fontWeight: 600,
+                  letterSpacing: "0.06em",
+                  textTransform: "uppercase",
+                  whiteSpace: "nowrap",
+                  color: "#e8b7a0",
+                  border: "1px solid #7a5c4d",
+                  borderRadius: 6,
+                  padding: "3px 8px",
+                  width: "fit-content",
+                }}
+              >
+                In development
+              </span>
             </div>
             <div
               style={{
@@ -1422,27 +1428,27 @@ export function ProductsRedesign() {
                   height: 256,
                 }}
               />
-            </div>
-            <div
-              style={{
-                display: "flex",
-                flexWrap: "wrap",
-                justifyContent: "space-between",
-                alignItems: "center",
-                gap: "8px 20px",
-                marginTop: 10,
-              }}
-            >
-              <span
+              <div
                 style={{
-                  fontSize: 15,
-                  lineHeight: 1.4,
-                  color: "#46554d",
+                  display: "flex",
+                  flexWrap: "wrap",
+                  justifyContent: "space-between",
+                  alignItems: "center",
+                  gap: "8px 20px",
+                  marginTop: 6,
                 }}
               >
-                Agent sets policy
-              </span>
-              {lightPause("waf")}
+                <span
+                  style={{
+                    fontSize: 15,
+                    lineHeight: 1.4,
+                    color: "#46554d",
+                  }}
+                >
+                  Agent sets policy
+                </span>
+                {lightPause("waf")}
+              </div>
             </div>
             <div
               style={{
@@ -1992,11 +1998,15 @@ export function ProductsRedesign() {
         style={{
           background: "#ffffff",
           color: "#14231c",
-          maxWidth: 1280,
-          margin: "0 auto",
-          padding: "clamp(56px, 7vw, 88px) 24px",
         }}
       >
+        <div
+          style={{
+            maxWidth: 1280,
+            margin: "0 auto",
+            padding: "clamp(56px, 7vw, 88px) 24px",
+          }}
+        >
         <h2
           style={{
             margin: 0,
@@ -2150,6 +2160,7 @@ export function ProductsRedesign() {
           or sanitized fixture, at the exact revision stated, with the
           observed outcome recorded.
         </p>
+        </div>
       </section>
 
       <section style={{ background: "#12281f", color: "#f2f5ee" }}>
@@ -2303,14 +2314,18 @@ export function ProductsRedesign() {
         style={{
           background: "#ffffff",
           color: "#14231c",
-          maxWidth: 1280,
-          margin: "0 auto",
-          padding: "clamp(56px, 7vw, 88px) 24px",
-          display: "flex",
-          flexWrap: "wrap",
-          gap: "32px 64px",
         }}
       >
+        <div
+          style={{
+            maxWidth: 1280,
+            margin: "0 auto",
+            padding: "clamp(56px, 7vw, 88px) 24px",
+            display: "flex",
+            flexWrap: "wrap",
+            gap: "32px 64px",
+          }}
+        >
         <h2
           style={{
             flex: "1 1 260px",
@@ -2358,6 +2373,7 @@ export function ProductsRedesign() {
               </p>
             </details>
           ))}
+        </div>
         </div>
       </section>
     </div>

@@ -29,10 +29,13 @@ test("the lane picker is a keyboard-usable group of four tools", async ({
   await expect(buttons.nth(1)).toContainText("Aegis SSH-MCP");
   await expect(buttons.nth(2)).toContainText("Aegis API-MCP");
   // Change 1: the fourth lane is Aegis DNS, in development — never DNS
-  // Blocking.
+  // Blocking. Visual follow-up 3: the tag sits below the picker, clear of
+  // the traffic lines.
   await expect(buttons.nth(3)).toContainText("Aegis DNS");
-  await expect(buttons.nth(3)).toContainText("In development");
   await expect(buttons.nth(3)).toContainText("What queries out");
+  const tag = page.locator(".lane-picker-tag");
+  await expect(tag).toContainText("In development");
+  await expect(tag).toBeVisible();
   for (let n = 0; n < 4; n++) {
     await expect(buttons.nth(n)).toHaveAttribute(
       "aria-pressed",
