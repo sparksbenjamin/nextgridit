@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight, IconDownload } from "@tabler/icons-react";
 import { JsonLd } from "@/components/content/JsonLd";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { getAllGuides } from "@/lib/guides";
 import { getAllPolicies } from "@/lib/policies";
@@ -57,21 +57,25 @@ export default function ResourcesPage() {
   });
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd id="resources-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Resources</span>
-      </nav>
       <JsonLd id="resources-collection-schema" data={collectionSchema} />
-      <PageIntro
+      {/* R-512: visible counterpart to the BreadcrumbList — same R-454
+          markup. Batch 3b: the shared opening band, H1 and intro
+          unchanged. */}
+      <OpeningBand
         eyebrow="Resources"
-        title="Practical material you"
-        accent="can put to work."
-        description={description}
+        title="Practical material you can put to work."
+        headline={description}
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Resources</span>
+          </nav>
+        }
       />
+      <div className="page-shell container">
 
       <section aria-label="Policy starter kit" className="detail-section">
         <p className="eyebrow">Start here</p>
@@ -156,5 +160,6 @@ export default function ResourcesPage() {
 
       <ProjectCTA title="Need help applying any of this?" />
     </div>
+    </>
   );
 }

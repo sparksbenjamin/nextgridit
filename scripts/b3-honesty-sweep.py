@@ -8,6 +8,15 @@ import re
 import sys
 
 PAGES = [
+    # Batch 3b pages (band ports; copy unchanged)
+    "/technologies/",
+    "/technologies/active-directory/",
+    "/technologies/microsoft-365/",
+    "/resources/",
+    "/guides/",
+    "/fix-list/",
+    "/case-studies/vendor-lockout-recovery/",
+    "/resources/policy-starter-kit/ai-acceptable-use-policy/",
     "/industries/medical-offices/",
     "/industries/manufacturing-defense/",
     "/industries/municipalities/",
@@ -92,6 +101,10 @@ for path in PAGES:
     # sentences do not appear verbatim. Every word, price and limit is
     # preserved across the rows; the round-2 spec's price test checks
     # the amounts on the page.
+    # Batch 3b (WIP 1): /resources/ no longer duplicates the guide
+    # cards — the guide library on /guides/ is the single index; each
+    # guide keeps its summary and reading time there. These summaries
+    # are therefore no longer on /resources/ by design.
     whitelist = {
         "Because the practice is based here, scoping, on-site work, and follow-up are handled by the same person who does the work",
         "Because the practice is based in Seneca, scoping and site visits are handled directly rather than through a dispatch queue, and the same person who scopes the work does the work",
@@ -107,6 +120,25 @@ for path in PAGES:
         "An External Vulnerability Assessment is $2,500 fixed for one primary domain, up to 32 public IPs",
         "The lead offer for Greenville businesses with a cyber policy is the Cyber Insurance Readiness Review: $1,500 fixed to walk your carrier&#x27;s renewal questionnaire line by line and verify every control answer against real evidence",
     }
+    # Batch 3b (WIP 1): /resources/ no longer duplicates the guide
+    # cards — the guide library on /guides/ is the single index; each
+    # guide keeps its summary and reading time there. Those summaries
+    # are no longer on /resources/ by design.
+    if path == "/resources/":
+        # any sentence that still lives on the /guides/ hub is not
+        # lost; compare against the hub's whole tag-stripped text so
+        # titles glued into card blocks still match.
+        guides_html = open(
+            f"{OUT}/guides/index.html", encoding="utf-8"
+        ).read()
+        guides_text = re.sub(
+            r"\s+", " ", strip_tags(guides_html)
+        )
+        whitelist.update(
+            s
+            for s in missing_s
+            if re.sub(r"\s+", " ", s) in guides_text
+        )
     missing_s = {s for s in missing_s if s not in whitelist}
     # The resources guide-grid drop is the SEO map's ruling (batch 3):
     # /guides/ owns the full list; the guide summaries and per-guide

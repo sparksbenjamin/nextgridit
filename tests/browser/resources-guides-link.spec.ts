@@ -27,12 +27,16 @@ test("resources links the guides hub and stays contained", async ({ page }) => {
     expect(style.opacity, "computed opacity").toBe("1");
     expect(style.label).toBe("Browse all guides");
 
-    // 12 collection items: the kit panel plus the 11 guide articles.
+    // Batch 3b: the guide articles are indexed on the /guides/ hub
+    // (11 cards there, pinned by card-list-semantics); /resources/
+    // keeps the kit panel, the guides link, the fix list and the
+    // technology reference — no duplicated card grid.
     const cards = await page.locator("main .resource-card").count();
     const kits = await page.locator('main a[href="/resources/policy-starter-kit/"]').count();
-    expect(cards, "guide articles").toBe(11);
+    expect(cards, "no duplicated guide grid").toBe(0);
     expect(kits, "kit panel").toBeGreaterThanOrEqual(1);
-    expect(cards + 1, "collection items").toBe(12);
+    expect(await page.locator('main a[href="/fix-list/"]').count(), "fix list link").toBeGreaterThanOrEqual(1);
+    expect(await page.locator('main a[href="/technologies/"]').count(), "technology reference").toBeGreaterThanOrEqual(1);
 
     const targets = await link.evaluate((element) => {
       const anchor = element as HTMLAnchorElement;

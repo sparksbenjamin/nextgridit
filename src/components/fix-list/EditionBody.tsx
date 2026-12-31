@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { IconArrowRight, IconCheck, IconExternalLink } from "@tabler/icons-react";
 import {
   fixListEditionPath,
@@ -71,14 +72,20 @@ export function EditionBody({
     .filter((item): item is FixListItem => Boolean(item));
   return (
     <>
-      <section className="detail-section">
-        <p className="eyebrow mb-3">{formatFixListDate(edition.editionDate)}</p>
-        <h1>
-          {edition.header.title}
-          {undatedH1 ? "" : ` — ${formatFixListDate(edition.editionDate)}`}
-        </h1>
-        <p className="theme-copy max-w-prose">{edition.header.intro}</p>
-      </section>
+      {/* Batch 3b: the shared opening band — H1 and intro unchanged. */}
+      <OpeningBand
+        eyebrow="This week's fix list"
+        title={
+          undatedH1
+            ? edition.header.title
+            : `${edition.header.title} — ${formatFixListDate(edition.editionDate)}`
+        }
+        headline={edition.header.intro}
+      >
+        <p className="style-limit">
+          Edition of {formatFixListDate(edition.editionDate)}
+        </p>
+      </OpeningBand>
 
       {edition.quietWeek ? (
         <section className="detail-section">

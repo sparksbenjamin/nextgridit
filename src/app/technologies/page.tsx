@@ -2,7 +2,7 @@ import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { JsonLd } from "@/components/content/JsonLd";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { TechnologiesFilterClient } from "@/components/pages/TechnologiesFilterClient";
 import {
   createBreadcrumbSchema,
@@ -36,21 +36,25 @@ export default function TechnologiesPage() {
   });
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd id="technologies-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Technologies</span>
-      </nav>
       <JsonLd id="technologies-collection-schema" data={collectionSchema} />
-      <PageIntro
+      {/* R-515: visible counterpart to the BreadcrumbList — the R-454
+          markup. Batch 3b: the shared opening band, H1 and intro
+          unchanged. */}
+      <OpeningBand
         eyebrow="Technology expertise"
-        title="Technology expertise"
-        accent="for a supportable environment."
-        description="Explore the platforms and infrastructure we work with. Filter by your industry or the service you need, then see how each technology fits into a practical project."
+        title="Technology expertise for a supportable environment."
+        headline="Explore the platforms and infrastructure we work with. Filter by your industry or the service you need, then see how each technology fits into a practical project."
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Technologies</span>
+          </nav>
+        }
       />
+      <div className="page-shell container">
       <TechnologiesFilterClient />
       <p className="mt-8">
         Security research notes and open-source projects live in{" "}
@@ -61,5 +65,6 @@ export default function TechnologiesPage() {
       </p>
       <ProjectCTA title="Let’s find the right fit for your environment." />
     </div>
+    </>
   );
 }
