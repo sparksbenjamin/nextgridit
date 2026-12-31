@@ -499,3 +499,156 @@ test("the wrong-token limit reads plainly", async ({ page }) => {
   await page.goto("/products/aegis-ssh-mcp/?cb=r1-token");
   await expect(page.locator("main")).toContainText("The wrong token gets nothing.");
 });
+
+// ===== Round 2 (aegis-ssh-mcp-round2-2026-12-31.md) =====
+
+test("the install command is the README's one-liner and Copy copies exactly it", async ({
+  page,
+  browser,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  const ctx = await browser.newContext({
+    permissions: ["clipboard-read", "clipboard-write"],
+  });
+  const p2 = await ctx.newPage();
+  await p2.goto("/products/aegis-ssh-mcp/?cb=r2-copy");
+  const shown = await p2.locator(".sshmcp-clonebox code").textContent();
+  expect(shown).toBe(
+    "curl -fsSL https://raw.githubusercontent.com/nextgridit-team/Aegis-SSH-MCP/main/install.sh | sh",
+  );
+  await p2.locator(".sshmcp-copy").click();
+  await expect
+    .poll(() => p2.evaluate(() => navigator.clipboard.readText()))
+    .toBe(shown);
+  await ctx.close();
+  await page.close();
+});
+
+test("the install block carries the new heading, sub and links", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=r2-install");
+  await expect(page.locator("main")).toContainText("Install it with one line. You’ll need Docker.");
+  await expect(page.locator("main")).toContainText(
+    "It asks for your first host, creates a key and token just for it, and has you confirm the host’s fingerprint.",
+  );
+  await expect(
+    page.locator('a[href="https://raw.githubusercontent.com/nextgridit-team/Aegis-SSH-MCP/main/install.sh"]'),
+  ).toHaveCount(1);
+  await expect(page.locator('main a[href="#quick-start"]')).toHaveCount(1);
+});
+
+test("the steps match the installer flow; the manual path is in closed details", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=r2-steps");
+  const steps = page.locator(".sshmcp-steps li");
+  await expect(steps).toHaveCount(4);
+  await expect(steps.nth(0)).toContainText("answer its questions");
+  await expect(steps.nth(1)).toContainText("fingerprint");
+  await expect(steps.nth(2)).toContainText("public key");
+  await expect(steps.nth(3)).toContainText("test command");
+  const manual = page.locator(".sshmcp-manual");
+  await expect(manual).toContainText("Prefer to set it up by hand?");
+  await expect(manual.locator("a[href*='docs/operations.md']")).toHaveCount(1);
+  await expect(manual).toContainText("pin the image by digest");
+  // collapsed by default: its inner text is not the page copy
+  expect(await manual.getAttribute("open")).toBeNull();
+  // the TLS warning stays
+  await expect(page.locator("main")).toContainText("Turn on TLS before you open it to your network.");
+});
+
+test("section breathing room and no gaps between sections", async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/products/aegis-ssh-mcp/?cb=r2-space-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const m = await page.evaluate(() => {
+      const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+      const problems: string[] = [];
+      for (const sec of sections) {
+        const label = sec.className.split(" ")[0];
+        const r = sec.getBoundingClientRect();
+        const cs = getComputedStyle(sec);
+        if (cs.display === "none" || r.height === 0) continue;
+        // first text inside
+        const firstText = [...sec.querySelectorAll<HTMLElement>("h1,h2,h3,p,summary,code")]
+          .find((el) => (el.textContent ?? "").trim().length > 0);
+        const lastEl = [...sec.querySelectorAll<HTMLElement>("h1,h2,h3,p,ul,ol,pre,details,a,button,figure")]
+          .filter((el) => el.getBoundingClientRect().height > 0)
+          .pop();
+        if (firstText) {
+          const gap = firstText.getBoundingClientRect().top - r.top;
+          const need = label.includes("mit") ? 32 : 40;
+          if (gap < need - 1) problems.push(`${label} top ${Math.round(gap)} < ${need}`);
+        }
+        if (lastEl) {
+          const gap = r.bottom - lastEl.getBoundingClientRect().bottom;
+          const need = label.includes("mit") ? 32 : 40;
+          if (gap < need - 1) problems.push(`${label} bottom ${Math.round(gap)} < ${need}`);
+        }
+      }
+      // adjacent sections share an edge within 1px
+      const visible = sections.filter((sec) => sec.getBoundingClientRect().height > 0);
+      for (let i = 1; i < visible.length; i++) {
+        const gap =
+          visible[i].getBoundingClientRect().top - visible[i - 1].getBoundingClientRect().bottom;
+        if (Math.abs(gap) > 1) problems.push(`gap ${Math.round(gap)} between ${visible[i - 1].className.split(" ")[0]} and ${visible[i].className.split(" ")[0]}`);
+      }
+      return problems.slice(0, 8);
+    });
+    expect(m, `${width}: ${JSON.stringify(m)}`).toEqual([]);
+  }
+});
+
+test("the demo heading keeps 48px above it; the transcript has air below the rows", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/products/aegis-ssh-mcp/?cb=r2-head-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const head = document.querySelector(".sshmcp-try");
+      const section = document.querySelector(".sshmcp-try-section");
+      const topGap = head && section ? head.getBoundingClientRect().top - section.getBoundingClientRect().top : -1;
+      const rows = document.querySelector(".sshmcp-video-rows");
+      const transcript = document.querySelector(".sshmcp-transcript");
+      const airBetween =
+        rows && transcript
+          ? transcript.getBoundingClientRect().top - rows.getBoundingClientRect().bottom
+          : -1;
+      return { topGap: Math.round(topGap), airBetween: Math.round(airBetween) };
+    });
+    expect(m.topGap, `${width}: demo heading 48px below the section top`).toBeGreaterThanOrEqual(48);
+    expect(m.airBetween, `${width}: 32px between the rows and the transcript`).toBeGreaterThanOrEqual(32);
+  }
+});
+
+test("the H1 holds two lines at 1440", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=r2-h1");
+  await page.evaluate(() => document.fonts.ready);
+  const lines = await page.evaluate(() => {
+    // count distinct visual line tops across the H1's text nodes
+    const h1 = document.querySelector("main h1") as HTMLElement;
+    const walker = document.createTreeWalker(h1, NodeFilter.SHOW_TEXT);
+    const tops = new Set<number>();
+    let node: Node | null;
+    while ((node = walker.nextNode())) {
+      if (!(node.textContent ?? "").trim()) continue;
+      const range = document.createRange();
+      range.selectNodeContents(node);
+      for (const r of range.getClientRects()) {
+        if (r.height > 4) tops.add(Math.round(r.top));
+      }
+    }
+    return tops.size;
+  });
+  expect(lines).toBeLessThanOrEqual(3); // label + two text lines
+});

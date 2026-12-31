@@ -499,15 +499,16 @@ export function AegisSshMcpDemo() {
     { name: "Fresh session", cls: "sshmcp-stp3" },
   ];
 
+  const INSTALL_CMD =
+    "curl -fsSL https://raw.githubusercontent.com/nextgridit-team/Aegis-SSH-MCP/main/install.sh | sh";
+
   const copyClone = () => {
     const done = () => {
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     };
     try {
-      navigator.clipboard
-        .writeText("git clone https://github.com/nextgridit-team/Aegis-SSH-MCP.git")
-        .then(done, () => {});
+      navigator.clipboard.writeText(INSTALL_CMD).then(done, () => {});
     } catch {
       /* clipboard not available */
     }
@@ -524,7 +525,7 @@ export function AegisSshMcpDemo() {
           <span aria-hidden="true">/</span>
           <span aria-current="page">Aegis SSH-MCP</span>
         </nav>
-        <div className="sshmcp-hero-grid">
+        <div className="sshmcp-hero-grid sshmcp-hero-grid-r2">
           <h1 className="sshmcp-h1">
             <span className="sshmcp-h1-label">Aegis SSH-MCP</span>
             Your agent runs commands.{" "}
@@ -548,17 +549,30 @@ export function AegisSshMcpDemo() {
         </div>
 
         <div className="sshmcp-install" id="quick-start-hero">
-          <h2 className="sshmcp-install-h">Get it running. You&rsquo;ll need Docker Compose.</h2>
+          <h2 className="sshmcp-install-h">
+            Install it with one line. You&rsquo;ll need Docker.
+          </h2>
+          <p className="sshmcp-install-sub">
+            It asks for your first host, creates a key and token just for it,
+            and has you confirm the host&rsquo;s fingerprint.
+          </p>
           <div className="sshmcp-clonebox">
-            <code>git clone https://github.com/nextgridit-team/Aegis-SSH-MCP.git</code>
+            <code>{INSTALL_CMD}</code>
             <button type="button" className="sshmcp-copy" onClick={copyClone}>
               {copied ? "Copied" : "Copy"}
             </button>
           </div>
           <div className="sshmcp-install-note">
-            <span>Then add a key and one host, start it, and connect your agent.</span>
+            <a
+              className="sshmcp-nextsteps"
+              href="https://raw.githubusercontent.com/nextgridit-team/Aegis-SSH-MCP/main/install.sh"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Read the script first
+            </a>
             <a className="sshmcp-nextsteps" href="#quick-start">
-              Jump to the quick start
+              What to do next
             </a>
           </div>
         </div>

@@ -37,7 +37,7 @@ The limits are in the tool, not the prompt: every command is checked against the
 
 Aegis WAF gates web traffic; Aegis SSH-MCP gates host commands. Aegis SSH-MCP parses each requested command, checks it against the host's rule profile, runs it in a short-lived non-interactive SSH session, logs the attempt, and disconnects. The agent never holds SSH keys and never gets a terminal.
 
-Repository: https://github.com/nextgridit-team/Aegis-SSH-MCP
+Repository: https://github.com/nextgridit-team/Aegis-SSH-MCP — the quick start is a one-line installer (curl …/install.sh | sh) that asks for the first host, creates a dedicated key and token, and has you confirm the host key fingerprint; the manual, digest-pinned path is in docs/operations.md.
 
 Aegis SSH-MCP ships with 16 bundled rule profiles, per-host API keys, SSH host-key pinning, optional output redaction, and deployment via Docker Compose.
 

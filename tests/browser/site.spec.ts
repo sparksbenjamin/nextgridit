@@ -2690,10 +2690,11 @@ test("each Aegis product page has one #quick-start with a real first step", asyn
   // sticky header, so the check measures the gap rather than assuming it.
   const routes = [
     {
-      // Redesign (2026-12-31): the section is "Connect your first host";
-      // the quick start's start command is docker compose up -d.
+      // Redesign (2026-12-31, round 2): the section is "Connect your
+      // first host" and the README's one-line installer drives the
+      // steps; docker compose moved into the closed manual details.
       path: "/products/aegis-ssh-mcp/",
-      firstStep: "docker compose up -d",
+      firstStep: "Run the one-line installer",
       sectionTitle: "Connect your first host",
     },
     {
@@ -2774,7 +2775,8 @@ test("each Aegis product page exposes a keyboard-reachable in-page quick-start l
   // the modality is keyboard, and :focus-visible is honest), checks the ring,
   // then activates it and measures the landing clearance.
   const routes = [
-    { path: "/products/aegis-ssh-mcp/", label: "Jump to the quick start" },
+    // Round 2 (2026-12-31): the installer hero's next-step link
+    { path: "/products/aegis-ssh-mcp/", label: "What to do next" },
     { path: "/products/aegis-api-mcp/", label: "Jump to the quick start" },
     { path: "/products/aegis-dns/", label: "developer quick start" },
   ];

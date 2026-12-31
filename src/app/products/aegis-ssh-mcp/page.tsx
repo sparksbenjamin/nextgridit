@@ -325,20 +325,20 @@ export default function AegisSshMcpPage() {
               <h2>Connect your first host</h2>
               <ol className="sshmcp-steps">
                 <li>
-                  Put a private key in <code>keys/</code>. Use a dedicated Linux user
-                  with as few permissions as possible.
+                  Run the one-line installer and answer its questions (Linux or
+                  macOS, amd64 or arm64).
                 </li>
                 <li>
-                  Describe the host in <code>configs/</code>, with its real key
-                  fingerprint and a rule profile.
+                  Check that the fingerprint it shows matches the one on the
+                  host&rsquo;s own console.
                 </li>
                 <li>
-                  Start it with <code>docker compose up -d</code>.
+                  Add the public key it prints to a least-privileged user on the
+                  host.
                 </li>
                 <li>
-                  Point your agent at{" "}
-                  <code>http://localhost:8443/mcp/docker/sse</code> with that
-                  host&rsquo;s token.
+                  Paste the client entry it prints into your MCP client, then run
+                  the test command it gives you.
                 </li>
               </ol>
               <a
@@ -351,8 +351,23 @@ export default function AegisSshMcpPage() {
               </a>
             </div>
             <div>
-              <div className="sshmcp-file-label">configs/docker.json</div>
-              <pre className="sshmcp-config">{`{
+              <details className="sshmcp-manual">
+                <summary>Prefer to set it up by hand?</summary>
+                <p>
+                  The manual path is in{" "}
+                  <a href={`${repo}/blob/main/docs/operations.md`} target="_blank" rel="noopener noreferrer">
+                    docs/operations.md
+                  </a>
+                  : copy <code>docker-compose.yml</code>, <code>configs/</code>,{" "}
+                  <code>rules/</code>, <code>keys/</code> and <code>certs/</code>{" "}
+                  from a release checkout and tighten their permissions, pin the
+                  image by digest (<code>AEGIS_IMAGE</code>), render and inspect
+                  the configuration, then{" "}
+                  <code>AEGIS_IMAGE=… docker compose up -d</code> and confirm the
+                  SSE endpoint answers <code>401</code> without a bearer token.
+                </p>
+                <div className="sshmcp-file-label">configs/docker.json</div>
+                <pre className="sshmcp-config">{`{
   "alias": "docker",
   "host_ip": "192.168.1.10",
   "ssh_port": 22,
@@ -364,10 +379,11 @@ export default function AegisSshMcpPage() {
   "host_key_fingerprint": "SHA256:replace-this-with-your-real-host-key",
   "api_keys": ["change-me-docker-key"]
 }`}</pre>
-              <p className="sshmcp-config-note">
-                The placeholder fingerprint must be replaced: Aegis refuses the host
-                until it matches the server&rsquo;s real SHA256 host key.
-              </p>
+                <p className="sshmcp-config-note">
+                  The placeholder fingerprint must be replaced: Aegis refuses the host
+                  until it matches the server&rsquo;s real SHA256 host key.
+                </p>
+              </details>
             </div>
           </div>
           <p className="sshmcp-tls">
