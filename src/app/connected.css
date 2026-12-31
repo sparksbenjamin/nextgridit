@@ -251,6 +251,7 @@
   visibility: hidden;
 }
 .defense-rings-caption {
+  flex-wrap: wrap;
   position: relative;
   z-index: 1;
   display: flex;
@@ -297,6 +298,7 @@
   gap: 9px;
   min-height: 44px;
   padding: 0 12px;
+  overflow-wrap: anywhere;
   border: 0;
   border-radius: 8px;
   background: none;
@@ -339,8 +341,10 @@
   flex: 1 1 320px;
   min-width: 0;
 }
-.meet-aegis h2 {
+ .meet-aegis h2 {
   margin: 0 0 6px;
+  /* Pinned: the band keeps its light surface in both site themes. */
+  color: #14231c;
   font-size: 1.35rem;
   letter-spacing: -0.02em;
 }
@@ -350,7 +354,10 @@
   max-width: 560px;
 }
 .meet-aegis-link {
-  flex: none;
+  /* R-709 lesson: the band link must wrap its label at 200% text on a
+     phone instead of setting the row's width. */
+  flex: 0 1 auto;
+  max-width: 100%;
   padding: 12px 20px;
   border: 1px solid #17633d;
   border-radius: 8px;

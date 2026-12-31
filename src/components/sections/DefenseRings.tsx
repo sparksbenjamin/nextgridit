@@ -121,6 +121,7 @@ export function DefenseRings() {
   const [focus, setFocus] = useState(-1);
   const pausedRef = useRef(false);
   const focusRef = useRef(-1);
+  const resumeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     pausedRef.current = paused;
@@ -344,6 +345,7 @@ export function DefenseRings() {
       if (!raf && !pausedRef.current && !document.hidden && seen)
         raf = requestAnimationFrame(tick);
     };
+    resumeRef.current = go;
     const onVis = () => go();
     document.addEventListener("visibilitychange", onVis);
 
@@ -366,12 +368,19 @@ export function DefenseRings() {
     go();
 
     return () => {
+      resumeRef.current = null;
       cancelAnimationFrame(raf);
       ro.disconnect();
       io.disconnect();
       document.removeEventListener("visibilitychange", onVis);
     };
   }, [reduced]);
+
+  // Unpausing (or returning from reduced motion) must restart the loop —
+  // nothing else calls go() on a state change.
+  useEffect(() => {
+    if (!paused && !reduced) resumeRef.current?.();
+  }, [paused, reduced]);
 
   return (
     <div className="defense-rings" data-motion={reduced || paused ? "static" : "playing"}>

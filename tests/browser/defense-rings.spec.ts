@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { auditContrast } from "./contrast";
 
 // Defense-rings release (2026-12-30): Ben's four-ring homepage design plus
 // the "Meet Aegis" band (fleet-ops/handoffs/home-defense-rings-2026-12-30.md).
@@ -111,16 +112,21 @@ test("the Meet Aegis band: copy, link and placement", async ({ page }) => {
     const band = document.querySelector(".meet-aegis");
     const ack = document.querySelector("[data-acknowledgment-wall], section");
     const engagement = document.querySelector("#home-engagement-title");
-    const offer = [...document.querySelectorAll("a")].find((a) =>
-      /readiness review/i.test(a.textContent ?? ""),
-    );
+    const offer =
+      document.querySelector(".hero-lead-offer a") ??
+      [...document.querySelectorAll("a")].find((a) =>
+        /readiness review/i.test(a.textContent ?? ""),
+      );
     const position = (el: Element | null | undefined) =>
       el ? Math.round(el.getBoundingClientRect().top + window.scrollY) : -1;
     return {
       band: position(band),
       engagement: position(engagement),
-      engagementAfter:
-        !!engagement && !!band && band.compareDocumentPosition(engagement) & Node.DOCUMENT_POSITION_FOLLOWING,
+      engagementAfter: !!engagement && !!band
+        ? (band.compareDocumentPosition(engagement) &
+            Node.DOCUMENT_POSITION_FOLLOWING) >
+          0
+        : false,
       ackBefore:
         !!band && !!band.previousElementSibling
           ? band.compareDocumentPosition(
@@ -154,4 +160,28 @@ test("the hero headline and offer are unchanged", async ({ page }) => {
   await expect(page.locator("h1")).toContainText(
     "Senior security and IT help",
   );
+});
+
+test("homepage rings and Meet Aegis band text contrast, both themes", async ({
+  page,
+}) => {
+  for (const theme of ["light", "dark"] as const) {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(`/?cb=rings-contrast-${theme}`);
+    await page.evaluate(() => document.fonts.ready);
+    if (theme === "dark") {
+      await page
+        .locator("footer")
+        .getByRole("button", { name: "Dark", exact: true })
+        .click();
+      await page.waitForTimeout(200);
+    }
+    for (const scope of [".defense-rings", ".meet-aegis"]) {
+      const failures = await auditContrast(page, scope);
+      expect(
+        failures,
+        `${scope} contrast failures in ${theme}: ${JSON.stringify(failures.slice(0, 6))}`,
+      ).toEqual([]);
+    }
+  }
 });
