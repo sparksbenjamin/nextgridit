@@ -43,12 +43,13 @@
   color: #c9df9c;
 }
 /* Rings release (visual look, item 5): ~24px between the intro paragraph
-   and the offer box. */
+   and the offer box — only on tall viewports, so the offer stays inside
+   the 1024x768 fold (hero-cta-fold-1024) and the compressed landscape
+   rhythm. */
 .connected-hero .studio-hero-description {
   max-width: 500px;
   font-size: 1.1rem;
   line-height: 1.8;
-  margin-bottom: 1.5rem;
 }
 /* R-835: the lead offer (Cyber Insurance Readiness Review, Ben 2026-12-19)
    sits directly under the H1. The block owns the hero's primary button; the
@@ -84,8 +85,6 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 1.5rem;
-  /* Rings release (visual look, item 5): ~16px below the price note. */
-  margin-top: 1rem;
 }
 .hero-lead-offer-note {
   margin: 0.45rem 0 0;
@@ -971,6 +970,16 @@ html[data-theme="dark"] .meet-aegis-link {
    h1 ends 211, so the whole block must fit well above 390. The claims note
    stays rendered. Lives in connected.css (loaded last) so the base
    .hero-lead-offer rhythm cannot win the cascade. */
+/* Rings release (visual look, item 5): the air applies only when the
+   viewport is tall enough to keep the offer above the fold. */
+@media (min-height: 801px) {
+  .connected-hero .studio-hero-description {
+    margin-bottom: 1.5rem;
+  }
+  .hero-lead-offer-actions {
+    margin-top: 1rem;
+  }
+}
 @media (min-width: 480px) and (max-height: 470px) {
   .connected-hero .studio-hero-description {
     font-size: 0.7rem;
