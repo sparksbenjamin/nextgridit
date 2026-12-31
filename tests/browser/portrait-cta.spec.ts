@@ -232,9 +232,9 @@ test("390x844 keeps every template's hero boxes and clearance", async ({
 
     // 390 is not compressed for any template: the shared hero sits at its
     // normal size, which is what "no regression at 390" means here. The
-    // service-template band (rollout) settles at 34px; the hub and the
-    // older heroes keep 36.8.
-    const expectedPx = path.startsWith("/services/") && path !== "/services/"
+    // service-template band (rollout) and the hub band (Batch B) settle at
+    // 34px; the home hero keeps 44.8 and the older heroes 36.8.
+    const expectedPx = path.startsWith("/services/")
       ? 34
       : path === "/"
         ? HOME_PX_390

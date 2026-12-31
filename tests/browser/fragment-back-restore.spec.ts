@@ -204,8 +204,16 @@ test.describe("R-751 back restoration", () => {
         ]);
         await page.waitForTimeout(500);
 
-        await page.evaluate(() => history.back());
-        await page.waitForNavigation({ waitUntil: "load", timeout: 30000 }).catch(() => {});
+        // Gate fix (c7b0e6f): the bare evaluate raced the navigation it
+        // triggered — "Execution context was destroyed". Drive the back()
+        // together with the navigation wait so the context settles before
+        // the next evaluate. Assertions unchanged.
+        await Promise.all([
+          page.waitForNavigation({ waitUntil: "load", timeout: 30000 }).catch(
+            () => {},
+          ),
+          page.evaluate(() => history.back()),
+        ]);
         await page.waitForTimeout(600);
         const after = await scrollY(page);
         expect(
