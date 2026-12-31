@@ -157,6 +157,20 @@ export default function ResourcesPage() {
         </Link>
       </section>
 
+      <section aria-label="Published research" className="detail-section">
+        <p className="eyebrow">Research</p>
+        <h2>Published research</h2>
+        <p className="theme-copy max-w-prose mt-3">
+          Exploit Detections — detection and mitigation research for
+          defenders: a v1.0.0 detection package plus published methodology,
+          gaps and mitigations with limitations stated.
+        </p>
+        <Link className="text-link mt-3" href="/products/exploit-detections/">
+          Read the research
+          <IconArrowRight size={17} aria-hidden="true" />
+        </Link>
+      </section>
+
       <ProjectCTA title="Need help applying any of this?" />
     </div>
   );

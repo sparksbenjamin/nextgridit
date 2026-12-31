@@ -44,3 +44,23 @@ test("the labs AI scope names hosted, local and hybrid without an egress promise
     /only declared operations exist/i,
   );
 });
+
+test("exploit detections research is reachable from at least two hub pages", async ({
+  page,
+}) => {
+  // SEO open:1 (bb8f7c8 review): after the Labs/Products split the research
+  // page hung off a single Labs link. The resources index now carries a
+  // Published research section as the second inbound link.
+  const resources = await (
+    await page.request.get("/resources/")
+  ).text();
+  const match = resources.match(
+    /href="\/products\/exploit-detections\/"[^>]*>(?:[^<]*<[^>]*>)*\s*Read the research/,
+  );
+  expect(match, "the resources index links the published research").not.toBeNull();
+
+  const labs = await (await page.request.get("/labs/")).text();
+  expect(labs, "the labs page still links the research").toMatch(
+    /href="\/products\/exploit-detections\/"/,
+  );
+});
