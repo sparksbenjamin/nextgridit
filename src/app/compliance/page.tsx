@@ -120,20 +120,20 @@ export default function CompliancePage() {
             <h2 className="theme-heading mb-4  text-2xl font-bold">
               {framework.title}
             </h2>
-            <p className="style-eyebrow">
+            <p className="on-page-label">
               Common fit
             </p>
             <p className="theme-copy mb-5 leading-relaxed">
               {framework.appliesTo}
             </p>
-            <p className="style-eyebrow">
+            <p className="on-page-label">
               How we help
             </p>
             <p className="theme-copy mb-6 leading-relaxed">
               {framework.support}
             </p>
             <div className="border-t border-[var(--border)] pt-5">
-              <p className="style-eyebrow">
+              <p className="on-page-label">
                 Related services
               </p>
               <div className="flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ export default function CompliancePage() {
             <p>
               The sanitized case studies show how that work is written up: the
               problem, the approach, and the limits stated plainly.{" "}
-              <Link href="/case-studies/" className="theme-accent underline">
+              <Link href="/case-studies/" className="inline-link glass-card-link">
                 Read the case studies
               </Link>
             </p>
@@ -195,10 +195,7 @@ export default function CompliancePage() {
             local AI processing options where on-site control matters more than
             handing everything to a third-party platform.
           </p>
-          <Link
-            href="/local-first/"
-            className="theme-accent mt-6 inline-block text-sm uppercase tracking-[0.2em]"
-          >
+          <Link href="/local-first/" className="inline-link glass-card-link mt-6 inline-block">
             Explore local-first systems
           </Link>
         </div>

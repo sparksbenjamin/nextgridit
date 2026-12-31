@@ -119,7 +119,7 @@ export default async function IndustryDetailPage({
           <BandFacts
             rows={[
               [
-                "Services offered here",
+                "Services include",
                 servicesOffered
                   .map((service) => service!.shortLabel)
                   .join(", "),

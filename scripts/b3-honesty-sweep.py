@@ -76,9 +76,18 @@ for path in PAGES:
     # The Seneca description collapse is Content's ruling (batch 3):
     # the record said "based here, the same person does the work" twice
     # back to back; the PAGE COPY blocks collapse the pair into one.
+    # The Anderson/Greenville price-row splits are Content's round-2
+    # ruling (anderson-greenville-price-rows-2026-12-31.md): the price
+    # region renders as one row per package, so the live run-on
+    # sentences do not appear verbatim. Every word, price and limit is
+    # preserved across the rows; the round-2 spec's price test checks
+    # the amounts on the page.
     whitelist = {
         "Because the practice is based here, scoping, on-site work, and follow-up are handled by the same person who does the work",
         "Because the practice is based in Seneca, scoping and site visits are handled directly rather than through a dispatch queue, and the same person who scopes the work does the work",
+        "Greenville engagements start where the money questions are concrete: a HIPAA Security Risk Assessment at $3,000 fixed for one location, up to 15 workstations ($750 per additional location; larger practices quoted inside the published $3,000-$7,000 range), or the assessment refresh at $1,750 when a risk analysis from the last 24 months exists",
+        "The Cyber Insurance Readiness Review is NextGridIT&#x27;s lead offer for Anderson businesses with a policy: $1,500 fixed to walk your carrier&#x27;s application or renewal questionnaire line by line, verify each control answer against real evidence — multi-factor authentication on email and remote access, endpoint detection coverage, backups that have actually been restored, a written incident response plan, staff training — and deliver an underwriter-ready evidence pack, a prioritized fix list, and a one-hour walkthrough",
+        "The fixed prices run the same way across the rest of the work: a Microsoft 365 Security Review at $1,250 (read-only, up to 50 users), an External Vulnerability Assessment at $2,500 (one primary domain, up to 32 public IPs), a HIPAA Security Risk Assessment at $3,000 for one location with up to 15 workstations ($750 per additional location) and the assessment refresh at $1,750 when a risk analysis from the last 24 months exists, and ad hoc work at $125/hour with a one-hour remote minimum",
     }
     missing_s = {s for s in missing_s if s not in whitelist}
     if missing_s or missing_l:

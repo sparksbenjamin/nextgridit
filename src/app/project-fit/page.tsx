@@ -121,7 +121,7 @@ export default function ProjectFitPage() {
             >
               <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
                 <div>
-                  <p className="style-eyebrow">
+                  <p className="on-page-label">
                     Service line
                   </p>
                   <Link
@@ -139,7 +139,7 @@ export default function ProjectFitPage() {
                   {/* Round 1 fix 8: the label hides when there is nothing
                       to list — no invented entries. */}
                   {row.industries.length > 0 && (
-                    <p className="style-eyebrow">Common environments</p>
+                    <p className="on-page-label">Common environments</p>
                   )}
                   <div className="flex flex-wrap gap-3">
                     {row.industries.map((industry) => (
