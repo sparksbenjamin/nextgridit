@@ -81,7 +81,37 @@ test("case-studies hub: cards == schema numberOfItems == study pages", async ({
 
     await page.goto(`/case-studies/?cb=r382-anchor#${slug}`);
     await page.evaluate(() => document.fonts.ready);
-    await page.waitForTimeout(400);
+    // Gate fix (35f10ac): the fixed 400 ms wait read the position once
+    // and lost the race when the browser's anchor scroll settled late.
+    // The wait now depends on the result: the anchor exists, has
+    // content, sits inside the viewport, and neither failed to scroll
+    // (top far below the fold) nor overshot above the sticky header.
+    await expect
+      .poll(
+        async () =>
+          page.evaluate((id) => {
+            const el = document.getElementById(id);
+            if (!el) return null;
+            const box = el.getBoundingClientRect();
+            return {
+              top: Math.round(box.top),
+              inView: box.top < window.innerHeight,
+              height: Math.round(box.height),
+            };
+          }, slug),
+        {
+          timeout: 5000,
+          message: `${slug} anchor scrolled into view`,
+        },
+      )
+      .toEqual(
+        expect.objectContaining({
+          inView: true,
+          height: expect.any(Number),
+        }),
+      );
+    // The poll resolved only on inView: true; now pin the concrete
+    // bounds — real content, and top within the sticky-header allowance.
     const landed = await page.evaluate((id) => {
       const el = document.getElementById(id);
       if (!el) return null;
@@ -90,6 +120,7 @@ test("case-studies hub: cards == schema numberOfItems == study pages", async ({
     }, slug);
     expect(landed, `${slug} anchor target`).not.toBeNull();
     expect(landed!.height, `${slug} anchor has content`).toBeGreaterThan(0);
+    expect(landed!.top, `${slug} anchor not overscrolled past the header`).toBeGreaterThanOrEqual(-80);
     expect(landed!.inView, `${slug} anchor scrolled into view`).toBe(true);
   }
 });
