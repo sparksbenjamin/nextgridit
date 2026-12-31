@@ -38,10 +38,7 @@ export default function LocalFirstPage() {
 
   return (
     <>
-      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
-      <JsonLd id="local-first-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-<OpeningBand
+      <OpeningBand
         eyebrow="Operating Model"
         title="Local-First and Hybrid Systems"
         headline="NextGridIT supports cloud, hybrid, and on-prem environments, favoring local visibility and on-site control whenever that creates a better operating outcome than defaulting everything into the cloud."
@@ -55,6 +52,9 @@ export default function LocalFirstPage() {
           </nav>
         }
       />
+<div className="page-shell container mx-auto px-4 pt-16 pb-24">
+      <JsonLd id="local-first-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
 
       <section className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)]">
         <div className="glass-panel border border-[var(--border)] p-8">

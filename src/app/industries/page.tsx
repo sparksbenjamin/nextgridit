@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import {
   createBreadcrumbSchema,
   createCollectionPageSchema,
@@ -35,21 +35,27 @@ export default function IndustriesPage() {
   });
 
   return (
-    <div className="page-shell container">
+    <>
+          <OpeningBand
+        eyebrow="Who we help"
+        title="Industries we serve across Upstate SC."
+        headline="Business technology works best when it fits the people and operations it serves. Explore how we approach the needs of your organization."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Industries</span>
+          </nav>
+        }
+      />
+<div className="page-shell container">
       <JsonLd id="industries-breadcrumb-schema" data={breadcrumbSchema} />
       {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Industries</span>
-      </nav>
-      <JsonLd id="industries-collection-schema" data={collectionSchema} />
-      <PageIntro
-        eyebrow="Who we help"
-        title="Industries we serve"
-        accent="across Upstate SC."
-        description="Business technology works best when it fits the people and operations it serves. Explore how we approach the needs of your organization."
-      />
+<JsonLd id="industries-collection-schema" data={collectionSchema} />
+      {/* Batch 3a round 1: the shared opening band — H1 and intro
+          words unchanged. */}
       <div className="resource-grid">
         {industries.map((industry) => (
           <article className="resource-card" key={industry.slug}>
@@ -86,5 +92,6 @@ export default function IndustriesPage() {
       </div>
       <ProjectCTA />
     </div>
+    </>
   );
 }

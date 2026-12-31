@@ -2569,3 +2569,81 @@ main p.theme-copy + p.theme-copy {
   line-height: 1;
   letter-spacing: 0.02em;
 }
+
+
+/* ============================================================
+   Batch 3a round 1
+   ============================================================ */
+/* fix 3: price sentences render one package per row. */
+.price-list {
+  list-style: none;
+  margin: 12px 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-width: 80ch;
+}
+.price-list li {
+  padding-left: 18px;
+  position: relative;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.price-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.65em;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+/* fix 4: city pages — the last description paragraph clears the first
+   service row by at least 48px. */
+.detail-section .resource-grid.mt-6 {
+  margin-top: 48px;
+}
+/* fix 10: card grids keep at least 64px before the closing band. */
+.page-shell > .resource-grid,
+.page-shell > section:last-of-type .resource-grid,
+.page-shell > nav.case-study-index {
+  margin-bottom: 64px;
+}
+
+
+/* company-facts link lists (fix 6) */
+.facts-link-list {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+}
+.facts-link-list li {
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+
+/* Batch 3a round 1: the reading-time label is a label, not code. */
+.resource-meta {
+  font-family: inherit;
+}
+/* Round 1 fix 2: normal section space below the band on the hub pages
+   (their containers follow a hoisted band). */
+main > div.page-shell.container {
+  padding-top: 48px;
+}
+
+
+.facts-prefix {
+  margin: 12px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted-soft);
+}

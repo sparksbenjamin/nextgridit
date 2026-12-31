@@ -59,11 +59,7 @@ export default function ProjectFitPage() {
 
   return (
     <>
-      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
-      <JsonLd id="project-fit-breadcrumb-schema" data={breadcrumbSchema} />
-
-      {/* R-454: visible counterpart of the breadcrumb schema above. */}
-<OpeningBand
+      <OpeningBand
         eyebrow="Qualification Guide"
         title="Project Fit"
         headline="This page is designed to make fit easier to judge. It shows the kinds of organizations, systems, and project goals that usually line up well with NextGridIT."
@@ -77,6 +73,10 @@ export default function ProjectFitPage() {
           </nav>
         }
       />
+<div className="page-shell container mx-auto px-4 pt-16 pb-24">
+      <JsonLd id="project-fit-breadcrumb-schema" data={breadcrumbSchema} />
+
+      {/* R-454: visible counterpart of the breadcrumb schema above. */}
 
       <section className="grid gap-8 md:grid-cols-3">
         {fitSignals.map((signal) => (
@@ -121,12 +121,12 @@ export default function ProjectFitPage() {
             >
               <div className="grid gap-5 lg:grid-cols-[0.8fr_1.2fr]">
                 <div>
-                  <p className="theme-accent-strong mb-2 font-mono text-xs uppercase tracking-[0.24em]">
+                  <p className="style-eyebrow">
                     Service line
                   </p>
                   <Link
                     href={`/services/${row.service.slug}/`}
-                    className="theme-heading font-mono text-xl font-bold hover:text-[var(--accent-strong)]"
+                    className="theme-heading text-xl font-bold hover:text-[var(--accent-strong)]"
                   >
                     {row.service.title}
                   </Link>
@@ -136,9 +136,11 @@ export default function ProjectFitPage() {
                 </div>
 
                 <div>
-                  <p className="theme-accent-strong mb-3 font-mono text-xs uppercase tracking-[0.24em]">
-                    Common environments
-                  </p>
+                  {/* Round 1 fix 8: the label hides when there is nothing
+                      to list — no invented entries. */}
+                  {row.industries.length > 0 && (
+                    <p className="style-eyebrow">Common environments</p>
+                  )}
                   <div className="flex flex-wrap gap-3">
                     {row.industries.map((industry) => (
                       <Link

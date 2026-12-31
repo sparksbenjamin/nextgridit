@@ -26,51 +26,56 @@ type Params = {
 };
 
 // Batch 3 (site-alignment-copy-batch3.md): every county's description is
-// split into blocks, never shortened — every local fact, price line and
-// limit sentence stays. Price paragraphs are kept WHOLE even when they
-// run past 60 words (Anderson and Greenville carry long fixed-price
-// lists; Content's ruling).
-function splitDescription(description: string): string[] {
+// split, never shortened — every local fact, price line and limit
+// sentence stays. Round 1 fix 3: prose breaks at sentence ends into
+// paragraphs of 60 words or less, and the sentences that carry a price
+// render as a list, one package per row, wording unchanged (Content's
+// rule was to keep every word, not to keep one block).
+type DescriptionBlock =
+  | { kind: "paragraph"; text: string }
+  | { kind: "prices"; items: string[] };
+
+function splitDescription(description: string): DescriptionBlock[] {
   const sentences = description
     .split(/(?<=[.!?])\s+(?=[A-Z$])/)
     .filter((sentence) => sentence.trim().length > 0);
-  const blocks: string[] = [];
+  const blocks: DescriptionBlock[] = [];
   let current: string[] = [];
   let words = 0;
   const flush = () => {
     if (current.length > 0) {
-      blocks.push(current.join(" "));
+      blocks.push({ kind: "paragraph", text: current.join(" ") });
       current = [];
       words = 0;
     }
   };
-  // A price paragraph is the whole contiguous run of sentences around a
-  // dollar amount — Anderson and Greenville carry long fixed-price lists
-  // that Content ruled must stay whole, even past 60 words.
-  let inPriceRun = false;
+  const flushPrices = (items: string[]) => {
+    if (items.length > 0) {
+      blocks.push({ kind: "prices", items });
+    }
+  };
+  let priceItems: string[] = [];
   for (const sentence of sentences) {
     const trimmed = sentence.trim();
     const count = trimmed.split(/\s+/).length;
     const isPrice = /\$[\d,]/.test(trimmed);
     if (isPrice) {
-      inPriceRun = true;
-    } else if (inPriceRun) {
-      // one non-price sentence may close the run's tail (the paragraph's
-      // own limit sentence); the next plain sentence ends it.
-      if (!/[\$]/.test(trimmed) && inPriceRun) {
-        current.push(trimmed);
-        words += count;
-        flush();
-        inPriceRun = false;
-        continue;
-      }
+      flush();
+      priceItems.push(trimmed);
+      continue;
     }
-    if (!inPriceRun && words + count > 60 && current.length > 0) {
+    if (priceItems.length > 0) {
+      // A price run ends at the first non-price sentence.
+      flushPrices(priceItems);
+      priceItems = [];
+    }
+    if (words + count > 60 && current.length > 0) {
       flush();
     }
     current.push(trimmed);
     words += count;
   }
+  flushPrices(priceItems);
   flush();
   return blocks;
 }
@@ -84,6 +89,29 @@ const SENECA_BLOCKS = [
   "Engagements are scoped projects with a written plan and a defined finish: an assessment, a transition, a deployment, or a cleanup, with documentation handed over at the end. Remote work covers most administration and review; on-site days cover the parts that need hands on hardware.",
   "If your organization sits just outside Oconee County, nearby communities are served the same way, with travel agreed during scoping.",
 ];
+
+// Batch 3a round 1: two city FAQ answers run past 60 words — split at
+// sentence ends, no word changes (same rule as the FAQ page).
+function splitAnswer(answer: string): string[] {
+  const sentences = answer
+    .split(/(?<=[.!?])\s+(?=[A-Z])/)
+    .filter((sentence) => sentence.trim().length > 0);
+  const blocks: string[] = [];
+  let current: string[] = [];
+  let words = 0;
+  for (const sentence of sentences) {
+    const count = sentence.trim().split(/\s+/).length;
+    if (words + count > 60 && current.length > 0) {
+      blocks.push(current.join(" "));
+      current = [];
+      words = 0;
+    }
+    current.push(sentence.trim());
+    words += count;
+  }
+  if (current.length > 0) blocks.push(current.join(" "));
+  return blocks;
+}
 
 export function generateStaticParams() {
   return locations.map((location) => ({ slug: location.slug }));
@@ -153,9 +181,10 @@ export default async function ServiceAreaDetailPage({
     ),
   );
 
-  const descriptionBlocks =
+  // Seneca renders Content's PAGE COPY blocks as plain paragraphs.
+  const descriptionBlocks: DescriptionBlock[] =
     location.slug === "seneca-sc"
-      ? SENECA_BLOCKS
+      ? SENECA_BLOCKS.map((text) => ({ kind: "paragraph", text }))
       : splitDescription(location.description);
 
   return (
@@ -207,11 +236,19 @@ export default async function ServiceAreaDetailPage({
       <div className="page-shell container">
       <section className="detail-section">
         <h2>Work in {location.city}</h2>
-        {descriptionBlocks.map((block) => (
-          <p className="theme-copy" key={block.slice(0, 32)}>
-            {block}
-          </p>
-        ))}
+        {descriptionBlocks.map((block, index) =>
+          block.kind === "paragraph" ? (
+            <p className="theme-copy" key={index}>
+              {block.text}
+            </p>
+          ) : (
+            <ul className="price-list" key={index}>
+              {block.items.map((item) => (
+                <li key={item.slice(0, 32)}>{item}</li>
+              ))}
+            </ul>
+          ),
+        )}
         <div className="resource-grid mt-6">
           {location.relatedServices
             .map(getService)
@@ -295,7 +332,9 @@ export default async function ServiceAreaDetailPage({
           {location.faq.map((item) => (
             <details key={item.question}>
               <summary>{item.question}</summary>
-              <p>{item.answer}</p>
+              {splitAnswer(item.answer).map((block) => (
+                <p key={block.slice(0, 32)}>{block}</p>
+              ))}
             </details>
           ))}
         </div>
