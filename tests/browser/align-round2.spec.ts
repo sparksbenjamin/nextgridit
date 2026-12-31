@@ -369,3 +369,209 @@ test("phone CVE line clears the rings circle by 24px", async ({ page }) => {
   });
   expect(gap, "at least 24px between the CVE line and the ring circle").toBeGreaterThanOrEqual(24);
 });
+
+
+// ============================================================
+// Round 3 look (items 1-7 of the round-3 section).
+// ============================================================
+
+// 1. Phone: one column, aside below the finding.
+test("finding card is one column on a phone", async ({ page }) => {
+  for (const width of [390, 768]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/?cb=r3-card-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const main = document.querySelector(".finding-card-main")!;
+      const next = document.querySelector(".finding-card-next")!;
+      return {
+        mainRight: Math.round(main.getBoundingClientRect().right),
+        nextLeft: Math.round(next.getBoundingClientRect().left),
+        nextTop: Math.round(next.getBoundingClientRect().top),
+        mainBottom: Math.round(main.getBoundingClientRect().bottom),
+        sameColumn:
+          Math.abs(
+            main.getBoundingClientRect().left - next.getBoundingClientRect().left,
+          ) <= 1,
+      };
+    });
+    expect(m.sameColumn, `${width}px: one column`).toBe(true);
+    expect(m.nextTop, `${width}px: aside starts below the finding`).toBeGreaterThanOrEqual(
+      m.mainBottom - 1,
+    );
+  }
+});
+
+// 2. Band side padding at 1024-1280 and alignment with the sections.
+test("band keeps side padding and alignment at 1024-1280", async ({ page }) => {
+  for (const width of [1024, 1100, 1280]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto(`/services/cyber-insurance-readiness/?cb=r3-pad-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const h1 = document.querySelector(".style-band h1")!;
+      const drawing = document.querySelector(".style-band-drawing")!;
+      const heading = [...document.querySelectorAll("main h2")].find((h) =>
+        (h.textContent ?? "").includes("What you get"),
+      )!;
+      return {
+        h1Left: Math.round(h1.getBoundingClientRect().left),
+        drawingRight: Math.round(drawing.getBoundingClientRect().right),
+        innerWidth: window.innerWidth,
+        headingLeft: Math.round(heading.getBoundingClientRect().left),
+      };
+    });
+    expect(
+      m.h1Left,
+      `${width}px: H1 at least 24px from the left edge`,
+    ).toBeGreaterThanOrEqual(24);
+    expect(
+      m.innerWidth - m.drawingRight,
+      `${width}px: drawing at least 24px from the right edge`,
+    ).toBeGreaterThanOrEqual(24);
+    expect(
+      Math.abs(m.h1Left - m.headingLeft),
+      `${width}px: H1 lines up with What you get`,
+    ).toBeLessThanOrEqual(1);
+  }
+});
+
+// 3. The gate wall is continuous and the evidence label centres on it.
+test("gate wall lines up under the evidence label", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/services/cyber-insurance-readiness/?cb=r3-gate");
+  await page.evaluate(() => document.fonts.ready);
+  const m = await page.evaluate(() => {
+    const wall = document.querySelector(".idw-gate-wall")!;
+    const rows = document.querySelector(".idw-rows")!;
+    const first = document.querySelector(".idw-row")!;
+    const last = [...document.querySelectorAll(".idw-row")].pop()!;
+    const label = [...document.querySelectorAll(".style-drawing-tag")].find(
+      (el) => (el.textContent ?? "").trim() === "evidence",
+    )!;
+    const w = wall.getBoundingClientRect();
+    return {
+      wallX: Math.round(w.left + w.width / 2),
+      wallTop: Math.round(w.top),
+      wallBottom: Math.round(w.bottom),
+      rowsTop: Math.round(rows.getBoundingClientRect().top),
+      firstTop: Math.round(first.getBoundingClientRect().top),
+      lastBottom: Math.round(last.getBoundingClientRect().bottom),
+      labelCentre: Math.round(
+        label.getBoundingClientRect().left + label.getBoundingClientRect().width / 2,
+      ),
+      wallCount: document.querySelectorAll(".idw-gate-wall").length,
+    };
+  });
+  expect(m.wallCount, "one continuous wall").toBe(1);
+  expect(m.wallTop).toBeLessThanOrEqual(m.firstTop + 1);
+  expect(m.wallBottom).toBeGreaterThanOrEqual(m.lastBottom - 1);
+  expect(
+    Math.abs(m.labelCentre - m.wallX),
+    "evidence label centred over the wall within 8px",
+  ).toBeLessThanOrEqual(8);
+});
+
+// 4. Desktop drawing scale: rows about 40px, labels 16px, squares 18px.
+test("drawing rows reach the desktop scale", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/services/cyber-insurance-readiness/?cb=r3-scale");
+  await page.evaluate(() => document.fonts.ready);
+  const m = await page.evaluate(() => {
+    const row = document.querySelector(".idw-row")!;
+    const label = document.querySelector(".idw-label")!;
+    const mark = document.querySelector(".idw-mark")!;
+    return {
+      rowHeight: Math.round(row.getBoundingClientRect().height),
+      labelSize: parseFloat(getComputedStyle(label).fontSize) || 0,
+      markSize: Math.round(mark.getBoundingClientRect().width),
+    };
+  });
+  expect(m.rowHeight).toBeGreaterThanOrEqual(38);
+  expect(m.labelSize).toBeGreaterThanOrEqual(16);
+  expect(m.markSize).toBeGreaterThanOrEqual(17);
+});
+
+// 5. The Pause button is outlined, not a white block.
+test("pause button is outlined on the dark band", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/services/cyber-insurance-readiness/?cb=r3-pause");
+  const m = await page.evaluate(() => {
+    const pause = document.querySelector(".style-drawing-pause")!;
+    const cs = getComputedStyle(pause);
+    return {
+      background: cs.backgroundColor,
+      borderColor: cs.borderColor,
+    };
+  });
+  expect(m.background, "transparent background").toBe("rgba(0, 0, 0, 0)");
+  expect(m.borderColor, "a visible border").not.toBe(
+    "rgba(0, 0, 0, 0)",
+  );
+});
+
+// 6. Desktop: confirmed and the report facts sit in the right column, one
+//    Verified fixed mark.
+test("finding card right column carries confirmed and facts", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/?cb=r3-columns");
+  await page.evaluate(() => document.fonts.ready);
+  const m = await page.evaluate(() => {
+    const card = document.querySelector(".finding-card")!;
+    const next = document.querySelector(".finding-card-next")!;
+    const main = document.querySelector(".finding-card-main")!;
+    const text = (card.textContent ?? "").toLowerCase();
+    return {
+      confirmedInNext: next.textContent!.toLowerCase().includes("how it was confirmed"),
+      factsInNext: next.querySelectorAll(".finding-meta div").length,
+      mainHasMeta: main.querySelectorAll(".finding-meta div").length,
+      marks: text.split("verified fixed").length - 1,
+      nextRightOfMain:
+        next.getBoundingClientRect().left > main.getBoundingClientRect().right,
+    };
+  });
+  expect(m.confirmedInNext, "confirmed moved to the right column").toBe(true);
+  expect(m.factsInNext, "report facts in the right column").toBeGreaterThanOrEqual(3);
+  expect(m.mainHasMeta, "no facts left in the left column").toBe(0);
+  expect(m.marks, "one Verified fixed mark").toBe(1);
+  expect(m.nextRightOfMain, "two columns on desktop").toBe(true);
+});
+
+// 7. The map pin sits beside its sentence.
+test("map pin sits beside the location sentence", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/?cb=r3-pin");
+  await page.evaluate(() => document.fonts.ready);
+  const m = await page.evaluate(() => {
+    const p = document.querySelector(".studio-location p")!;
+    const pin = p.querySelector("svg")!;
+    const range = document.createRange();
+    const text = [...p.childNodes].find(
+      (n) => n.nodeType === 3 && n.textContent!.trim().length > 10,
+    );
+    let textTop: number | null = null;
+    let textLeft: number | null = null;
+    if (text) {
+      range.selectNodeContents(text);
+      const r = range.getClientRects()[0];
+      textTop = Math.round(r.top);
+      textLeft = Math.round(r.left);
+    }
+    const pr = pin.getBoundingClientRect();
+    const textHeight = text ? range.getClientRects()[0].height : 0;
+    return {
+      pinCentre: Math.round(pr.top + pr.height / 2),
+      textCentre: textTop !== null ? Math.round(textTop + textHeight / 2) : null,
+      pinRight: Math.round(pr.right),
+      textLeft,
+    };
+  });
+  expect(m.textCentre, "sentence text found").not.toBeNull();
+  expect(
+    Math.abs(m.pinCentre - m.textCentre!),
+    "pin sits on the sentence's first line",
+  ).toBeLessThanOrEqual(8);
+  expect(m.pinRight, "pin sits left of the text").toBeLessThanOrEqual(m.textLeft!);
+});

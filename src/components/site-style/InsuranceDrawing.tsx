@@ -64,20 +64,13 @@ export function InsuranceDrawing() {
       ctx.setTransform(d, 0, 0, d, 0, 0);
       ctx.clearRect(0, 0, W, H);
 
-      // The evidence gate: a dashed vertical wall at mid-track.
+      // The gate itself is a DOM wall through every row (.idw-gate-wall);
+      // the canvas draws only the travelling pixels, 6px.
       const gate = W * 0.55;
       const midY = H / 2;
-      ctx.strokeStyle = "rgba(160,180,160,0.7)";
-      ctx.lineWidth = 1.5;
-      ctx.setLineDash([4, 4]);
-      ctx.beginPath();
-      ctx.moveTo(gate, 4);
-      ctx.lineTo(gate, H - 4);
-      ctx.stroke();
-      ctx.setLineDash([]);
 
       // The travelling dot-matrix line: the questionnaire question in
-      // motion. Five dots; colour carries the outcome once resolved.
+      // motion. Three dots; colour carries the outcome once resolved.
       ctx.fillStyle =
         row.phase === 1 && row.p >= 1
           ? row.proven
@@ -85,8 +78,8 @@ export function InsuranceDrawing() {
             : "#f0b37a"
           : "#e8f0e2";
       const travel = (x: number) => {
-        for (let i = 0; i < 5; i++) {
-          ctx.fillRect(Math.round(x + i * 7), Math.round(midY - 2), 4, 4);
+        for (let i = 0; i < 3; i++) {
+          ctx.fillRect(Math.round(x + i * 9), Math.round(midY - 3), 6, 6);
         }
       };
       if (row.phase === 0) {
@@ -179,6 +172,7 @@ export function InsuranceDrawing() {
         either proven or on the fix list. Illustration, not a live review.
       </p>
       <div className="idw-rows">
+        <span className="idw-gate-wall" aria-hidden="true" />
         {QUESTIONS.map(([question, proven]) => (
           <div className={`idw-row${proven ? "" : " idw-row-fix"}`} key={question}>
             <span className="idw-label">{question}</span>
