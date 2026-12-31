@@ -2638,15 +2638,19 @@ test("Aegis SSH-MCP states its MIT licence on both product surfaces", async ({
   // "MIT licensed" copy. Both surfaces are status/licence labels, not claims.
   await page.setViewportSize({ width: 1440, height: 900 });
 
+  // Redesign (2026-12-31): no chip eyebrow — the licence and version
+  // live in the page's own MIT block.
   await page.goto("/products/aegis-ssh-mcp/?cb=r580-detail");
   const detail = await page.evaluate(() => {
-    const eyebrow = document.querySelector(
-      "main .page-intro .eyebrow, main .style-band .style-eyebrow",
+    const block = [...document.querySelectorAll<HTMLElement>("main h2")].find(
+      (element) => (element.textContent ?? "").includes("Free and open source"),
     );
-    return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
+    return (block?.parentElement?.textContent ?? "").replace(/\s+/g, " ").trim();
   });
-  expect(detail, "the detail eyebrow names the licence").toMatch(/MIT/i);
-  expect(detail, "the detail chip keeps its version prefix").toMatch(/1\.00/);
+  expect(detail, "the MIT block names the licence").toMatch(/MIT/i);
+  expect(detail, "the MIT block states the version honestly").toMatch(
+    /The quick start runs the current build from main\. The last tagged release is 1\.00\./,
+  );
 
   await page.goto("/products/?cb=r580-hub");
   // Products redesign (2026-12-30): the hub is Ben's design — the licence
@@ -2686,9 +2690,11 @@ test("each Aegis product page has one #quick-start with a real first step", asyn
   // sticky header, so the check measures the gap rather than assuming it.
   const routes = [
     {
+      // Redesign (2026-12-31): the section is "Connect your first host";
+      // the quick start's start command is docker compose up -d.
       path: "/products/aegis-ssh-mcp/",
-      firstStep: "docker compose pull",
-      sectionTitle: "Quick start.",
+      firstStep: "docker compose up -d",
+      sectionTitle: "Connect your first host",
     },
     {
       path: "/products/aegis-api-mcp/",
@@ -4600,15 +4606,12 @@ test("Aegis SSH-MCP media loads the video, diagram and active WebVTT cues", asyn
   expect(
     await video.evaluate((element) => (element as HTMLVideoElement).duration),
   ).toBeCloseTo(28, 1);
-  const flow = page.locator('img[src="/aegis/ssh-mcp-operator-flow.svg"]');
-  await flow.scrollIntoViewIfNeeded();
-  await expect
-    .poll(
-      () =>
-        flow.evaluate((element) => (element as HTMLImageElement).naturalWidth),
-      { timeout: 10000 },
-    )
-    .toBeGreaterThan(0);
+  // Redesign (2026-12-31): the old architecture diagram is retired
+  // (handoff change 7); the media contract is the video, its poster,
+  // captions and the page staying contained.
+  expect(
+    await page.locator('img[src="/aegis/ssh-mcp-operator-flow.svg"]').count(),
+  ).toBe(0);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

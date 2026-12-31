@@ -280,7 +280,9 @@ test("llms generation emits the full file tree with site-derived links", () => {
     const productsTwin = readFileSync(path.join(target, "llms", "aegis-waf.md"), "utf8");
     const productStatus = [
       ["Aegis WAF", /v1\.0\.1 · free, open source \(AGPL-3\.0\)/],
-      ["Aegis SSH-MCP", /1\.00 · free, open source/],
+      // Redesign 2026-12-31: the version claim no longer presents 1.00
+      // as what the reader gets.
+      ["Aegis SSH-MCP", /quick start runs the current build from main; the last tagged release is 1\.00/],
       ["Aegis API-MCP", /at version 1\.0, free and open source under the MIT license/],
       ["DNS Blocking", /continuously updated, with no release version/],
       ["Aegis DNS", /Status: in development · source public/],
@@ -307,7 +309,7 @@ test("llms generation emits the full file tree with site-derived links", () => {
     assert.deepEqual(twinSlugs, productRouteSlugs, "every product page has an llms twin");
     const productTwinStatus = new Map<string, RegExp>([
       ["aegis-waf", /Status: v1\.0\.1 · free, open source \(AGPL-3\.0\)/],
-      ["aegis-ssh-mcp", /Status: 1\.00 · free, open source/],
+      ["aegis-ssh-mcp", /Status: free, open source · the quick start runs the current build from main; the last tagged release is 1\.00/],
       ["aegis-api-mcp", /at version 1\.0, free and open source under the MIT license/],
       ["dns-blocking", /no release version/],
       ["aegis-dns", /Status: in development · source public/],

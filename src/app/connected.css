@@ -2764,3 +2764,903 @@ main > div.page-shell.container {
 .fix-ignore .theme-copy {
   margin: 0 0 16px;
 }
+
+
+/* ============================================================
+   Aegis SSH-MCP redesign (Ben's 2026-12-31 design). Sections carry
+   their own surfaces and text colours in BOTH themes (the port keeps
+   the design's light/dark surfaces; the site theme toggle must not
+   flip them). Interactive elements keep a >=3:1 painted boundary.
+   ============================================================ */
+.sshmcp-page .sshmcp-hero {
+  background: #0b211d;
+  color: #f1f6ec;
+}
+.sshmcp-page .sshmcp-hero-inner,
+.sshmcp-page .sshmcp-section-inner,
+.sshmcp-try-section .sshmcp-hero-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+.sshmcp-crumbs {
+  display: flex;
+  gap: 10px;
+  font-size: 15px;
+  color: #a9beb2;
+  padding: 32px 0 0;
+}
+.sshmcp-crumbs a {
+  color: #c1d1c8;
+  text-underline-offset: 4px;
+}
+.sshmcp-hero-grid {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 28px 64px;
+  padding-bottom: 32px;
+}
+.sshmcp-h1 {
+  flex: 1 1 560px;
+  min-width: 0;
+  margin: 0;
+  font-size: clamp(36px, 5vw, 68px);
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  color: #f1f6ec;
+}
+.sshmcp-h1-label {
+  display: block;
+  font-size: 0.42em;
+  line-height: 1.3;
+  letter-spacing: -0.03em;
+  color: #c1d1c8;
+  margin-bottom: 12px;
+}
+.sshmcp-h1-accent {
+  color: #c9df9c;
+}
+.sshmcp-hero-side {
+  flex: 1 1 380px;
+  max-width: 500px;
+  min-width: 0;
+}
+.sshmcp-hero-lead {
+  margin: 0;
+  font-size: 19px;
+  color: #c1d1c8;
+}
+.sshmcp-repo {
+  display: inline-block;
+  margin-top: 18px;
+  padding: 13px 22px;
+  border: 1px solid #8fb09b;
+  border-radius: 8px;
+  color: #f1f6ec;
+  text-decoration: none;
+  font-weight: 600;
+}
+.sshmcp-install {
+  padding: 0 0 64px;
+}
+.sshmcp-install-h {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.sshmcp-clonebox {
+  margin-top: 12px;
+  background: #061512;
+  border: 1px solid #355345;
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px 24px;
+}
+.sshmcp-clonebox code {
+  flex: 1 1 300px;
+  min-width: 0;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 16px;
+  line-height: 1.6;
+  color: #dcebb6;
+  overflow-wrap: anywhere;
+}
+.sshmcp-copy,
+.sshmcp-primary {
+  font: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  min-height: 46px;
+  min-width: 96px;
+  border: 0;
+  border-radius: 8px;
+  background: #c9df9c;
+  color: #112d24;
+  cursor: pointer;
+  display: inline-block;
+  padding: 12px 22px;
+  text-decoration: none;
+}
+.sshmcp-install-note {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px 32px;
+  font-size: 16px;
+}
+.sshmcp-install-note span {
+  color: #c1d1c8;
+}
+.sshmcp-nextsteps {
+  color: #f1f6ec;
+  font-weight: 600;
+  padding: 8px 0;
+  text-underline-offset: 5px;
+}
+/* the demo block */
+.sshmcp-try-section {
+  background: #0b211d;
+  color: #f1f6ec;
+  padding-bottom: 64px;
+  border-top: 1px solid #355345;
+}
+.sshmcp-try-section .sshmcp-hero-inner {
+  padding-top: 48px;
+}
+.sshmcp-demo .sshmcp-try {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 38px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.sshmcp-demo .sshmcp-label {
+  display: block;
+  margin-top: 8px;
+  font-size: 18px;
+  color: #c1d1c8;
+}
+.sshmcp-runrow {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.sshmcp-runrow input {
+  flex: 1 1 260px;
+  min-width: 0;
+  box-sizing: border-box;
+  height: 56px;
+  padding: 0 18px;
+  background: #061512;
+  color: #f1f6ec;
+  border: 2px solid #8fb09b;
+  border-radius: 10px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 18px;
+}
+.sshmcp-runrow .sshmcp-primary {
+  height: 56px;
+  padding: 0 28px;
+  font-size: 18px;
+}
+.sshmcp-examples {
+  margin-top: 12px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.sshmcp-chip {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 15px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: 8px;
+  border: 1px solid #587566;
+  background: transparent;
+  color: #dce7df;
+  cursor: pointer;
+}
+.sshmcp-results {
+  margin-top: 18px;
+  padding-top: 20px;
+  border-top: 1px solid #355345;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px 56px;
+}
+.sshmcp-verdict {
+  flex: 1 1 380px;
+  min-width: 0;
+  min-height: 118px;
+}
+.sshmcp-verdict-head {
+  font-size: 28px;
+  line-height: 1.2;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+.sshmcp-verdict-why {
+  margin-top: 6px;
+  max-width: 520px;
+  color: #c1d1c8;
+}
+.sshmcp-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.sshmcp-audit {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+.sshmcp-audit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+}
+.sshmcp-audit-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+}
+.sshmcp-log {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+  min-height: 190px;
+}
+.sshmcp-log li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 7px 0;
+  border-top: 1px solid #23433a;
+  font-size: 15px;
+}
+.sshmcp-log-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.sshmcp-log-dot {
+  flex: none;
+  box-sizing: border-box;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #ff9f7c;
+}
+.sshmcp-log code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sshmcp-log-meta {
+  color: #a9beb2;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.sshmcp-log-decision {
+  flex: none;
+  font-weight: 600;
+}
+.sshmcp-note {
+  margin: 18px 0 0;
+  font-size: 15px;
+  color: #a9beb2;
+}
+/* the bridge cards */
+.sshmcp-cards-section {
+  background: #ffffff;
+  border-bottom: 1px solid #dbe0d8;
+  color: #14231c;
+}
+.sshmcp-cards-section .sshmcp-section-inner {
+  padding-top: clamp(56px, 7vw, 88px);
+  padding-bottom: clamp(56px, 7vw, 88px);
+}
+.sshmcp-bridge-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 16px 48px;
+}
+.sshmcp-bridge-head h2 {
+  flex: 1 1 420px;
+  margin: 0;
+  font-size: clamp(34px, 4.2vw, 56px);
+  line-height: 1.05;
+  letter-spacing: -0.04em;
+  font-weight: 600;
+}
+.sshmcp-bridge-head p {
+  flex: 1 1 380px;
+  margin: 0;
+  max-width: 500px;
+  font-size: 18px;
+  color: #46554d;
+}
+.sshmcp-cards {
+  margin-top: 36px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 24px;
+}
+.sshmcp-card {
+  border-radius: 16px;
+  padding: 32px 36px;
+}
+.sshmcp-card h3 {
+  margin: 0;
+  font-size: 24px;
+  line-height: 1.25;
+  font-weight: 600;
+}
+.sshmcp-card p {
+  margin: 12px 0 0;
+}
+.sshmcp-card-raw {
+  background: #f6e9e2;
+}
+.sshmcp-card-brg {
+  background: #e8eedf;
+}
+.sshmcp-card-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.sshmcp-pause {
+  font: inherit;
+  font-size: 15px;
+  min-height: 44px;
+  min-width: 88px;
+  border: 1px solid #6d816c;
+  border-radius: 8px;
+  background: transparent;
+  color: #14231c;
+  cursor: pointer;
+}
+/* limits + rules */
+.sshmcp-limits {
+  background: #f7f8f5;
+  color: #14231c;
+}
+.sshmcp-limits .sshmcp-section-inner {
+  padding-top: clamp(56px, 7vw, 88px);
+  padding-bottom: clamp(56px, 7vw, 88px);
+}
+.sshmcp-limits h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.sshmcp-lead {
+  margin: 14px 0 0;
+  max-width: 620px;
+  font-size: 18px;
+  color: #46554d;
+}
+.sshmcp-limits-grid {
+  margin-top: 40px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: 36px 56px;
+}
+.sshmcp-limits-grid h3,
+.sshmcp-notdoes-cards h3,
+.sshmcp-keptfacts h3 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 600;
+}
+.sshmcp-limits-grid p,
+.sshmcp-notdoes-cards p {
+  margin: 8px 0 0;
+  color: #46554d;
+}
+.sshmcp-rules {
+  margin-top: 56px;
+  padding-top: 32px;
+  border-top: 1px solid #c4ccc1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px 56px;
+}
+.sshmcp-rules-copy {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.sshmcp-rules-copy h3 {
+  margin: 0;
+  font-size: 26px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.sshmcp-rules-copy p {
+  margin: 8px 0 0;
+  color: #46554d;
+}
+.sshmcp-rules-copy a {
+  color: #17633d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sshmcp-rules-side {
+  flex: 3 1 520px;
+  min-width: 0;
+}
+.sshmcp-profiles {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 10px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 16px;
+}
+.sshmcp-profiles li {
+  background: #e8eedf;
+  border-radius: 8px;
+  padding: 9px 14px;
+}
+.sshmcp-profiles-note {
+  font-family: inherit;
+  font-size: 15px;
+  background: transparent;
+  color: #46554d;
+}
+.sshmcp-custom-profile {
+  margin-top: 16px;
+}
+.sshmcp-file-label {
+  font-size: 16px;
+  color: #46554d;
+}
+.sshmcp-custom-profile pre,
+.sshmcp-config {
+  margin: 10px 0 0;
+  background: #061512;
+  border: 1px solid #355345;
+  border-radius: 12px;
+  padding: 22px;
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 15px;
+  line-height: 1.7;
+  color: #dcebb6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  overflow-x: auto;
+}
+.sshmcp-custom-profile p {
+  margin: 8px 0 0;
+  color: #46554d;
+  font-size: 15px;
+}
+/* video */
+.sshmcp-video {
+  background: #ffffff;
+  border-top: 1px solid #dbe0d8;
+  color: #14231c;
+}
+.sshmcp-video .sshmcp-section-inner {
+  padding-top: clamp(56px, 7vw, 88px);
+}
+.sshmcp-video-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 40px 64px;
+  padding-bottom: clamp(40px, 5vw, 64px);
+}
+.sshmcp-video figure {
+  flex: 1 1 520px;
+  min-width: 0;
+  margin: 0;
+}
+.sshmcp-video video {
+  width: 100%;
+  border-radius: 16px;
+  background: #0d1117;
+}
+.sshmcp-video figcaption {
+  margin-top: 10px;
+  font-size: 15px;
+  color: #46554d;
+}
+.sshmcp-video figcaption a {
+  color: #17633d;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.sshmcp-video-grid > div {
+  flex: 1 1 460px;
+  min-width: 0;
+}
+.sshmcp-video-grid h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.sshmcp-video-rows {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.sshmcp-video-rows li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+  border-top: 1px solid #dbe0d8;
+}
+.sshmcp-video-rows li:last-child {
+  border-bottom: 1px solid #dbe0d8;
+}
+.sshmcp-video-rows code {
+  font-family: ui-monospace, Menlo, Consolas, monospace;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.sshmcp-video-rows span {
+  white-space: nowrap;
+}
+.sshmcp-transcript {
+  margin: 0 auto clamp(56px, 7vw, 88px);
+  max-width: 1280px;
+  padding: 0 24px 0;
+  border: 1px solid #dbe0d8;
+  border-radius: 12px;
+  padding: 18px 22px;
+  display: block;
+}
+.sshmcp-transcript summary {
+  cursor: pointer;
+  font-weight: 500;
+}
+.sshmcp-transcript ol {
+  margin: 14px 0 0;
+  padding-left: 24px;
+  list-style: decimal outside;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  color: #46554d;
+}
+.sshmcp-transcript p {
+  margin: 14px 0 0;
+  color: #46554d;
+  font-size: 15px;
+}
+/* get started */
+.sshmcp-get-started {
+  background: #0b211d;
+  color: #f1f6ec;
+}
+.sshmcp-get-started .sshmcp-section-inner {
+  padding-top: clamp(56px, 7vw, 88px);
+  padding-bottom: clamp(56px, 7vw, 88px);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 64px;
+}
+.sshmcp-get-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 40px 64px;
+  width: 100%;
+}
+.sshmcp-get-grid > div {
+  flex: 1 1 420px;
+  min-width: 0;
+}
+.sshmcp-get-grid h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.sshmcp-steps {
+  margin: 24px 0 0;
+  padding-left: 26px;
+  font-size: 18px;
+  color: #c1d1c8;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  list-style: decimal outside;
+}
+.sshmcp-steps code,
+.sshmcp-config-note code {
+  color: #dcebb6;
+  overflow-wrap: anywhere;
+}
+.sshmcp-readmore {
+  display: inline-block;
+  margin-top: 22px;
+  padding: 10px 0;
+  color: #f1f6ec;
+  font-weight: 600;
+  text-underline-offset: 5px;
+}
+.sshmcp-config-note {
+  margin: 12px 0 0;
+  font-size: 15px;
+  color: #c1d1c8;
+}
+.sshmcp-tls {
+  flex: 1 1 100%;
+  margin: 0;
+  font-size: 16px;
+  color: #a9beb2;
+  max-width: 820px;
+}
+.sshmcp-tls strong {
+  font-weight: 600;
+  color: #f1f6ec;
+}
+/* not-does + kept facts */
+.sshmcp-notdoes {
+  background: #f7f8f5;
+  color: #14231c;
+}
+.sshmcp-notdoes .sshmcp-section-inner {
+  padding-top: clamp(56px, 7vw, 88px);
+  padding-bottom: clamp(56px, 7vw, 88px);
+}
+.sshmcp-notdoes-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 32px 64px;
+}
+.sshmcp-notdoes-grid > div:first-child {
+  flex: 1 1 300px;
+  min-width: 0;
+}
+.sshmcp-notdoes-grid > div:first-child h2 {
+  margin: 0;
+  font-size: clamp(32px, 3.6vw, 46px);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.sshmcp-notdoes-cards {
+  flex: 3 1 560px;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 32px 48px;
+}
+/* MIT band */
+.sshmcp-mit {
+  background: #ffffff;
+  border-top: 1px solid #dbe0d8;
+  color: #14231c;
+}
+.sshmcp-mit .sshmcp-section-inner {
+  padding-top: 48px;
+  padding-bottom: 48px;
+}
+.sshmcp-mit-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px 48px;
+}
+.sshmcp-mit h2 {
+  margin: 0;
+  font-size: 28px;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.sshmcp-mit p {
+  margin: 8px 0 0;
+  color: #46554d;
+}
+.sshmcp-mit-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 28px;
+}
+.sshmcp-mit-links a {
+  padding: 10px 0;
+  font-weight: 600;
+  color: #17633d;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+/* closing band */
+.sshmcp-close {
+  background: #12281f;
+  color: #f2f5ee;
+}
+.sshmcp-close .sshmcp-section-inner {
+  padding-top: clamp(56px, 6vw, 80px);
+  padding-bottom: clamp(56px, 6vw, 80px);
+}
+.sshmcp-close-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 48px 72px;
+}
+.sshmcp-close-grid > div {
+  flex: 1 1 400px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+}
+.sshmcp-close h2 {
+  margin: 0;
+  font-size: 34px;
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.sshmcp-close p {
+  margin: 0;
+  font-size: 18px;
+  color: #d3ddd4;
+  max-width: 520px;
+}
+.sshmcp-close-actions {
+  margin-top: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 24px;
+}
+.sshmcp-close-secondary {
+  color: #f2f5ee;
+  font-weight: 600;
+  padding: 10px 0;
+  text-underline-offset: 5px;
+}
+.sshmcp-review {
+  margin-top: 10px;
+  padding: 13px 22px;
+  border: 1px solid #8aa392;
+  border-radius: 8px;
+  color: #f2f5ee;
+  text-decoration: none;
+  font-weight: 600;
+}
+.sshmcp-close a[href="tel:"] {
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .sshmcp-bridge-head h2 br {
+    display: none;
+  }
+  .sshmcp-card {
+    padding: 28px 24px;
+  }
+  .sshmcp-clonebox {
+    padding: 14px 16px;
+  }
+}
+
+
+/* The site styles headings via theme tokens that flip with the theme;
+   the redesign's sections carry their own surfaces, so every heading,
+   paragraph, link and code inside them is pinned to its surface. */
+.sshmcp-page .sshmcp-hero h2,
+.sshmcp-try-section h2,
+.sshmcp-try-section h3,
+.sshmcp-get-started h2,
+.sshmcp-close h2,
+.sshmcp-try-section .sshmcp-label,
+.sshmcp-try-section .sshmcp-verdict-why,
+.sshmcp-audit-head h3 {
+  color: #f1f6ec;
+}
+.sshmcp-page .sshmcp-hero h1,
+.sshmcp-page .sshmcp-hero h2 {
+  color: #f1f6ec;
+}
+.sshmcp-limits h2,
+.sshmcp-limits h3,
+.sshmcp-notdoes h2,
+.sshmcp-notdoes h3,
+.sshmcp-video h2,
+.sshmcp-video h3,
+.sshmcp-mit h2,
+.sshmcp-cards-section h2,
+.sshmcp-cards-section h3,
+.sshmcp-rules-copy h3 {
+  color: #14231c;
+}
+.sshmcp-limits .sshmcp-lead,
+.sshmcp-notdoes .sshmcp-lead,
+.sshmcp-video .sshmcp-lead,
+.sshmcp-video figcaption,
+.sshmcp-rules-copy p,
+.sshmcp-mit p,
+.sshmcp-transcript ol,
+.sshmcp-transcript p,
+.sshmcp-custom-profile p,
+.sshmcp-video-rows,
+.sshmcp-cards-section p {
+  color: #46554d;
+}
+.sshmcp-close p {
+  color: #d3ddd4;
+}
+.sshmcp-get-started .sshmcp-steps,
+.sshmcp-get-started .sshmcp-config-note,
+.sshmcp-get-started .sshmcp-tls,
+.sshmcp-demo .sshmcp-note,
+.sshmcp-log-meta {
+  color: #c1d1c8;
+}
+
+
+/* Short phones (320x568): compact the hero so its actions clear the
+   fixed contact bar (the repo link sat under it at 560 > bar 513). */
+@media (max-width: 640px) and (max-height: 640px) {
+  .sshmcp-crumbs {
+    padding-top: 16px;
+  }
+  .sshmcp-hero-grid {
+    margin-top: 16px;
+    gap: 16px;
+    padding-bottom: 16px;
+  }
+  .sshmcp-h1 {
+    font-size: 34px;
+  }
+  .sshmcp-h1-label {
+    margin-bottom: 6px;
+  }
+  .sshmcp-hero-lead {
+    font-size: 16px;
+  }
+  .sshmcp-repo {
+    margin-top: 10px;
+    padding: 10px 16px;
+  }
+  .sshmcp-install {
+    padding-bottom: 24px;
+  }
+  .sshmcp-install-h {
+    font-size: 18px;
+  }
+  .sshmcp-clonebox {
+    padding: 12px 14px;
+  }
+  .sshmcp-copy {
+    min-height: 44px;
+    padding: 8px 14px;
+  }
+}
