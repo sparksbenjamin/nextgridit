@@ -115,12 +115,21 @@ export default function ProductsPage() {
   return (
     <>
       <JsonLd id="products-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Products</span>
-      </nav>
+      {/* Visual fix 3 (2026-12-30): the trail sits in the page column like
+          every other page, not against the screen edge above the hero. */}
+      <div
+        style={{
+          maxWidth: 1280,
+          margin: "0 auto",
+          padding: "14px 24px 18px",
+        }}
+      >
+        <nav className="breadcrumbs" aria-label="Breadcrumb">
+          <Link href="/">Home</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">Products</span>
+        </nav>
+      </div>
       <JsonLd id="products-collection-schema" data={collectionSchema} />
       <JsonLd id="products-faq-schema" data={faqSchema} />
       <ProductsRedesign />
