@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import { IconArrowRight, IconCheck } from "@tabler/icons-react";
 import { BriefLink } from "@/components/content/BriefLink";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -50,28 +50,31 @@ export default async function CaseStudyPage({
   ]);
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd id="case-study-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-524: Home / Case Studies / <study>, matching the schema above. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/case-studies/">Case Studies</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{study.title}</span>
-      </nav>
-      <PageIntro
+      {/* Batch 3b: the shared opening band — H1 and the study's own
+          challenge sentence unchanged. */}
+      <OpeningBand
         eyebrow={
           study.kind === "engineering"
             ? "NextGrid Labs engineering case study"
             : `Project ${String(index + 1).padStart(2, "0")} / Sanitized client example`
         }
         title={study.title}
-        accent=""
-        description={study.challenge}
+        headline={study.challenge}
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/case-studies/">Case Studies</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{study.title}</span>
+          </nav>
+        }
       >
-        <BriefLink />
-      </PageIntro>
+        <BriefLink className="style-button style-button-primary" />
+      </OpeningBand>
+      <div className="page-shell container">
       <section className="detail-section">
         <div className="detail-columns">
           <div>
@@ -145,5 +148,6 @@ export default async function CaseStudyPage({
       </div>
       <ProjectCTA title="Have a similar challenge?" />
     </div>
+    </>
   );
 }

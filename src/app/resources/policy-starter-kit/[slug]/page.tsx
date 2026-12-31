@@ -1,4 +1,5 @@
 import { ReadingContents } from "@/components/content/ReadingContents";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -82,34 +83,29 @@ export default async function PolicyDetailPage({
   });
 
   return (
-    <div className="page-shell container mx-auto min-h-[70vh] px-4 py-24">
+    <>
       <JsonLd id={`policy-breadcrumb-${policy.slug}`} data={breadcrumbSchema} />
-      {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/resources/">Resources</Link>
-        <span aria-hidden="true">/</span>
-        <Link href="/resources/policy-starter-kit/">Policy Starter Kit</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">{policy.title}</span>
-      </nav>
       <JsonLd id={`policy-article-${policy.slug}`} data={articleSchema} />
-
-      <div className="page-intro">
-        {policy.eyebrow ? (
-          <p className="theme-accent-strong mb-4 text-sm font-mono uppercase tracking-[0.3em]">
-            {policy.eyebrow}
-          </p>
-        ) : null}
-        <h1 className="theme-heading mb-6">{policy.title}</h1>
-        <div className="theme-rule mb-6 w-16" />
-        <p className="theme-copy max-w-3xl text-lg leading-relaxed">
-          {policy.summary}
-        </p>
-        <div className="theme-soft mt-6 flex flex-wrap gap-4 font-mono text-xs uppercase tracking-[0.18em]">
-          <span>Published {formatPolicyDate(policy.publishedAt)}</span>
-          <span>{policy.readingTimeMinutes} min read</span>
+      {/* Batch 3b: the shared opening band — H1, summary and metadata
+          unchanged; the typewriter meta becomes the one label style. */}
+      <OpeningBand
+        eyebrow={policy.eyebrow ?? "Policy starter kit"}
+        title={policy.title}
+        headline={policy.summary}
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/resources/">Resources</Link>
+            <span aria-hidden="true">/</span>
+            <Link href="/resources/policy-starter-kit/">Policy Starter Kit</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">{policy.title}</span>
+          </nav>
+        }
+      >
+        <p className="style-limit">
+          Published {formatPolicyDate(policy.publishedAt)}
           {policy.updatedAt ? (
             <span>Updated {formatPolicyDate(policy.updatedAt)}</span>
           ) : null}
