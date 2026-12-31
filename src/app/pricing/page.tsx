@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { IconArrowRight, IconCheck, IconX } from "@tabler/icons-react";
 import { JsonLd } from "@/components/content/JsonLd";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
@@ -237,6 +237,28 @@ const packages: PricingPackage[] = [
   },
 ];
 
+// Round 1 fix 5: which not-in-scope items are provisos or price notes
+// ("Good to know") rather than exclusions ("Not included"). Words of
+// each item are unchanged; only the label differs. Review checks this
+// split.
+const GOOD_TO_KNOW: string[] = [
+  "Annual renewal re-check available at $750",
+  "Written authorization from the owner is required",
+  "Bugs found during acceptance testing",
+  "Additional locations ($750 each)",
+  "Larger practices are quoted",
+];
+
+const notIncluded = (pkg: PricingPackage): string[] =>
+  pkg.notInScope.filter(
+    (item) => !GOOD_TO_KNOW.some((note) => item.startsWith(note)),
+  );
+
+const goodToKnow = (pkg: PricingPackage): string[] =>
+  pkg.notInScope.filter((item) =>
+    GOOD_TO_KNOW.some((note) => item.startsWith(note)),
+  );
+
 const terms = [
   {
     label: "Assessment credit",
@@ -309,23 +331,53 @@ export default function PricingPage() {
   };
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd id="pricing-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="pricing-offer-schema" data={offerSchema} />
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Pricing</span>
-      </nav>
-      <PageIntro
+      {/* Round 1 fixes 1+2: the start-here line without the customer
+          behaviour claim (Content's claim-audit replacement), and the
+          shared dark opening band — H1, intro words and breadcrumbs
+          unchanged. The right half carries three fact rows from the
+          page's own Terms; the full Terms stay below. */}
+      <OpeningBand
         eyebrow="Fixed prices"
         title="Pricing"
-        description="Every package below is a fixed fee with a written scope — you know the number before the work starts. If a package is not the right fit, the free scoping call says so. Up to the full assessment fee is credited toward a follow-on project booked within 60 days, capped at half the project fee."
+        headline="Every package is a fixed fee with a written scope."
+        body="Every package below is a fixed fee with a written scope — you know the number before the work starts. If a package is not the right fit, the free scoping call says so. Up to the full assessment fee is credited toward a follow-on project booked within 60 days, capped at half the project fee."
+        buttonLabel="Book the free scoping call"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Pricing</span>
+          </nav>
+        }
+        drawing={
+          <div className="style-band-facts pricing-band-facts">
+            <p className="style-band-facts-label">At a glance</p>
+            <dl className="style-fact-rows">
+              <div className="style-fact-row">
+                <dt>Scoping call</dt>
+                <dd>Free, 30 minutes</dd>
+              </div>
+              <div className="style-fact-row">
+                <dt>Payment, most packages</dt>
+                <dd>50% to schedule, 50% at delivery, net 15</dd>
+              </div>
+              <div className="style-fact-row">
+                <dt>Travel</dt>
+                <dd>Included in Greenville, Spartanburg, Anderson, Pickens and Oconee counties</dd>
+              </div>
+            </dl>
+          </div>
+        }
       />
-      {/* Batch 1 §3: the place to start. */}
+      <div className="page-shell container">
+      {/* Round 1 fix 1: Content's claim-audit replacement, exactly. */}
       <p className="pricing-start-here">
-        Not sure where to start? Most businesses with a cyber policy start
-        with the Readiness Review.
+        Not sure where to start? If your cyber policy is coming up for
+        renewal, start with the Readiness Review.
       </p>
       <div className="pricing-grid">
         {[packages[0]].map((pkg) => (
@@ -362,27 +414,50 @@ export default function PricingPage() {
               <IconArrowRight size={18} aria-hidden="true" />
             </Link>
             {/* Scope and limits: closed details, still in the HTML, opens
-                without JavaScript. */}
+                without JavaScript. Round 1 fix 5: two small labels —
+                "Not included" for exclusions, "Good to know" for the
+                rest. */}
             <details className="pricing-scope-limits">
               <summary>Scope and limits</summary>
-              <ul className="check-list">
-                {pkg.inScope.slice(3).map((item) => (
-                  <li key={item}>
-                    <IconCheck size={18} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-              <ul className="pricing-exclusions">
-                {pkg.notInScope
-                  .filter((item) => !item.includes("Any promise"))
-                  .map((item) => (
-                    <li key={item}>
-                      <IconX size={16} aria-hidden="true" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-              </ul>
+              {pkg.inScope.slice(3).length > 0 && (
+                <>
+                  <p className="pricing-scope-label">Good to know</p>
+                  <ul className="check-list">
+                    {pkg.inScope.slice(3).map((item) => (
+                      <li key={item}>
+                        <IconCheck size={18} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {notIncluded(pkg).length > 0 && (
+                <>
+                  <p className="pricing-scope-label">Not included</p>
+                  <ul className="pricing-exclusions">
+                    {notIncluded(pkg).map((item) => (
+                      <li key={item}>
+                        <IconX size={16} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
+              {goodToKnow(pkg).length > 0 && (
+                <>
+                  <p className="pricing-scope-label">Good to know</p>
+                  <ul className="pricing-exclusions pricing-good-to-know">
+                    {goodToKnow(pkg).map((item) => (
+                      <li key={item}>
+                        <IconX size={16} aria-hidden="true" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </>
+              )}
             </details>
           </article>
         ))}
@@ -423,24 +498,43 @@ export default function PricingPage() {
                     <details className="pricing-scope-limits">
                       <summary>Scope and limits</summary>
                       {pkg.inScope.length > 3 && (
-                        <ul className="check-list">
-                          {pkg.inScope.slice(3).map((item) => (
-                            <li key={item}>
-                              <IconCheck size={18} aria-hidden="true" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+                        <>
+                          <p className="pricing-scope-label">Good to know</p>
+                          <ul className="check-list">
+                            {pkg.inScope.slice(3).map((item) => (
+                              <li key={item}>
+                                <IconCheck size={18} aria-hidden="true" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
                       )}
-                      {pkg.notInScope.length > 0 && (
-                        <ul className="pricing-exclusions">
-                          {pkg.notInScope.map((item) => (
-                            <li key={item}>
-                              <IconX size={16} aria-hidden="true" />
-                              <span>{item}</span>
-                            </li>
-                          ))}
-                        </ul>
+                      {notIncluded(pkg).length > 0 && (
+                        <>
+                          <p className="pricing-scope-label">Not included</p>
+                          <ul className="pricing-exclusions">
+                            {notIncluded(pkg).map((item) => (
+                              <li key={item}>
+                                <IconX size={16} aria-hidden="true" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
+                      )}
+                      {goodToKnow(pkg).length > 0 && (
+                        <>
+                          <p className="pricing-scope-label">Good to know</p>
+                          <ul className="pricing-exclusions pricing-good-to-know">
+                            {goodToKnow(pkg).map((item) => (
+                              <li key={item}>
+                                <IconX size={16} aria-hidden="true" />
+                                <span>{item}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        </>
                       )}
                     </details>
                   )}
@@ -472,6 +566,7 @@ export default function PricingPage() {
         title="Know which package fits?"
         description="Bring the questionnaire, the tenant, or the problem — the scoping call confirms the fit and the fixed number before anything starts."
       />
-    </div>
+      </div>
+    </>
   );
 }

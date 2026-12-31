@@ -160,7 +160,12 @@ export function ServicePageTemplate({
   children?: ReactNode;
 }) {
   const fill = SERVICE_FILLS[service.slug];
-  const showsOwnPrice = /\$[\d,]+/.test(service.pricing);
+  // Round 1 fix 4: vciso's pricing string quotes market observations
+  // ($3,000-$25,000/month, "not NextGridIT prices") — those dollars are
+  // not a published price, so they must not open a Price row.
+  const showsOwnPrice =
+    /\$[\d,]+/.test(service.pricing) &&
+    !service.pricing.startsWith("For context only");
   const isAssessment = service.slug !== undefined && ASSESSMENT_PAGES.has(service.slug);
   // Round 1 item 1: only the four assessment pages carry the drawing; the
   // other sixteen carry a fact panel with only that record's own facts.
@@ -309,11 +314,10 @@ export function ServicePageTemplate({
               text; the entry-package link sits under Price. */}
           <FactRows
             rows={[
-              // Leftover 2 (d69ca06 look): a Price row only where the
-              // record publishes a dollar amount.
-              ...(showsOwnPrice
-                ? [{ term: "Price", detail: service.pricing }]
-                : []),
+              // The record's pricing string always renders — moved, never
+              // dropped. Only the glance panel's Price row is conditional
+              // (d69ca06 leftover 2).
+              { term: "Price", detail: service.pricing },
               ...(service.delivery
                 ? [{ term: "How it is delivered", detail: service.delivery }]
                 : []),

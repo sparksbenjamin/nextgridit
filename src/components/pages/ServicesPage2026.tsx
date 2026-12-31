@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { services, type Service } from "@/lib/site-data";
 
@@ -67,18 +67,18 @@ const definedGroups = [
 // price carry the house non-numeric sentence.
 const HUB_PRICES: Record<string, string> = {
   "cyber-insurance-readiness": "$1,500 fixed",
-  "msp-transition": "$3,000–$8,000",
+  "msp-transition": "$3,000–$8,000 (entry: Independence Review $1,500 fixed)",
   "vendor-lockout-recovery": "$2,000–$6,000",
-  "hipaa-security-assessment": "$3,000 fixed",
-  "vulnerability-assessment": "$2,500–$6,000",
+  "hipaa-security-assessment": "$3,000 fixed (refresh $1,750)",
+  "vulnerability-assessment": "$2,500–$6,000 (external review $2,500 fixed)",
   "nist-800-171-readiness": "$4,000–$10,000",
   "infrastructure-hardening": "$4,000–$10,000",
-  "microsoft-365": "$2,000–$6,000",
+  "microsoft-365": "$2,000–$6,000 (security review $1,250 fixed)",
   "network-wifi": "$3,000–$12,000",
   "security-audits-pentesting": "$4,000–$12,000",
-  "camera-systems": "$2,500–$10,000 labor",
+  "camera-systems": "$2,500–$10,000 labor (hardware quoted per project)",
   "private-ai": "$3,000–$8,000",
-  "ai-security": "Assessment $3,500 fixed",
+  "ai-security": "Assessment $3,500 fixed; MCP Server Security Review $2,500 fixed",
   "coding-automation": "$750 / $2,500 fixed",
   "staff-security-briefing": "$750 per session",
 };
@@ -132,35 +132,48 @@ export function getOrderedServices(): Service[] {
 // viewport edge (x=0) while every other hub's trail sits in the container.
 export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
   return (
-    <div className="page-shell container">
-      {breadcrumbs}
-      <PageIntro
+    <>
+      {/* Round 1 fixes 2+3: the shared dark opening band carries the lead
+          offer (H1 and intro words unchanged); the green box is gone, so
+          "Renewal questionnaire due" appears once. */}
+      <OpeningBand
         eyebrow="Our expertise"
-        title="IT services in Seneca"
-        accent="and Upstate SC."
-        description="Deploy AI hosted, locally, or in a hybrid pattern — or recover access, strengthen security, and build more dependable infrastructure. Find the service that fits the problem you need solved."
+        title="IT services in Seneca and Upstate SC."
+        headline="Renewal questionnaire due? Start here."
+        body="Deploy AI hosted, locally, or in a hybrid pattern — or recover access, strengthen security, and build more dependable infrastructure. Find the service that fits the problem you need solved."
+        buttonLabel="Start with the Readiness Review"
+        buttonHref="/services/cyber-insurance-readiness/"
+        breadcrumb={breadcrumbs}
+        drawing={
+          <div className="style-band-offer">
+            <p className="style-band-offer-name">
+              Cyber Insurance Readiness Review
+            </p>
+            <p className="style-band-offer-price">$1,500 fixed</p>
+            <p className="style-band-offer-body">
+              Walks your carrier’s questionnaire line by line and verifies
+              every control answer with evidence.
+            </p>
+          </div>
+        }
       />
-      {/* Batch 1 §2: the lead-offer band, tightened to the pattern. */}
-      <aside className="services-lead-band">
-        <p className="services-lead-title">Renewal questionnaire due? Start here.</p>
-        <p>
-          The Cyber Insurance Readiness Review — $1,500 fixed — walks your
-          carrier’s questionnaire line by line and verifies every control
-          answer with evidence.{" "}
-          <Link href="/services/cyber-insurance-readiness/" className="text-link">
-            Start with the Readiness Review
-            <IconArrowRight size={17} aria-hidden="true" />
-          </Link>
-        </p>
-      </aside>
+      <div className="page-shell container">
       {getServiceGroups().map((group) => (
         <section key={group.id} id={group.id} className="service-group">
-          <div className="service-group-heading">
-            <p className="eyebrow">{group.label}</p>
-            <h2>{group.title}</h2>
-          </div>
+          {group.id === "lead-offer" ? (
+            /* Round 1 fix 3: the offer lives in the opening band now, so
+               the section carries the plain heading only. */
+            <div className="service-group-heading">
+              <h2>{group.label}</h2>
+            </div>
+          ) : (
+            <div className="service-group-heading">
+              <p className="eyebrow">{group.label}</p>
+              <h2>{group.title}</h2>
+            </div>
+          )}
           <ul className="service-catalog" role="list">
-            {group.services.map((service, index) => (
+            {group.services.map((service) => (
               <li key={service.slug} role="listitem">
               <Link
                 className="service-card service-card-row"
@@ -184,9 +197,6 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
                     ? "Explore the service"
                     : "See what’s included"}
                   <IconArrowRight size={17} aria-hidden="true" />
-                </span>
-                <span className="service-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
                 </span>
               </Link>
               </li>
@@ -222,6 +232,7 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
         title="Not sure which service fits?"
         description="Start with your environment and the problem in front of you. We will help identify a useful next step."
       />
-    </div>
+      </div>
+    </>
   );
 }

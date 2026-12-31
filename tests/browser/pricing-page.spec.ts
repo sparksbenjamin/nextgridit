@@ -28,8 +28,9 @@ test("pricing page publishes every fixed-price package with its terms", async ({
 
   // Batch B §3: the start-here line and tag, the group labels in order,
   // and the scope-and-limits details (closed, but in the HTML).
+  // Round 1 fix 1: Content's claim-audit replacement, exactly.
   await expect(page.locator(".pricing-start-here")).toHaveText(
-    "Not sure where to start? Most businesses with a cyber policy start with the Readiness Review.",
+    "Not sure where to start? If your cyber policy is coming up for renewal, start with the Readiness Review.",
   );
   await expect(cards.first().locator(".pricing-start-tag")).toHaveText(
     "Start here",

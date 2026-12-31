@@ -2043,3 +2043,67 @@ html[data-theme="dark"] .meet-aegis-link {
 .pricing-scope-limits ul {
   margin-top: 8px;
 }
+
+
+/* ============================================================
+   Round 1 fixes (services-pricing-fixes-2026-12-31.md)
+   ============================================================ */
+/* fix 6: the tag is as wide as its words. */
+.pricing-start-tag {
+  width: fit-content;
+}
+/* fix 7: no numbers on the rows (span removed from the markup). */
+/* fix 8: prices in the site font, not the typewriter face. */
+.pricing-price {
+  font-family: inherit;
+}
+/* fix 9: three across at 1024 instead of a lone third card. */
+.pricing-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+}
+/* fix 5 labels inside Scope and limits. */
+.pricing-scope-label {
+  margin: 10px 0 4px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.pricing-scope-label:first-child {
+  margin-top: 0;
+}
+.pricing-good-to-know li svg {
+  opacity: 0.55;
+}
+/* fix 2: the offer panel in the hub's opening band. */
+.style-band-offer {
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  padding: 22px 24px;
+  max-width: 460px;
+}
+.style-band-offer-name {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.style-band-offer-price {
+  margin: 0 0 10px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--accent);
+}
+.style-band-offer-body {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--foreground);
+}
+/* fix 10: one link per cell — the nested Related pages list joins the
+   outer grid flow instead of squeezing both links into one cell. */
+.style-related-groups nav[aria-label="Related pages"] ul {
+  display: contents;
+}
