@@ -2647,26 +2647,29 @@ test("Aegis SSH-MCP states its MIT licence on both product surfaces", async ({
   expect(detail, "the detail chip keeps its version prefix").toMatch(/1\.00/);
 
   await page.goto("/products/?cb=r580-hub");
+  // Products redesign (2026-12-30): the hub is Ben's design — the licence
+  // and version now ride the card's status line, not a chip eyebrow.
   const hub = await page.evaluate(() => {
-    const card = [...document.querySelectorAll<HTMLElement>(".product-card")].find(
+    const card = [...document.querySelectorAll<HTMLElement>("article")].find(
       (element) =>
-        (element.querySelector("h2")?.textContent ?? "").includes("Aegis SSH-MCP"),
+        (element.querySelector("h3")?.textContent ?? "").includes(
+          "Aegis SSH-MCP",
+        ),
     );
-    const eyebrow = card?.querySelector(".eyebrow");
-    return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
+    return (card?.textContent ?? "").replace(/\s+/g, " ").trim();
   });
   expect(hub, "the hub card names the licence").toMatch(/MIT/i);
-  expect(hub, "the hub chip keeps its version prefix").toMatch(/1\.00/);
+  expect(hub, "the hub card keeps its version prefix").toMatch(/1\.00/);
 
-  // R-581: the API-MCP card carried the same disagreement — its detail eyebrow
-  // says "MIT licensed" while the hub card did not.
+  // R-581: the API-MCP card carried the same disagreement.
   const apiHub = await page.evaluate(() => {
-    const card = [...document.querySelectorAll<HTMLElement>(".product-card")].find(
+    const card = [...document.querySelectorAll<HTMLElement>("article")].find(
       (element) =>
-        (element.querySelector("h2")?.textContent ?? "").includes("Aegis API-MCP"),
+        (element.querySelector("h3")?.textContent ?? "").includes(
+          "Aegis API-MCP",
+        ),
     );
-    const eyebrow = card?.querySelector(".eyebrow");
-    return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
+    return (card?.textContent ?? "").replace(/\s+/g, " ").trim();
   });
   expect(apiHub, "the API-MCP card names the licence").toMatch(/MIT/i);
   expect(apiHub, "the API-MCP card keeps its version prefix").toMatch(/1\.0/);
@@ -6018,8 +6021,9 @@ test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
 
   const cases: Array<[string, string, number | null]> = [
     ["/", ".theme-toggle", null],
-    // Labs-vs-products: Exploit Detections card moved to Labs (8 -> 7).
-    ["/products/", ".product-card", 7],
+    // Products redesign (2026-12-30): the hub's interactive surfaces are
+    // its own lane and pause buttons (4 + 4).
+    ["/products/", ".prodred button", 8],
     ["/services/", ".service-card", 21],
     ["/compliance/", ".glass-panel", 5],
     ["/resources/", ".resource-card", null],

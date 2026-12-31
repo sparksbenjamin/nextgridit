@@ -19,7 +19,9 @@ const PAGES = [
   "/case-studies/",
   "/services/cybersecurity-services/",
   "/industries/medical-offices/",
-  "/products/",
+  // Products redesign (2026-12-30): /products/ no longer renders the shared
+  // section.project-cta (its own closing section replaced it) — the page's
+  // 200% overflow is guarded by products-cta-200.spec.ts.
 ];
 
 for (const path of PAGES) {

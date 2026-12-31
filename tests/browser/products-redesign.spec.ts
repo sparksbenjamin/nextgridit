@@ -123,6 +123,45 @@ for (const { width, height } of VIEWPORTS) {
   });
 }
 
+test("the five tool cards and their links", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/?cb=redesign-cards");
+  await page.evaluate(() => document.fonts.ready);
+  const main = page.locator("#main-content");
+  for (const card of [
+    { heading: "Aegis WAF", href: "/products/aegis-waf/" },
+    { heading: "Aegis DNS", href: "/products/aegis-dns/" },
+    { heading: "Aegis SSH-MCP", href: "/products/aegis-ssh-mcp/" },
+    { heading: "Aegis API-MCP", href: "/products/aegis-api-mcp/" },
+    { heading: "DNS Blocking", href: "/products/dns-blocking/" },
+  ]) {
+    const heading = main.getByRole("heading", {
+      name: card.heading,
+      exact: true,
+    });
+    // Aegis DNS intentionally appears twice (agent section card and the
+    // short "Still in development" row — change 8); the card is the first.
+    await expect(
+      heading.first(),
+      `${card.heading} has a card heading`,
+    ).toBeVisible();
+    const link = main.locator(`a[href="${card.href}"]`);
+    await expect(
+      link.first(),
+      `${card.heading} links its product page`,
+    ).toBeVisible();
+  }
+  // Change 4: DNS Blocking carries no agent language.
+  const dnsCard = page.locator("article").filter({ hasText: "DNS Blocking" });
+  await expect(dnsCard).not.toContainText(/agent/i);
+  await expect(dnsCard).toContainText("Rebuilt daily");
+  // Change 5: Exploit Detections is off the page; one line points to Labs.
+  const mainText = await main.innerText();
+  expect(mainText).not.toContain("Exploit Detections");
+  const labs = main.getByRole("link", { name: "NextGrid Labs" });
+  await expect(labs).toHaveAttribute("href", "/labs/");
+});
+
 test("the hero buttons and the page read without JavaScript", async ({
   browser,
 }) => {

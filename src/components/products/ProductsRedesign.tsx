@@ -924,7 +924,7 @@ export function ProductsRedesign() {
         font: "inherit",
         minHeight: 44,
         minWidth: 88,
-        border: "1px solid #587566",
+        border: "1px solid #6d816c",
         borderRadius: 8,
         background: "transparent",
         color: "#f1f6ec",
@@ -945,7 +945,7 @@ export function ProductsRedesign() {
         font: "inherit",
         minHeight: 44,
         minWidth: 88,
-        border: "1px solid #9db3a4",
+        border: "1px solid #6d816c",
         borderRadius: 8,
         background: "transparent",
         color: "#14231c",
@@ -1076,7 +1076,9 @@ export function ProductsRedesign() {
                     marginLeft: "30%",
                     padding: "12px 14px",
                     boxSizing: "border-box",
-                    border: 0,
+                    // --border-strong: a >=3:1 boundary on the dark hero
+                    // (R-194/R-226 contract, measured by site.spec).
+                    border: "1px solid #6d816c",
                     borderRadius: 12,
                     cursor: "pointer",
                     display: "flex",
@@ -1492,7 +1494,7 @@ export function ProductsRedesign() {
                 ["Policies", "Set per application"],
                 ["HTTPS", "Automatic"],
                 ["Cost", "Free, no paid tier"],
-                ["Release", "v1.0.0, AGPL-3.0"],
+                ["Release", "v1.0.1, AGPL-3.0"],
               ].map(([k, v], idx, arr) => {
                 const border =
                   idx === arr.length - 1 ? "none" : "1px solid #c3cfb8";
@@ -2156,6 +2158,7 @@ export function ProductsRedesign() {
               you’ll hear back within one business week.
             </p>
             <div
+              className="setup-actions"
               style={{
                 marginTop: 10,
                 display: "flex",

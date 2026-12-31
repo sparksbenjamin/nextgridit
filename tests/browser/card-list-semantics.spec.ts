@@ -15,7 +15,9 @@ import { expect, test, type Page } from "@playwright/test";
 const PAGES = [
   { path: "/services/", cards: 21, lists: 7, card: "a.service-card", heading: "h3" },
   // Labs-vs-products (2026-12-30): Exploit Detections card moved to Labs.
-  { path: "/products/", cards: 7, lists: 4, card: "article.product-card", heading: "h2" },
+  // Products redesign (2026-12-30): /products/ no longer renders a card
+  // grid — its five tool cards are covered by products-redesign.spec.ts
+  // ("the five tool cards and their links").
   { path: "/guides/", cards: 11, lists: 2, card: "article.resource-card, article.featured-guide", heading: "h2" },
   { path: "/technologies/", cards: 22, lists: 1, card: "article.resource-card", heading: "h2" },
 ] as const;

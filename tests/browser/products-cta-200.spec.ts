@@ -23,8 +23,10 @@ test("/products/ holds at 1024x768 with root text at 200%", async ({ page }) => 
   await page.waitForTimeout(400);
 
   const state = await page.evaluate(() => {
-    const actions = document.querySelector(".project-cta-actions");
-    const button = actions?.querySelector(".button-primary") ?? null;
+    // Products redesign (2026-12-30): the page's closing section is its own
+    // "Or have us set it up" block, not the shared section.project-cta.
+    const actions = document.querySelector(".setup-actions");
+    const button = actions?.querySelector("a") ?? null;
     const rect = actions?.getBoundingClientRect() ?? null;
     const buttonRect = button?.getBoundingClientRect() ?? null;
     return {
@@ -62,7 +64,7 @@ test("/products/ holds at 1024x768 with root text at 100% (no regression)", asyn
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(200);
   const state = await page.evaluate(() => {
-    const actions = document.querySelector(".project-cta-actions")!;
+    const actions = document.querySelector(".setup-actions")!;
     return {
       scrollWidth: document.documentElement.scrollWidth,
       actionsRight: Math.round(actions.getBoundingClientRect().right * 10) / 10,
