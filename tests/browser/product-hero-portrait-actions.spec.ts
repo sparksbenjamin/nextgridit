@@ -32,16 +32,16 @@ const PINS_390: Record<string, { h1: [number, number]; cta: [number, number] }> 
   // Batch 2: the product heroes moved onto the shared opening band; the
   // dns hero's CTA re-measured 422/474 — same rhythm as the other band
   // heroes, still clear of the bar.
-  "/products/aegis-dns/": { h1: [188, 223], cta: [417, 489] },
+  "/products/aegis-dns/": { h1: [188, 223], cta: [417, 471] },
   // Row F (2026-12-29): the aegis-api-mcp hero description is one line
   // longer (enforcement clause); CTA re-measured 367/418 — same box the
   // dns hero had before its row-F re-measure — still clear of the bar.
   // Batch 2: band hero — description wraps one line longer.
-  "/products/aegis-api-mcp/": { h1: [211, 246], cta: [385, 457] },
-  "/products/aegis-ai-dlp/": { h1: [188, 223], cta: [445, 517] },
-  "/products/exploit-detections/": { h1: [188, 223], cta: [389, 462] },
-  "/products/dns-blocking/": { h1: [188, 223], cta: [334, 407] },
-  "/products/exposure-intelligence/": { h1: [188, 223], cta: [307, 379] },
+  "/products/aegis-api-mcp/": { h1: [211, 246], cta: [385, 439] },
+  "/products/aegis-ai-dlp/": { h1: [188, 223], cta: [445, 499] },
+  "/products/exploit-detections/": { h1: [188, 223], cta: [389, 444] },
+  "/products/dns-blocking/": { h1: [188, 223], cta: [334, 389] },
+  "/products/exposure-intelligence/": { h1: [188, 223], cta: [307, 361] },
 };
 
 type Box = { y: number; height: number };

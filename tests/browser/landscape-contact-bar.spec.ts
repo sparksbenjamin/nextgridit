@@ -275,7 +275,7 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // 34px heading; the one-line band breadcrumb moved everything up.
       heading: { top: 188, bottom: 223 },
       fontSize: 34,
-      cta: { top: 417, bottom: 489 },
+      cta: { top: 417, bottom: 471 },
     },
   ];
 
@@ -342,7 +342,7 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
       // Batch 2: band hero, measured on the export.
       heading: { top: 208, bottom: 271 },
       fontSize: 60,
-      cta: { top: 494, bottom: 567 },
+      cta: { top: 494, bottom: 549 },
     },
   ];
 

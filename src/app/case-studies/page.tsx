@@ -70,7 +70,7 @@ export default function CaseStudiesPage() {
           />
         }
       >
-        <BriefLink />
+        <BriefLink className="style-button style-button-primary" />
       </OpeningBand>
       <div className="page-shell container">
       {/* Batch 2: a true index — title, one-line summary, the study's own

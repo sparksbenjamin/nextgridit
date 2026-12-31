@@ -196,13 +196,19 @@ export function LabsPageClient({
         </div>
       </section>
 
-      <SurfaceScanModule
-        anchorId="surface-scan"
-        sectionTitle="Look Up Your Mail Provider"
-        sectionDescription="Identify public mail routing from MX records and start a conversation about your security assessment."
-      />
+      {/* Round-2 fixes 2+3: the scan block sheds its tall empty shell,
+          and the closing band sits in the page column like About's. */}
+      <div className="labs-scan">
+        <SurfaceScanModule
+          anchorId="surface-scan"
+          sectionTitle="Look Up Your Mail Provider"
+          sectionDescription="Identify public mail routing from MX records and start a conversation about your security assessment."
+        />
+      </div>
 
-      <ProjectCTA title="Ready to apply any of this to your environment?" />
+      <div className="page-shell container">
+        <ProjectCTA title="Ready to apply any of this to your environment?" />
+      </div>
     </div>
   );
 }

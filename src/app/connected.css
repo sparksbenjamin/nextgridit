@@ -1872,11 +1872,18 @@ html[data-theme="dark"] .meet-aegis-link {
 }
 
 
-/* Round 2 item 3: the aiSecurity block's links get air between rows. */
-.detail-section .text-link {
+/* Round 2 item 3: the aiSecurity block's links get air between rows.
+   Round-2 fix 4: scoped to that block only — the rule was giving every
+   sentence link in a detail section a 10px/24px margin. */
+#ai-security .text-link {
   display: inline-flex;
   align-items: center;
   margin: 10px 24px 0 0;
+}
+/* Links inside a sentence: no extra margin (the arrows keep their
+   inline-flex alignment, so nothing overhangs the line box). */
+main p .text-link {
+  margin: 0;
 }
 /* Round 2 item 10 + d69ca06 leftover 1: the first group (Related
    services) is wider and its links flow in two columns on desktop —
@@ -2519,4 +2526,31 @@ html[data-theme="dark"] .meet-aegis-link {
     line-height: 1.28;
     margin: 0.1rem 0;
   }
+}
+
+
+/* ============================================================
+   Batch 2 round 2
+   ============================================================ */
+/* fix 5: buttons with an icon carry it beside the label, not above. */
+.style-button:has(svg),
+.style-button-primary:has(svg) {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.style-button:has(svg) svg,
+.style-button-primary:has(svg) svg {
+  flex: none;
+}
+/* fix 6: split paragraphs get breathing room. */
+.detail-section p.theme-copy + p.theme-copy,
+main p.theme-copy + p.theme-copy {
+  margin-top: 16px;
+}
+/* fix 3: the labs scan block is not a tall empty shell. */
+.labs-scan .page-shell {
+  min-height: 0;
+  padding-top: 40px;
+  padding-bottom: 40px;
 }
