@@ -20,7 +20,9 @@ const PORTRAITS = [
 // the hero ~30 px, so boxes are environment-dependent while the compressed
 // rule's 23.2 px (1.45 rem) and the normal 36.8 px are not.
 const UNTOUCHED = [
-  { path: "/services/cybersecurity-services/", 320: 23.2, 390: 36.8 },
+  // Service template (rollout): the shared band h1 is 34px at 390 (was
+  // the old detail hero's 36.8); 320 still compresses to 23.2.
+  { path: "/services/cybersecurity-services/", 320: 23.2, 390: 34 },
   { path: "/products/aegis-dns/", 320: 23.2, 390: 36.8 },
   { path: "/industries/medical-offices/", 320: 23.2, 390: 36.8 },
 ];

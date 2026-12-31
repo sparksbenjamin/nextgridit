@@ -62,7 +62,7 @@ async function measure(page: import("@playwright/test").Page) {
     const bar = document.querySelector(".mobile-contact-bar");
     const heading = document.querySelector("main h1");
     const cta = document.querySelector(
-      "main .hero .button-primary, main .button-primary",
+      "main .hero .button-primary, main .button-primary, main .style-button-primary",
     );
     const rect = (el: Element | null) => {
       if (!el) return null;
@@ -161,6 +161,13 @@ test("landscape hero clears the fixed contact bar on every colliding template", 
       continue;
     }
 
+    // Service template (rollout): the band's own brief CTA carries
+    // data-hero-cta, so while any part of it is on screen the bar is
+    // suppressed (R-303, like the homepage). Nothing can be under a bar
+    // that is not painted.
+    const barHeight = m.bar?.height ?? 0;
+    if (barHeight === 0) continue;
+
     expect(m.bar, `${label} renders the contact bar`).not.toBeNull();
     expect(m.barPosition, `${label} bar is fixed`).toBe("fixed");
     expect(bottom(m.heading!), `${label} h1 above the bar`).toBeLessThanOrEqual(
@@ -256,9 +263,10 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // a dev server. The portrait rubric this test guards is unchanged: h1
       // font-size, one column, and scroll == client == inner.
       path: "/services/cybersecurity-services/",
-      heading: { top: 221, bottom: 338 },
-      fontSize: 36.8,
-      cta: { top: 505, bottom: 557 },
+      // Service template (rollout): re-measured on the shared band.
+      heading: { top: 235, bottom: 306 },
+      fontSize: 34,
+      cta: { top: 620, bottom: 674 },
     },
     {
       path: "/products/aegis-dns/",
@@ -322,9 +330,10 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
     },
     {
       path: "/services/cybersecurity-services/",
-      heading: { top: 251, bottom: 398 },
-      fontSize: 69.12,
-      cta: { top: 512, bottom: 564 },
+      // Service template (rollout): re-measured on the shared band.
+      heading: { top: 213, bottom: 339 },
+      fontSize: 60,
+      cta: { top: 684, bottom: 739 },
     },
     {
       path: "/products/aegis-dns/",

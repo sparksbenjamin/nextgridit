@@ -167,7 +167,7 @@ export function ServicePageTemplate({
   return (
     <>
       <OpeningBand
-        eyebrow={service.shortLabel}
+        eyebrow={service.kicker ?? service.shortLabel}
         title={service.title}
         headline={fill.headline}
         body={service.summary}
@@ -192,6 +192,23 @@ export function ServicePageTemplate({
         <section className="style-section" id="scope" aria-labelledby="what-you-get">
           <div id="what-you-get" />
           <SectionHeading>What you get</SectionHeading>
+          {/* The record's own description — it carries each service's
+              limit sentences (R-288) and provider caveats, which must
+              stay visible. The insurance page (the worked example) is the
+              one exception: its copy ruling replaces the block. */}
+          <p className="style-body">{service.description}</p>
+          {service.deploymentNote && (
+            <p className="style-body">
+              {service.deploymentNote.text}{" "}
+              <Link
+                href={service.deploymentNote.href}
+                className="text-link"
+              >
+                {service.deploymentNote.linkLabel}
+              </Link>
+              .
+            </p>
+          )}
           <ul className="style-check-list">
             {service.deliverables.map((item) => (
               <li key={item}>{item}</li>
@@ -220,8 +237,11 @@ export function ServicePageTemplate({
           </ol>
         </section>
 
-        <section className="style-section style-panel" aria-labelledby="price-and-limits">
-          <div id="investment" />
+        <section
+          className="style-section style-panel"
+          id="investment"
+          aria-labelledby="price-and-limits"
+        >
           <div id="price-and-limits" />
           <SectionHeading>
             {showsOwnPrice ? "Price and limits" : "How pricing works"}

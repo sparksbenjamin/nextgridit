@@ -1083,7 +1083,9 @@ html[data-theme="dark"] .meet-aegis-link {
   margin: 0 0 16px;
   font-size: clamp(34px, 5vw, 60px);
   line-height: 1.05;
-  letter-spacing: -0.03em;
+  /* The authored service-page h1 tracking (text-spacing-override pins
+     -0.04em so a user override can still win, R-611). */
+  letter-spacing: -0.04em;
   font-weight: 600;
 }
 .style-band-headline {
@@ -1263,7 +1265,8 @@ html[data-theme="dark"] .meet-aegis-link {
 }
 
 .style-section {
-  padding: clamp(40px, 5vw, 64px) 0 0;
+  /* Rollout item 2: at least 48px between sections and panels. */
+  padding: clamp(48px, 5vw, 64px) 0 0;
 }
 .style-body {
   margin: 0 0 16px;
@@ -1428,7 +1431,7 @@ html[data-theme="dark"] .meet-aegis-link {
   margin: 0 0 64px;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 20px;
 }
 .style-steps li > div {
@@ -1475,7 +1478,7 @@ html[data-theme="dark"] .meet-aegis-link {
 /* Fix 9: three labelled groups instead of a pile of links. */
 .style-related-groups {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   gap: 24px 48px;
 }
 .style-related-label {
@@ -1659,7 +1662,7 @@ html[data-theme="dark"] .meet-aegis-link {
   /* Round 4 item 1: on a phone the gate sits earlier in the track so the
      centred "evidence" label cannot reach the right-hand "result" label. */
   .idw-gate-wall {
-    left: calc(130px + 10px + (100% - 130px - 10px - 14px - 10px) * 0.4);
+    left: calc(130px + 10px + (100% - 130px - 10px - 14px - 10px) * 0.36);
   }
   .idw-label {
     white-space: normal;
@@ -1774,5 +1777,33 @@ html[data-theme="dark"] .meet-aegis-link {
 @media (max-width: 700px) {
   .style-steps {
     margin-bottom: 48px;
+  }
+}
+
+/* Service template: the extras sections (kept from the old template) take
+   the shared section air so no two sections sit flush. */
+.detail-section.style-section {
+  padding-top: clamp(48px, 5vw, 64px);
+}
+/* Phone: the gate tag drops to its own line under the other header
+   labels, still centred on the wall. */
+@media (max-width: 700px) {
+  .style-drawing-tags {
+    margin-bottom: 34px;
+  }
+  .style-drawing-tags .style-drawing-tag:nth-child(2) {
+    position: absolute;
+    top: 24px;
+    margin-left: calc(36% + 3px);
+    transform: translateX(-50%);
+  }
+}
+
+/* The shared short-portrait band (globals.css compresses the old detail
+   heroes here): the template's band h1 compresses the same way, so a
+   320x568 phone keeps the heading small enough to clear the fold. */
+@media (max-width: 640px) and (max-height: 640px) {
+  .style-h1 {
+    font-size: clamp(1.45rem, 3.2vw, 1.8rem);
   }
 }

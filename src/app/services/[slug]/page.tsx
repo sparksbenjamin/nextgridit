@@ -113,7 +113,11 @@ export default async function ServiceDetailPage({
         .slice(0, 3);
 
   return (
-    <ServicePageTemplate
+    <>
+      <JsonLd id={`breadcrumb-schema-${service.slug}`} data={breadcrumbSchema} />
+      <JsonLd id={`faq-schema-${service.slug}`} data={faqSchema} />
+      <JsonLd id={`service-schema-${service.slug}`} data={serviceSchema} />
+      <ServicePageTemplate
       service={service}
       breadcrumb={
         <nav className="breadcrumbs breadcrumbs--service" aria-label="Breadcrumb">
@@ -265,18 +269,8 @@ export default async function ServiceDetailPage({
           )
         );
       })}
-      <section className="detail-section style-section">
-        <p className="eyebrow mb-3">Good questions</p>
-        <h2>Questions before you start</h2>
-        <div className="faq-list">
-          {service.faq.map((item) => (
-            <details key={item.question}>
-              <summary>{item.question}</summary>
-              <p>{item.answer}</p>
-            </details>
-          ))}
-        </div>
-      </section>
+      {/* The old FAQ section is gone — the template's QuestionList renders
+          the record's FAQs once. */}
       <section className="detail-section style-section">
         <h2>Relevant to your organization.</h2>
         <div className="related-grid">
@@ -400,5 +394,6 @@ export default async function ServiceDetailPage({
       )}
       <ProjectCTA title="Let’s work through your next step." />
     </ServicePageTemplate>
+    </>
   );
 }

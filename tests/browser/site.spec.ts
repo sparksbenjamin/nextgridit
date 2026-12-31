@@ -5604,10 +5604,12 @@ test("AI security service is discoverable from core routes and exposes guardrail
   const faqSchema = JSON.parse(
     (await page.locator("script#faq-schema-ai-security").textContent()) ?? "{}",
   );
-  const visibleFaqs = await main.locator(".faq-list details").count();
+  // Service template (rollout): the FAQ list renders with the shared
+  // .style-questions classes.
+  const visibleFaqs = await main.locator(".style-questions details").count();
   expect(faqSchema.mainEntity).toHaveLength(visibleFaqs);
   const visibleQuestions = await main
-    .locator(".faq-list summary")
+    .locator(".style-questions summary")
     .allTextContents();
   expect(
     faqSchema.mainEntity.map((item: { name: string }) => item.name),
@@ -5672,7 +5674,7 @@ test("AI security service is discoverable from core routes and exposes guardrail
     ),
     "ai-security overflow at 320 with 200% text",
   ).toBe(true);
-  const firstQuestion = page.locator(".faq-list summary").first();
+  const firstQuestion = page.locator(".style-questions summary").first();
   await expect(firstQuestion).toContainText(
     "What is AI security, and how is it different from AI implementation?",
   );
@@ -6377,11 +6379,14 @@ test("aegis WAF hero breadcrumb clears 4.5:1 in both themes", async ({ page }) =
     .getByRole("button", { name: "Light", exact: true })
     .click();
   await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
-  await page.goto("/services/security-audits-pentesting/?cb=r277-scope");
+  // Service template (rollout): the service pages carry their breadcrumb
+  // on the dark band, so the light-surface scope check reads an industry
+  // page instead — the invariant it guards is unchanged.
+  await page.goto("/industries/medical-offices/?cb=r277-scope");
   await page.evaluate(() => document.fonts.ready);
   const scoped = await page.evaluate(() => {
     const link = document.querySelector<HTMLAnchorElement>(
-      'nav.breadcrumbs a[href="/services/"]',
+      'nav.breadcrumbs a[href="/industries/"]',
     );
     if (!link) return null;
     return getComputedStyle(link).color;

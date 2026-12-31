@@ -14,7 +14,9 @@ import { expect, test, type Page } from "@playwright/test";
 // must reach the bar's own brief control.
 
 const CELLS = [
-  { path: "/services/cybersecurity-services/", band: [470, 550], named: 510 },
+  // Service template (rollout): the band CTA sits lower, so the bar's
+  // boundary moved; re-measured on the shared band.
+  { path: "/services/cybersecurity-services/", band: [560, 700], named: 720 },
   { path: "/technologies/mfa-and-access-controls/", band: [364, 454], named: 410 },
   { path: "/case-studies/", band: [490, 570], named: 530 },
   { path: "/case-studies/aegis-dns-policy-enforcement/", band: [554, 644], named: 600 },

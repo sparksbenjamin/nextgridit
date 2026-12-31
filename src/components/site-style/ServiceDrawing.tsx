@@ -17,19 +17,22 @@ export type FamilySpec = {
 };
 
 export const FAMILIES = {
+  // Rollout item 4: this is NOT the insurance drawing (questionnaire lines
+  // through an evidence check) — the verification family for the other
+  // assessment services shows controls checked against the standard.
   verification: {
     rows: [
-      ["MFA on email", true],
-      ["Endpoint detection", true],
-      ["Backup restored", false],
-      ["Response plan", true],
-      ["Training records", false],
-      ["Remote access MFA", true],
-      ["Admin accounts", false],
+      ["Access control", true],
+      ["Audit logging", true],
+      ["Encryption at rest", false],
+      ["Incident plan", true],
+      ["Vendor access", false],
+      ["Backups", true],
+      ["Retention", false],
     ],
-    gate: "evidence",
-    left: "questionnaire",
-    right: "proven / fix list",
+    gate: "the standard",
+    left: "controls",
+    right: "result",
   },
   transition: {
     rows: [
@@ -41,9 +44,9 @@ export const FAMILIES = {
       ["Backups", true],
       ["Records", false],
     ],
-    gate: "handover checklist",
-    left: "with the provider",
-    right: "in your hands",
+    gate: "the handover",
+    left: "provider",
+    right: "yours",
   },
   cleanup: {
     rows: [
@@ -57,7 +60,7 @@ export const FAMILIES = {
     ],
     gate: "the fix list",
     left: "findings",
-    right: "fixed, in order",
+    right: "fixed",
   },
   network: {
     rows: [
@@ -71,7 +74,7 @@ export const FAMILIES = {
     ],
     gate: "the survey",
     left: "the site",
-    right: "working where people are",
+    right: "coverage",
   },
   ai: {
     rows: [
@@ -83,9 +86,9 @@ export const FAMILIES = {
       ["Access keys", false],
       ["Reviews", true],
     ],
-    gate: "the tool, not the prompt",
+    gate: "the tool",
     left: "requests",
-    right: "within the limits",
+    right: "in limits",
   },
   response: {
     rows: [
@@ -98,8 +101,8 @@ export const FAMILIES = {
       ["Retest", true],
     ],
     gate: "the plan",
-    left: "the first steps",
-    right: "a path back",
+    left: "first steps",
+    right: "path back",
   },
   leadership: {
     rows: [
@@ -111,9 +114,9 @@ export const FAMILIES = {
       ["Reporting", false],
       ["Reviews", true],
     ],
-    gate: "the security plan",
-    left: "the questions",
-    right: "a practical plan",
+    gate: "the plan",
+    left: "questions",
+    right: "a plan",
   },
   briefing: {
     rows: [
@@ -127,7 +130,7 @@ export const FAMILIES = {
     ],
     gate: "the briefing",
     left: "your staff",
-    right: "what they can use",
+    right: "usable",
   },
   build: {
     rows: [
@@ -140,8 +143,8 @@ export const FAMILIES = {
       ["The docs", true],
     ],
     gate: "the build",
-    left: "one manual task",
-    right: "a script you own",
+    left: "manual task",
+    right: "a script",
   },
 } as const;
 
@@ -275,7 +278,7 @@ export function ServiceDrawing({ family }: { family: keyof typeof FAMILIES }) {
         <span className="style-drawing-tag">{spec.right}</span>
       </div>
       <p className="style-drawing-alt">
-        {spec.left} passes through {spec.gate} and comes out {spec.right}.
+        {spec.left} pass through {spec.gate} and come out {spec.right}.
         Illustration, not a live engagement.
       </p>
       <div className="idw-rows">
