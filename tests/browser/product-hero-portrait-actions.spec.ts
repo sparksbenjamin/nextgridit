@@ -32,16 +32,16 @@ const PINS_390: Record<string, { h1: [number, number]; cta: [number, number] }> 
   // Batch 2: the product heroes moved onto the shared opening band; the
   // dns hero's CTA re-measured 422/474 — same rhythm as the other band
   // heroes, still clear of the bar.
-  "/products/aegis-dns/": { h1: [188, 223], cta: [417, 469] },
+  "/products/aegis-dns/": { h1: [188, 223], cta: [417, 489] },
   // Row F (2026-12-29): the aegis-api-mcp hero description is one line
   // longer (enforcement clause); CTA re-measured 367/418 — same box the
   // dns hero had before its row-F re-measure — still clear of the bar.
   // Batch 2: band hero — description wraps one line longer.
-  "/products/aegis-api-mcp/": { h1: [211, 246], cta: [385, 436] },
-  "/products/aegis-ai-dlp/": { h1: [188, 223], cta: [445, 496] },
-  "/products/exploit-detections/": { h1: [188, 223], cta: [389, 441] },
-  "/products/dns-blocking/": { h1: [188, 223], cta: [334, 386] },
-  "/products/exposure-intelligence/": { h1: [188, 223], cta: [307, 358] },
+  "/products/aegis-api-mcp/": { h1: [211, 246], cta: [385, 457] },
+  "/products/aegis-ai-dlp/": { h1: [188, 223], cta: [445, 517] },
+  "/products/exploit-detections/": { h1: [188, 223], cta: [389, 462] },
+  "/products/dns-blocking/": { h1: [188, 223], cta: [334, 407] },
+  "/products/exposure-intelligence/": { h1: [188, 223], cta: [307, 379] },
 };
 
 type Box = { y: number; height: number };
@@ -80,7 +80,10 @@ async function measure(page: import("@playwright/test").Page) {
         };
       });
     const heading = document.querySelector("main h1")!;
-    const cta = document.querySelector("main .button-primary");
+    // Batch 2 round 1: the band buttons are style-button-primary.
+    const cta = document.querySelector(
+      "main .button-primary, main .style-button-primary",
+    );
     return {
       bar: barRect
         ? { y: barRect.y, height: barRect.height, x: barRect.x }

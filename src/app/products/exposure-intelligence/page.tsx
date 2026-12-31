@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight, IconMail } from "@tabler/icons-react";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
@@ -37,9 +38,11 @@ export default function ExposureIntelligencePage() {
         title="Exposure Intelligence."
         headline="In development. Not available yet; no date announced."
         breadcrumb={<Breadcrumbs items={breadcrumb} />}
+        drawing={<BandFacts rows={[["Status", "In development, not available"], ["Release date", "None announced"]]} />}
       >
+          <div className="style-band-actions">
         <a
-                  className="button-primary"
+                  className="style-button style-button-primary"
                   href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
                     "Exposure Intelligence question",
                   )}`}
@@ -51,17 +54,20 @@ export default function ExposureIntelligencePage() {
                   Contact NextGridIT
                   <IconArrowRight size={18} aria-hidden="true" />
                 </Link>
+          </div>
         </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="exposure-intelligence-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="exposure-intelligence-page-schema" data={webPageSchema} />
 
       <section className="detail-section">
-        <p className="theme-copy max-w-prose">
+                  <p className="theme-copy max-w-prose">
           Exposure Intelligence is the single dashboard for your
           organization&apos;s public exposure. It shows what exists, what each
           thing is, who owns it, what should be scanned and how, what our checks
-          found, what changed, and what to fix first. It is not a vulnerability
+          found, what changed, and what to fix first.</p>
+      <p className="theme-copy max-w-prose">
+        It is not a vulnerability
           scanner: it tells you where to point the scanner you already own. It
           is in development — there is nothing to buy and nothing to try yet.
         </p>
@@ -117,8 +123,7 @@ export default function ExposureIntelligencePage() {
               Your browser cannot play this video.{" "}
               <a href="#exposure-intelligence-explainer-transcript">
                 Read the transcript
-              </a>
-              .
+              </a>.
             </p>
           </video>
           <figcaption
@@ -166,8 +171,7 @@ export default function ExposureIntelligencePage() {
           written up in the{" "}
           <Link href="/case-studies/" className="text-link">
             sanitized case studies
-          </Link>
-          .
+          </Link>.
         </p>
       </section>
     </div>

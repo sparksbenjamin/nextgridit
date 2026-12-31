@@ -267,7 +267,7 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // compacted the band breadcrumb to one line, moving the heading up.
       heading: { top: 225, bottom: 296 },
       fontSize: 34,
-      cta: { top: 574, bottom: 628 },
+      cta: { top: 570, bottom: 624 },
     },
     {
       path: "/products/aegis-dns/",
@@ -275,7 +275,7 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // 34px heading; the one-line band breadcrumb moved everything up.
       heading: { top: 188, bottom: 223 },
       fontSize: 34,
-      cta: { top: 417, bottom: 469 },
+      cta: { top: 417, bottom: 489 },
     },
   ];
 
@@ -335,14 +335,14 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
       // compacted the band breadcrumb (one line), everything up ~5px.
       heading: { top: 208, bottom: 334 },
       fontSize: 60,
-      cta: { top: 624, bottom: 679 },
+      cta: { top: 620, bottom: 675 },
     },
     {
       path: "/products/aegis-dns/",
       // Batch 2: band hero, measured on the export.
       heading: { top: 208, bottom: 271 },
       fontSize: 60,
-      cta: { top: 494, bottom: 546 },
+      cta: { top: 494, bottom: 567 },
     },
   ];
 

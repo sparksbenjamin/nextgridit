@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { FlowSteps } from "@/components/content/FlowSteps";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -89,9 +90,11 @@ export default function AegisApiMcpPage() {
         title="Aegis API-MCP."
         headline="Give an AI agent a hand-picked list of HTTP endpoints as MCP tools — the limits are in the tool, not the prompt."
         breadcrumb={<Breadcrumbs items={breadcrumb} />}
+        drawing={<BandFacts rows={[["Version", "1.0"], ["Price", "Free"], ["License", "MIT"]]} />}
       >
+          <div className="style-band-actions">
         <a
-                  className="button-primary"
+                  className="style-button style-button-primary"
                   href={quickStart}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -107,6 +110,7 @@ export default function AegisApiMcpPage() {
                   All NextGridIT products
                   <IconArrowRight size={17} aria-hidden="true" />
                 </Link>
+          </div>
         </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-api-mcp-breadcrumb-schema" data={breadcrumbSchema} />
@@ -154,13 +158,15 @@ export default function AegisApiMcpPage() {
       </section>
       <section className="detail-section" id="walkthrough">
         <h2>A 64-second run on a synthetic fixture.</h2>
-        <p className="theme-copy max-w-prose">
+                  <p className="theme-copy max-w-prose">
           A capture of the path above, against a local fixture service: the
           config file, <code>docker compose up -d</code>, an MCP client
           connecting to <code>/mcp/github/sse</code> with the key from{" "}
           <code>api_keys</code>, then one call to{" "}
           <code>github_list_issues</code> that returns the fixture&apos;s two
-          fictional issues. Everything on screen is synthetic — no real
+          fictional issues.</p>
+      <p className="theme-copy max-w-prose">
+        Everything on screen is synthetic — no real
           repository, token, endpoint or customer data. It demonstrates one
           configured read; it is not a coverage or performance claim.
         </p>

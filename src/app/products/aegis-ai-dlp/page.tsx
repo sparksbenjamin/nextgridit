@@ -9,6 +9,7 @@ import {
 } from "@tabler/icons-react";
 import { FlowSteps } from "@/components/content/FlowSteps";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -64,9 +65,11 @@ export default function AegisAiDlpPage() {
         title="Aegis AI DLP."
         headline="A protected browser composer for AI-assisted workflows, in development: the draft is held and inspected locally, then released only on an allow decision."
         breadcrumb={<Breadcrumbs items={breadcrumb} />}
+        drawing={<BandFacts rows={[["Status", "In development, private preview"], ["Public install", "Not available"]]} />}
       >
+          <div className="style-band-actions">
         <a
-                  className="button-primary"
+                  className="style-button style-button-primary"
                   href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
                     "Aegis AI DLP design-partner access",
                   )}`}
@@ -78,6 +81,7 @@ export default function AegisAiDlpPage() {
                   All NextGridIT products
                   <IconArrowRight size={17} aria-hidden="true" />
                 </Link>
+          </div>
         </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-ai-dlp-breadcrumb-schema" data={breadcrumbSchema} />
@@ -191,8 +195,7 @@ export default function AegisAiDlpPage() {
           See how scoped control work like this is written up in the{" "}
           <Link href="/case-studies/" className="text-link">
             sanitized case studies
-          </Link>
-          .
+          </Link>.
         </p>
       </section>
       <section className="detail-section">

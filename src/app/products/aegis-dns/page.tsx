@@ -11,6 +11,7 @@ import {
 import { FlowSteps } from "@/components/content/FlowSteps";
 import { InPageJumpLink } from "@/components/content/InPageJumpLink";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -88,9 +89,11 @@ export default function AegisDnsPage() {
         title="Aegis DNS firewall."
         headline="A self-hosted DNS firewall in development: a resolver that answers permitted names and refuses blocked ones — the limits are in the tool, not the prompt."
         breadcrumb={<Breadcrumbs items={breadcrumb} />}
+        drawing={<BandFacts rows={[["Status", "In development"], ["Source", "Public"], ["Supported release", "None yet"]]} />}
       >
+          <div className="style-band-actions">
         <a
-                  className="button-primary"
+                  className="style-button style-button-primary"
                   href={guide}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -115,6 +118,7 @@ export default function AegisDnsPage() {
                   Contact NextGridIT
                   <IconArrowRight size={17} aria-hidden="true" />
                 </Link>
+          </div>
         </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-dns-breadcrumb-schema" data={breadcrumbSchema} />
@@ -129,12 +133,14 @@ export default function AegisDnsPage() {
           not a supported release.
         </p>
         <h2>Contain a domain, verify it, reverse it.</h2>
-        <p className="theme-copy max-w-prose">
+                  <p className="theme-copy max-w-prose">
           The evaluator&apos;s path is a scoped policy change: contain one
           domain, confirm the answer, and reverse the change if the indicator
           was wrong. The public REST acceptance test below exercises that loop
           through the authenticated management API, with the tested result and
-          its limit stated plainly. Automated threats compress response time;
+          its limit stated plainly.</p>
+      <p className="theme-copy max-w-prose">
+        Automated threats compress response time;
           programmable controls can shorten the path from decision to
           enforcement.
         </p>
@@ -191,13 +197,15 @@ export default function AegisDnsPage() {
           </p>
         </div>
         <h2 className="mt-10" id="what-it-is">What it is.</h2>
-        <p className="theme-copy max-w-prose">
+                  <p className="theme-copy max-w-prose">
           Aegis DNS is a DNS threat detection, intelligence and response
           platform in development. What runs today is the layer underneath
           that aim: a self-hosted DNS firewall — a resolver answering
           permitted names from an upstream and refusing blocked ones, driven
           from policy snapshots you can change at runtime through a REST API
-          or MCP server. It runs as a container, keeps working while its
+          or MCP server.</p>
+      <p className="theme-copy max-w-prose">
+        It runs as a container, keeps working while its
           management surface is down, and records every change in an audit
           chain you can verify. It is not a SIEM, a case manager or a general
           log store.
@@ -470,8 +478,7 @@ docker compose -f examples/local-demo/compose.yaml down`}</code>
           See how a scoped policy change like this is written up in the{" "}
           <Link href="/case-studies/" className="text-link">
             sanitized case studies
-          </Link>
-          .
+          </Link>.
         </p>
       </section>
       <section className="detail-section">

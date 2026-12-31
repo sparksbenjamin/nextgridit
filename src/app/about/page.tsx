@@ -5,6 +5,7 @@ import { IconArrowRight, IconBrandLinkedin, IconCheck } from "@tabler/icons-reac
 import { JsonLd } from "@/components/content/JsonLd";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 
@@ -51,6 +52,15 @@ export default function AboutPage() {
             <span aria-hidden="true">/</span>
             <span aria-current="page">About</span>
           </nav>
+        }
+        drawing={
+          <BandFacts
+            rows={[
+              ["Based in", "Seneca, South Carolina"],
+              ["Experience", "20+ years of professional IT"],
+              ["Research", "Microsoft MSRC and HackerOne"],
+            ]}
+          />
         }
       />
       <div className="page-shell container">
@@ -145,8 +155,7 @@ export default function AboutPage() {
             Projects include helping businesses{" "}
             <Link href="/services/msp-transition/" className="text-link">
               transition away from an MSP
-            </Link>
-            , recovering municipal infrastructure access after a vendor
+            </Link>, recovering municipal infrastructure access after a vendor
             departure, strengthening Microsoft 365 environments, and
             prioritizing security findings for medical practices.
           </p>
@@ -158,8 +167,7 @@ export default function AboutPage() {
             For a plain summary of what NextGridIT is and offers, see the{" "}
             <Link href="/company-facts/" className="text-link">
               company facts
-            </Link>
-            .
+            </Link>.
           </p>
         </div>
         <ul className="check-list">

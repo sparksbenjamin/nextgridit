@@ -125,7 +125,12 @@ test.describe("R-751 back restoration", () => {
         // Fixed-wait audit: poll the restore instead of one read after a
         // fixed 600 ms — same tolerance, bounded wait.
         await expect
-          .poll(() => scrollY(page), {
+          .poll(async () => {
+            const a = await scrollY(page);
+            await page.waitForTimeout(250);
+            const b = await scrollY(page);
+            return a === b ? b : Number.NaN;
+          }, {
             timeout: 5000,
             message: `${frag.path}${frag.anchor} at ${width}: restore to before=${before}`,
           })
@@ -139,7 +144,12 @@ test.describe("R-751 back restoration", () => {
         // Forward after the same sequence starts at the top (R-708/R-724).
         await page.evaluate(() => history.forward());
         await expect
-          .poll(() => scrollY(page), {
+          .poll(async () => {
+            const a = await scrollY(page);
+            await page.waitForTimeout(250);
+            const b = await scrollY(page);
+            return a === b ? b : Number.NaN;
+          }, {
             timeout: 5000,
             message: `forward after ${frag.path} starts at the top`,
           })
@@ -169,7 +179,12 @@ test.describe("R-751 back restoration", () => {
 
           await page.evaluate(() => history.back());
           await expect
-            .poll(() => scrollY(page), {
+            .poll(async () => {
+            const a = await scrollY(page);
+            await page.waitForTimeout(250);
+            const b = await scrollY(page);
+            return a === b ? b : Number.NaN;
+          }, {
               timeout: 5000,
               message: `${carrier.path} y0=${y0} at ${width}: restore to before=${before}`,
             })
@@ -229,7 +244,12 @@ test.describe("R-751 back restoration", () => {
           page.evaluate(() => history.back()),
         ]);
         await expect
-          .poll(() => scrollY(page), {
+          .poll(async () => {
+            const a = await scrollY(page);
+            await page.waitForTimeout(250);
+            const b = await scrollY(page);
+            return a === b ? b : Number.NaN;
+          }, {
             timeout: 5000,
             message: `${cell.path} -> ${cell.to} at ${width}: Back restores departure ${y0}`,
           })
@@ -257,7 +277,12 @@ test.describe("R-751 back restoration", () => {
         await hopToAnotherRoute(page);
         await page.evaluate(() => history.back());
         await expect
-          .poll(() => scrollY(page), {
+          .poll(async () => {
+            const a = await scrollY(page);
+            await page.waitForTimeout(250);
+            const b = await scrollY(page);
+            return a === b ? b : Number.NaN;
+          }, {
             timeout: 5000,
             message: `no-fragment control ${carrier.path} at ${width}: restore to before=${before}`,
           })
@@ -275,7 +300,12 @@ test.describe("R-751 back restoration", () => {
       await hopToAnotherRoute(page);
       await page.evaluate(() => history.back());
       await expect
-        .poll(() => scrollY(page), {
+        .poll(async () => {
+            const a = await scrollY(page);
+            await page.waitForTimeout(250);
+            const b = await scrollY(page);
+            return a === b ? b : Number.NaN;
+          }, {
           timeout: 5000,
           message: `/contact/#brief at ${width}: restore to before=${before}`,
         })
@@ -328,7 +358,12 @@ test.describe("R-751 back restoration", () => {
 
       await page.evaluate(() => history.back());
       await expect
-        .poll(() => scrollY(page), {
+        .poll(async () => {
+            const a = await scrollY(page);
+            await page.waitForTimeout(250);
+            const b = await scrollY(page);
+            return a === b ? b : Number.NaN;
+          }, {
           timeout: 5000,
           message: `InPageJumpLink Back at ${width}: restore to departure ${y0}`,
         })

@@ -157,7 +157,12 @@ for (const { width, height } of WIDTHS) {
     // Fixed-wait audit: poll the restore instead of one read after a
     // fixed 600 ms — same threshold, bounded wait.
     await expect
-      .poll(() => page.evaluate(() => Math.round(window.scrollY)), {
+      .poll(async () => {
+      const a = await page.evaluate(() => Math.round(window.scrollY));
+      await page.waitForTimeout(250);
+      const b = await page.evaluate(() => Math.round(window.scrollY));
+      return a === b ? b : Number.NaN;
+    }, {
         timeout: 5000,
         message: `entry with a stored position is not reset to 0 (before ${before})`,
       })

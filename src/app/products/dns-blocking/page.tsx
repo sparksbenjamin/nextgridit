@@ -8,6 +8,7 @@ import {
   IconInfoCircle,
 } from "@tabler/icons-react";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
@@ -79,9 +80,11 @@ export default function DnsBlockingPage() {
         title="DNS Blocking."
         headline="Blocklist feeds for the resolver you already run — not another resolver."
         breadcrumb={<Breadcrumbs items={breadcrumb} />}
+        drawing={<BandFacts rows={[["What it is", "Blocklist feeds"], ["Works with", "Pi-hole, AdGuard Home, Unbound or NextDNS"]]} />}
       >
+          <div className="style-band-actions">
         <a
-                  className="button-primary"
+                  className="style-button style-button-primary"
                   href={readme}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -93,6 +96,7 @@ export default function DnsBlockingPage() {
                   All NextGridIT products
                   <IconArrowRight size={17} aria-hidden="true" />
                 </Link>
+          </div>
         </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="dns-blocking-breadcrumb-schema" data={breadcrumbSchema} />
@@ -226,13 +230,15 @@ export default function DnsBlockingPage() {
       </section>
       <section className="detail-section">
         <h2>Check the raw format before you subscribe.</h2>
-        <p className="theme-copy max-w-prose mb-4">
+                  <p className="theme-copy max-w-prose mb-4">
           The hosts-style profiles — Home Safe, Family, and Aggressive — use one
           blocked name per line, prefixed with <code>0.0.0.0</code>, and their
           header says an entry covers the domain rather than its subdomains.
           The security profiles serve a different header, one that names{" "}
           <code>hostname</code> and preserves exact hostnames, so no single
-          header describes every file. Open the raw URL in a browser first: if
+          header describes every file.</p>
+      <p className="theme-copy max-w-prose mb-4">
+        Open the raw URL in a browser first: if
           the first lines do not match the format for that profile, you are
           looking at the wrong file for your resolver.
         </p>

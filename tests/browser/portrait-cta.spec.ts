@@ -164,11 +164,14 @@ test("320x568 hero controls clear the fixed contact bar on all templates", async
       ).toBeCloseTo(COMPRESSED_PX, 1);
     } else if (path.startsWith("/products/")) {
       // R-366 brought the PageIntro-based product heroes into the same
-      // short-portrait rule, so their headings compress too.
+      // short-portrait rule, so their headings compress too. Batch 2
+      // round 1: the band heroes with the At a glance panel compress a
+      // step further (the panel makes the band taller at 320).
+      const productPx = path === "/products/aegis-ssh-mcp/" ? COMPRESSED_PX : 20.8;
       expect(
         m.headingFontSize,
         `${label} product hero heading compressed`,
-      ).toBeCloseTo(COMPRESSED_PX, 1);
+      ).toBeCloseTo(productPx, 1);
     }
     if (!DETAIL_TEMPLATES.includes(path)) continue;
     // `/` suppresses the bar at this width (R-303); nothing can be covered.

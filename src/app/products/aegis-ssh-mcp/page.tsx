@@ -12,6 +12,7 @@ import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 
 const repo = "https://github.com/nextgridit-team/Aegis-SSH-MCP";
 const docs = `${repo}/blob/main/docs`;
@@ -103,7 +104,9 @@ export default function AegisSshMcpPage() {
         title="Aegis SSH-MCP."
         headline="Let an AI agent run approved SSH commands on your Linux hosts — without handing it a shell, a terminal, or your keys."
         breadcrumb={<Breadcrumbs items={breadcrumb} />}
+        drawing={<BandFacts rows={[["Version", "1.00"], ["Price", "Free"], ["License", "MIT"]]} />}
       >
+          <div className="style-band-actions">
         <p className="theme-copy max-w-prose mt-4">
                   The limits are in the tool, not the prompt: every command is
                   checked against the host&rsquo;s rule profile before SSH is even
@@ -126,6 +129,7 @@ export default function AegisSshMcpPage() {
                     <IconArrowUpRight size={17} aria-hidden="true" />
                   </a>
                 </div>
+          </div>
         </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-ssh-mcp-breadcrumb-schema" data={breadcrumbSchema} />
@@ -277,13 +281,15 @@ export default function AegisSshMcpPage() {
       <section className="detail-section" id="walkthrough">
         <p className="eyebrow mb-3">Recorded walkthrough</p>
         <h2>Six steps on one host.</h2>
-        <p className="theme-copy max-w-prose">
+                  <p className="theme-copy max-w-prose">
           A 28-second capture from a throwaway local deployment: the
           published bridge image, a fixture SSH host with a key-only,
           no-sudo account, and one host config on the shipped readonly-safe
           profile. It shows tool discovery, two allowed diagnostics, a
           refused sensitive read, a rejected shell chain, and a package
-          install that never reaches the host. This is a fixture, not a
+          install that never reaches the host.</p>
+      <p className="theme-copy max-w-prose">
+        This is a fixture, not a
           coverage or performance claim.
         </p>
         <figure className="mt-6">

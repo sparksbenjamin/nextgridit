@@ -50,12 +50,10 @@ export function LabsPageClient({
         body="Security research from NextGridIT, run by the same person who does the assessments."
         buttonLabel="See the services this informs"
         buttonHref="/services/"
-      />
-      <section className="relative overflow-hidden border-b border-[var(--border)]">
-        <div className="relative z-10 container mx-auto px-4 py-16 sm:px-6 lg:px-8">
-          <div className="labs-platforms">
+        drawing={
+          <div className="labs-platforms labs-platforms-band">
             <div>
-              <p className="eyebrow">Active research platforms</p>
+              <p className="labs-card-label">Active research platforms</p>
               <div className="labs-platform-tags">
                 {bugBountyPlatforms.map((item) => (
                   <span className="theme-chip" key={item}>
@@ -70,7 +68,10 @@ export function LabsPageClient({
               research track is active.
             </p>
           </div>
-
+        }
+      />
+      <section className="relative overflow-hidden border-b border-[var(--border)]">
+        <div className="relative z-10 container mx-auto px-4 py-16 sm:px-6 lg:px-8">
           <div className="mt-12 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
               <div className="mb-5 flex items-center gap-3 style-eyebrow labs-card-label theme-accent">
@@ -152,13 +153,14 @@ export function LabsPageClient({
               <h2 className="theme-heading text-2xl font-bold">
                 Hosted, local, and hybrid AI for analysis and code review.
               </h2>
-              <p className="theme-copy mt-4 leading-relaxed">
+                              <p className="theme-copy mt-4 leading-relaxed">
                 NextGrid Labs uses a mix of hosted frontier models and models we
                 run ourselves to accelerate technical analysis, code review, and
                 vulnerability triage. Hosted work sends prompts and data to the
                 provider under that provider&apos;s terms; local and hybrid
-                designs keep selected workloads closer to the source material.
-                Claude, OpenAI models, and Grok are named as providers we can
+                designs keep selected workloads closer to the source material.</p>
+      <p className="theme-copy mt-4 leading-relaxed">
+        Claude, OpenAI models, and Grok are named as providers we can
                 work with — naming them does not imply a partnership or
                 endorsement.
               </p>

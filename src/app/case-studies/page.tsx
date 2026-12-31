@@ -3,6 +3,7 @@ import { IconArrowRight } from "@tabler/icons-react";
 import { BriefLink } from "@/components/content/BriefLink";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { OpeningBand } from "@/components/site-style/OpeningBand";
+import { BandFacts } from "@/components/site-style/BandFacts";
 import Link from "next/link";
 import {
   createBreadcrumbSchema,
@@ -46,22 +47,27 @@ export default function CaseStudiesPage() {
     <>
       <JsonLd id="case-studies-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="case-studies-collection-schema" data={collectionSchema} />
-      {/* Batch 2: the shared dark opening band (H1 unchanged); the body
-          is the hub opening line, PAGE COPY verbatim — its last sentence
-          is the standing case-study honesty line and stays visible. */}
+      {/* Round 1 fix 1: the old hub line counted the Labs test as client
+          work. The headline and body are the round-1 brief, exactly. */}
       <OpeningBand
         eyebrow="From the project files"
         title="Real problems. Clearer outcomes."
-        headline="Four sanitized engagements, written up the same way each time."
-        body="Four sanitized engagements, written up the same way each time: the situation, what was done, what the handover looked like. Synthetic or sanitized fixtures, at the revision stated, with the observed outcome recorded."
-        buttonLabel="Bring your problem"
-        buttonHref="/contact/#brief"
+        headline="Three client projects and one Labs test."
+        body="The client examples are sanitized to protect private environments. The NextGrid Labs engineering case study is a public test record, not a client engagement."
         breadcrumb={
           <nav className="breadcrumbs" aria-label="Breadcrumb">
             <Link href="/">Home</Link>
             <span aria-hidden="true">/</span>
             <span aria-current="page">Case Studies</span>
           </nav>
+        }
+        drawing={
+          <BandFacts
+            rows={[
+              ["Client projects", "3, sanitized"],
+              ["Labs tests", "1, public record"],
+            ]}
+          />
         }
       >
         <BriefLink />
