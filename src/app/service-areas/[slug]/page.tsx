@@ -31,9 +31,104 @@ type Params = {
 // paragraphs of 60 words or less, and the sentences that carry a price
 // render as a list, one package per row, wording unchanged (Content's
 // rule was to keep every word, not to keep one block).
+type PriceRow = {
+  name?: string;
+  text: string;
+  detail?: string;
+  detailList?: string[];
+  limit?: string;
+};
 type DescriptionBlock =
   | { kind: "paragraph"; text: string }
-  | { kind: "prices"; items: string[] };
+  | { kind: "prices"; items: string[] }
+  | {
+      kind: "rows";
+      lead?: string;
+      rows: PriceRow[];
+      closing?: string;
+    };
+
+// Batch 3a round 2, item 4 (Content's anderson-greenville-price-rows
+// handoff, PAGE COPY verbatim): Anderson's price region renders as a
+// lead line, one row per package, the Readiness Review's own details
+// and limit, and the closing line. Every word, price and limit is the
+// live page's own.
+const ANDERSON_ROWS: DescriptionBlock = {
+  kind: "rows",
+  rows: [
+    {
+      name: "Cyber Insurance Readiness Review",
+      text: "$1,500 fixed",
+      detail:
+        "The Cyber Insurance Readiness Review is NextGridIT's lead offer for Anderson businesses with a policy: $1,500 fixed to walk your carrier's application or renewal questionnaire line by line, verify each control answer against real evidence, and deliver an underwriter-ready evidence pack, a prioritized fix list, and a one-hour walkthrough.",
+      detailList: [
+        "Multi-factor authentication on email and remote access",
+        "Endpoint detection coverage",
+        "Backups that have actually been restored",
+        "A written incident response plan",
+        "Staff training",
+      ],
+      limit:
+        "What the review does not do is promise coverage, approval, or any premium outcome; those decisions belong to the carrier.",
+    },
+    {
+      name: "Microsoft 365 Security Review",
+      text: "$1,250 (read-only, up to 50 users)",
+    },
+    {
+      name: "External Vulnerability Assessment",
+      text: "$2,500 (one primary domain, up to 32 public IPs)",
+    },
+    {
+      name: "HIPAA Security Risk Assessment",
+      text:
+        "$3,000 for one location with up to 15 workstations ($750 per additional location)",
+    },
+    {
+      name: "Assessment refresh",
+      text: "$1,750 when a risk analysis from the last 24 months exists",
+    },
+    {
+      name: "Ad hoc work",
+      text: "$125/hour with a one-hour remote minimum",
+    },
+  ],
+  closing:
+    "Up to the full assessment fee is credited toward a follow-on project booked within 60 days, capped at half the project fee, travel is included across Anderson County, and there is no retainer to buy.",
+};
+
+// Greenville: the first bullet held two packages; Content split it
+// into two rows. The remaining rows are the live page's own sentences.
+const GREENVILLE_ROWS: DescriptionBlock = {
+  kind: "rows",
+  rows: [
+    {
+      name: "HIPAA Security Risk Assessment",
+      text:
+        "$3,000 fixed for one location, up to 15 workstations ($750 per additional location; larger practices quoted inside the published $3,000-$7,000 range)",
+    },
+    {
+      name: "Assessment refresh",
+      text: "$1,750 when a risk analysis from the last 24 months exists",
+    },
+    {
+      name: "Microsoft 365 Security Review",
+      text: "$1,250 fixed — read-only, up to 50 users, with a prioritized fix list and a one-hour walkthrough.",
+    },
+    {
+      name: "External Vulnerability Assessment",
+      text: "$2,500 fixed for one primary domain, up to 32 public IPs.",
+    },
+    {
+      name: "Cyber Insurance Readiness Review",
+      text: "$1,500 fixed to walk your carrier's renewal questionnaire line by line and verify every control answer against real evidence.",
+    },
+  ],
+};
+
+// Greenville's lead-in sentence stays prose above the rows.
+const GREENVILLE_LEAD =
+  "Greenville engagements start where the money questions are concrete.";
 
 function splitDescription(description: string): DescriptionBlock[] {
   const sentences = description
@@ -182,10 +277,56 @@ export default async function ServiceAreaDetailPage({
   );
 
   // Seneca renders Content's PAGE COPY blocks as plain paragraphs.
-  const descriptionBlocks: DescriptionBlock[] =
+  let descriptionBlocks: DescriptionBlock[] =
     location.slug === "seneca-sc"
       ? SENECA_BLOCKS.map((text) => ({ kind: "paragraph", text }))
       : splitDescription(location.description);
+  if (location.slug === "anderson-sc") {
+    const rowsBlock = ANDERSON_ROWS;
+    // The rows block carries the Readiness Review's limit sentence and
+    // the credit/travel/no-retainer closing line itself, so the
+    // splitter's own paragraphs for them are dropped (fff38f5 review:
+    // each rendered twice).
+    const andersonReplaced = (block: DescriptionBlock) =>
+      block.kind === "prices" ||
+      (block.kind === "paragraph" &&
+        (block.text.startsWith("The fixed prices run") ||
+          block.text.startsWith("What the review does not do is promise") ||
+          block.text.startsWith(
+            "Up to the full assessment fee is credited",
+          )));
+    const insertAt = descriptionBlocks.findIndex(andersonReplaced);
+    descriptionBlocks = descriptionBlocks.filter(
+      (block) => !andersonReplaced(block),
+    );
+    descriptionBlocks.splice(
+      insertAt === -1 ? descriptionBlocks.length : insertAt,
+      0,
+      rowsBlock,
+    );
+    // the structured block replaces the price region; keep page order by
+    // re-inserting at the first price position
+    const firstPrice = descriptionBlocks.findIndex(
+      (block) => block.kind === "rows",
+    );
+    const rowsIdx = descriptionBlocks.indexOf(rowsBlock);
+    if (firstPrice !== rowsIdx && firstPrice >= 0) {
+      descriptionBlocks.splice(rowsIdx, 1);
+      descriptionBlocks.splice(firstPrice, 0, rowsBlock);
+    }
+  }
+  if (location.slug === "greenville-sc") {
+    const rowsBlock = GREENVILLE_ROWS;
+    descriptionBlocks = descriptionBlocks.flatMap((block) => {
+      if (block.kind !== "prices") return [block];
+      return [
+        { kind: "paragraph", text: GREENVILLE_LEAD } as DescriptionBlock,
+        rowsBlock,
+      ];
+    });
+    // any prose sentences swallowed into the old price region stay
+    // ahead of the rows via GREENVILLE_LEAD above.
+  }
 
   return (
     <>
@@ -222,7 +363,7 @@ export default async function ServiceAreaDetailPage({
             rows={[
               ["County", `${location.county}, South Carolina`],
               [
-                "Services offered here",
+                "Services include",
                 location.relatedServices
                   .map(getService)
                   .filter((service) => service !== undefined)
@@ -241,12 +382,45 @@ export default async function ServiceAreaDetailPage({
             <p className="theme-copy" key={index}>
               {block.text}
             </p>
-          ) : (
+          ) : block.kind === "prices" ? (
             <ul className="price-list" key={index}>
               {block.items.map((item) => (
                 <li key={item.slice(0, 32)}>{item}</li>
               ))}
             </ul>
+          ) : (
+            <div className="price-rows" key={index}>
+              {block.lead ? (
+                <p className="theme-copy">{block.lead}</p>
+              ) : null}
+              <ul className="price-list">
+                {block.rows.map((row) => (
+                  <li key={row.name ?? row.text.slice(0, 32)}>
+                    {row.name ? (
+                      <span className="price-row-line">
+                        <strong>{row.name}</strong> — {row.text}
+                      </span>
+                    ) : (
+                      row.text
+                    )}
+                    {row.detail ? <p className="theme-copy">{row.detail}</p> : null}
+                    {row.detailList ? (
+                      <ul className="price-evidence">
+                        {row.detailList.map((item) => (
+                          <li key={item}>{item}</li>
+                        ))}
+                      </ul>
+                    ) : null}
+                    {row.limit ? (
+                      <p className="theme-copy price-limit">{row.limit}</p>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+              {block.closing ? (
+                <p className="theme-copy price-closing">{block.closing}</p>
+              ) : null}
+            </div>
           ),
         )}
         <div className="resource-grid mt-6">

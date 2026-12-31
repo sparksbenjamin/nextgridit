@@ -74,7 +74,7 @@ export function LabsPageClient({
         <div className="relative z-10 container mx-auto px-4 py-16 sm:px-6 lg:px-8">
           <div className="mt-12 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-5 flex items-center gap-3 style-eyebrow labs-card-label theme-accent">
+              <div className="mb-5 flex items-center gap-3 on-page-label labs-card-label theme-accent">
                 <IconTargetArrow className="h-5 w-5" />
                 Current Research Focus
               </div>
@@ -102,7 +102,7 @@ export function LabsPageClient({
             </section>
 
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-5 flex items-center gap-3 style-eyebrow labs-card-label theme-accent">
+              <div className="mb-5 flex items-center gap-3 on-page-label labs-card-label theme-accent">
                 <IconBug className="h-5 w-5" />
                 Research Methodology
               </div>
@@ -112,7 +112,7 @@ export function LabsPageClient({
                     key={item.title}
                     className="rounded-2xl border border-[var(--border)] bg-[var(--background-elevated)] px-4 py-4"
                   >
-                    <p className="style-eyebrow labs-card-label-sm">
+                    <p className="on-page-label labs-card-label-sm">
                       {item.title}
                     </p>
                     <p className="theme-copy mt-2 text-sm leading-6">
@@ -126,7 +126,7 @@ export function LabsPageClient({
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-4 flex items-center gap-3 style-eyebrow labs-card-label theme-accent-strong">
+              <div className="mb-4 flex items-center gap-3 on-page-label labs-card-label theme-accent-strong">
                 <IconShieldLock className="h-5 w-5" />
                 From Research to Remediation
               </div>
@@ -146,7 +146,7 @@ export function LabsPageClient({
             </section>
 
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-4 flex items-center gap-3 style-eyebrow labs-card-label theme-accent-strong">
+              <div className="mb-4 flex items-center gap-3 on-page-label labs-card-label theme-accent-strong">
                 <IconCpu2 className="h-5 w-5" />
                 AI for Research
               </div>
@@ -180,7 +180,7 @@ export function LabsPageClient({
             . Labs is for the research.
           </p>
           <div className="mt-10">
-            <p className="style-eyebrow labs-card-label theme-accent">
+            <p className="on-page-label labs-card-label theme-accent">
               Published research
             </p>
             <p className="theme-copy mt-4 max-w-3xl leading-relaxed">

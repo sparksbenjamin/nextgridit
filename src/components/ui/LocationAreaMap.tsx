@@ -37,7 +37,7 @@ export const LocationAreaMap = memo(function LocationAreaMap({
   );
 
   return (
-    <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-strong)] p-4">
+    <div className="relative flex flex-col min-h-[320px] items-center justify-center overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-strong)] p-4 self-start">
       <div
         className="pointer-events-none absolute left-1/2 top-1/2 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[60px]"
         style={{ backgroundColor: "var(--hero-glow-two)" }}

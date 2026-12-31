@@ -2647,3 +2647,82 @@ main > div.page-shell.container {
   letter-spacing: 0.06em;
   color: var(--muted-soft);
 }
+
+
+/* ============================================================
+   Batch 3a round 2, item 2: style-eyebrow is band-only. The on-page
+   label style (what the Labs cards already use) is this:
+   ============================================================ */
+.on-page-label {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--muted-soft);
+}
+
+
+/* Batch 3a round 2, item 4: one row per package. */
+.price-rows .price-list li {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.price-rows .price-list li strong {
+  color: var(--foreground);
+}
+.price-evidence {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.price-evidence li {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--muted);
+  padding-left: 16px;
+  position: relative;
+}
+.price-evidence li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 0.6em;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+.price-limit {
+  font-size: 14px;
+}
+
+
+/* Batch 3a round 2: prose links on the dark glass cards need the
+   brighter accent in dark theme (the plain accent is 2.08:1 there). */
+.glass-card-link {
+  color: var(--accent-strong);
+}
+:root[data-theme="light"] .glass-card-link {
+  color: var(--accent);
+}
+
+
+/* Batch 3a round 3: name and price on one line; the detail stack
+   wraps below it. The closing line gets 16px of air. */
+.price-row-line {
+  display: block;
+}
+.price-closing {
+  margin: 16px 0;
+}
+
+
+/* Batch 3a round 3, item 4: the compliance cards keep the same 64px
+   before the closing band as the other pages' card grids. */
+.page-shell > .compliance-cards {
+  margin-bottom: 64px;
+}
