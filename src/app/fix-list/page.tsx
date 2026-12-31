@@ -42,10 +42,10 @@ export default function FixListHubPage() {
       <EditionBody edition={latest} undatedH1 />
       <div className="page-shell container">
         <EditionArchive editions={editions} current={latest.editionDate} />
+        {/* Follow-up item 2: the closing band sits INSIDE the
+          container, 64px after the archive. */}
+        <ProjectCTA />
       </div>
-      {/* Batch 3b round 1, item 3: the standard closing band, existing
-          words only. */}
-      <ProjectCTA />
     </>
   );
 }

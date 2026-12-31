@@ -45,10 +45,14 @@ test("no visible main text starts closer than 16px to a window edge", async ({
   page,
 }) => {
   test.setTimeout(600_000);
+  // Follow-up: the dated edition page is in the list now (the "All
+  // editions" link above the band lived only there), and every VISIBLE
+  // text node is read — links and spans included, not just leaf
+  // elements.
   const paths = [
     "/fix-list/",
+    "/fix-list/2027-01-06/",
     "/guides/",
-    "/guides/local-dns/",
     "/technologies/",
     "/resources/",
   ];
@@ -58,24 +62,32 @@ test("no visible main text starts closer than 16px to a window edge", async ({
       [390, 844],
     ] as const) {
       await page.setViewportSize({ width, height });
-      await page.goto(`${path}?cb=b3br1-edge-${width}`);
+      await page.goto(`${path}?cb=b3bfu-edge-${width}`);
       await page.evaluate(() => document.fonts.ready);
       const bad = await page.evaluate((w) => {
         const out: string[] = [];
-        for (const el of document.querySelectorAll(
-          "main h1, main h2, main h3, main p, main li, main a, main span",
-        )) {
+        const walker = document.createTreeWalker(
+          document.querySelector("main") as HTMLElement,
+          NodeFilter.SHOW_TEXT,
+        );
+        const seen = new Set<Element>();
+        let node: Node | null;
+        while ((node = walker.nextNode())) {
+          const text = (node.textContent ?? "").trim();
+          if (!text) continue;
+          const el = node.parentElement as HTMLElement | null;
+          if (!el || seen.has(el)) continue;
           const cs = getComputedStyle(el);
           if (cs.visibility === "hidden" || cs.display === "none") continue;
-          const r = el.getBoundingClientRect();
-          if (r.width === 0 || r.height === 0) continue;
-          const hasText = (el.textContent ?? "").trim().length > 0;
-          // only leaf-ish text nodes count
-          if (!hasText) continue;
-          if (el.children.length > 0 && el.querySelector("h1,h2,h3,p,li,a")) continue;
+          const range = document.createRange();
+          range.selectNodeContents(node);
+          const rects = range.getClientRects();
+          if (rects.length === 0) continue;
+          const r = rects[0];
+          seen.add(el);
           if (r.left < 16 || r.right > w - 16)
             out.push(
-              `${el.tagName}@${Math.round(r.left)}..${Math.round(r.right)} ${(el.textContent ?? "").trim().slice(0, 30)}`,
+              `${el.tagName}@${Math.round(r.left)}..${Math.round(r.right)} ${text.slice(0, 30)}`,
             );
         }
         return out.slice(0, 5);
@@ -174,4 +186,41 @@ test("fix list: no repeated sentences, each item once", async ({ page }) => {
   expect(r.dupes, JSON.stringify(r.dupes)).toEqual([]);
   expect(r.dupIds).toEqual([]);
   expect(r.itemCount, "each fix renders once").toBeGreaterThan(0);
+});
+
+test("every project-cta sits inside the page container", async ({ page }) => {
+  test.setTimeout(600_000);
+  const paths = [
+    "/",
+    "/fix-list/",
+    "/fix-list/2027-01-06/",
+    "/guides/",
+    "/guides/local-dns/",
+    "/technologies/",
+    "/resources/",
+    "/compliance/",
+    "/about/",
+  ];
+  for (const path of paths) {
+    for (const [width, height] of [
+      [1440, 900],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${path}?cb=b3bfu-cta-${width}`);
+      await page.evaluate(() => document.fonts.ready);
+      const bad = await page.evaluate((w) => {
+        const out: string[] = [];
+        for (const cta of document.querySelectorAll("main .project-cta")) {
+          const r = cta.getBoundingClientRect();
+          if (r.width === 0) continue;
+          // inside the container: never flush with the window edge
+          if (r.left < 16 || r.right > w - 16)
+            out.push(`${Math.round(r.left)}..${Math.round(r.right)}`);
+        }
+        return out;
+      }, width);
+      expect(bad, `${path} at ${width}: ${JSON.stringify(bad)}`).toEqual([]);
+    }
+  }
 });

@@ -137,7 +137,7 @@ export function EditionBody({
           )}
 
           {edition.ignore && edition.ignore.length > 0 && (
-            <section className="detail-section">
+            <section className="detail-section fix-ignore">
               <h2>You can ignore (this week)</h2>
               <p className="theme-copy max-w-prose">
                 CISA also added these; a small office rarely runs them, but

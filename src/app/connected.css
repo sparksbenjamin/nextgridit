@@ -2757,3 +2757,10 @@ main > div.page-shell.container {
 .tech-group .tech-group-line {
   margin: 0 0 24px;
 }
+
+
+/* Follow-up item 3: 16px between the ignore-section intro sentence
+   and its list (they touched). */
+.fix-ignore .theme-copy {
+  margin: 0 0 16px;
+}

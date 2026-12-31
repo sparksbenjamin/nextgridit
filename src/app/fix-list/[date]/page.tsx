@@ -68,19 +68,15 @@ export default async function FixListEditionPage({
   return (
     <>
       <JsonLd id="fix-list-edition-breadcrumbs" data={breadcrumbSchema} />
-      <nav className="breadcrumb" aria-label="Breadcrumb">
-        <Link className="text-link" href="/fix-list/">
-          All editions
-          <IconArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </nav>
+      {/* Follow-up item 1: the "All editions" link above the band is
+          gone — the band breadcrumb already links the hub. */}
       <EditionBody edition={edition} />
       <div className="page-shell container">
         <EditionArchive editions={getFixListEditions()} current={edition.editionDate} />
+        {/* Follow-up item 2: the closing band sits INSIDE the container,
+          64px after the archive. */}
+        <ProjectCTA />
       </div>
-      {/* Batch 3b round 1, item 3: the standard closing band, existing
-          words only. */}
-      <ProjectCTA />
     </>
   );
 }
