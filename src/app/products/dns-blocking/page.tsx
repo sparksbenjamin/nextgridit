@@ -180,6 +180,11 @@ export default function DnsBlockingPage() {
             <code>zone</code> line.
           </li>
           <li>
+            Refresh the client&rsquo;s list data — update gravity in Pi-hole,
+            update filters in AdGuard Home, or reload the zone in Unbound —
+            so the new entries are actually being served.
+          </li>
+          <li>
             Confirm it arrived: fetch the URL and read the build date in the
             header, then count the <code>0.0.0.0</code> entries you are actually
             serving.

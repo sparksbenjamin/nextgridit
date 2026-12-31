@@ -118,6 +118,14 @@ test.describe("product detail breadcrumbs match their BreadcrumbList", () => {
       .sort();
     expect(routes.length, "product detail inventory").toBe(8);
 
+    // Labs-vs-products (2026-12-30): Exploit Detections is published
+    // research, so its trail reads Home / NextGrid Labs / Exploit Detections
+    // while the URL stays /products/exploit-detections/.
+    const middle = (route: string) =>
+      route === "/products/exploit-detections/"
+        ? { name: "NextGrid Labs", href: "/labs/" }
+        : { name: "Products", href: "/products/" };
+
     const hub = await page.request.get("/products/");
     expect(hub.status(), "/products/ 200").toBe(200);
     const home = await page.request.get("/");
@@ -132,7 +140,7 @@ test.describe("product detail breadcrumbs match their BreadcrumbList", () => {
       expect(state.schemaCount, `${route}: one BreadcrumbList`).toBe(1);
       expect(state.schemaNames, `${route}: schema has Home first`).toEqual([
         "Home",
-        "Products",
+        middle(route).name,
         expect.any(String),
       ]);
       expect(
@@ -142,7 +150,10 @@ test.describe("product detail breadcrumbs match their BreadcrumbList", () => {
 
       expect(state.homeLinks, `${route}: one Home link`).toBe(1);
       expect(state.crumbs[0].href, `${route}: Home href`).toBe("/");
-      expect(state.crumbs[1].href, `${route}: Products href`).toBe("/products/");
+      expect(
+        state.crumbs[1].href,
+        `${route}: ${middle(route).name} href`,
+      ).toBe(middle(route).href);
       expect(
         state.crumbs[state.crumbs.length - 1].href,
         `${route}: trailing crumb is not a link`,

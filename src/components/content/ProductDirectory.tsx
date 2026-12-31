@@ -25,11 +25,6 @@ const pages = [
     stage: "In development",
   },
   {
-    href: "/products/exploit-detections/",
-    label: "Exploit Detections",
-    stage: "Research",
-  },
-  {
     href: "/products/exposure-intelligence/",
     label: "Exposure Intelligence",
     stage: "In development",

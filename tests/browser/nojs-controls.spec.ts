@@ -160,7 +160,7 @@ test("the no-JS surfaces keep the site's other guarantees", async ({ browser }) 
   expect(
     new Set(products.match(/href="\/products\/[a-z0-9-]+\//g) ?? []).size,
     "/products/ unique destinations",
-  ).toBe(8);
+).toBe(7); // Labs-vs-products: Exploit Detections card moved to Labs
 
   const industries = await (await page.request.get("/industries/")).text();
   expect(

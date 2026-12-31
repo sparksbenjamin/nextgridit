@@ -7,7 +7,7 @@ import { createBreadcrumbSchema, createMetadata } from "@/lib/seo"
 export const metadata: Metadata = createMetadata({
   title: "NextGrid Labs — Security Research",
   description:
-    "Bug bounty research on Microsoft and HackerOne platforms. Identity exposure analysis, vulnerability discovery, and perimeter intelligence from NextGridIT.",
+    "Security research from NextGridIT: bug bounty research on Microsoft MSRC and HackerOne, identity exposure analysis, and published detection and mitigation research.",
   path: "/labs/",
 })
 

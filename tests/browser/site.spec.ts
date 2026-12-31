@@ -1071,7 +1071,7 @@ test("the product BreadcrumbList matches the visible trail on every route", asyn
     expect(
       schema!.map((entry) => entry.name),
       `${label} schema trail names`,
-    ).toEqual(["Home", "Products", name]);
+    ).toEqual(["Home", slug === "exploit-detections" ? "NextGrid Labs" : "Products", name]);
     expect(
       schema!.map((entry) => entry.position),
       `${label} schema positions`,
@@ -1079,8 +1079,10 @@ test("the product BreadcrumbList matches the visible trail on every route", asyn
     expect(schema![0].item, `${label} home item`).toBe(
       "https://www.nextgridit.com/",
     );
-    expect(schema![1].item, `${label} products item`).toBe(
-      "https://www.nextgridit.com/products/",
+    expect(schema![1].item, `${label} hub item`).toBe(
+      slug === "exploit-detections"
+        ? "https://www.nextgridit.com/labs/"
+        : "https://www.nextgridit.com/products/",
     );
     expect(schema![2].item, `${label} own item`).toBe(
       `https://www.nextgridit.com/products/${slug}/`,
@@ -1106,8 +1108,12 @@ test("the product BreadcrumbList matches the visible trail on every route", asyn
     expect(visible, `${label} visible breadcrumb`).not.toBeNull();
     expect(visible!.homeHref, `${label} visible Home href`).toBe("/");
     expect(visible!.homeText, `${label} visible Home label`).toBe("Home");
-    expect(visible!.href, `${label} visible hub href`).toBe("/products/");
-    expect(visible!.linkText, `${label} visible hub label`).toBe("Products");
+    expect(visible!.href, `${label} visible hub href`).toBe(
+      slug === "exploit-detections" ? "/labs/" : "/products/",
+    );
+    expect(visible!.linkText, `${label} visible hub label`).toBe(
+      slug === "exploit-detections" ? "NextGrid Labs" : "Products",
+    );
     expect(visible!.currentText, `${label} visible current name`).toBe(name);
     expect(visible!.currentIsLink, `${label} visible current is text`).toBe(
       false,
@@ -1195,8 +1201,13 @@ test("every product page carries one visible breadcrumb back to the hub", async 
       expect(state!.linkCount, `${label} two links (Home, hub)`).toBe(2);
       expect(state!.homeHref, `${label} Home link target`).toBe("/");
       expect(state!.homeText, `${label} Home link label`).toBe("Home");
-      expect(state!.linkHref, `${label} hub link target`).toBe("/products/");
-      expect(state!.linkText, `${label} link label`).toBe("Products");
+      expect(
+        state!.linkHref,
+        `${label} hub link target`,
+      ).toBe(slug === "exploit-detections" ? "/labs/" : "/products/");
+      expect(state!.linkText, `${label} link label`).toBe(
+        slug === "exploit-detections" ? "NextGrid Labs" : "Products",
+      );
       expect(state!.currentText, `${label} current item name`).toBe(name);
       expect(state!.currentIsLink, `${label} current item is not a link`).toBe(
         false,
@@ -1204,7 +1215,9 @@ test("every product page carries one visible breadcrumb back to the hub", async 
       expect(state!.currentTag, `${label} current item element`).toBe("SPAN");
       // The separator is a flex-gapped span, so textContent runs the crumbs
       // together: Home, separator, hub, separator, current name.
-      expect(state!.text, `${label} trail order`).toBe(`Home/Products/${name}`);
+      expect(state!.text, `${label} trail order`).toBe(
+        `Home/${slug === "exploit-detections" ? "NextGrid Labs" : "Products"}/${name}`,
+      );
       expect(state!.legacy, `${label} no legacy /aegis/ breadcrumb link`).toBe(
         0,
       );
@@ -1240,10 +1253,15 @@ test("every product page carries one visible breadcrumb back to the hub", async 
         await page.keyboard.press("Tab");
         reached = await page.evaluate(() => {
           const active = document.activeElement as HTMLAnchorElement | null;
+          // Labs-vs-products: Exploit Detections trails back to /labs/.
+          const hubHref =
+            location.pathname === "/products/exploit-detections/"
+              ? "/labs/"
+              : "/products/";
           return Boolean(
             active &&
             active.tagName === "A" &&
-            active.getAttribute("href") === "/products/" &&
+            active.getAttribute("href") === hubHref &&
             active.closest('main nav[aria-label="Breadcrumb"]'),
           );
         });
@@ -1264,11 +1282,14 @@ test("every product page carries one visible breadcrumb back to the hub", async 
       expect(ring.width, `${label} ring width`).toBeGreaterThanOrEqual(3);
 
       await page.keyboard.press("Enter");
-      await page.waitForURL("**/products/", { timeout: 10000 });
+      const hubPath = slug === "exploit-detections" ? "/labs/" : "/products/";
+      await page.waitForURL(`**${hubPath === "/labs/" ? "/labs/" : "/products/"}`, {
+        timeout: 10000,
+      });
       expect(
         new URL(page.url()).pathname,
         `${label} hub return is one hop`,
-      ).toBe("/products/");
+      ).toBe(hubPath);
     }
   }
 });
@@ -3678,69 +3699,58 @@ test("home reaches the resources index and then the policy kit", async ({
   );
 });
 
-test("labs open-source cards open the product pages that own the quick start", async ({
+test("labs hands tools to Products and lists Exploit Detections as research", async ({
   page,
   request,
 }) => {
+  // Labs-vs-products (2026-12-30): /labs/ no longer repeats the tool cards
+  // — one sentence links /products/ (which owns the quick starts), and the
+  // only project listing left is the Exploit Detections research entry at
+  // its unchanged URL.
   await page.goto("/labs/");
 
-  const cards = [
-    {
-      heading: "Aegis SSH MCP",
-      href: "/products/aegis-ssh-mcp/",
-      quickStart:
-        "https://github.com/nextgridit-team/Aegis-SSH-MCP#quick-start",
-      issues: "https://github.com/nextgridit-team/Aegis-SSH-MCP/issues",
-    },
-    {
-      heading: "Aegis API MCP",
-      href: "/products/aegis-api-mcp/",
-      quickStart:
-        "https://github.com/nextgridit-team/Aegis-API-MCP#quick-start",
-      issues: null,
-    },
-    {
-      heading: "DNS Blocking",
-      href: "/products/dns-blocking/",
-      quickStart: null,
-      issues: null,
-    },
-  ];
+  const main = page.locator("main");
+  await expect(main).not.toContainText("Tools We Build");
 
-  for (const card of cards) {
-    // The card is the link for a simple entry and wraps one for the expanded
-    // entry, so assert on the anchor that carries the product route.
+  const productsLink = main.getByRole("link", { name: "Products" }).first();
+  await expect(productsLink).toHaveAttribute("href", "/products/");
+
+  const research = main.getByRole("link", { name: "Read the research" });
+  await expect(research).toHaveAttribute(
+    "href",
+    "/products/exploit-detections/",
+  );
+
+  const destination = await request.get("/products/exploit-detections/", {
+    maxRedirects: 0,
+  });
+  expect(
+    destination.status(),
+    "/products/exploit-detections/ resolves",
+  ).toBe(200);
+
+  // The product hub owns the quick starts; each Aegis card still links its
+  // product page and the repo quick start stays reachable from there.
+  const hub = await page.goto("/products/");
+  expect(hub?.status(), "/products/ 200").toBe(200);
+  for (const card of [
+    { heading: "Aegis WAF", href: "/products/aegis-waf/" },
+    { heading: "Aegis SSH-MCP", href: "/products/aegis-ssh-mcp/" },
+    { heading: "Aegis API-MCP", href: "/products/aegis-api-mcp/" },
+    { heading: "DNS Blocking", href: "/products/dns-blocking/" },
+  ]) {
     const action = page.locator(`a[href="${card.href}"]`).first();
     await expect(
       action,
-      `${card.heading} card opens its product page`,
+      `${card.heading} hub card opens its product page`,
     ).toBeVisible();
-    await expect(
-      action,
-      `${card.heading} card label describes its destination`,
-    ).toContainText(/product page/i);
-    // The label must not promise GitHub when the card is an internal route.
-    await expect(
-      page
-        .locator("article, a")
-        .filter({ has: page.getByRole("heading", { name: card.heading }) })
-        .first(),
-    ).not.toContainText("View on GitHub");
-
-    const destination = await request.get(card.href, { maxRedirects: 0 });
-    expect(destination.status(), `${card.href} resolves`).toBe(200);
-    const body = await destination.text();
-    if (card.quickStart) {
-      expect(body, `${card.href} exposes its quick start`).toContain(
-        card.quickStart.replace("&", "&amp;"),
-      );
-    }
-    if (card.issues) {
-      expect(body, `${card.href} exposes the repo issue link`).toContain(
-        card.issues,
-      );
-    }
   }
+  await expect(
+    page
+      .locator(".product-card")
+      .filter({ hasText: "Exploit Detections" }),
+    "the hub no longer cross-lists Exploit Detections",
+  ).toHaveCount(0);
 });
 
 test("Labs lookup validates domains and shows provider results and retry errors", async ({
@@ -6008,7 +6018,8 @@ test("dark-theme interactive boundaries clear 3:1 on every surface", async ({
 
   const cases: Array<[string, string, number | null]> = [
     ["/", ".theme-toggle", null],
-    ["/products/", ".product-card", 8],
+    // Labs-vs-products: Exploit Detections card moved to Labs (8 -> 7).
+    ["/products/", ".product-card", 7],
     ["/services/", ".service-card", 21],
     ["/compliance/", ".glass-panel", 5],
     ["/resources/", ".resource-card", null],

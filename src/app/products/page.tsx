@@ -14,7 +14,7 @@ import {
 export const metadata: Metadata = createMetadata({
   title: "Products from NextGridIT",
   description:
-    "Free, open-source Aegis tools: a self-hosted WAF, SSH and API bridges for AI agents, DNS blocking feeds, and the in-development Aegis DNS firewall and research.",
+"Free, open-source Aegis tools: a self-hosted WAF, SSH and API bridges for AI agents, DNS blocking feeds, and the in-development Aegis DNS firewall.",
   path: "/products/",
   socialImage: {
     url: "/og/products.png",
@@ -89,14 +89,6 @@ const defenderTools: ProductCard[] = [
     claim:
       "Generated hosts, exact-host security and RPZ feeds you point an existing resolver at — Pi-hole, AdGuard Home, Unbound or NextDNS.",
   },
-  {
-    name: "Exploit Detections",
-    status: "v1.0.0 · detection content",
-    href: "/products/exploit-detections/",
-    action: "Read the research",
-    claim:
-      "Detection and mitigation research for defenders: a v1.0.0 detection package (detections/, catalog.json, schema/, tests/) plus published methodology, gaps and mitigations with limitations stated.",
-  },
 ];
 
 const alsoInDevelopment: ProductCard[] = [
@@ -134,7 +126,7 @@ const faq = [
   {
     question: "Are all NextGridIT products free and open source?",
     answer:
-      "Aegis SSH-MCP, Aegis API-MCP and DNS Blocking are free and open source (MIT). Aegis WAF is free and open source under AGPL-3.0. Aegis DNS and Aegis AI DLP are development previews, and exploit-detections is published research. Exposure Intelligence will be a separate hosted SaaS; pricing has not been announced. Each product page states its own model.",
+      "Aegis SSH-MCP, Aegis API-MCP and DNS Blocking are free and open source (MIT). Aegis WAF is free and open source under AGPL-3.0. Aegis DNS and Aegis AI DLP are development previews. NextGridIT's published security research lives in NextGrid Labs. Exposure Intelligence will be a separate hosted SaaS; pricing has not been announced. Each product page states its own model.",
   },
 ];
 
@@ -170,7 +162,7 @@ export default function ProductsPage() {
   const collectionSchema = createCollectionPageSchema({
     name: "NextGridIT Products",
     description:
-      "NextGridIT products: free, open-source Aegis tools (WAF, SSH-MCP, API-MCP, DNS Blocking), development previews (Aegis DNS, Aegis AI DLP), exploit-detections research, and Exposure Intelligence, a separate hosted SaaS in development.",
+"NextGridIT products: free, open-source Aegis tools (WAF, SSH-MCP, API-MCP, DNS Blocking) and development previews (Aegis DNS, Aegis AI DLP); published security research lives in NextGrid Labs, and Exposure Intelligence is a separate hosted SaaS in development.",
     path: "/products/",
     items: [
       {
@@ -214,12 +206,6 @@ export default function ProductsPage() {
           "A separate hosted SaaS from NextGridIT, in development and not yet available.",
         path: "/products/exposure-intelligence/",
       },
-      {
-        name: "Exploit Detections",
-        description:
-          "Detection and mitigation research for defenders: a v1.0.0 detection package (detections/, catalog.json, schema/, tests/) plus published methodology, gaps and mitigations with limitations stated.",
-        path: "/products/exploit-detections/",
-      },
     ],
   });
   const faqSchema = createFaqSchema(faq);
@@ -239,7 +225,7 @@ export default function ProductsPage() {
         eyebrow="Products"
         title="Products from"
         accent="NextGridIT."
-        description="Free, open-source Aegis tools — a self-hosted WAF, SSH and API bridges for AI agents, and DNS blocking feeds — plus the in-development Aegis DNS firewall, detection research, and a hosted SaaS in development."
+        description="Free, open-source Aegis tools — a self-hosted WAF, SSH and API bridges for AI agents, and DNS blocking feeds — plus the in-development Aegis DNS firewall and a hosted SaaS in development. Published research lives in NextGrid Labs."
       />
       <p className="products-thesis">
         The question that connects these tools is who decides which requests
@@ -320,6 +306,14 @@ export default function ProductsPage() {
           Not agent tools — these stand on their own.
         </p>
         <ProductCards cards={defenderTools} />
+        <p className="form-note">
+          Published research — detection and mitigation methodology — lives
+          in{" "}
+          <Link href="/labs/" className="text-link">
+            NextGrid Labs
+          </Link>
+          .
+        </p>
       </section>
       <section className="detail-section">
         <h2>Also in development.</h2>

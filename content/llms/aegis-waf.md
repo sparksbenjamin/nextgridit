@@ -1,6 +1,6 @@
 ---
 title: "Products"
-summary: "The NextGridIT product portfolio: free, open-source Aegis tools — Aegis WAF, a self-hosted web application firewall and reverse proxy; Aegis SSH-MCP and Aegis API-MCP, MCP bridges for rule-checked SSH commands and configured HTTP operations; and DNS Blocking, generated feeds for existing resolvers — plus the Aegis DNS firewall in development, the Aegis AI DLP preview, exploit-detections research, and Exposure Intelligence, a hosted SaaS in development and not yet available."
+summary: "The NextGridIT product portfolio: free, open-source Aegis tools — Aegis WAF, a self-hosted web application firewall and reverse proxy; Aegis SSH-MCP and Aegis API-MCP, MCP bridges for rule-checked SSH commands and configured HTTP operations; and DNS Blocking, generated feeds for existing resolvers — plus the Aegis DNS firewall in development, the Aegis AI DLP preview, and Exposure Intelligence, a hosted SaaS in development and not yet available. Published security research lives in NextGrid Labs."
 ---
 
 ## Aegis WAF
@@ -93,7 +93,7 @@ No features, pricing, or dates are being announced; scope and pricing are not fi
 
 ## Exploit Detections
 
-[Exploit Detections](https://www.nextgridit.com/products/exploit-detections/) is public detection-research documentation for defenders: methodology, gaps and mitigations, with limitations stated. Status: v1.0.0 · detection content.
+[Exploit Detections](https://www.nextgridit.com/products/exploit-detections/) is public detection-research documentation for defenders: methodology, gaps and mitigations, with limitations stated. Status: v1.0.0 · detection content. It is published research, listed under NextGrid Labs rather than among the run-it-yourself products.
 
 It is a research resource — not a general-purpose detection product, and not a replacement for vendor signatures or a claim of complete coverage. The repository publishes a v1.0.0 detection package, with methodology, gaps, and mitigations stated.
 

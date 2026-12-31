@@ -34,7 +34,13 @@ test("the labs AI scope names hosted, local and hybrid without an egress promise
   expect(state.mainText).not.toMatch(/cannot leave/i);
   expect(state.mainText).not.toMatch(/leave the controlled environment/i);
 
-  // The untouched product claims stay.
-  expect(state.mainText).toMatch(/no shell/i);
-  expect(state.mainText).toMatch(/declared set/i);
+  // Labs-vs-products (2026-12-30): the tool cards moved off /labs/ — their
+  // claims ("no shell", "declared set") now live on the product pages, so
+  // this spec checks them there instead.
+  const ssh = await (await page.request.get("/products/aegis-ssh-mcp/")).text();
+  expect(ssh, "the SSH-MCP page still says no shell").toMatch(/no shell/i);
+  const api = await (await page.request.get("/products/aegis-api-mcp/")).text();
+  expect(api, "the API-MCP page still names its declared operations").toMatch(
+    /only declared operations exist/i,
+  );
 });
