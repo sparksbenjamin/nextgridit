@@ -247,7 +247,8 @@ export default function AegisSshMcpPage() {
       </section>
 
       <section className="sshmcp-video" id="walkthrough">
-        <div className="sshmcp-section-inner sshmcp-video-grid">
+        <div className="sshmcp-section-inner">
+          <div className="sshmcp-video-grid">
           <figure>
             <video
               controls
@@ -299,23 +300,24 @@ export default function AegisSshMcpPage() {
               ))}
             </ul>
           </div>
+          </div>
+          <details className="sshmcp-transcript" id="ssh-walkthrough-transcript">
+            <summary>Read the six-step transcript</summary>
+            <ol>
+              {transcript.map((t) => (
+                <li key={t.title}>
+                  <strong>{t.title}</strong> {t.body}
+                </li>
+              ))}
+            </ol>
+            <p>
+              One host, one rule profile, one least-privileged account. The refusals
+              show the whitelist and shell-operator checks working in this run; they
+              are not a coverage claim. The bridge does not replace SSH, sudo, Linux
+              permissions or host hardening.
+            </p>
+          </details>
         </div>
-        <details className="sshmcp-transcript" id="ssh-walkthrough-transcript">
-          <summary>Read the six-step transcript</summary>
-          <ol>
-            {transcript.map((t) => (
-              <li key={t.title}>
-                <strong>{t.title}</strong> {t.body}
-              </li>
-            ))}
-          </ol>
-          <p>
-            One host, one rule profile, one least-privileged account. The refusals
-            show the whitelist and shell-operator checks working in this run; they
-            are not a coverage claim. The bridge does not replace SSH, sudo, Linux
-            permissions or host hardening.
-          </p>
-        </details>
       </section>
 
       <section className="sshmcp-get-started" id="quick-start">
@@ -350,7 +352,7 @@ export default function AegisSshMcpPage() {
                 Read the full quick start
               </a>
             </div>
-            <div>
+            <div className="sshmcp-get-right">
               <details className="sshmcp-manual">
                 <summary>Prefer to set it up by hand?</summary>
                 <p>
@@ -384,6 +386,14 @@ export default function AegisSshMcpPage() {
                   until it matches the server&rsquo;s real SHA256 host key.
                 </p>
               </details>
+              <details className="sshmcp-also-included">
+                <summary>Also included</summary>
+                <ul>
+                  {keptFacts.map((f) => (
+                    <li key={f}>{f}</li>
+                  ))}
+                </ul>
+              </details>
             </div>
           </div>
           <p className="sshmcp-tls">
@@ -391,14 +401,6 @@ export default function AegisSshMcpPage() {
             Aegis only listens on the machine it runs on, because the token and commands
             would otherwise travel in plain text.
           </p>
-          <details className="sshmcp-also-included">
-            <summary>Also included</summary>
-            <ul>
-              {keptFacts.map((f) => (
-                <li key={f}>{f}</li>
-              ))}
-            </ul>
-          </details>
         </div>
       </section>
 

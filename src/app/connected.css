@@ -3703,12 +3703,7 @@ main > div.page-shell.container {
 }
 
 /* 5: the Also included list */
-.sshmcp-also-included {
-  flex: 1 1 100%;
-  border: 1px solid #355345;
-  border-radius: 12px;
-  padding: 14px 18px;
-}
+
 .sshmcp-also-included summary {
   cursor: pointer;
   font-weight: 500;
@@ -3948,5 +3943,87 @@ main > div.page-shell.container {
   }
   .sshmcp-hero-grid {
     padding-bottom: 10px;
+  }
+}
+
+
+/* ===== Round 3 ===== */
+
+/* item 1: the transcript sits INSIDE the video section's container; the
+   grid loses its bottom padding, the inner container carries it */
+.sshmcp-video-grid {
+  padding-bottom: 0;
+}
+.sshmcp-transcript {
+  max-width: none;
+  margin: 32px 0 0;
+  padding-left: 0;
+  padding-right: 0;
+  box-sizing: border-box;
+}
+
+/* item 2: the closing band meets the footer like the WAF page — the
+   bar reservation on main shrinks to the standard 16px for this page */
+main:has(.sshmcp-page) {
+  padding-bottom: 1rem;
+}
+
+/* item 3: the guide link's underline must carry into the last word */
+.sshmcp-nw {
+  display: inline;
+  white-space: nowrap;
+}
+.sshmcp-nw svg {
+  margin-left: 3px;
+  vertical-align: -0.15em;
+}
+
+/* item 4: the install command reads at 14px on phones; 28px between the
+   repo link and the install heading */
+@media (max-width: 700px) {
+  .sshmcp-clonebox code {
+    font-size: 14px;
+    line-height: 1.5;
+  }
+  .sshmcp-install {
+    margin-top: 28px;
+  }
+}
+
+/* item 5: the manual path and Also included stack in the right column */
+.sshmcp-get-right {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.sshmcp-also-included {
+  border: 1px solid #355345;
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+
+@media (max-width: 700px) {
+  .sshmcp-install-sub {
+    font-size: 13px;
+    margin-top: 4px;
+  }
+  .sshmcp-clonebox {
+    padding: 8px 10px;
+  }
+  .sshmcp-install-note a {
+    padding: 4px 0;
+  }
+  .sshmcp-install-h {
+    margin-top: 20px;
+  }
+}
+
+
+@media (max-width: 700px) {
+  /* the hero keeps 40px below its last element (the links already
+     clear the contact bar after the trims) */
+  .sshmcp-install {
+    padding-bottom: 40px;
   }
 }

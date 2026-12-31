@@ -218,9 +218,13 @@ test("targets are at least 44px; the contact bar never covers the demo input or 
     await page.evaluate(() => document.fonts.ready);
     const small = await page.evaluate(() => {
       const out: string[] = [];
-      for (const el of document.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>(
-        ".sshmcp-demo button, .sshmcp-demo a, .sshmcp-cards-section button",
-      )) {
+      const all = [
+        ...document.querySelectorAll<HTMLButtonElement | HTMLAnchorElement>(
+          ".sshmcp-demo button, .sshmcp-demo a, .sshmcp-cards-section button",
+        ),
+      ];
+      if (all.length < 8) out.push(`only ${all.length} targets found`);
+      for (const el of all) {
         const r = el.getBoundingClientRect();
         if (r.height > 0 && r.height < 44) out.push(`${el.textContent?.slice(0, 20)}@${Math.round(r.height)}`);
       }
@@ -379,9 +383,14 @@ test("every section has side margins at every width", async ({ page }) => {
     await page.evaluate(() => document.fonts.ready);
     const bad = await page.evaluate((w) => {
       const out: string[] = [];
-      for (const el of document.querySelectorAll(
-        "main h1, main h2, main h3, main p, main li, main pre, main code, main video, main button, main a, main canvas, main details",
-      )) {
+      const all = [
+        ...document.querySelectorAll(
+          "main h1, main h2, main h3, main p, main li, main pre, main code, main video, main button, main a, main canvas, main details",
+        ),
+      ];
+      // an empty selection must fail, not pass
+      if (all.length < 40) out.push(`only ${all.length} elements found`);
+      for (const el of all) {
         const cs = getComputedStyle(el);
         if (cs.display === "none" || cs.visibility === "hidden") continue;
         const r = el.getBoundingClientRect();
@@ -566,18 +575,33 @@ test("section breathing room and no gaps between sections", async ({ page }) => 
     await page.evaluate(() => document.fonts.ready);
     await page.waitForTimeout(300);
     const m = await page.evaluate(() => {
-      const sections = [...document.querySelectorAll<HTMLElement>("main > section")];
+      const sections = [...document.querySelectorAll<HTMLElement>(".sshmcp-page section")];
       const problems: string[] = [];
+      // the sections live inside div.sshmcp-page — a selector that
+      // matches nothing must fail, not pass
+      if (sections.length < 8) problems.push(`only ${sections.length} sections found`);
       for (const sec of sections) {
         const label = sec.className.split(" ")[0];
         const r = sec.getBoundingClientRect();
         const cs = getComputedStyle(sec);
         if (cs.display === "none" || r.height === 0) continue;
         // first text inside
+        // skip zero-size artifacts (e.g. the hidden <p> inside <video>)
         const firstText = [...sec.querySelectorAll<HTMLElement>("h1,h2,h3,p,summary,code")]
-          .find((el) => (el.textContent ?? "").trim().length > 0);
+          .find(
+            (el) =>
+              (el.textContent ?? "").trim().length > 0 &&
+              el.getBoundingClientRect().height > 0 &&
+              !el.closest("details:not([open])"),
+          );
+        // Chrome reports layout boxes for children of a CLOSED details
+        // (content-visibility) — only count visible-in-DOM elements
         const lastEl = [...sec.querySelectorAll<HTMLElement>("h1,h2,h3,p,ul,ol,pre,details,a,button,figure")]
-          .filter((el) => el.getBoundingClientRect().height > 0)
+          .filter(
+            (el) =>
+              el.getBoundingClientRect().height > 0 &&
+              !el.closest("details:not([open])"),
+          )
           .pop();
         if (firstText) {
           const gap = firstText.getBoundingClientRect().top - r.top;
