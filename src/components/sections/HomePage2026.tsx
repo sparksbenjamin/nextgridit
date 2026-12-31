@@ -70,10 +70,12 @@ export function HomePage2026() {
               <span>for Upstate SC businesses.</span>
             </h1>
             <p className="studio-hero-description">
+              {/* Site-alignment finding 5.1: the service area was said three
+                  times (eyebrow, this paragraph, studio-location line). It
+                  stays twice — the counties move out of this paragraph. */}
               Security assessments, readiness reviews, and audit-ready
-              infrastructure for regulated practices and growing businesses
-              across Upstate South Carolina. Ben leads every engagement — no
-              retainer, no vendor agenda.
+              infrastructure for regulated practices and growing businesses.
+              Ben leads every engagement — no retainer, no vendor agenda.
             </p>
             {/* R-835/R-837: the Cyber Insurance Readiness lead offer (Ben,
                 2026-12-19). R-837 replaces the hosted/local AI provider tiles
@@ -85,7 +87,7 @@ export function HomePage2026() {
                 resolves; the brief form records it via landingPage
                 attribution. */}
             <div className="hero-lead-offer" data-hero-cta>
-              <p className="hero-lead-offer-label">Lead offer</p>
+              <p className="hero-lead-offer-label">Fixed-price review</p>
               <p className="hero-lead-offer-line">
                 Cyber insurance renewal coming? The Readiness Review walks
                 your carrier&rsquo;s questionnaire line by line and verifies

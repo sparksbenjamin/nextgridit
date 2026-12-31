@@ -4285,12 +4285,16 @@ test("sample finding shows report facts; acknowledgment wall stays data-gated", 
   const cardText = (await card.innerText()).toLowerCase();
   const labelIndex = cardText.indexOf("example assessment finding");
   const meansIndex = cardText.indexOf("what it means.");
-  const fixIndex = cardText.indexOf("the fix.");
   const metaIndex = cardText.indexOf("ng-sa-2026-014");
   expect(labelIndex).toBeGreaterThanOrEqual(0);
   expect(meansIndex).toBeGreaterThan(labelIndex);
-  expect(fixIndex).toBeGreaterThan(meansIndex);
-  expect(metaIndex).toBeGreaterThan(fixIndex);
+  expect(metaIndex).toBeGreaterThan(meansIndex);
+  // Site-alignment finding 5.3: the fix and the retest result moved to the
+  // card's right column (aside .finding-card-next), after the report.
+  const fixIndex = cardText.indexOf("the fix.");
+  const retestIndex = cardText.indexOf("retested:");
+  expect(fixIndex).toBeGreaterThan(metaIndex);
+  expect(retestIndex).toBeGreaterThan(fixIndex);
   await expect(card.getByRole("heading", { level: 3 })).toContainText(
     "Password reset",
   );

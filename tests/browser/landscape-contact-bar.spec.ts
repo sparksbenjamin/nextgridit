@@ -243,7 +243,10 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // export: 657/731. The h1 rows (169/354) are untouched.
       // Rings release (visual look, item 5): 24px under the intro and 16px
       // under the price note move the CTA down 40px (657/731 -> 697/771).
-      cta: { top: 697, bottom: 771 },
+      // Site alignment (finding 5.1): the hero paragraph dropped "across
+      // Upstate South Carolina" (the service area is said twice elsewhere),
+      // which shortens it one line at 390 — CTA re-measured 676/750.
+      cta: { top: 676, bottom: 750 },
     },
     {
       // R-531 phone leg moved this row on purpose: the trail now wraps instead

@@ -261,8 +261,11 @@ test.describe("trail parity across case studies and the reference detail templat
             /contact-bar|mobile-contact-bar/.test(element.className || "") &&
             element.getBoundingClientRect().height > 0,
         );
+        // Site alignment Batch 1: the shared-style service template carries
+        // the same invariant (trail above the eyebrow, H1 and bar) with its
+        // own classes, so both templates are measured.
         const eyebrow = document.querySelector<HTMLElement>(
-          "main .detail-hero .eyebrow",
+          "main .detail-hero .eyebrow, main .style-band .style-eyebrow",
         );
         const h1 = document.querySelector<HTMLElement>("main h1");
         const navBox = nav ? nav.getBoundingClientRect() : null;

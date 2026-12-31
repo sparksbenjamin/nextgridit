@@ -1364,7 +1364,7 @@ export function AegisWafBody() {
           style={{
             maxWidth: 1280,
             margin: "0 auto",
-            padding: "0 24px clamp(56px, 7vw, 88px)",
+            padding: "clamp(48px, 5vw, 72px) 24px clamp(56px, 7vw, 88px)",
             display: "flex",
             flexWrap: "wrap",
             gap: "32px 64px",

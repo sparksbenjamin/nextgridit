@@ -1019,3 +1019,551 @@ html[data-theme="dark"] .meet-aegis-link {
     line-height: 1.2;
   }
 }
+
+/* ============================================================
+   Shared style (site-alignment 2026-12-30): the products/WAF-page
+   patterns as reusable parts. Theme-coloured, real dark version:
+   the band is a deep green in the light theme and the elevated dark
+   surface in dark/hacker themes. Smallest body text 16px, notes 14px.
+   ============================================================ */
+.style-band {
+  background: #0b211d;
+  color: #f1f6ec;
+}
+:root[data-theme="dark"] .style-band,
+:root[data-theme="hacker"] .style-band {
+  background: var(--background-elevated);
+  color: var(--foreground);
+}
+.style-band-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 32px 24px 64px;
+}
+.style-band-closing .style-band-inner {
+  padding: 48px 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px 48px;
+}
+.style-eyebrow {
+  margin: 0 0 12px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #c1d1c8;
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+:root[data-theme="dark"] .style-eyebrow,
+:root[data-theme="hacker"] .style-eyebrow {
+  color: var(--muted);
+}
+.style-h1 {
+  margin: 0 0 16px;
+  font-size: clamp(34px, 5vw, 60px);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  font-weight: 600;
+}
+.style-band-headline {
+  margin: 0 0 12px;
+  font-size: clamp(24px, 3vw, 34px);
+  line-height: 1.15;
+  font-weight: 600;
+  max-width: 30ch;
+}
+.style-band-body {
+  margin: 0 0 20px;
+  font-size: clamp(17px, 2vw, 19px);
+  line-height: 1.6;
+  color: #d3ded2;
+  max-width: 62ch;
+}
+:root[data-theme="dark"] .style-band-body,
+:root[data-theme="hacker"] .style-band-body {
+  color: var(--muted);
+}
+.style-band-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px 24px;
+  margin: 0 0 16px;
+}
+.style-price-line {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: #e7eee3;
+}
+:root[data-theme="dark"] .style-price-line,
+:root[data-theme="hacker"] .style-price-line {
+  color: var(--foreground);
+}
+.style-button {
+  display: inline-block;
+  padding: 13px 22px;
+  border-radius: 8px;
+  font-weight: 600;
+  font-size: 16px;
+  text-decoration: none;
+  border: 1px solid transparent;
+}
+.style-button-primary {
+  background: #17633d;
+  color: #ffffff;
+}
+.style-button-primary:hover,
+.style-button-primary:focus-visible {
+  background: #124f31;
+}
+.style-limit {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #a9beb2;
+  max-width: 62ch;
+}
+:root[data-theme="dark"] .style-limit,
+:root[data-theme="hacker"] .style-limit {
+  color: var(--muted-soft);
+}
+.style-section-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 32px;
+  margin-bottom: 24px;
+}
+.style-h2 {
+  margin: 0;
+  font-size: clamp(24px, 3vw, 32px);
+  line-height: 1.15;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.style-side-note {
+  margin: 0;
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 34ch;
+}
+.style-fact-rows {
+  margin: 0;
+  border-top: 1px solid var(--border-strong);
+}
+.style-fact-caption {
+  margin: 8px 0 0;
+  font-size: 14px;
+  color: var(--muted);
+}
+.style-fact-row {
+  display: grid;
+  grid-template-columns: minmax(140px, 220px) 1fr;
+  gap: 8px 32px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border);
+}
+.style-fact-row dt {
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.style-fact-row dd {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.style-questions details {
+  border-bottom: 1px solid var(--border);
+  padding: 12px 0;
+}
+.style-questions summary {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.style-questions details p {
+  margin: 8px 0 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.style-drawing {
+  margin: 0;
+}
+.style-drawing canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: var(--background-elevated);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.style-drawing figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+}
+.style-drawing-pause {
+  font: inherit;
+  font-size: 14px;
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--background-elevated);
+  color: var(--foreground);
+  cursor: pointer;
+}
+.style-drawing-caption {
+  font-size: 14px;
+  color: var(--muted);
+}
+@media (max-width: 700px) {
+  .style-band-inner {
+    padding: 24px 16px 48px;
+  }
+  .style-fact-row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+  .style-band-closing .style-band-inner {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+.style-section {
+  padding: clamp(40px, 5vw, 64px) 0 0;
+}
+.style-body {
+  margin: 0 0 16px;
+  font-size: 17px;
+  line-height: 1.65;
+  color: var(--foreground);
+  max-width: 68ch;
+}
+.style-check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.style-check-list li {
+  position: relative;
+  padding-left: 30px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.style-check-list li::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 4px;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--accent);
+}
+.style-steps {
+  list-style: decimal outside;
+  margin: 0;
+  padding-left: 26px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  counter-reset: none;
+}
+.style-steps li {
+  display: flex;
+  gap: 16px;
+  font-size: 16px;
+}
+.style-steps li > span {
+  display: none;
+}
+.style-steps h3 {
+  margin: 0 0 4px;
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.style-steps p {
+  margin: 0 0 4px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--foreground);
+}
+.style-step-duration {
+  font-size: 14px;
+  color: var(--muted);
+}
+.style-related {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px 24px;
+  margin: 0 0 16px;
+}
+
+/* Band-scoped contrast fixes (Batch 1 first run): the site's global h1 and
+   breadcrumb rules target light surfaces; on the dark band they must be
+   re-scoped or they measure 1.05:1 / 3.08:1. */
+.style-band .style-h1,
+.style-band .style-band-headline {
+  color: #f1f6ec;
+}
+:root[data-theme="dark"] .style-band .style-h1,
+:root[data-theme="hacker"] .style-band .style-h1,
+:root[data-theme="dark"] .style-band .style-band-headline,
+:root[data-theme="hacker"] .style-band .style-band-headline {
+  color: var(--foreground);
+}
+.style-band .breadcrumbs a,
+.style-band .breadcrumbs span {
+  color: #c1d1c8;
+  padding: 6px 0;
+}
+:root[data-theme="dark"] .style-band .breadcrumbs a,
+:root[data-theme="hacker"] .style-band .breadcrumbs a,
+:root[data-theme="dark"] .style-band .breadcrumbs span,
+:root[data-theme="hacker"] .style-band .breadcrumbs span {
+  color: var(--muted);
+}
+.style-band-jumps {
+  margin: 12px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+}
+.style-band-jumps a {
+  font-size: 16px;
+  color: #c1d1c8;
+}
+:root[data-theme="dark"] .style-band-jumps a,
+:root[data-theme="hacker"] .style-band-jumps a {
+  color: var(--muted);
+}
+
+/* ============================================================
+   Insurance page visual fixes (2026-12-31): band two-column with
+   the drawing right, lime button, big price, step numbers, pale
+   panel, FAQ plus markers, grouped related links.
+   ============================================================ */
+.style-band {
+  display: flex;
+  flex-wrap: wrap;
+}
+.style-band-inner {
+  flex: 1 1 480px;
+  min-width: 0;
+}
+.style-band-right {
+  flex: 1 1 420px;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  padding: 24px 24px 24px 0;
+}
+/* Fix 5: the main button on dark bands is the products pages' light
+   lime button, not dark green on dark green. */
+.style-band .style-button-primary {
+  background: #c9df9c;
+  color: #14231c;
+}
+.style-band .style-button-primary:hover,
+.style-band .style-button-primary:focus-visible {
+  background: #d5e8b0;
+}
+/* Fix 7: the offer price is large, beside the button. */
+.style-band .style-price-line {
+  font-size: clamp(26px, 3vw, 34px);
+  letter-spacing: -0.02em;
+}
+/* Fix 6: price and limits sit in the pale green panel, with a real
+   dark version. */
+.style-panel {
+  background: var(--accent-soft);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px;
+}
+:root[data-theme="dark"] .style-panel,
+:root[data-theme="hacker"] .style-panel {
+  background: var(--background-elevated);
+  border-color: var(--border);
+}
+/* Fix 3: shared step numbers — the reset strips ordered-list markers,
+   so the number is a styled span used by every service page. */
+.style-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 20px;
+}
+.style-steps li > div {
+  height: 100%;
+}
+.style-step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  margin-bottom: 10px;
+  border: 2px solid var(--border-strong);
+  border-radius: 8px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+/* Fix 8: questions use the products page plus markers, not browser
+   triangles. */
+.style-questions details summary {
+  list-style: none;
+  position: relative;
+  padding-right: 36px;
+}
+.style-questions details summary::-webkit-details-marker {
+  display: none;
+}
+.style-questions details summary::after {
+  content: "+";
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--foreground);
+}
+.style-questions details[open] summary::after {
+  content: "–";
+}
+/* Fix 9: three labelled groups instead of a pile of links. */
+.style-related-groups {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 24px 48px;
+}
+.style-related-label {
+  margin: 0 0 8px;
+  font-size: 14px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}
+.style-related-groups ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.style-related-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+/* Fix 2: the drawing fills the band's right half on the dark surface
+   in both themes; labels are real HTML text at 14px or more. */
+.style-band-drawing {
+  position: relative;
+  width: 100%;
+}
+.style-band-drawing canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.style-drawing-tag {
+  position: absolute;
+  font-size: 14px;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  color: #a9beb2;
+  letter-spacing: 0.06em;
+}
+.style-drawing-tag-in { left: 0; top: -6px; }
+.style-drawing-tag-gate { left: 38%; top: -6px; }
+.style-drawing-tag-out { right: 0; top: -6px; }
+.style-drawing-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.style-band .style-drawing-caption {
+  font-size: 14px;
+  color: #a9beb2;
+}
+@media (max-width: 900px) {
+  .style-band-right {
+    padding: 0 16px 24px;
+  }
+  /* Phone: the drawing runs top to bottom like the Aegis WAF checks. */
+  .style-drawing-tag-gate { left: 50%; transform: translateX(-50%); top: -6px; }
+  .style-drawing-tag-out { right: auto; left: 0; top: auto; bottom: -6px; }
+}
+
+/* Site-alignment finding 5.2/5.3: the finding card is two columns on
+   desktop — the report left, the fix and retest result right — and the
+   hero offer box gets air above it. */
+.finding-card {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 28px;
+}
+.finding-card-next {
+  border-left: 1px solid var(--border);
+  padding-left: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.finding-retest {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  color: var(--foreground);
+}
+@media (max-width: 800px) {
+  .finding-card {
+    grid-template-columns: 1fr;
+  }
+  .finding-card-next {
+    border-left: 0;
+    border-top: 1px solid var(--border);
+    padding-left: 0;
+    padding-top: 20px;
+  }
+}
+/* Finding 5.2 (hero offer air): the rings release already scoped this —
+   min-height 801px viewports get description margin-bottom 1.5rem, and
+   the compressed bands collapse it so the 1024x768 fold holds. No global
+   margin is added here; a global one pushed the offer past the fold. */
+
+.finding-next-label {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+  font-family: var(--font-mono, ui-monospace, monospace);
+}

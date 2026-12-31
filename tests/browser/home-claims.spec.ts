@@ -8,7 +8,7 @@ test("home hero leads with the Cyber Insurance Readiness offer", async ({ page }
 
   // R-835/R-837: the lead offer sits under the H1 with its price, its claims
   // boundary, and the package query; the AI offering is the secondary link.
-  await expect(offer).toContainText("Lead offer");
+  await expect(offer).toContainText("Fixed-price review");
   await expect(offer).toContainText("MFA, EDR, tested backups");
   await expect(offer).toContainText("$1,500 fixed");
   await expect(offer).toContainText("No promised coverage or premium outcome");

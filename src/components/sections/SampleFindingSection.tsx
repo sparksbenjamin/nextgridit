@@ -27,6 +27,7 @@ export function SampleFindingSection() {
         </p>
       </div>
       <div className="finding-card" data-reveal>
+        <div className="finding-card-main">
         <div className="finding-example-header">
           <p className="finding-example-label">Example assessment finding</p>
           <h3>{finding.title}</h3>
@@ -34,9 +35,6 @@ export function SampleFindingSection() {
         <div className="finding-body finding-lead">
           <p>
             <strong>What it means.</strong> {finding.impact}
-          </p>
-          <p>
-            <strong>The fix.</strong> {finding.fix}
           </p>
         </div>
         <div className="finding-topline">
@@ -62,6 +60,20 @@ export function SampleFindingSection() {
             <strong>How it was confirmed.</strong> {finding.confirmed}
           </p>
         </div>
+        </div>
+        {/* Site-alignment finding 5.3: the card's right side was empty on
+            desktop. It now carries the fix and the retest result, from the
+            finding's own text — no new numbers, no price. */}
+        <aside className="finding-card-next">
+          <p className="finding-next-label">What happens next</p>
+          <p>
+            <strong>The fix.</strong> {finding.fix}
+          </p>
+          <p className="finding-retest">
+            <IconCheck size={15} aria-hidden="true" />
+            Retested: {finding.meta.find((item) => item.label === "Retested")?.value}
+          </p>
+        </aside>
         <p className="finding-caption">{finding.caption}</p>
       </div>
       <Link
