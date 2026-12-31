@@ -106,10 +106,12 @@ export default async function PolicyDetailPage({
       >
         <p className="style-limit">
           Published {formatPolicyDate(policy.publishedAt)}
-          {policy.updatedAt ? (
-            <span>Updated {formatPolicyDate(policy.updatedAt)}</span>
-          ) : null}
-        </div>
+          {" — "}
+          {policy.readingTimeMinutes} min read
+          {policy.updatedAt
+            ? ` — Updated ${formatPolicyDate(policy.updatedAt)}`
+            : ""}
+        </p>
         <div className="mt-6 flex flex-wrap gap-3">
           {policy.tags.map((tag) => (
             <span key={tag} className="theme-chip px-4 py-2 text-sm">
@@ -122,20 +124,21 @@ export default async function PolicyDetailPage({
             <a
               href={policy.pdf}
               aria-label={`Download PDF: ${policy.title}`}
-              className="button-primary inline-block rounded-full px-6 py-3 font-mono text-sm font-bold uppercase tracking-[0.2em]"
+              className="style-button style-button-primary"
             >
               Download PDF
             </a>
           ) : null}
           <Link
             href="/resources/policy-starter-kit/"
-            className="button-secondary inline-block rounded-full px-6 py-3 font-mono text-sm font-bold uppercase tracking-[0.2em]"
+            className="style-button style-button-secondary"
           >
             View Kit
           </Link>
         </div>
-      </div>
+      </OpeningBand>
 
+      <div className="page-shell container">
       <section className="reading-layout">
         <ReadingContents headings={policy.headings} title="In this document" label="Policy sections — compact" mobile />
         <article className="glass-panel border border-[var(--border)] p-8">
@@ -202,6 +205,7 @@ export default async function PolicyDetailPage({
           ) : null}
         </aside>
       </section>
-    </div>
+      </div>
+    </>
   );
 }

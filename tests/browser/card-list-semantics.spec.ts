@@ -19,7 +19,10 @@ const PAGES = [
   // grid — its five tool cards are covered by products-redesign.spec.ts
   // ("the five tool cards and their links").
   { path: "/guides/", cards: 11, lists: 2, card: "article.resource-card, article.featured-guide", heading: "h2" },
-  { path: "/technologies/", cards: 22, lists: 1, card: "article.resource-card", heading: "h2" },
+  // Batch 3b: the technologies grid is grouped by category (five
+  // labelled lists, 5+4+4+6+3 cards); every card is still a listitem
+  // and nothing sits outside a list.
+  { path: "/technologies/", cards: 22, lists: 5, card: "article.resource-card", heading: "h2" },
 ] as const;
 
 type GridFacts = {

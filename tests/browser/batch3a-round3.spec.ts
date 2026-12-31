@@ -95,24 +95,44 @@ test("Greenville rows have the one-line shape too", async ({ page }) => {
   for (const row of r) expect(row.oneLine, `${row.name}`).toBe(true);
 });
 
-test("compliance cards keep 64px before the closing band", async ({ page }) => {
-  for (const [width, height] of [
-    [1440, 900],
-    [1024, 768],
-    [390, 844],
-  ] as const) {
-    await page.setViewportSize({ width, height });
-    await page.goto(`/compliance/?cb=b3ar3-gap-${width}`);
-    await page.evaluate(() => document.fonts.ready);
-    const gap = await page.evaluate(() => {
-      const cards = document.querySelector("main .compliance-cards");
-      // the closing band on this page is ProjectCTA, not .style-band
-      const cta = document.querySelector("main .project-cta");
-      if (!cards || !cta) return -1;
-      return Math.round(
-        cta.getBoundingClientRect().top - cards.getBoundingClientRect().bottom,
-      );
-    });
-    expect(gap, `${width}px viewport`).toBeGreaterThanOrEqual(64);
+test("every page with a ProjectCTA closing band keeps 64px before it", async ({
+  page,
+}) => {
+  // Round-3 carry-over: measure from the bottom of the LAST element
+  // before .project-cta, on every page that closes with one.
+  const paths = [
+    "/compliance/",
+    "/about/",
+    "/case-studies/",
+    "/company-facts/",
+    "/faq/",
+    "/industries/",
+    "/local-first/",
+    "/process/",
+    "/project-fit/",
+    "/service-areas/",
+    "/technologies/",
+  ];
+  for (const path of paths) {
+    for (const [width, height] of [
+      [1440, 900],
+      [390, 844],
+    ] as const) {
+      await page.setViewportSize({ width, height });
+      await page.goto(`${path}?cb=b3b-gap-${width}`);
+      await page.evaluate(() => document.fonts.ready);
+      const gap = await page.evaluate(() => {
+        const cta = document.querySelector("main .project-cta");
+        if (!cta) return -1;
+        let lastBottom = 0;
+        for (const el of cta.parentElement?.children ?? []) {
+          if (el === cta) continue;
+          const r = el.getBoundingClientRect();
+          if (r.height > 0) lastBottom = Math.max(lastBottom, r.bottom);
+        }
+        return Math.round(cta.getBoundingClientRect().top - lastBottom);
+      });
+      expect(gap, `${path} at ${width}`).toBeGreaterThanOrEqual(64);
+    }
   }
 });

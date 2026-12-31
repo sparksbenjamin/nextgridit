@@ -2723,6 +2723,19 @@ main > div.page-shell.container {
 
 /* Batch 3a round 3, item 4: the compliance cards keep the same 64px
    before the closing band as the other pages' card grids. */
-.page-shell > .compliance-cards {
+
+/* Batch 3a round 3 carry-over to 3b: the 64px before the closing band
+   sits on the LAST row (What this means in practice / Local-First
+   Mindset), not the first card grid; the rows keep their normal gap. */
+.page-shell > .compliance-last-row {
   margin-bottom: 64px;
+}
+
+
+/* Batch 3a round 3 carry-over: every page's LAST element before the
+   ProjectCTA closing band keeps 64px, not just the batch pages. */
+.page-shell > *:has(+ .project-cta) {
+  /* !important: utility margins (mb-6 etc.) on the last element must
+     not shrink the closing gap below the contract. */
+  margin-bottom: 64px !important;
 }
