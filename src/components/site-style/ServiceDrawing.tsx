@@ -148,8 +148,33 @@ export const FAMILIES = {
   },
 } as const;
 
-export function ServiceDrawing({ family }: { family: keyof typeof FAMILIES }) {
-  const spec = FAMILIES[family];
+// Round 2 item 2: vulnerability-assessment uses its own row names from
+// the record (external exposure, patch level, remote access, firewall
+// rules, accounts, backups, web services) — not the HIPAA control list.
+const VULNERABILITY_ROWS: Array<[string, boolean]> = [
+  ["External exposure", true],
+  ["Patch level", false],
+  ["Remote access", true],
+  ["Firewall rules", true],
+  ["Accounts", false],
+  ["Backups", true],
+  ["Web services", true],
+];
+
+export function ServiceDrawing({
+  family,
+  slug,
+}: {
+  family: keyof typeof FAMILIES;
+  slug?: string;
+}) {
+  const spec =
+    slug === "vulnerability-assessment"
+      ? {
+          ...FAMILIES[family],
+          rows: VULNERABILITY_ROWS,
+        }
+      : FAMILIES[family];
   const rootRef = useRef<HTMLDivElement | null>(null);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
@@ -279,7 +304,8 @@ export function ServiceDrawing({ family }: { family: keyof typeof FAMILIES }) {
       </div>
       <p className="style-drawing-alt">
         {spec.left} pass through {spec.gate} and come out {spec.right}.
-        Illustration, not a live engagement.
+        Filled: in place. Hollow: on the fix list. Illustration, not a
+        live engagement.
       </p>
       <div className="idw-rows">
         <span className="idw-gate-wall" aria-hidden="true" />
@@ -306,7 +332,8 @@ export function ServiceDrawing({ family }: { family: keyof typeof FAMILIES }) {
           {paused ? "Play animation" : "Pause animation"}
         </button>
         <span className="style-drawing-caption">
-          Illustration, not a live engagement.
+          Filled: in place. Hollow: on the fix list. Illustration, not a
+          live engagement.
         </span>
       </div>
     </div>

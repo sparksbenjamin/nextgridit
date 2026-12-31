@@ -12,6 +12,7 @@ import {
   SERVICE_BODY_COPY,
   type BodyBlock,
 } from "@/components/site-style/service-body-copy";
+import { SERVICE_GLANCE } from "@/components/site-style/service-glance";
 import type { Service } from "@/lib/site-data";
 
 // The shared service-page pattern (site-alignment-copy-batch1.md §4):
@@ -163,8 +164,9 @@ export function ServicePageTemplate({
   const isAssessment = service.slug !== undefined && ASSESSMENT_PAGES.has(service.slug);
   // Round 1 item 1: only the four assessment pages carry the drawing; the
   // other sixteen carry a fact panel with only that record's own facts.
+  const glance = SERVICE_GLANCE[service.slug];
   const bandRight = isAssessment ? (
-    <ServiceDrawing family="verification" />
+    <ServiceDrawing family="verification" slug={service.slug} />
   ) : (
     <div className="style-band-facts">
       <p className="style-band-facts-label">At a glance</p>
@@ -173,40 +175,25 @@ export function ServicePageTemplate({
           ...(showsOwnPrice
             ? [{ term: "Price", detail: fill.priceLine.replace(/\.$/, "") }]
             : []),
-          ...(service.process.length > 0
-            ? [
-                {
-                  term: "Typical time",
-                  detail:
-                    service.process[0]?.duration && service.process[service.process.length - 1]?.duration
-                      ? `${service.process[0].duration} to ${service.process[service.process.length - 1].duration}`
-                      : (service.process[0]?.duration ?? ""),
-                },
-              ]
+          ...(glance?.sessionLength
+            ? [{ term: "Session", detail: glance.sessionLength }]
             : []),
-          ...(service.delivery
-            ? [
-                {
-                  term: "Where",
-                  // The first sentence of the record's delivery line — it
-                  // already ends with its own period.
-                  detail: service.delivery.split(/(?<=\.)\s/)[0].trim(),
-                },
-              ]
-            : []),
-          ...(service.deliverables.length > 0
+          ...(glance?.where ? [{ term: "Where", detail: glance.where }] : []),
+          ...(glance?.youReceive
             ? [
                 {
                   term: "You receive",
-                  detail: service.deliverables
-                    .slice(0, 3)
-                    .map((item) => item.split("—")[0].trim())
-                    .join("; ")
-                    .replace(/\.$/, "") + ".",
+                  detail: (
+                    <ul className="style-glance-list">
+                      {glance.youReceive.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  ),
                 },
               ]
             : []),
-        ].filter((row) => row.detail && row.detail.length > 0)}
+        ]}
       />
     </div>
   );
@@ -243,12 +230,13 @@ export function ServicePageTemplate({
               <li key={item}>{item}</li>
             ))}
           </ul>
-          {/* Round 1 order + body-copy handoff: the deliverables list
-              first, then Content's split blocks under their own short
-              heading — every limit, price, credential and source sentence
-              is the record's own, blocks of at most 60 words. */}
-          <div className="style-section-sub">
-            <h3 className="style-h3">About this work</h3>
+          {/* Round 2 item 8: About this work is its own section — same
+              heading style, 48px above, 16px below. */}
+        </section>
+
+        <section className="style-section" aria-labelledby="about-this-work">
+          <div id="about-this-work" />
+          <SectionHeading>About this work</SectionHeading>
             {(SERVICE_BODY_COPY[service.slug] ?? [{ text: service.description }]).map(
               (block: BodyBlock, index: number) => {
                 if ("subheading" in block) {
@@ -285,7 +273,6 @@ export function ServicePageTemplate({
                 </Link>
               </p>
             )}
-          </div>
         </section>
 
         <section className="style-section" aria-labelledby="steps">
@@ -318,17 +305,16 @@ export function ServicePageTemplate({
           <SectionHeading>
             {showsOwnPrice ? "Price and limits" : "How pricing works"}
           </SectionHeading>
-          {/* Round 1 item 4: the record's pricing as short paragraphs,
-              one per sentence — the strings do not split into clean fact
-              rows across 21 records. */}
-          {service.pricing
-            .split(/(?<=\.)\s+(?=[A-Z$])/)
-            .filter((sentence) => sentence.trim().length > 0)
-            .map((sentence) => (
-              <p className="style-body" key={sentence.slice(0, 32)}>
-                {sentence.trim().replace(/\.$/, "")}.
-              </p>
-            ))}
+          {/* Round 2 item 9: two fact rows, each with the record's full
+              text; the entry-package link sits under Price. */}
+          <FactRows
+            rows={[
+              { term: "Price", detail: service.pricing },
+              ...(service.delivery
+                ? [{ term: "How it is delivered", detail: service.delivery }]
+                : []),
+            ]}
+          />
           {service.pricingEntry && (
             <p className="style-body">
               <Link className="text-link" href={service.pricingEntry.href}>
@@ -341,16 +327,6 @@ export function ServicePageTemplate({
               .
             </p>
           )}
-          {/* The record's delivery line, one short paragraph per
-              sentence — same rule as the pricing text. */}
-          {service.delivery
-            .split(/(?<=\.)\s+(?=[A-Z])/)
-            .filter((sentence) => sentence.trim().length > 0)
-            .map((sentence) => (
-              <p className="style-body" key={sentence.slice(0, 32)}>
-                {sentence.trim()}
-              </p>
-            ))}
         </section>
 
         <section className="style-section" aria-labelledby="questions">

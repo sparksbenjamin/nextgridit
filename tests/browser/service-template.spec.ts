@@ -314,3 +314,68 @@ test("no visible paragraph over 60 words on template pages", async ({
     ).toBeLessThanOrEqual(60);
   }
 });
+
+
+// ============================================================
+// Round 2: hand-written glance values, About-this-work spacing.
+// ============================================================
+
+test("no generated nonsense in the At a glance panel", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of PAGES) {
+    await page.goto(`${path}?cb=r2-glance`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const facts = document.querySelector(".style-band-facts");
+      if (!facts) return null;
+      const values = [...facts.querySelectorAll("dd")].map(
+        (dd) => dd.textContent ?? "",
+      );
+      return values;
+    });
+    if (m === null) continue; // assessment pages carry the drawing
+    for (const value of m) {
+      expect(
+        /Free to| to As | to Before | to Ongoing /.test(value),
+        `${path}: glance value is not generated nonsense ("${value.slice(0, 40)}")`,
+      ).toBe(false);
+    }
+    // The no-trailing-full-stop rule is the You-receive items (the Where
+    // sentences are the brief's exact wording, periods included).
+    const items = await page.locator(".style-glance-list li").allTextContents();
+    for (const item of items) {
+      expect(
+        /\.$/.test(item.trim()),
+        `${path}: glance list item ends in a full stop ("${item.slice(0, 30)}")`,
+      ).toBe(false);
+    }
+  }
+});
+
+test("About this work is its own section with air", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of PAGES.slice(0, 6)) {
+    await page.goto(`${path}?cb=r2-about`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const about = [...document.querySelectorAll("main h2")].find((h) =>
+        (h.textContent ?? "").includes("About this work"),
+      );
+      if (!about) return null;
+      const section = about.closest("section")!;
+      const list = document.querySelector(".style-check-list")!;
+      const above = list.getBoundingClientRect();
+      const headingBox = about.getBoundingClientRect();
+      // The section's padding is inside its box, so the visual air is
+      // measured from the heading, not the box top.
+      return {
+        isSection: section.className.includes("style-section"),
+        airAbove: Math.round(headingBox.top - above.bottom),
+        sameStyle: getComputedStyle(about).fontSize,
+      };
+    });
+    expect(m, `${path}: About this work exists`).not.toBeNull();
+    expect(m!.isSection, `${path}: it is a section`).toBe(true);
+    expect(m!.airAbove, `${path}: 48px above`).toBeGreaterThanOrEqual(48);
+  }
+});
