@@ -968,6 +968,9 @@ export function ProductsRedesign() {
   .prodred .pad { padding: 28px 24px !important; }
 }
       `}</style>
+      {/* Visual fixes (2026-12-30): every section pins both its surface and
+          its text colour, so the page keeps Ben's design in BOTH site themes
+          — the dark theme must not flip text colours under light surfaces. */}
       <section style={{ background: "#0b211d", color: "#f1f6ec" }}>
         <div
           style={{
@@ -993,6 +996,7 @@ export function ProductsRedesign() {
             <h1
               style={{
                 margin: 0,
+                color: "#f1f6ec",
                 fontSize: "clamp(42px, 5vw, 70px)",
                 lineHeight: 1.02,
                 letterSpacing: "-0.045em",
@@ -1109,10 +1113,24 @@ export function ProductsRedesign() {
                     >
                       {g.role}
                     </span>
+                  </span>
+                  <span
+                    style={{
+                      display: "flex",
+                      flexDirection: "column",
+                      alignItems: "flex-end",
+                      gap: 6,
+                    }}
+                  >
+                    <span
+                      className="wide-only"
+                      style={{ fontSize: 15, lineHeight: 1.4 }}
+                    >
+                      {g.dest}
+                    </span>
                     {g.dev ? (
                       <span
                         style={{
-                          marginTop: 6,
                           fontSize: 12,
                           lineHeight: 1.2,
                           fontWeight: 600,
@@ -1122,18 +1140,11 @@ export function ProductsRedesign() {
                           border: "1px solid #7a5c4d",
                           borderRadius: 6,
                           padding: "3px 8px",
-                          width: "fit-content",
                         }}
                       >
                         In development
                       </span>
                     ) : null}
-                  </span>
-                  <span
-                    className="wide-only"
-                    style={{ fontSize: 15, lineHeight: 1.4 }}
-                  >
-                    {g.dest}
                   </span>
                 </button>
               ))}
@@ -1250,6 +1261,7 @@ export function ProductsRedesign() {
                   color: "#f1f6ec",
                   fontWeight: 600,
                   padding: "6px 0",
+                  textDecoration: "underline",
                   textUnderlineOffset: 5,
                 }}
               >
@@ -1293,6 +1305,7 @@ export function ProductsRedesign() {
         id="available"
         style={{
           background: "#ffffff",
+          color: "#14231c",
           borderTop: "1px solid #dbe0d8",
           borderBottom: "1px solid #dbe0d8",
         }}
@@ -1321,6 +1334,7 @@ export function ProductsRedesign() {
               style={{
                 flex: "1 1 420px",
                 margin: 0,
+                color: "#14231c",
                 maxWidth: 600,
                 fontSize: "clamp(32px, 3.6vw, 46px)",
                 lineHeight: 1.1,
@@ -1408,11 +1422,19 @@ export function ProductsRedesign() {
                   height: 256,
                 }}
               />
+            </div>
+            <div
+              style={{
+                display: "flex",
+                flexWrap: "wrap",
+                justifyContent: "space-between",
+                alignItems: "center",
+                gap: "8px 20px",
+                marginTop: 10,
+              }}
+            >
               <span
                 style={{
-                  position: "absolute",
-                  left: 46,
-                  bottom: 34,
                   fontSize: 15,
                   lineHeight: 1.4,
                   color: "#46554d",
@@ -1420,15 +1442,7 @@ export function ProductsRedesign() {
               >
                 Agent sets policy
               </span>
-              <span
-                style={{
-                  position: "absolute",
-                  right: 0,
-                  bottom: 34,
-                }}
-              >
-                {lightPause("waf")}
-              </span>
+              {lightPause("waf")}
             </div>
             <div
               style={{
@@ -1443,6 +1457,7 @@ export function ProductsRedesign() {
               <h3
                 style={{
                   margin: 0,
+                  color: "#14231c",
                   fontSize: 38,
                   lineHeight: 1.1,
                   letterSpacing: "-0.03em",
@@ -1454,6 +1469,7 @@ export function ProductsRedesign() {
               <p
                 style={{
                   margin: 0,
+                  color: "#14231c",
                   fontSize: 19,
                   maxWidth: 540,
                   textWrap: "pretty",
@@ -1514,6 +1530,7 @@ export function ProductsRedesign() {
                         margin: 0,
                         padding: "11px 0",
                         borderBottom: border,
+                        color: "#14231c",
                         fontWeight: 500,
                       }}
                     >
@@ -1532,59 +1549,92 @@ export function ProductsRedesign() {
               borderRadius: 16,
               padding: 36,
               display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-              gap: 14,
+              flexWrap: "wrap",
+              alignItems: "center",
+              gap: "24px 64px",
               background: "#ffffff",
+              color: "#14231c",
             }}
           >
-            <span
+            <div
               style={{
-                fontSize: 12,
-                fontWeight: 600,
-                letterSpacing: "0.06em",
-                textTransform: "uppercase",
-                color: "#8a6a3a",
-                border: "1px solid #d8c9a8",
-                borderRadius: 6,
-                padding: "3px 8px",
+                flex: "1 1 340px",
+                minWidth: 0,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                gap: 12,
               }}
             >
-              In development
-            </span>
-            <h3
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  alignItems: "center",
+                  gap: 14,
+                }}
+              >
+                <h3
+                  style={{
+                    margin: 0,
+                    color: "#14231c",
+                    fontSize: 30,
+                    lineHeight: 1.15,
+                    letterSpacing: "-0.02em",
+                    fontWeight: 600,
+                  }}
+                >
+                  Aegis DNS
+                </h3>
+                <span
+                  style={{
+                    fontSize: 12,
+                    fontWeight: 600,
+                    letterSpacing: "0.06em",
+                    textTransform: "uppercase",
+                    color: "#8a6a3a",
+                    border: "1px solid #d8c9a8",
+                    borderRadius: 6,
+                    padding: "3px 8px",
+                  }}
+                >
+                  In development
+                </span>
+              </div>
+              <p style={{ margin: 0, color: "#14231c", fontSize: 18 }}>
+                A self-hosted DNS firewall: a resolver that answers permitted
+                names and refuses blocked ones, with policy an agent can
+                change through its REST API or MCP server. Scoped
+                credentials, reversible policies, a verifiable audit chain —
+                and a permanent block created by an agent cannot be activated
+                without a second, distinct admin.
+              </p>
+            </div>
+            <div
               style={{
-                margin: 0,
-                fontSize: 30,
-                lineHeight: 1.15,
-                letterSpacing: "-0.02em",
-                fontWeight: 600,
+                flex: "0 1 300px",
+                minWidth: 220,
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "flex-start",
+                gap: 10,
               }}
             >
-              Aegis DNS
-            </h3>
-            <p style={{ margin: 0, fontSize: 18, maxWidth: 720 }}>
-              A self-hosted DNS firewall: a resolver that answers permitted
-              names and refuses blocked ones, with policy an agent can change
-              through its REST API or MCP server. Scoped credentials,
-              reversible policies, a verifiable audit chain — and a permanent
-              block created by an agent cannot be activated without a second,
-              distinct admin.
-            </p>
-            <p style={{ margin: 0, color: "#46554d", fontSize: 16 }}>
-              Source public; no version tag and no supported release yet.
-            </p>
-            <Link
-              href="/products/aegis-dns/"
-              style={{
-                marginTop: 4,
-                padding: "10px 0",
-                fontWeight: 600,
-                textUnderlineOffset: 5,
-              }}
-            >
-              See development status
-            </Link>
+              <p style={{ margin: 0, color: "#46554d", fontSize: 16 }}>
+                Source public; no version tag and no supported release yet.
+              </p>
+              <Link
+                href="/products/aegis-dns/"
+                style={{
+                  color: "#17633d",
+                  textDecoration: "underline",
+                  fontWeight: 600,
+                  textUnderlineOffset: 5,
+                }}
+              >
+                See development status
+              </Link>
+            </div>
           </article>
 
           <div
@@ -1602,6 +1652,7 @@ export function ProductsRedesign() {
               style={{
                 flex: "1 1 420px",
                 margin: 0,
+                color: "#14231c",
                 maxWidth: 600,
                 fontSize: "clamp(32px, 3.6vw, 46px)",
                 lineHeight: 1.1,
@@ -1680,6 +1731,7 @@ export function ProductsRedesign() {
               <h3
                 style={{
                   margin: 0,
+                  color: "#14231c",
                   fontSize: 28,
                   lineHeight: 1.15,
                   letterSpacing: "-0.02em",
@@ -1688,7 +1740,7 @@ export function ProductsRedesign() {
               >
                 Aegis SSH-MCP
               </h3>
-              <p style={{ margin: 0, fontSize: 18 }}>
+              <p style={{ margin: 0, color: "#14231c", fontSize: 18 }}>
                 <strong style={{ fontWeight: 600 }}>
                   The agent never gets a shell or your keys.
                 </strong>{" "}
@@ -1703,6 +1755,8 @@ export function ProductsRedesign() {
                 style={{
                   marginTop: "auto",
                   padding: "10px 0",
+                  color: "#17633d",
+                  textDecoration: "underline",
                   fontWeight: 600,
                   textUnderlineOffset: 5,
                 }}
@@ -1747,6 +1801,7 @@ export function ProductsRedesign() {
               <h3
                 style={{
                   margin: 0,
+                  color: "#14231c",
                   fontSize: 28,
                   lineHeight: 1.15,
                   letterSpacing: "-0.02em",
@@ -1755,7 +1810,7 @@ export function ProductsRedesign() {
               >
                 Aegis API-MCP
               </h3>
-              <p style={{ margin: 0, fontSize: 18 }}>
+              <p style={{ margin: 0, color: "#14231c", fontSize: 18 }}>
                 <strong style={{ fontWeight: 600 }}>
                   The agent sees only the endpoints you pick.
                 </strong>{" "}
@@ -1770,6 +1825,8 @@ export function ProductsRedesign() {
                 style={{
                   marginTop: "auto",
                   padding: "10px 0",
+                  color: "#17633d",
+                  textDecoration: "underline",
                   fontWeight: 600,
                   textUnderlineOffset: 5,
                 }}
@@ -1848,6 +1905,7 @@ export function ProductsRedesign() {
               <h3
                 style={{
                   margin: 0,
+                  color: "#14231c",
                   fontSize: 30,
                   lineHeight: 1.15,
                   letterSpacing: "-0.02em",
@@ -1873,6 +1931,7 @@ export function ProductsRedesign() {
               <p
                 style={{
                   margin: 0,
+                  color: "#14231c",
                   fontSize: 19,
                   maxWidth: 540,
                   textWrap: "pretty",
@@ -1913,7 +1972,15 @@ export function ProductsRedesign() {
             }}
           >
             Our published security research lives in{" "}
-            <Link href="/labs/" className="text-link">
+            <Link
+              href="/labs/"
+              style={{
+                color: "#17633d",
+                textDecoration: "underline",
+                fontWeight: 600,
+                textUnderlineOffset: 5,
+              }}
+            >
               NextGrid Labs
             </Link>
             .
@@ -1923,6 +1990,8 @@ export function ProductsRedesign() {
 
       <section
         style={{
+          background: "#ffffff",
+          color: "#14231c",
           maxWidth: 1280,
           margin: "0 auto",
           padding: "clamp(56px, 7vw, 88px) 24px",
@@ -1931,6 +2000,7 @@ export function ProductsRedesign() {
         <h2
           style={{
             margin: 0,
+            color: "#14231c",
             fontSize: "clamp(30px, 3.2vw, 40px)",
             lineHeight: 1.1,
             letterSpacing: "-0.03em",
@@ -1956,6 +2026,7 @@ export function ProductsRedesign() {
             <h3
               style={{
                 margin: 0,
+                color: "#14231c",
                 fontSize: 22,
                 lineHeight: 1.25,
                 fontWeight: 600,
@@ -1967,12 +2038,17 @@ export function ProductsRedesign() {
               Source is public
             </div>
           </div>
-          <p style={{ margin: 0 }}>
+          <p style={{ margin: 0, color: "#14231c" }}>
             The DNS firewall from the map above. No supported release yet.
           </p>
           <Link
             href="/products/aegis-dns/"
-            style={{ fontWeight: 600, textUnderlineOffset: 5 }}
+            style={{
+                color: "#17633d",
+                textDecoration: "underline",
+                fontWeight: 600,
+                textUnderlineOffset: 5,
+              }}
           >
             See development status
           </Link>
@@ -1991,6 +2067,7 @@ export function ProductsRedesign() {
             <h3
               style={{
                 margin: 0,
+                color: "#14231c",
                 fontSize: 22,
                 lineHeight: 1.25,
                 fontWeight: 600,
@@ -2002,13 +2079,18 @@ export function ProductsRedesign() {
               Private preview
             </div>
           </div>
-          <p style={{ margin: 0 }}>
+          <p style={{ margin: 0, color: "#14231c" }}>
             A self-hosted service aimed at stopping AI-assisted workflows
             from leaking data before submission. There’s no public install.
           </p>
           <Link
             href="/products/aegis-ai-dlp/"
-            style={{ fontWeight: 600, textUnderlineOffset: 5 }}
+            style={{
+                color: "#17633d",
+                textDecoration: "underline",
+                fontWeight: 600,
+                textUnderlineOffset: 5,
+              }}
           >
             Ask about the roadmap
           </Link>
@@ -2028,6 +2110,7 @@ export function ProductsRedesign() {
             <h3
               style={{
                 margin: 0,
+                color: "#14231c",
                 fontSize: 22,
                 lineHeight: 1.25,
                 fontWeight: 600,
@@ -2039,13 +2122,18 @@ export function ProductsRedesign() {
               Not available today
             </div>
           </div>
-          <p style={{ margin: 0 }}>
+          <p style={{ margin: 0, color: "#14231c" }}>
             A separate hosted SaaS. It isn’t open source, and no features,
             pricing or dates have been announced.
           </p>
           <Link
             href="/products/exposure-intelligence/"
-            style={{ fontWeight: 600, textUnderlineOffset: 5 }}
+            style={{
+                color: "#17633d",
+                textDecoration: "underline",
+                fontWeight: 600,
+                textUnderlineOffset: 5,
+              }}
           >
             What we can say so far
           </Link>
@@ -2065,6 +2153,7 @@ export function ProductsRedesign() {
       </section>
 
       <section style={{ background: "#12281f", color: "#f2f5ee" }}>
+
         <div
           style={{
             maxWidth: 1280,
@@ -2088,6 +2177,7 @@ export function ProductsRedesign() {
             <h2
               style={{
                 margin: 0,
+                color: "#f2f5ee",
                 fontSize: 34,
                 lineHeight: 1.15,
                 letterSpacing: "-0.03em",
@@ -2137,6 +2227,7 @@ export function ProductsRedesign() {
             <h2
               style={{
                 margin: 0,
+                color: "#f2f5ee",
                 fontSize: 34,
                 lineHeight: 1.15,
                 letterSpacing: "-0.03em",
@@ -2186,6 +2277,7 @@ export function ProductsRedesign() {
                   color: "#f2f5ee",
                   fontWeight: 600,
                   padding: "10px 0",
+                  textDecoration: "underline",
                   textUnderlineOffset: 5,
                 }}
               >
@@ -2197,6 +2289,7 @@ export function ProductsRedesign() {
               style={{
                 color: "#d3ddd4",
                 padding: "8px 0",
+                textDecoration: "underline",
                 textUnderlineOffset: 5,
               }}
             >
@@ -2208,6 +2301,8 @@ export function ProductsRedesign() {
 
       <section
         style={{
+          background: "#ffffff",
+          color: "#14231c",
           maxWidth: 1280,
           margin: "0 auto",
           padding: "clamp(56px, 7vw, 88px) 24px",
@@ -2220,6 +2315,7 @@ export function ProductsRedesign() {
           style={{
             flex: "1 1 260px",
             margin: 0,
+            color: "#14231c",
             fontSize: "clamp(30px, 3.2vw, 40px)",
             lineHeight: 1.1,
             letterSpacing: "-0.03em",
@@ -2243,18 +2339,13 @@ export function ProductsRedesign() {
                   justifyContent: "space-between",
                   gap: 24,
                   padding: "20px 0",
+                  color: "#14231c",
                   fontSize: 19,
                   fontWeight: 600,
                   cursor: "pointer",
                 }}
               >
                 {item.q}
-                <span
-                  aria-hidden="true"
-                  style={{ color: "#17633d", fontSize: 26, lineHeight: 1 }}
-                >
-                  +
-                </span>
               </summary>
               <p
                 style={{
