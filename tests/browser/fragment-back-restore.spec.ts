@@ -122,18 +122,28 @@ test.describe("R-751 back restoration", () => {
 
         await hopToAnotherRoute(page);
         await page.evaluate(() => history.back());
-        await page.waitForTimeout(600);
-        const after = await scrollY(page);
-        expect(await hashOf(page), `${frag.path}${frag.anchor} hash survives`).toBe(frag.anchor);
+        // Fixed-wait audit: poll the restore instead of one read after a
+        // fixed 600 ms — same tolerance, bounded wait.
+        await expect
+          .poll(() => scrollY(page), {
+            timeout: 5000,
+            message: `${frag.path}${frag.anchor} at ${width}: restore to before=${before}`,
+          })
+          .toBeCloseTo(before, 0);
         expect(
-          Math.abs(after - before),
-          `${frag.path}${frag.anchor} at ${width}: before ${before}, after ${after}`,
+          Math.abs((await scrollY(page)) - before),
+          `${frag.path}${frag.anchor} at ${width}: before ${before}`,
         ).toBeLessThanOrEqual(24);
+        expect(await hashOf(page), `${frag.path}${frag.anchor} hash survives`).toBe(frag.anchor);
 
         // Forward after the same sequence starts at the top (R-708/R-724).
         await page.evaluate(() => history.forward());
-        await page.waitForTimeout(600);
-        expect(await scrollY(page), `forward after ${frag.path}`).toBe(0);
+        await expect
+          .poll(() => scrollY(page), {
+            timeout: 5000,
+            message: `forward after ${frag.path} starts at the top`,
+          })
+          .toBe(0);
       }
     });
 
@@ -158,13 +168,17 @@ test.describe("R-751 back restoration", () => {
           );
 
           await page.evaluate(() => history.back());
-          await page.waitForTimeout(600);
-          const after = await scrollY(page);
-          expect(await hashOf(page), `${carrier.path} y0=${y0} hash dropped`).toBe("");
+          await expect
+            .poll(() => scrollY(page), {
+              timeout: 5000,
+              message: `${carrier.path} y0=${y0} at ${width}: restore to before=${before}`,
+            })
+            .toBeCloseTo(before, 0);
           expect(
-            Math.abs(after - before),
-            `${carrier.path} y0=${y0} at ${width}: before ${before}, after ${after}`,
+            Math.abs((await scrollY(page)) - before),
+            `${carrier.path} y0=${y0} at ${width}: before ${before}`,
           ).toBeLessThanOrEqual(24);
+          expect(await hashOf(page), `${carrier.path} y0=${y0} hash dropped`).toBe("");
 
           // Forward puts the anchor and its hash back.
           await page.evaluate(() => history.forward());
@@ -214,7 +228,12 @@ test.describe("R-751 back restoration", () => {
           ),
           page.evaluate(() => history.back()),
         ]);
-        await page.waitForTimeout(600);
+        await expect
+          .poll(() => scrollY(page), {
+            timeout: 5000,
+            message: `${cell.path} -> ${cell.to} at ${width}: Back restores departure ${y0}`,
+          })
+          .toBeCloseTo(y0, 0);
         const after = await scrollY(page);
         expect(
           Math.abs(after - y0),
@@ -237,7 +256,12 @@ test.describe("R-751 back restoration", () => {
         const before = await waitForScrollStable(page);
         await hopToAnotherRoute(page);
         await page.evaluate(() => history.back());
-        await page.waitForTimeout(600);
+        await expect
+          .poll(() => scrollY(page), {
+            timeout: 5000,
+            message: `no-fragment control ${carrier.path} at ${width}: restore to before=${before}`,
+          })
+          .toBeCloseTo(before, 0);
         expect(
           Math.abs((await scrollY(page)) - before),
           `no-fragment control ${carrier.path} at ${width}`,
@@ -250,7 +274,12 @@ test.describe("R-751 back restoration", () => {
       const before = await waitForScrollStable(page);
       await hopToAnotherRoute(page);
       await page.evaluate(() => history.back());
-      await page.waitForTimeout(600);
+      await expect
+        .poll(() => scrollY(page), {
+          timeout: 5000,
+          message: `/contact/#brief at ${width}: restore to before=${before}`,
+        })
+        .toBeCloseTo(before, 0);
       expect(await hashOf(page), "/contact/#brief hash survives").toBe("#brief");
       expect(
         Math.abs((await scrollY(page)) - before),
@@ -298,11 +327,16 @@ test.describe("R-751 back restoration", () => {
       expect(clicked.y, "the control lands on the anchor").toBeGreaterThan(y0);
 
       await page.evaluate(() => history.back());
-      await page.waitForTimeout(600);
+      await expect
+        .poll(() => scrollY(page), {
+          timeout: 5000,
+          message: `InPageJumpLink Back at ${width}: restore to departure ${y0}`,
+        })
+        .toBeCloseTo(y0, 0);
       expect(await hashOf(page), "Back drops the fragment").toBe("");
       expect(
         Math.abs((await scrollY(page)) - y0),
-        `InPageJumpLink Back at ${width}: departure ${y0}, after ${await scrollY(page)}`,
+        `InPageJumpLink Back at ${width}: departure ${y0}`,
       ).toBeLessThanOrEqual(24);
 
       // Forward re-enters the fragment entry: the hash comes back and the target

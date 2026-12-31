@@ -1,8 +1,8 @@
 import { JsonLd } from "@/components/content/JsonLd";
-import { IconArrowRight, IconCheck } from "@tabler/icons-react";
+import { IconArrowRight } from "@tabler/icons-react";
 import { BriefLink } from "@/components/content/BriefLink";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import Link from "next/link";
 import {
   createBreadcrumbSchema,
@@ -43,127 +43,60 @@ export default function CaseStudiesPage() {
   });
 
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd id="case-studies-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-524: the hub declared Home / Case Studies and rendered no trail. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Case Studies</span>
-      </nav>
       <JsonLd id="case-studies-collection-schema" data={collectionSchema} />
-      <PageIntro
+      {/* Batch 2: the shared dark opening band (H1 unchanged); the body
+          is the hub opening line, PAGE COPY verbatim — its last sentence
+          is the standing case-study honesty line and stays visible. */}
+      <OpeningBand
         eyebrow="From the project files"
-        title="Real problems."
-        accent="Clearer outcomes."
-        description="A look at the infrastructure, access, and security challenges NextGridIT helps resolve. These client examples are sanitized to protect private environments. The NextGrid Labs engineering case study is a public test record, not a client engagement."
+        title="Real problems. Clearer outcomes."
+        headline="Four sanitized engagements, written up the same way each time."
+        body="Four sanitized engagements, written up the same way each time: the situation, what was done, what the handover looked like. Synthetic or sanitized fixtures, at the revision stated, with the observed outcome recorded."
+        buttonLabel="Bring your problem"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Case Studies</span>
+          </nav>
+        }
       >
         <BriefLink />
-      </PageIntro>
-      {/* R-382: visible card index. Each card links to its study page; the
-          inline sections below keep their #slug ids so existing deep links
-          still land. */}
-      <nav aria-label="Case studies" className="grid gap-6 sm:grid-cols-2">
+      </OpeningBand>
+      <div className="page-shell container">
+      {/* Batch 2: a true index — title, one-line summary, the study's own
+          first outcome line verbatim, and a link to the detail page. The
+          full bodies live on the detail pages only. Each card keeps the
+          #slug id so existing deep links still land. */}
+      <nav aria-label="Case studies" className="case-study-index">
         {caseStudies.map((study, index) => (
           <Link
             key={study.slug}
+            id={study.slug}
             href={`/case-studies/${study.slug}/`}
-            className="case-study-card glass-panel border border-[var(--border)] p-8 hover:border-[var(--border-strong)]"
+            className="case-study-card case-study-row"
             data-case-study-card={study.slug}
           >
-            <p className="eyebrow mb-3">
+            <p className="eyebrow">
               {study.kind === "engineering"
                 ? "NextGrid Labs engineering case study"
                 : `Project ${String(index + 1).padStart(2, "0")} / Sanitized client example`}
             </p>
-            <h2 className="theme-heading mb-4 text-xl font-bold">
-              {study.title}
-            </h2>
+            <h2 className="theme-heading">{study.title}</h2>
+            <p className="case-study-summary">{study.challenge}</p>
+            <p className="case-study-outcome">{study.outcomes[0]}</p>
             <span className="text-link">
-              Read the case study
+              Read the full case study
               <IconArrowRight size={17} aria-hidden="true" />
             </span>
           </Link>
         ))}
       </nav>
-      {caseStudies.map((study, index) => (
-        <section id={study.slug} className="detail-section" key={study.slug}>
-          <p className="eyebrow mb-3">
-            {study.kind === "engineering"
-              ? "NextGrid Labs engineering case study"
-              : `Project ${String(index + 1).padStart(2, "0")} / Sanitized client example`}
-          </p>
-          <h2 className="mb-8 max-w-3xl">{study.title}</h2>
-          <div className="detail-columns">
-            <div>
-              <h3 className="mb-3 text-lg">
-                {study.kind === "engineering" ? "The question" : "The challenge"}
-              </h3>
-              <p className="theme-copy mb-6">{study.challenge}</p>
-              <h3 className="mb-3 text-lg">
-                {study.kind === "engineering" ? "The test" : "The work"}
-              </h3>
-              <p className="theme-copy">{study.approach}</p>
-            </div>
-            <aside className="detail-outcomes">
-              <h3 className="mb-5 text-lg">
-                {study.kind === "engineering"
-                  ? "What it demonstrated"
-                  : "What changed"}
-              </h3>
-              <ul className="check-list text-sm">
-                {study.outcomes.map((item) => (
-                  <li key={item}>
-                    <IconCheck size={18} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            </aside>
-          </div>
-          {study.limits?.length ? (
-            <div className="mt-8">
-              <h3 className="mb-3 text-lg">What it does not show</h3>
-              <ul className="plain-list">
-                {study.limits.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          ) : null}
-          {study.sources?.length ? (
-            <div className="mt-6">
-              <h3 className="mb-3 text-lg">Sources</h3>
-              <div className="flex flex-wrap gap-x-6 gap-y-2">
-                {study.sources.map((source) => (
-                  <a
-                    key={source.href}
-                    href={source.href}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-link"
-                  >
-                    {source.label}
-                    <IconArrowRight size={15} aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            </div>
-          ) : null}
-          <nav
-            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
-            aria-label="Related services and areas"
-          >
-            {study.relatedLinks.map((link) => (
-              <Link key={link.path} href={link.path} className="text-link">
-                {link.label}
-                <IconArrowRight size={15} aria-hidden="true" />
-              </Link>
-            ))}
-          </nav>
-        </section>
-      ))}
       <ProjectCTA title="Have a similar challenge?" />
-    </div>
+      </div>
+    </>
   );
 }

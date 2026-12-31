@@ -254,10 +254,12 @@ const notIncluded = (pkg: PricingPackage): string[] =>
     (item) => !GOOD_TO_KNOW.some((note) => item.startsWith(note)),
   );
 
-const goodToKnow = (pkg: PricingPackage): string[] =>
-  pkg.notInScope.filter((item) =>
+const goodToKnowItems = (pkg: PricingPackage): string[] => [
+  ...pkg.inScope.slice(3),
+  ...pkg.notInScope.filter((item) =>
     GOOD_TO_KNOW.some((note) => item.startsWith(note)),
-  );
+  ),
+];
 
 const terms = [
   {
@@ -419,13 +421,15 @@ export default function PricingPage() {
                 rest. */}
             <details className="pricing-scope-limits">
               <summary>Scope and limits</summary>
-              {pkg.inScope.slice(3).length > 0 && (
+              {/* c7b0e6f leftover 2: one Good to know group (scope
+                  sentences and provisos together) with neutral dots. */}
+              {goodToKnowItems(pkg).length > 0 && (
                 <>
                   <p className="pricing-scope-label">Good to know</p>
-                  <ul className="check-list">
-                    {pkg.inScope.slice(3).map((item) => (
+                  <ul className="pricing-good-to-know">
+                    {goodToKnowItems(pkg).map((item) => (
                       <li key={item}>
-                        <IconCheck size={18} aria-hidden="true" />
+                        <span className="pricing-dot" aria-hidden="true" />
                         <span>{item}</span>
                       </li>
                     ))}
@@ -437,19 +441,6 @@ export default function PricingPage() {
                   <p className="pricing-scope-label">Not included</p>
                   <ul className="pricing-exclusions">
                     {notIncluded(pkg).map((item) => (
-                      <li key={item}>
-                        <IconX size={16} aria-hidden="true" />
-                        <span>{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {goodToKnow(pkg).length > 0 && (
-                <>
-                  <p className="pricing-scope-label">Good to know</p>
-                  <ul className="pricing-exclusions pricing-good-to-know">
-                    {goodToKnow(pkg).map((item) => (
                       <li key={item}>
                         <IconX size={16} aria-hidden="true" />
                         <span>{item}</span>
@@ -497,13 +488,13 @@ export default function PricingPage() {
                   {(pkg.inScope.length > 3 || pkg.notInScope.length > 0) && (
                     <details className="pricing-scope-limits">
                       <summary>Scope and limits</summary>
-                      {pkg.inScope.length > 3 && (
+                      {goodToKnowItems(pkg).length > 0 && (
                         <>
                           <p className="pricing-scope-label">Good to know</p>
-                          <ul className="check-list">
-                            {pkg.inScope.slice(3).map((item) => (
+                          <ul className="pricing-good-to-know">
+                            {goodToKnowItems(pkg).map((item) => (
                               <li key={item}>
-                                <IconCheck size={18} aria-hidden="true" />
+                                <span className="pricing-dot" aria-hidden="true" />
                                 <span>{item}</span>
                               </li>
                             ))}
@@ -515,19 +506,6 @@ export default function PricingPage() {
                           <p className="pricing-scope-label">Not included</p>
                           <ul className="pricing-exclusions">
                             {notIncluded(pkg).map((item) => (
-                              <li key={item}>
-                                <IconX size={16} aria-hidden="true" />
-                                <span>{item}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </>
-                      )}
-                      {goodToKnow(pkg).length > 0 && (
-                        <>
-                          <p className="pricing-scope-label">Good to know</p>
-                          <ul className="pricing-exclusions pricing-good-to-know">
-                            {goodToKnow(pkg).map((item) => (
                               <li key={item}>
                                 <IconX size={16} aria-hidden="true" />
                                 <span>{item}</span>

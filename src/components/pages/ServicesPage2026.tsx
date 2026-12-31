@@ -161,9 +161,10 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
       {getServiceGroups().map((group) => (
         <section key={group.id} id={group.id} className="service-group">
           {group.id === "lead-offer" ? (
-            /* Round 1 fix 3: the offer lives in the opening band now, so
-               the section carries the plain heading only. */
-            <div className="service-group-heading">
+            /* Round 1 fix 3 + c7b0e6f leftover 3: the offer lives in the
+               opening band now, so the section carries the plain heading
+               only — in the heading column, not the narrow label column. */
+            <div className="service-group-heading service-group-heading-plain">
               <h2>{group.label}</h2>
             </div>
           ) : (

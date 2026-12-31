@@ -234,11 +234,12 @@ test("390x844 keeps every template's hero boxes and clearance", async ({
     // normal size, which is what "no regression at 390" means here. The
     // service-template band (rollout) and the hub band (Batch B) settle at
     // 34px; the home hero keeps 44.8 and the older heroes 36.8.
-    const expectedPx = path.startsWith("/services/")
-      ? 34
-      : path === "/"
-        ? HOME_PX_390
-        : NORMAL_PX;
+    const expectedPx =
+      path.startsWith("/services/") || path.startsWith("/products/")
+        ? 34
+        : path === "/"
+          ? HOME_PX_390
+          : NORMAL_PX;
     expect(
       m.headingFontSize,
       `${label} h1 font-size unchanged`,

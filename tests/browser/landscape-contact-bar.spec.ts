@@ -263,19 +263,19 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // a dev server. The portrait rubric this test guards is unchanged: h1
       // font-size, one column, and scroll == client == inner.
       path: "/services/cybersecurity-services/",
-      // Service template (rollout): re-measured on the shared band (round-1
-      // layout: the fact panel moved the button up).
-      heading: { top: 235, bottom: 306 },
+      // Service template (rollout): re-measured on the shared band; Batch 2
+      // compacted the band breadcrumb to one line, moving the heading up.
+      heading: { top: 225, bottom: 296 },
       fontSize: 34,
-      cta: { top: 584, bottom: 638 },
+      cta: { top: 574, bottom: 628 },
     },
     {
       path: "/products/aegis-dns/",
-      // Row F (2026-12-29): one-line-longer hero description (enforcement
-      // clause); CTA re-measured 397/448, still above the bar.
-      heading: { top: 191, bottom: 230 },
-      fontSize: 36.8,
-      cta: { top: 397, bottom: 448 },
+      // Batch 2: the product heroes moved onto the shared opening band —
+      // 34px heading; the one-line band breadcrumb moved everything up.
+      heading: { top: 188, bottom: 223 },
+      fontSize: 34,
+      cta: { top: 417, bottom: 469 },
     },
   ];
 
@@ -331,17 +331,18 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
     },
     {
       path: "/services/cybersecurity-services/",
-      // Service template (rollout): re-measured on the shared band (round-1
-      // layout: the fact panel moved the button up).
-      heading: { top: 213, bottom: 339 },
+      // Service template (rollout): re-measured on the shared band; Batch 2
+      // compacted the band breadcrumb (one line), everything up ~5px.
+      heading: { top: 208, bottom: 334 },
       fontSize: 60,
-      cta: { top: 629, bottom: 684 },
+      cta: { top: 624, bottom: 679 },
     },
     {
       path: "/products/aegis-dns/",
-      heading: { top: 251, bottom: 324 },
-      fontSize: 69.12,
-      cta: { top: 439, bottom: 491 },
+      // Batch 2: band hero, measured on the export.
+      heading: { top: 208, bottom: 271 },
+      fontSize: 60,
+      cta: { top: 494, bottom: 546 },
     },
   ];
 

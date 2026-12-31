@@ -8,7 +8,7 @@ import {
   IconShieldX,
 } from "@tabler/icons-react";
 import { FlowSteps } from "@/components/content/FlowSteps";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -58,30 +58,31 @@ export default function AegisAiDlpPage() {
   };
 
   return (
+    <>
+      <OpeningBand
+        eyebrow="In development · private preview"
+        title="Aegis AI DLP."
+        headline="A protected browser composer for AI-assisted workflows, in development: the draft is held and inspected locally, then released only on an allow decision."
+        breadcrumb={<Breadcrumbs items={breadcrumb} />}
+      >
+        <a
+                  className="button-primary"
+                  href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
+                    "Aegis AI DLP design-partner access",
+                  )}`}
+                >
+                  <IconMail size={18} aria-hidden="true" />
+                  Ask about design-partner access
+                </a>
+                <Link href="/products/" className="text-link">
+                  All NextGridIT products
+                  <IconArrowRight size={17} aria-hidden="true" />
+                </Link>
+        </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-ai-dlp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-ai-dlp-page-schema" data={pageSchema} />
-      <Breadcrumbs items={breadcrumb} />
-      <PageIntro
-        eyebrow="In development · private preview"
-        title="Aegis"
-        accent="AI DLP."
-        description="A protected browser composer for AI-assisted workflows, in development: the draft is held and inspected locally, then released only on an allow decision."
-      >
-        <a
-          className="button-primary"
-          href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
-            "Aegis AI DLP design-partner access",
-          )}`}
-        >
-          <IconMail size={18} aria-hidden="true" />
-          Ask about design-partner access
-        </a>
-        <Link href="/products/" className="text-link">
-          All NextGridIT products
-          <IconArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </PageIntro>
+
       <section className="detail-section">
         <p className="product-status">
           Status: In development · private preview. Not available, with no
@@ -249,5 +250,6 @@ export default function AegisAiDlpPage() {
         <ProductDirectory current="/products/aegis-ai-dlp/" />
       </section>
     </div>
+    </>
   );
 }

@@ -7,7 +7,7 @@ import {
   IconBrandGithub,
   IconInfoCircle,
 } from "@tabler/icons-react";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
@@ -73,30 +73,31 @@ export default function DnsBlockingPage() {
   };
 
   return (
+    <>
+      <OpeningBand
+        eyebrow="Feeds · continuously updated"
+        title="DNS Blocking."
+        headline="Blocklist feeds for the resolver you already run — not another resolver."
+        breadcrumb={<Breadcrumbs items={breadcrumb} />}
+      >
+        <a
+                  className="button-primary"
+                  href={readme}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <IconBrandGithub size={18} aria-hidden="true" />
+                  Read the feed README
+                </a>
+                <Link href="/products/" className="text-link">
+                  All NextGridIT products
+                  <IconArrowRight size={17} aria-hidden="true" />
+                </Link>
+        </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="dns-blocking-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="dns-blocking-page-schema" data={pageSchema} />
-      <Breadcrumbs items={breadcrumb} />
-      <PageIntro
-        eyebrow="Feeds · continuously updated"
-        title="DNS"
-        accent="Blocking."
-        description="Blocklist feeds for the resolver you already run — not another resolver."
-      >
-        <a
-          className="button-primary"
-          href={readme}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <IconBrandGithub size={18} aria-hidden="true" />
-          Read the feed README
-        </a>
-        <Link href="/products/" className="text-link">
-          All NextGridIT products
-          <IconArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </PageIntro>
+
       <section className="detail-section">
         <h2>A feed is not a DNS server.</h2>
         <p className="theme-copy max-w-prose">
@@ -317,5 +318,6 @@ export default function DnsBlockingPage() {
 
       <ProjectCTA title="Ready to apply these feeds to your own resolver?" />
     </div>
+    </>
   );
 }

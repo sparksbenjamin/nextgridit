@@ -2640,7 +2640,9 @@ test("Aegis SSH-MCP states its MIT licence on both product surfaces", async ({
 
   await page.goto("/products/aegis-ssh-mcp/?cb=r580-detail");
   const detail = await page.evaluate(() => {
-    const eyebrow = document.querySelector("main .page-intro .eyebrow");
+    const eyebrow = document.querySelector(
+      "main .page-intro .eyebrow, main .style-band .style-eyebrow",
+    );
     return (eyebrow?.textContent ?? "").replace(/\s+/g, " ").trim();
   });
   expect(detail, "the detail eyebrow names the licence").toMatch(/MIT/i);

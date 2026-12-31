@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight, IconMail } from "@tabler/icons-react";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
@@ -31,30 +31,31 @@ export default function ExposureIntelligencePage() {
   };
 
   return (
+    <>
+      <OpeningBand
+        eyebrow="In development"
+        title="Exposure Intelligence."
+        headline="In development. Not available yet; no date announced."
+        breadcrumb={<Breadcrumbs items={breadcrumb} />}
+      >
+        <a
+                  className="button-primary"
+                  href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
+                    "Exposure Intelligence question",
+                  )}`}
+                >
+                  <IconMail size={18} aria-hidden="true" />
+                  Ask about Exposure Intelligence
+                </a>
+                <Link className="text-link" href="/contact/#brief">
+                  Contact NextGridIT
+                  <IconArrowRight size={18} aria-hidden="true" />
+                </Link>
+        </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="exposure-intelligence-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="exposure-intelligence-page-schema" data={webPageSchema} />
-      <Breadcrumbs items={breadcrumb} />
-      <PageIntro
-        eyebrow="In development"
-        title="Exposure"
-        accent="Intelligence."
-        description="In development. Not available yet; no date announced."
-      >
-        <a
-          className="button-primary"
-          href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
-            "Exposure Intelligence question",
-          )}`}
-        >
-          <IconMail size={18} aria-hidden="true" />
-          Ask about Exposure Intelligence
-        </a>
-        <Link className="text-link" href="/contact/#brief">
-          Contact NextGridIT
-          <IconArrowRight size={18} aria-hidden="true" />
-        </Link>
-      </PageIntro>
+
       <section className="detail-section">
         <p className="theme-copy max-w-prose">
           Exposure Intelligence is the single dashboard for your
@@ -170,5 +171,6 @@ export default function ExposureIntelligencePage() {
         </p>
       </section>
     </div>
+    </>
   );
 }

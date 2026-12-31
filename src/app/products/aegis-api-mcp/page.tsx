@@ -8,7 +8,7 @@ import {
   IconShieldCheck,
 } from "@tabler/icons-react";
 import { FlowSteps } from "@/components/content/FlowSteps";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -83,34 +83,35 @@ export default function AegisApiMcpPage() {
   };
 
   return (
+    <>
+      <OpeningBand
+        eyebrow="1.0 · Free · Open source · MIT licensed"
+        title="Aegis API-MCP."
+        headline="Give an AI agent a hand-picked list of HTTP endpoints as MCP tools — the limits are in the tool, not the prompt."
+        breadcrumb={<Breadcrumbs items={breadcrumb} />}
+      >
+        <a
+                  className="button-primary"
+                  href={quickStart}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <IconBrandGithub size={18} aria-hidden="true" />
+                  Read the quick start
+                </a>
+                <a className="text-link" href="#quick-start">
+                  Jump to the quick start
+                  <IconArrowRight size={17} aria-hidden="true" />
+                </a>
+                <Link href="/products/" className="text-link">
+                  All NextGridIT products
+                  <IconArrowRight size={17} aria-hidden="true" />
+                </Link>
+        </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-api-mcp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-api-mcp-software-schema" data={softwareSchema} />
-      <Breadcrumbs items={breadcrumb} />
-      <PageIntro
-        eyebrow="1.0 · Free · Open source · MIT licensed"
-        title="Aegis"
-        accent="API-MCP."
-        description="Give an AI agent a hand-picked list of HTTP endpoints as MCP tools — the limits are in the tool, not the prompt."
-      >
-        <a
-          className="button-primary"
-          href={quickStart}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <IconBrandGithub size={18} aria-hidden="true" />
-          Read the quick start
-        </a>
-        <a className="text-link" href="#quick-start">
-          Jump to the quick start
-          <IconArrowRight size={17} aria-hidden="true" />
-        </a>
-        <Link href="/products/" className="text-link">
-          All NextGridIT products
-          <IconArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </PageIntro>
+
       <section className="detail-section" id="what-it-is">
         <p className="eyebrow mb-3">What it is</p>
         <h2>A bridge, not a client.</h2>
@@ -389,5 +390,6 @@ export default function AegisApiMcpPage() {
 
       <ProjectCTA title="Ready to scope a read-only endpoint for your own API?" />
     </div>
+    </>
   );
 }

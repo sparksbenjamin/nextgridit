@@ -35,10 +35,20 @@ test("the fixed contact bar never sits on the content it overlaps", async ({
   // 1 + 2: at rest the bar is not what the element's centre resolves to.
   for (const [path, width, height, selector] of [
     ["/case-studies/", 320, 568, "a.case-study-card"],
-    ["/case-studies/", 568, 320, 'main .page-intro a[href="/contact/#brief"]'],
+    ["/case-studies/", 568, 320, 'main a[href="/contact/#brief"]'],
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto(`${path}?cb=r620-hit-${width}`);
+    // Batch 2: the hub opens with the band, so the first card can start
+    // below the fold — bring the probed element on screen before the
+    // hit-test (the occlusion risk only exists for visible content).
+    await page.evaluate((sel) => {
+      const el = [...document.querySelectorAll(sel)].find((node) => {
+        const r = node.getBoundingClientRect();
+        return r.height > 0 && r.bottom > 0;
+      });
+      el?.scrollIntoView({ block: "center" });
+    }, selector);
     await page.evaluate(() => document.fonts.ready);
     await settle(page);
 
@@ -52,8 +62,18 @@ test("the fixed contact bar never sits on the content it overlaps", async ({
           const r = el.getBoundingClientRect();
           return { top: r.top, bottom: r.bottom };
         })();
+        // Batch 2: the case-studies hub opens with the band now, so the
+        // first card can sit below the fold — only cards actually on
+        // screen can be occluded by the bar.
         const candidates = [...document.querySelectorAll(sel)].filter(
-          (el) => el.getBoundingClientRect().height > 0,
+          (el) => {
+            const r = el.getBoundingClientRect();
+            return (
+              r.height > 0 &&
+              r.top < window.innerHeight &&
+              r.bottom > 0
+            );
+          },
         );
         const target = wantText ? candidates[0] : candidates[0];
         if (!target) return { found: false };
@@ -115,8 +135,17 @@ test("the fixed contact bar never sits on the content it overlaps", async ({
       const selector = kind === "cards" ? "a.case-study-card" : "main h1";
       await page.evaluate(
         ([sel, idx]) => {
-          const el = document.querySelectorAll(sel)[idx];
-          el?.scrollIntoView({ block: "center" });
+          // Centre the element's actual box. scrollIntoView would honour
+          // the [id] scroll-margin-top (7rem, there for deep links), which
+          // sits the card ~56px below centre and under the bar.
+          const el = document.querySelectorAll(sel)[idx] as HTMLElement | undefined;
+          if (!el) return;
+          const r = el.getBoundingClientRect();
+          const docTop = r.top + window.scrollY;
+          window.scrollTo(
+            0,
+            Math.max(0, docTop - (window.innerHeight - r.height) / 2),
+          );
         },
         [selector, index] as const,
       );

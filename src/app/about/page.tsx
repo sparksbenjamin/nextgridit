@@ -3,8 +3,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight, IconBrandLinkedin, IconCheck } from "@tabler/icons-react";
 import { JsonLd } from "@/components/content/JsonLd";
-import { PageIntro } from "@/components/content/PageIntro";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 
@@ -30,7 +30,7 @@ const expertise = [
 ];
 export default function AboutPage() {
   return (
-    <div className="page-shell container">
+    <>
       <JsonLd
         id="about-breadcrumb-schema"
         data={createBreadcrumbSchema([
@@ -38,19 +38,22 @@ export default function AboutPage() {
           { name: "About", path: "/about/" },
         ])}
       />
-      {/* R-454: the JSON-LD BreadcrumbList above had no visible counterpart —
-          same trail, same markup the service template already renders. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">About</span>
-      </nav>
-      <PageIntro
+      {/* Batch 2: the shared dark opening band (H1 and intro words
+          unchanged); the trail rides inside the band. */}
+      <OpeningBand
         eyebrow="About NextGridIT"
-        title="Independent thinking."
-        accent="Hands-on experience."
-        description="Experienced infrastructure, security, and operations support for organizations that need serious technical help—with clear scope, useful documentation, and ownership that stays with you."
+        title="Independent thinking. Hands-on experience."
+        headline="Serious technical help, with clear scope and a documented handoff."
+        body="Experienced infrastructure, security, and operations support for organizations that need serious technical help—with clear scope, useful documentation, and ownership that stays with you."
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">About</span>
+          </nav>
+        }
       />
+      <div className="page-shell container">
       <section className="detail-section founder-grid">
         <div className="founder-heading">
           <img
@@ -184,6 +187,7 @@ export default function AboutPage() {
         </ul>
       </section>
       <ProjectCTA />
-    </div>
+      </div>
+    </>
   );
 }

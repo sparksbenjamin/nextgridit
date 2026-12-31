@@ -18,7 +18,9 @@ const CELLS = [
   // boundary moved; re-measured on the shared band.
   { path: "/services/cybersecurity-services/", band: [560, 700], named: 720 },
   { path: "/technologies/mfa-and-access-controls/", band: [364, 454], named: 410 },
-  { path: "/case-studies/", band: [490, 570], named: 530 },
+  // Batch 2: the hub is a true index now, so the band sits lower and
+  // shorter; re-measured on the shared band (probe 2026-12-31).
+  { path: "/case-studies/", band: [600, 700], named: 650 },
   { path: "/case-studies/aegis-dns-policy-enforcement/", band: [554, 644], named: 600 },
   { path: "/case-studies/m365-admin-reset/", band: [524, 604], named: 560 },
   { path: "/case-studies/vendor-lockout-recovery/", band: [554, 634], named: 590 },

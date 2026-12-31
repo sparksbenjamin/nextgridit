@@ -154,10 +154,13 @@ for (const { width, height } of WIDTHS) {
     await takeHop(page, width, "header");
     // popstate must not zero an entry that has a stored position.
     await page.evaluate(() => history.back());
-    await page.waitForTimeout(600);
-    const after = await page.evaluate(() => Math.round(window.scrollY));
-    expect(after, `entry with a stored position is not reset to 0 (before ${before})`).toBeGreaterThan(
-      400,
-    );
+    // Fixed-wait audit: poll the restore instead of one read after a
+    // fixed 600 ms — same threshold, bounded wait.
+    await expect
+      .poll(() => page.evaluate(() => Math.round(window.scrollY)), {
+        timeout: 5000,
+        message: `entry with a stored position is not reset to 0 (before ${before})`,
+      })
+      .toBeGreaterThan(400);
   });
 }

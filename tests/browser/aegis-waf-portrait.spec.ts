@@ -23,7 +23,8 @@ const UNTOUCHED = [
   // Service template (rollout): the shared band h1 is 34px at 390 (was
   // the old detail hero's 36.8); 320 still compresses to 23.2.
   { path: "/services/cybersecurity-services/", 320: 23.2, 390: 34 },
-  { path: "/products/aegis-dns/", 320: 23.2, 390: 36.8 },
+  // Batch 2: the product heroes moved onto the shared band — 34px at 390.
+  { path: "/products/aegis-dns/", 320: 23.2, 390: 34 },
   { path: "/industries/medical-offices/", 320: 23.2, 390: 36.8 },
 ];
 

@@ -11,7 +11,7 @@ import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
 import { siteConfig } from "@/lib/site-data";
 import { Breadcrumbs } from "@/components/content/Breadcrumbs";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 
 const repo = "https://github.com/nextgridit-team/Aegis-SSH-MCP";
 const docs = `${repo}/blob/main/docs`;
@@ -97,39 +97,40 @@ export default function AegisSshMcpPage() {
   };
 
   return (
+    <>
+      <OpeningBand
+        eyebrow="1.00 · Free · Open source · MIT licensed"
+        title="Aegis SSH-MCP."
+        headline="Let an AI agent run approved SSH commands on your Linux hosts — without handing it a shell, a terminal, or your keys."
+        breadcrumb={<Breadcrumbs items={breadcrumb} />}
+      >
+        <p className="theme-copy max-w-prose mt-4">
+                  The limits are in the tool, not the prompt: every command is
+                  checked against the host&rsquo;s rule profile before SSH is even
+                  attempted, chaining and redirects are refused, the host key is
+                  pinned, the session is short-lived, and every attempt is logged.
+                  What the prompt says does not change what the gateway allows.
+                </p>
+                <div className="product-actions">
+                  <a className="text-link" href="#quick-start">
+                    Jump to the quick start
+                    <IconArrowRight size={17} aria-hidden="true" />
+                  </a>
+                  <a
+                    href={repo}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-link"
+                  >
+                    Explore on GitHub
+                    <IconArrowUpRight size={17} aria-hidden="true" />
+                  </a>
+                </div>
+        </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-ssh-mcp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-ssh-mcp-software-schema" data={softwareSchema} />
-      <Breadcrumbs items={breadcrumb} />
-      <PageIntro
-        eyebrow="1.00 · Free · Open source · MIT licensed"
-        title="Aegis"
-        accent="SSH-MCP."
-        description="Let an AI agent run approved SSH commands on your Linux hosts — without handing it a shell, a terminal, or your keys."
-      >
-        <p className="theme-copy max-w-prose mt-4">
-          The limits are in the tool, not the prompt: every command is
-          checked against the host&rsquo;s rule profile before SSH is even
-          attempted, chaining and redirects are refused, the host key is
-          pinned, the session is short-lived, and every attempt is logged.
-          What the prompt says does not change what the gateway allows.
-        </p>
-        <div className="product-actions">
-          <a className="text-link" href="#quick-start">
-            Jump to the quick start
-            <IconArrowRight size={17} aria-hidden="true" />
-          </a>
-          <a
-            href={repo}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-link"
-          >
-            Explore on GitHub
-            <IconArrowUpRight size={17} aria-hidden="true" />
-          </a>
-        </div>
-      </PageIntro>
+
 
       <section className="detail-section" id="what-it-is">
         <p className="eyebrow mb-3">What it is</p>
@@ -419,5 +420,6 @@ export default function AegisSshMcpPage() {
 
       <ProjectCTA title="Ready to try rule-checked access on one host?" />
     </div>
+    </>
   );
 }

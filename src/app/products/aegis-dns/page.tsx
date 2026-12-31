@@ -10,7 +10,7 @@ import {
 } from "@tabler/icons-react";
 import { FlowSteps } from "@/components/content/FlowSteps";
 import { InPageJumpLink } from "@/components/content/InPageJumpLink";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { ProductDirectory } from "@/components/content/ProductDirectory";
 import { ProductVideo } from "@/components/content/ProductVideo";
 import { createBreadcrumbSchema, createMetadata } from "@/lib/seo";
@@ -82,43 +82,44 @@ export default function AegisDnsPage() {
   };
 
   return (
+    <>
+      <OpeningBand
+        eyebrow="In development · source public"
+        title="Aegis DNS firewall."
+        headline="A self-hosted DNS firewall in development: a resolver that answers permitted names and refuses blocked ones — the limits are in the tool, not the prompt."
+        breadcrumb={<Breadcrumbs items={breadcrumb} />}
+      >
+        <a
+                  className="button-primary"
+                  href={guide}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <IconBrandGithub size={18} aria-hidden="true" />
+                  Read the reviewed guide
+                </a>
+                <a className="text-link" href="#where-it-stands">
+                  See the development status
+                  <IconArrowRight size={17} aria-hidden="true" />
+                </a>
+                <a
+                  className="text-link"
+                  href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
+                    "Tell me when Aegis DNS ships",
+                  )}`}
+                >
+                  <IconMail size={17} aria-hidden="true" />
+                  Ask to be told when it ships
+                </a>
+                <Link className="text-link" href="/contact/#brief">
+                  Contact NextGridIT
+                  <IconArrowRight size={17} aria-hidden="true" />
+                </Link>
+        </OpeningBand>
     <div className="page-shell container">
       <JsonLd id="aegis-dns-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-dns-page-schema" data={pageSchema} />
-      <Breadcrumbs items={breadcrumb} />
-      <PageIntro
-        eyebrow="In development · source public"
-        title="Aegis"
-        accent="DNS firewall."
-        description="A self-hosted DNS firewall in development: a resolver that answers permitted names and refuses blocked ones — the limits are in the tool, not the prompt."
-      >
-        <a
-          className="button-primary"
-          href={guide}
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <IconBrandGithub size={18} aria-hidden="true" />
-          Read the reviewed guide
-        </a>
-        <a className="text-link" href="#where-it-stands">
-          See the development status
-          <IconArrowRight size={17} aria-hidden="true" />
-        </a>
-        <a
-          className="text-link"
-          href={`mailto:${siteConfig.email}?subject=${encodeURIComponent(
-            "Tell me when Aegis DNS ships",
-          )}`}
-        >
-          <IconMail size={17} aria-hidden="true" />
-          Ask to be told when it ships
-        </a>
-        <Link className="text-link" href="/contact/#brief">
-          Contact NextGridIT
-          <IconArrowRight size={17} aria-hidden="true" />
-        </Link>
-      </PageIntro>
+
       <section className="detail-section">
         <p className="product-status">
           Status: In development · source public. There is no version tag and
@@ -514,5 +515,6 @@ docker compose -f examples/local-demo/compose.yaml down`}</code>
         <ProductDirectory current="/products/aegis-dns/" />
       </section>
     </div>
+    </>
   );
 }

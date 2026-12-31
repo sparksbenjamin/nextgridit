@@ -20,13 +20,17 @@ export default function LabsPage() {
   return (
     <>
       <JsonLd id="labs-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">NextGrid Labs</span>
-      </nav>
-      <LabsPageClient />
+      {/* R-515/R-720: the visible trail rides inside the opening band —
+          not flush against the viewport edge. */}
+      <LabsPageClient
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">NextGrid Labs</span>
+          </nav>
+        }
+      />
     </>
   )
 }

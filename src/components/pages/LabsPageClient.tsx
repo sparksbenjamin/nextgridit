@@ -7,9 +7,9 @@ import {
   IconTargetArrow,
 } from "@tabler/icons-react";
 import Link from "next/link";
-import { PageIntro } from "@/components/content/PageIntro";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { SurfaceScanModule } from "@/components/scan/SurfaceScanModule";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 
 const researchAreas = [
   {
@@ -33,17 +33,26 @@ const bugBountyPlatforms = [
   "Vendor security programs",
 ];
 
-export function LabsPageClient() {
+export function LabsPageClient({
+  breadcrumb,
+}: {
+  breadcrumb?: React.ReactNode;
+}) {
   return (
     <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+      {/* Batch 2: the shared dark opening band (H1 unchanged); the body
+          sentence is the batch-2 copy, claim-audit version. */}
+      <OpeningBand
+        breadcrumb={breadcrumb}
+        eyebrow="NextGrid Labs"
+        title="Security research, with a defender’s perspective."
+        headline="What we study, how we disclose, and what we’ve published."
+        body="Security research from NextGridIT, run by the same person who does the assessments."
+        buttonLabel="See the services this informs"
+        buttonHref="/services/"
+      />
       <section className="relative overflow-hidden border-b border-[var(--border)]">
-        <div className="relative z-10 container mx-auto px-4 py-20 sm:px-6 lg:px-8">
-          <PageIntro
-            eyebrow="NextGrid Labs"
-            title="Security research,"
-            accent="with a defender’s perspective."
-            description="Active security research informs the same methodology behind client assessments, vulnerability prioritization, and practical remediation guidance."
-          />
+        <div className="relative z-10 container mx-auto px-4 py-16 sm:px-6 lg:px-8">
           <div className="labs-platforms">
             <div>
               <p className="eyebrow">Active research platforms</p>
@@ -64,7 +73,7 @@ export function LabsPageClient() {
 
           <div className="mt-12 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent">
+              <div className="mb-5 flex items-center gap-3 style-eyebrow labs-card-label theme-accent">
                 <IconTargetArrow className="h-5 w-5" />
                 Current Research Focus
               </div>
@@ -92,7 +101,7 @@ export function LabsPageClient() {
             </section>
 
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-5 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent">
+              <div className="mb-5 flex items-center gap-3 style-eyebrow labs-card-label theme-accent">
                 <IconBug className="h-5 w-5" />
                 Research Methodology
               </div>
@@ -102,7 +111,7 @@ export function LabsPageClient() {
                     key={item.title}
                     className="rounded-2xl border border-[var(--border)] bg-[var(--background-elevated)] px-4 py-4"
                   >
-                    <p className="font-mono text-[11px] uppercase tracking-[0.22em] theme-soft">
+                    <p className="style-eyebrow labs-card-label-sm">
                       {item.title}
                     </p>
                     <p className="theme-copy mt-2 text-sm leading-6">
@@ -116,7 +125,7 @@ export function LabsPageClient() {
 
           <div className="mt-6 grid gap-6 lg:grid-cols-2">
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent-strong">
+              <div className="mb-4 flex items-center gap-3 style-eyebrow labs-card-label theme-accent-strong">
                 <IconShieldLock className="h-5 w-5" />
                 From Research to Remediation
               </div>
@@ -136,7 +145,7 @@ export function LabsPageClient() {
             </section>
 
             <section className="min-w-0 rounded-xl border border-[var(--border)] bg-[var(--surface)]/90 p-6">
-              <div className="mb-4 flex items-center gap-3 font-mono text-xs uppercase tracking-[0.28em] theme-accent-strong">
+              <div className="mb-4 flex items-center gap-3 style-eyebrow labs-card-label theme-accent-strong">
                 <IconCpu2 className="h-5 w-5" />
                 AI for Research
               </div>
@@ -169,7 +178,7 @@ export function LabsPageClient() {
             . Labs is for the research.
           </p>
           <div className="mt-10">
-            <p className="font-mono text-xs uppercase tracking-[0.28em] theme-accent">
+            <p className="style-eyebrow labs-card-label theme-accent">
               Published research
             </p>
             <p className="theme-copy mt-4 max-w-3xl leading-relaxed">
