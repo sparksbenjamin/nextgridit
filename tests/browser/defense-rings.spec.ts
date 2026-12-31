@@ -154,6 +154,33 @@ test("the Meet Aegis band: copy, link and placement", async ({ page }) => {
   expect(html).toContain('href="/products/"');
 });
 
+test("the whole ring circle stays inside the viewport", async ({ page }) => {
+  // Rings release (visual look, item 1): the outer rings were clipped at
+  // the right edge on desktop; the circle must fit the page column at every
+  // measured width.
+  for (const width of [390, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    await page.goto(`/?cb=rings-fit-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const box = await page.evaluate(() => {
+      const scene = document.querySelector(".defense-rings-scene");
+      if (!scene) return null;
+      const r = scene.getBoundingClientRect();
+      return {
+        left: Math.round(r.left),
+        right: Math.round(r.right),
+        vw: document.documentElement.clientWidth,
+      };
+    });
+    expect(box, "the rings scene is present").not.toBeNull();
+    expect(box!.left, `circle left edge on screen at ${width}`).toBeGreaterThanOrEqual(0);
+    expect(
+      box!.right,
+      `circle right edge inside the viewport at ${width}`,
+    ).toBeLessThanOrEqual(box!.vw);
+  }
+});
+
 test("the hero headline and offer are unchanged", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?cb=rings-hero");

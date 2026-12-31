@@ -241,7 +241,9 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // R-837 note: the hero description moved between the H1 and the offer
       // (Content §1 order), so the CTA sits lower again. Re-measured on this
       // export: 657/731. The h1 rows (169/354) are untouched.
-      cta: { top: 657, bottom: 731 },
+      // Rings release (visual look, item 5): 24px under the intro and 16px
+      // under the price note move the CTA down 40px (657/731 -> 697/771).
+      cta: { top: 697, bottom: 771 },
     },
     {
       // R-531 phone leg moved this row on purpose: the trail now wraps instead
@@ -310,7 +312,10 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
       path: "/",
       heading: { top: 151, bottom: 400 },
       fontSize: 60.48,
-      cta: { top: 673, bottom: 724 },
+      // Rings release (visual look, item 5): 24px under the intro and 16px
+      // under the price note move the offer CTA down 40px (673/724 ->
+      // 713/764). Re-measured on this export; the h1 rows are untouched.
+      cta: { top: 713, bottom: 764 },
     },
     {
       path: "/services/cybersecurity-services/",

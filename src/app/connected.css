@@ -42,10 +42,13 @@
 .connected-hero h1 > span {
   color: #c9df9c;
 }
+/* Rings release (visual look, item 5): ~24px between the intro paragraph
+   and the offer box. */
 .connected-hero .studio-hero-description {
   max-width: 500px;
   font-size: 1.1rem;
   line-height: 1.8;
+  margin-bottom: 1.5rem;
 }
 /* R-835: the lead offer (Cyber Insurance Readiness Review, Ben 2026-12-19)
    sits directly under the H1. The block owns the hero's primary button; the
@@ -81,6 +84,8 @@
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 1.5rem;
+  /* Rings release (visual look, item 5): ~16px below the price note. */
+  margin-top: 1rem;
 }
 .hero-lead-offer-note {
   margin: 0.45rem 0 0;
@@ -225,8 +230,10 @@
 }
 .defense-rings {
   position: relative;
-  width: 128%;
-  margin-left: -3%;
+  /* Rings release (visual look, item 1): the whole circle fits inside the
+     page column — the globe's 128% bleed clipped the outer rings. */
+  width: 100%;
+  margin-left: 0;
   align-self: stretch;
   display: flex;
   flex-direction: column;
@@ -330,6 +337,22 @@
   border-block: 1px solid #dbe0d8;
   background: #ffffff;
 }
+/* Rings release (visual look, item 2): a real dark version of the band —
+   it sits between dark homepage sections and must not glare. */
+html[data-theme="dark"] .meet-aegis {
+  border-block-color: #2c463a;
+  background: #12281f;
+}
+html[data-theme="dark"] .meet-aegis h2 {
+  color: #f2f5ee;
+}
+html[data-theme="dark"] .meet-aegis p {
+  color: #c1d1c8;
+}
+html[data-theme="dark"] .meet-aegis-link {
+  border-color: #c9df9c;
+  color: #c9df9c;
+}
 .meet-aegis-inner {
   display: flex;
   flex-wrap: wrap;
@@ -343,9 +366,9 @@
 }
  .meet-aegis h2 {
   margin: 0 0 6px;
-  /* Pinned: the band keeps its light surface in both site themes. */
+  /* Rings release (visual look, item 4): a proper small section heading. */
   color: #14231c;
-  font-size: 1.35rem;
+  font-size: 1.6rem;
   letter-spacing: -0.02em;
 }
 .meet-aegis p {
@@ -491,8 +514,8 @@
     font-size: 4.1rem;
   }
   .defense-rings {
-    width: 145%;
-    margin-left: -8%;
+    width: 100%;
+    margin-left: 0;
   }
   .defense-rings-caption {
     width: 66%;
@@ -529,7 +552,9 @@
   }
   .defense-rings {
     width: min(600px, 100%);
-    margin: -0.5rem auto 0;
+    /* Rings release (visual look, item 5): air between the trust row and
+       the rings on phones. */
+    margin: 1.5rem auto 0;
   }
   .defense-rings-scene {
     margin-block: -1rem -1.5rem;
@@ -951,6 +976,12 @@
     font-size: 0.7rem;
     line-height: 1.15;
     max-width: 400px;
+    /* Rings release: the desktop air (item 5) collapses fully in the
+       compressed landscape rhythm so the offer CTA stays above the bar. */
+    margin-bottom: 0;
+  }
+  .hero-lead-offer-actions {
+    margin-top: 0;
   }
   .hero-lead-offer {
     margin: 0 0 0.3rem;

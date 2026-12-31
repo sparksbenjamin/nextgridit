@@ -131,14 +131,12 @@ export function HomePage2026() {
             </p>
             <p className="studio-location">
               <IconMapPin size={15} aria-hidden="true" />
-              Based in Seneca. Remote and scoped on-site work across Greenville,
-              Spartanburg, Anderson, Pickens and Oconee counties.
-            </p>
-            {/* R-837: the pillars row moved off the homepage; its service-areas
-                line is restored here verbatim (R-441's in-body contract) so
-                the link stays within the first viewports. */}
-            <p className="theme-copy studio-all-services">
-              Serving Seneca, Clemson, Anderson, Easley and Greenville.{" "}
+              Based in Seneca. Remote and scoped on-site work across
+              Greenville, Spartanburg, Anderson, Pickens and Oconee
+              counties.{" "}
+              {/* Rings release (visual look, item 5): the Serving sentence is
+                  gone; its R-441 service-areas link survives beside the
+                  Based-in-Seneca line. */}
               <Link className="text-link" href="/service-areas/">
                 See the service areas
                 <IconArrowRight size={18} aria-hidden="true" />
@@ -204,36 +202,86 @@ export function HomePage2026() {
         <div className="meet-aegis-inner site-shell">
           {/* A small still pixel drawing: an agent meeting a gate. Static, so
               it is still for reduced motion by construction. */}
-          <svg
+<svg
             className="meet-aegis-drawing"
-            viewBox="0 0 132 48"
-            width="132"
-            height="48"
+            viewBox="0 0 120 56"
+            width="120"
+            height="56"
             aria-hidden="true"
             focusable="false"
           >
-            {/* agent */}
-            <g fill="#c9df9c">
-              <rect x="18" y="8" width="4" height="4" />
-              <rect x="14" y="12" width="12" height="4" />
-              <rect x="12" y="16" width="16" height="8" />
-              <rect x="14" y="24" width="4" height="8" />
-              <rect x="22" y="24" width="4" height="8" />
-            </g>
-            {/* the tool enforces the limit — the gate */}
-            <g fill="#f1f6ec">
-              <rect x="60" y="4" width="4" height="40" />
-              <rect x="64" y="8" width="4" height="4" />
-              <rect x="64" y="16" width="4" height="4" />
-              <rect x="64" y="24" width="4" height="4" />
-              <rect x="64" y="32" width="4" height="4" />
-              <rect x="64" y="40" width="4" height="4" />
-            </g>
-            {/* the request, stopped by the gate, not the prompt */}
-            <g fill="#ff926a">
-              <rect x="48" y="20" width="4" height="4" />
-              <rect x="52" y="20" width="4" height="4" />
-            </g>
+            {/* Rings release (visual look, item 3): the products-page robot
+                and gate shapes at full colour — an agent whose request is
+                stopped by the gate, not the prompt. */}
+            <rect x="22" y="10" width="4" height="4" fill="#c9df9c"/>
+            <rect x="22" y="14" width="4" height="4" fill="#c9df9c"/>
+            <rect x="6" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="10" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="14" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="18" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="22" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="26" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="30" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="34" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="38" y="18" width="4" height="4" fill="#c9df9c"/>
+            <rect x="6" y="22" width="4" height="4" fill="#c9df9c"/>
+            <rect x="38" y="22" width="4" height="4" fill="#c9df9c"/>
+            <rect x="2" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="6" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="14" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="18" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="26" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="30" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="38" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="42" y="26" width="4" height="4" fill="#c9df9c"/>
+            <rect x="2" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="6" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="14" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="18" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="26" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="30" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="38" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="42" y="30" width="4" height="4" fill="#c9df9c"/>
+            <rect x="6" y="34" width="4" height="4" fill="#c9df9c"/>
+            <rect x="38" y="34" width="4" height="4" fill="#c9df9c"/>
+            <rect x="6" y="38" width="4" height="4" fill="#c9df9c"/>
+            <rect x="18" y="38" width="4" height="4" fill="#c9df9c"/>
+            <rect x="22" y="38" width="4" height="4" fill="#c9df9c"/>
+            <rect x="26" y="38" width="4" height="4" fill="#c9df9c"/>
+            <rect x="38" y="38" width="4" height="4" fill="#c9df9c"/>
+            <rect x="6" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="10" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="14" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="18" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="22" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="26" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="30" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="34" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="38" y="42" width="4" height="4" fill="#c9df9c"/>
+            <rect x="41" y="21" width="3" height="3" fill="#ff926a"/>
+            <rect x="44" y="24" width="3" height="3" fill="#ff926a"/>
+            <rect x="47" y="27" width="3" height="3" fill="#ff926a"/>
+            <rect x="44" y="30" width="3" height="3" fill="#ff926a"/>
+            <rect x="41" y="33" width="3" height="3" fill="#ff926a"/>
+            <rect x="53" y="33" width="3" height="3" fill="#ff926a"/>
+            <rect x="56" y="33" width="3" height="3" fill="#ff926a"/>
+            <rect x="59" y="33" width="3" height="3" fill="#ff926a"/>
+            <rect x="62" y="33" width="3" height="3" fill="#ff926a"/>
+            <rect x="65" y="33" width="3" height="3" fill="#ff926a"/>
+            <rect x="74" y="6" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="74" y="14" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="74" y="22" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="74" y="30" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="74" y="38" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="74" y="46" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="82" y="6" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="82" y="14" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="82" y="22" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="82" y="30" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="82" y="38" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="82" y="46" width="4" height="4" fill="#f1f6ec"/>
+            <rect x="66" y="24" width="4" height="4" fill="#ff926a"/>
+            <rect x="65" y="32" width="4" height="4" fill="#ff926a"/>
           </svg>
           <div>
             <h2 id="meet-aegis-title">Meet Aegis</h2>
