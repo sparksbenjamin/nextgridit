@@ -2,7 +2,7 @@ import { JsonLd } from "@/components/content/JsonLd";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import {
   createBreadcrumbSchema,
   createCollectionPageSchema,
@@ -35,21 +35,27 @@ export default function ServiceAreasPage() {
   });
 
   return (
-    <div className="page-shell container">
+    <>
+          <OpeningBand
+        eyebrow="Local knowledge. Practical support."
+        title="Service areas in Upstate SC."
+        headline="Based in Seneca, with remote and scoped on-site work across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote support and travel are available when the project calls for them."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Service Areas</span>
+          </nav>
+        }
+      />
+<div className="page-shell container">
       <JsonLd id="service-areas-breadcrumb-schema" data={breadcrumbSchema} />
       {/* R-515: visible counterpart to the BreadcrumbList — the R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Service Areas</span>
-      </nav>
-      <JsonLd id="service-areas-collection-schema" data={collectionSchema} />
-      <PageIntro
-        eyebrow="Local knowledge. Practical support."
-        title="Service areas"
-        accent="in Upstate SC."
-        description="Based in Seneca, with remote and scoped on-site work across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote support and travel are available when the project calls for them."
-      />
+<JsonLd id="service-areas-collection-schema" data={collectionSchema} />
+      {/* Batch 3a round 1: the shared opening band — H1 and intro
+          words unchanged. */}
       <div className="resource-grid">
         {locations.map((location) => (
           <article key={location.slug} className="resource-card">
@@ -97,5 +103,6 @@ export default function ServiceAreasPage() {
         description="Share your location, timeline, and the systems involved. We will help you determine the right approach for the project."
       />
     </div>
+    </>
   );
 }

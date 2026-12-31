@@ -5225,28 +5225,53 @@ test("the fixed contact bar never covers the last footer control", async ({
     document.documentElement.style.scrollBehavior = "auto";
     document.documentElement.scrollTop = document.documentElement.scrollHeight;
   });
-  await page.waitForTimeout(150);
-  const at390 = await page.evaluate(() => {
-    const bar = document
-      .querySelector<HTMLElement>(".mobile-contact-bar")
-      ?.getBoundingClientRect();
-    const last = [
-      ...document.querySelectorAll<HTMLElement>("footer a, footer button"),
-    ]
-      .filter((element) => element.getBoundingClientRect().height > 0)
-      .sort(
-        (a, b) =>
-          b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom,
-      )[0];
-    return {
-      barTop: bar?.top ?? 0,
-      lastBottom: last?.getBoundingClientRect().bottom ?? 0,
-    };
+  // The bar's height var (which sizes the footer's reservation) is set
+  // by a ResizeObserver as the bar paints after the hero CTA leaves the
+  // screen — growing the document past the scroll target above. Let
+  // the reservation settle, then take the true bottom.
+  await expect
+    .poll(() =>
+      page.evaluate(() => {
+        const footer = document.querySelector("footer");
+        if (!footer) return 0;
+        return Number.parseFloat(getComputedStyle(footer).paddingBottom) || 0;
+      }),
+    )
+    .toBeGreaterThan(8);
+  await page.evaluate(() => {
+    document.documentElement.scrollTop = document.documentElement.scrollHeight;
   });
-  expect(
-    at390.lastBottom,
-    "390x844 stays clear of the bar",
-  ).toBeLessThanOrEqual(at390.barTop);
+  await page.waitForTimeout(150);
+  // The reservation is ResizeObserver-driven and GROWS the document
+  // after the scroll above, so the scroll lands short of the true
+  // bottom. Poll the contract itself, re-taking the bottom each time.
+  await expect
+    .poll(
+      async () => {
+        const state = await page.evaluate(() => {
+          document.documentElement.scrollTop =
+            document.documentElement.scrollHeight;
+          const bar = document
+            .querySelector<HTMLElement>(".mobile-contact-bar")
+            ?.getBoundingClientRect();
+          const last = [
+            ...document.querySelectorAll<HTMLElement>("footer a, footer button"),
+          ]
+            .filter((element) => element.getBoundingClientRect().height > 0)
+            .sort(
+              (a, b) =>
+                b.getBoundingClientRect().bottom - a.getBoundingClientRect().bottom,
+            )[0];
+          return {
+            barTop: bar?.top ?? 0,
+            lastBottom: last?.getBoundingClientRect().bottom ?? 0,
+          };
+        });
+        return Math.round(state.lastBottom - state.barTop);
+      },
+      { message: "390x844 stays clear of the bar" },
+    )
+    .toBeLessThanOrEqual(0);
 });
 
 test("/resources/ promises only the artifacts the kit ships", async ({

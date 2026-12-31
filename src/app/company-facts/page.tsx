@@ -63,10 +63,7 @@ export default function CompanyFactsPage() {
 
   return (
     <>
-      <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
-      <JsonLd id="company-facts-breadcrumb-schema" data={breadcrumbSchema} />
-      {/* R-509: visible counterpart to the BreadcrumbList above. */}
-<OpeningBand
+      <OpeningBand
         eyebrow="Canonical Facts"
         title="Company Facts"
         headline="This page is intentionally plain and explicit. It gives a stable summary of what NextGridIT is, what it offers, and how it operates."
@@ -80,28 +77,36 @@ export default function CompanyFactsPage() {
           </nav>
         }
       />
+<div className="page-shell container mx-auto px-4 pt-16 pb-24">
+      <JsonLd id="company-facts-breadcrumb-schema" data={breadcrumbSchema} />
+      {/* R-509: visible counterpart to the BreadcrumbList above. */}
 
       <section className="glass-panel border border-[var(--border)] p-8">
         <div className="space-y-4">
-          {facts.map((fact, index) => (
-            <p key={index} className="theme-copy leading-relaxed">
-              {typeof fact === "string" ? (
-                fact
-              ) : (
-                <>
-                  {fact.prefix}{" "}
-                  {fact.links.map((link, linkIndex) => (
-                    <span key={link.href}>
-                      {linkIndex > 0 ? ", " : ""}
+          {facts.map((fact, index) =>
+            typeof fact === "string" ? (
+              <p key={index} className="theme-copy leading-relaxed">
+                {fact}
+              </p>
+            ) : (
+              /* Batch 3a round 1 fix 6: services and industries are
+                 proper lists, no commas. */
+              <div key={index}>
+                {/* Not the eyebrow class: it uppercases, and the R-335
+                    contract reads the prefix verbatim. */}
+                <p className="facts-prefix">{fact.prefix}</p>
+                <ul className="facts-link-list">
+                  {fact.links.map((link) => (
+                    <li key={link.href}>
                       <Link href={link.href} className="text-link">
                         {link.label}
                       </Link>
-                    </span>
+                    </li>
                   ))}
-                </>
-              )}
-            </p>
-          ))}
+                </ul>
+              </div>
+            ),
+          )}
         </div>
       </section>
 

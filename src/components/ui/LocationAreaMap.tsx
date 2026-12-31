@@ -37,7 +37,7 @@ export const LocationAreaMap = memo(function LocationAreaMap({
   );
 
   return (
-    <div className="relative flex h-full min-h-[320px] items-center justify-center overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-strong)] p-4">
+    <div className="relative flex min-h-[320px] items-center justify-center overflow-hidden rounded-3xl border border-[var(--border)] bg-[var(--surface-strong)] p-4">
       <div
         className="pointer-events-none absolute left-1/2 top-1/2 h-3/4 w-3/4 -translate-x-1/2 -translate-y-1/2 rounded-full blur-[60px]"
         style={{ backgroundColor: "var(--hero-glow-two)" }}
@@ -139,7 +139,9 @@ export const LocationAreaMap = memo(function LocationAreaMap({
         </ZoomableGroup>
       </ComposableMap>
 
-      <div className="theme-terminal absolute bottom-4 right-4 rounded-2xl p-4 font-mono text-xs backdrop-blur-sm">
+      {/* Batch 3a round 1 fix 9: the caption sits below the map, not
+          over it. */}
+      <div className="theme-terminal static mt-3 rounded-2xl p-4 text-xs">
         <p className="theme-copy mb-2 uppercase tracking-[0.18em]">
           Local Area
         </p>

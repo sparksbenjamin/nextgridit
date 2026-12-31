@@ -120,20 +120,20 @@ export default function CompliancePage() {
             <h2 className="theme-heading mb-4  text-2xl font-bold">
               {framework.title}
             </h2>
-            <p className="theme-soft mb-3 text-sm font-mono uppercase tracking-[0.2em]">
+            <p className="style-eyebrow">
               Common fit
             </p>
             <p className="theme-copy mb-5 leading-relaxed">
               {framework.appliesTo}
             </p>
-            <p className="theme-soft mb-3 text-sm font-mono uppercase tracking-[0.2em]">
+            <p className="style-eyebrow">
               How we help
             </p>
             <p className="theme-copy mb-6 leading-relaxed">
               {framework.support}
             </p>
             <div className="border-t border-[var(--border)] pt-5">
-              <p className="theme-soft mb-3 text-sm font-mono uppercase tracking-[0.2em]">
+              <p className="style-eyebrow">
                 Related services
               </p>
               <div className="flex flex-wrap gap-2">
@@ -141,7 +141,7 @@ export default function CompliancePage() {
                   <Link
                     key={link.href}
                     href={link.href}
-                    className="theme-chip px-3 py-2 font-mono text-sm hover:border-[var(--border-strong)] hover:text-[var(--accent-strong)]"
+                    className="theme-chip px-3 py-2 text-sm hover:border-[var(--border-strong)] hover:text-[var(--accent-strong)]"
                   >
                     {link.label}
                   </Link>
@@ -154,7 +154,7 @@ export default function CompliancePage() {
 
       <section className="mt-16 grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_0.9fr]">
         <div className="glass-panel border border-[var(--border)] p-8">
-          <div className="theme-accent-strong mb-4 flex items-center gap-3 font-mono text-sm uppercase tracking-[0.2em]">
+          <div className="theme-accent-strong mb-4 flex items-center gap-3 text-sm uppercase tracking-[0.2em]">
             <IconChecklist className="w-5 h-5" />
             What this means in practice
           </div>
@@ -197,7 +197,7 @@ export default function CompliancePage() {
           </p>
           <Link
             href="/local-first/"
-            className="theme-accent mt-6 inline-block font-mono text-sm uppercase tracking-[0.2em]"
+            className="theme-accent mt-6 inline-block text-sm uppercase tracking-[0.2em]"
           >
             Explore local-first systems
           </Link>
