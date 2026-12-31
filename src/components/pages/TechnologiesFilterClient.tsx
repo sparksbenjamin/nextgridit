@@ -17,6 +17,16 @@ const categories = [
   "All",
   ...new Set(technologyCatalog.map((item) => item.category)),
 ];
+
+// Batch 3: the five PAGE COPY group headings, in the copy's order. The
+// one-line notes under each are Website's, flagged for the visual look.
+const GROUPS: Array<[string, string]> = [
+  ["Cloud and identity", "The sign-in, mail, and cloud platforms organizations run on."],
+  ["Infrastructure", "The servers, directories, and backup systems underneath the work."],
+  ["Networking and Wi-Fi", "The networks people and devices depend on day to day."],
+  ["Security and compliance", "The tooling and frameworks that shape defensible security work."],
+  ["Cameras and local AI", "Camera systems and AI workloads that stay on your own hardware."],
+];
 const serviceOptions = [
   ...new Set(technologyCatalog.flatMap((item) => item.relatedServices)),
 ]
@@ -151,40 +161,55 @@ export function TechnologiesFilterClient() {
           </button>
         </div>
       </section>
-      <ul className="resource-grid" role="list">
-        {filtered.map((item) => (
-          <li key={item.slug} role="listitem">
-          <article className="resource-card">
-            <p className="eyebrow">{item.category}</p>
-            <h2>
-              <Link href={`/technologies/${item.slug}/`}>{item.name}</Link>
-            </h2>
-            <p>{item.summary}</p>
-            <Link
-              className="text-link mt-3"
-              href={`/technologies/${item.slug}/`}
-            >
-              Explore support
-              <IconArrowRight size={17} aria-hidden="true" />
-            </Link>
-            <div className="resource-related-links mt-3 flex flex-wrap gap-x-5 gap-y-1">
-              {item.relatedServices
-                .map(getService)
-                .filter((entry) => entry !== undefined)
-                .map((entry) => (
-                  <Link
-                    className="theme-soft text-xs underline"
-                    key={entry.slug}
-                    href={`/services/${entry.slug}/`}
-                  >
-                    {entry.shortLabel}
-                  </Link>
-                ))}
-            </div>
-          </article>
-          </li>
-        ))}
-      </ul>
+      {/* Batch 3 (copy batch 3, PAGE COPY group headings): the 22 cards
+          render inside the records' five categories — group headings
+          first, one line under each, cards unchanged inside. */}
+      {GROUPS.map(([group, line]) => {
+        const cards = filtered.filter(
+          (item) => item.category.toLowerCase() === group.toLowerCase(),
+        );
+        if (cards.length === 0) return null;
+        return (
+          <section key={group} aria-labelledby={`tech-group-${group.replace(/[^a-z]/gi, "")}`}>
+            <h2 id={`tech-group-${group.replace(/[^a-z]/gi, "")}`}>{group}</h2>
+            <p className="theme-copy">{line}</p>
+            <ul className="resource-grid" role="list">
+              {cards.map((item) => (
+                <li key={item.slug} role="listitem">
+                  <article className="resource-card">
+                    <p className="eyebrow">{item.category}</p>
+                    <h3>
+                      <Link href={`/technologies/${item.slug}/`}>{item.name}</Link>
+                    </h3>
+                    <p>{item.summary}</p>
+                    <Link
+                      className="text-link mt-3"
+                      href={`/technologies/${item.slug}/`}
+                    >
+                      Explore support
+                      <IconArrowRight size={17} aria-hidden="true" />
+                    </Link>
+                    <div className="resource-related-links mt-3 flex flex-wrap gap-x-5 gap-y-1">
+                      {item.relatedServices
+                        .map(getService)
+                        .filter((entry) => entry !== undefined)
+                        .map((entry) => (
+                          <Link
+                            className="theme-soft text-xs underline"
+                            key={entry.slug}
+                            href={`/services/${entry.slug}/`}
+                          >
+                            {entry.shortLabel}
+                          </Link>
+                        ))}
+                    </div>
+                  </article>
+                </li>
+              ))}
+            </ul>
+          </section>
+        );
+      })}
       {filtered.length === 0 && (
         <div className="detail-section">
           <h2>No direct matches.</h2>

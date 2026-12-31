@@ -53,11 +53,6 @@ export default function ResourcesPage() {
         description: kitDescription,
         path: kitPath,
       },
-      ...guides.map((guide) => ({
-        name: guide.title,
-        description: guide.summary,
-        path: `/guides/${guide.slug}/`,
-      })),
     ],
   });
 
@@ -103,28 +98,16 @@ export default function ResourcesPage() {
         </div>
       </section>
 
-      <section aria-label="Guides and field notes" className="detail-section">
-        <p className="eyebrow">Guides &amp; field notes</p>
+      {/* Batch 3 (SEO map ruling): Resources drops the duplicated 11-guide
+          grid for one Guides card — the guides hub owns the full list.
+          Guide titles, summaries and updatedAt dates are untouched. */}
+      <section aria-label="Guides" className="detail-section">
+        <p className="eyebrow">Guides</p>
         <h2>Write-ups on the details that keep systems dependable.</h2>
-        <div className="resource-grid">
-          {guides.map((guide) => (
-            <article className="resource-card" key={guide.slug}>
-              <div className="resource-meta">
-                <span>{guide.readingTimeMinutes} min read</span>
-              </div>
-              <h3>
-                <Link href={`/guides/${guide.slug}/`}>{guide.title}</Link>
-              </h3>
-              <p>{guide.summary}</p>
-              <Link className="text-link mt-3" href={`/guides/${guide.slug}/`}>
-                Read the guide
-                <IconArrowRight size={17} aria-hidden="true" />
-              </Link>
-            </article>
-          ))}
-        </div>
-        {/* R-338: the hub that indexes these articles was unreachable from the
-            resources index; mirror the technology section's browse link. */}
+        <p className="theme-copy max-w-prose mt-3">
+          Every guide lives in the guide library — the full list, each with
+          its summary and reading time.
+        </p>
         <Link className="text-link mt-3" href="/guides/">
           Browse all guides
           <IconArrowRight size={17} aria-hidden="true" />

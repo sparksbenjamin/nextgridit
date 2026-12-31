@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { IconArrowRight } from "@tabler/icons-react";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
-import { PageIntro } from "@/components/content/PageIntro";
+import { OpeningBand } from "@/components/site-style/OpeningBand";
 import { formatGuideDate, getAllGuides } from "@/lib/guides";
 import {
   createBreadcrumbSchema,
@@ -49,20 +49,26 @@ export default function GuidesPage() {
   });
 
   return (
+    <>
     <div className="page-shell container">
       <JsonLd id="guides-breadcrumb-schema" data={breadcrumbSchema} />
       {/* R-512: visible counterpart to the BreadcrumbList — same R-454 markup. */}
-      <nav className="breadcrumbs" aria-label="Breadcrumb">
-        <Link href="/">Home</Link>
-        <span aria-hidden="true">/</span>
-        <span aria-current="page">Guides</span>
-      </nav>
-      <JsonLd id="guides-collection-schema" data={collectionSchema} />
-      <PageIntro
+<JsonLd id="guides-collection-schema" data={collectionSchema} />
+      {/* Batch 3: the shared opening band — H1 and intro words
+          unchanged. */}
+      <OpeningBand
         eyebrow="Guides & field notes"
-        title="A clearer view of"
-        accent="your technology."
-        description="Practical explanations of security, infrastructure, and the operational details that make business technology more dependable."
+        title="A clearer view of your technology."
+        headline="Practical explanations of security, infrastructure, and the operational details that make business technology more dependable."
+        buttonLabel="Send a project brief"
+        buttonHref="/contact/#brief"
+        breadcrumb={
+          <nav className="breadcrumbs" aria-label="Breadcrumb">
+            <Link href="/">Home</Link>
+            <span aria-hidden="true">/</span>
+            <span aria-current="page">Guides</span>
+          </nav>
+        }
       />
       {featuredGuide && (
         <ul className="featured-guide-list" role="list">
@@ -126,5 +132,6 @@ export default function GuidesPage() {
       </p>
       <ProjectCTA title="Ready to put the ideas into practice?" />
     </div>
+    </>
   );
 }

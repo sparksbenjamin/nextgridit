@@ -39,6 +39,10 @@ const PAGES = [
   "/resources/policy-starter-kit/",
   "/project-fit/",
   "/company-facts/",
+  // Batch 3b: technologies hub (grouped cards), guides, resources.
+  "/technologies/",
+  "/guides/",
+  "/resources/",
 ];
 
 test("sentence links sit flush with the following punctuation", async ({

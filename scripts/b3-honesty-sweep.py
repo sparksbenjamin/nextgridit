@@ -22,6 +22,9 @@ PAGES = [
     "/project-fit/",
     "/company-facts/",
     "/labs/",
+    "/technologies/",
+    "/guides/",
+    "/resources/",
 ]
 
 # The live site sits behind a WAF that refuses scripted fetches; the
@@ -62,6 +65,13 @@ def links(html: str) -> set:
     }
 
 
+LIVE_TITLES = {
+    "HIPAA Security Assessment Checklist for Medical Offices",
+    "How to Transition Away from Your MSP",
+    "M365 Security Basics Every Business Should Know",
+    "Why Your Small Business Needs a Vulnerability Assessment",
+}
+
 problems = 0
 for path in PAGES:
     live = open(
@@ -81,6 +91,28 @@ for path in PAGES:
         "Because the practice is based in Seneca, scoping and site visits are handled directly rather than through a dispatch queue, and the same person who scopes the work does the work",
     }
     missing_s = {s for s in missing_s if s not in whitelist}
+    # The resources guide-grid drop is the SEO map's ruling (batch 3):
+    # /guides/ owns the full list; the guide summaries and per-guide
+    # links intentionally left /resources/. Every guide keeps its
+    # two-links-in floor through the guides hub and topic inbounds.
+    if path == "/resources/":
+        missing_s = {
+            s
+            for s in missing_s
+            if not any(
+                key in s
+                for key in (
+                    "A practical checklist",
+                    "A practical guide",
+                    "DHCP is not just",
+                    "min read",
+                )
+            )
+            and s not in LIVE_TITLES
+        }
+        missing_l = {
+            l for l in missing_l if not l.startswith("/guides/")
+        }
     if missing_s or missing_l:
         problems += 1
         print(f"## {path}")

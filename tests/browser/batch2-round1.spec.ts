@@ -35,6 +35,10 @@ const PAGES = [
   "/resources/policy-starter-kit/",
   "/project-fit/",
   "/company-facts/",
+  // Batch 3b: technologies hub (grouped cards), guides, resources.
+  "/technologies/",
+  "/guides/",
+  "/resources/",
 ];
 
 test("text contrast in both themes on every batch page", async ({ page }) => {
