@@ -5,24 +5,24 @@ test("the WAF hero carries the README banner and the GitHub link", async ({
   page,
 }) => {
   await page.goto("/products/aegis-waf/");
+  // WAF page redesign (2026-12-30): the hero is Ben's design — the README
+  // banner is retired; the release line rides the H1 eyebrow and the repo
+  // button stays.
   await expect(page.getByRole("heading", { level: 1 })).toContainText(
-    "Aegis WAF",
+    "Visitors get in.",
   );
-  // The rc1 screenshot explorer is retired; the README's own banner graphic
-  // replaces the hero art, with a real image behind it.
-  const banner = page.locator('img[src="/aegis/readme-banner-light.png"]');
-  await expect(banner).toHaveCount(1);
-  await expect
-    .poll(() =>
-      banner.evaluate((img) => (img as HTMLImageElement).naturalWidth),
-    )
-    .toBeGreaterThan(0);
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "Attacks are stopped.",
+  );
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(
+    "v1.0.1",
+  );
   await page.setViewportSize({ width: 390, height: 844 });
   // R-206: the WAF page now carries the sitewide mobile contact bar, so this
   // route is no longer the exception among product pages.
   await expect(page.locator(".mobile-contact-bar")).toHaveCount(1);
   await expect(
-    page.getByRole("link", { name: "Explore on GitHub" }).first(),
+    page.getByRole("link", { name: "View the repo on GitHub" }).first(),
   ).toHaveAttribute("href", repository);
 });
 
@@ -64,9 +64,18 @@ test("Aegis WAF has one canonical landing page with product-specific metadata", 
   expect(schema.name).toBe("Aegis WAF");
   expect(schema.url).toBe("https://www.nextgridit.com/products/aegis-waf/");
   expect(schema.sameAs).toBe(repository);
-  await expect(page.locator("#what-it-is")).toContainText("guard at the door");
-  await expect(page.locator("#get-started")).toContainText("One line in a terminal.");
-  expect(await page.locator("#what-it-refuses h3").count()).toBeGreaterThanOrEqual(6);
+  // WAF page redesign: the sections are the design's; the install block
+  // and the agent grid carry the same facts.
+  await expect(page.locator("#install")).toContainText(
+    "Install it with one line. You’ll need Docker.",
+  );
+  await expect(page.locator("#get-started")).toContainText(
+    "Once it’s installed, watch before you block",
+  );
+  await expect(page.locator("main").getByRole("heading", { name: "A guard at the door" })).toBeVisible();
+  await expect(
+    page.locator("main").getByRole("heading", { name: "The prompt asks. Aegis refuses." }),
+  ).toBeVisible();
   const sitemap = await (await request.get("/sitemap.xml")).text();
   expect(sitemap).toContain("<loc>https://www.nextgridit.com/products/aegis-waf/</loc>");
   expect(sitemap).not.toContain("<loc>https://www.nextgridit.com/aegis/WAF/</loc>");
@@ -95,16 +104,20 @@ test("Aegis stays discoverable, readable and useful without JavaScript", async (
   // R-447's successor: without JS the page still presents every figure it
   // advertises — the retired rc1 showcase is gone, so the README graphics
   // render as plain figures with real images.
+  // WAF page redesign: the live-page screenshot is the page's one figure;
+  // the drawings carry text alternatives instead of images.
   const figures = page.locator("main figure img");
-  expect(await figures.count()).toBeGreaterThanOrEqual(6);
+  expect(await figures.count()).toBe(1);
   for (const image of await figures.all()) {
     await expect(image).toBeVisible();
   }
   await expect(
-    page.getByRole("link", { name: "Explore on GitHub" }).first(),
+    page.getByRole("link", { name: "View the repo on GitHub" }).first(),
   ).toHaveAttribute("href", `${repository}`);
   // The licence section carries the AGPL statement without any FAQ.
-  await expect(page.locator("#licence")).toContainText("AGPL v3.0");
+  await expect(page.locator("main")).toContainText(
+    "Free and open source, AGPL",
+  );
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,

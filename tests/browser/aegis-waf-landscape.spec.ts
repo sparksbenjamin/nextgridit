@@ -36,8 +36,12 @@ async function measure(page: import("@playwright/test").Page) {
     };
     const bar = document.querySelector(".mobile-contact-bar");
     const heading = document.querySelector("main h1");
-    const secondary = document.querySelector("main .aegis-secondary");
-    const primary = document.querySelector("main .aegis-primary");
+    const secondary = [...document.querySelectorAll("main a")].find((a) =>
+      (a.textContent ?? "").includes("View the repo on GitHub"),
+    ) ?? null;
+    const primary = [...document.querySelectorAll("main a")].find((a) =>
+      (a.textContent ?? "").includes("Have us set it up"),
+    ) ?? null;
     return {
       barBox: box(bar),
       heading: box(heading),
@@ -118,55 +122,51 @@ test("/products/aegis-waf/ keeps its boxes below the 851 px two-column break", a
   // Row E (2026-12-29): re-measured on the rewritten hero (single-line h1,
   // longer lede, README banner figure) from the built export.
   const expected = [
+    // WAF page redesign (2026-12-30): re-measured after the phone hero
+    // compaction and the data-hero-cta marker. At 390 and 320 the bar is
+    // suppressed (display: none) while the hero brief CTA is on screen
+    // (R-303 pattern, like the homepage), so its box is 0x0 at y 0.
     {
       viewport: { width: 844, height: 390 },
       bar: 335,
-      heading: { top: 212, left: 34, bottom: 240 },
-      secondary: { top: 413, left: 207, bottom: 465 },
-      primary: { top: 413, left: 34, bottom: 465 },
+      heading: { top: 178, left: 24, bottom: 308 },
+      secondary: { top: 479, left: 24, bottom: 533 },
+      primary: { top: 479, left: 272, bottom: 533 },
     },
     {
       viewport: { width: 812, height: 375 },
       bar: 320,
-      heading: { top: 212, left: 32, bottom: 239 },
-      secondary: { top: 412, left: 205, bottom: 464 },
-      primary: { top: 412, left: 32, bottom: 464 },
+      heading: { top: 178, left: 24, bottom: 303 },
+      secondary: { top: 475, left: 24, bottom: 529 },
+      primary: { top: 475, left: 272, bottom: 529 },
     },
     {
       viewport: { width: 667, height: 375 },
       bar: 320,
-      heading: { top: 212, left: 27, bottom: 236 },
-      secondary: { top: 409, left: 200, bottom: 461 },
-      primary: { top: 409, left: 27, bottom: 461 },
+      heading: { top: 170, left: 24, bottom: 296 },
+      secondary: { top: 412, left: 24, bottom: 466 },
+      primary: { top: 412, left: 272, bottom: 466 },
     },
     {
       viewport: { width: 736, height: 414 },
       bar: 359,
-      heading: { top: 212, left: 29, bottom: 237 },
-      secondary: { top: 410, left: 202, bottom: 462 },
-      primary: { top: 410, left: 29, bottom: 462 },
+      heading: { top: 178, left: 24, bottom: 298 },
+      secondary: { top: 470, left: 24, bottom: 524 },
+      primary: { top: 470, left: 272, bottom: 524 },
     },
-    // The portrait rows move by design in the R-345 portrait pass (the hero
-    // actions now clear the bar); the landscape rows above are what prove the
-    // min-width 851 px scoping.
     {
       viewport: { width: 390, height: 844 },
-      bar: 789,
-      heading: { top: 295, left: 20, bottom: 340 },
-      secondary: { top: 716, left: 20, bottom: 768 },
-      primary: { top: 657, left: 20, bottom: 707 },
+      bar: 0,
+      heading: { top: 162, left: 24, bottom: 284 },
+      secondary: { top: 425, left: 24, bottom: 479 },
+      primary: { top: 491, left: 24, bottom: 543 },
     },
     {
-      // R-545 moved this portrait row by a uniform -30 px: the breadcrumb band
-      // below 361 px now wraps with a tighter row gap and a 2 px bottom margin,
-      // so the trail above the hero takes one row where it took two. Re-measured
-      // on the 9aa1cf8 export. The 390 and 736 rows are unchanged, which is what
-      // this test exists to prove about the min-width: 851px scoping.
       viewport: { width: 320, height: 568 },
-      bar: 513,
-      heading: { top: 265, left: 20, bottom: 302 },
-      secondary: { top: 764, left: 20, bottom: 816 },
-      primary: { top: 705, left: 20, bottom: 755 },
+      bar: 0,
+      heading: { top: 154, left: 24, bottom: 243 },
+      secondary: { top: 399, left: 24, bottom: 447 },
+      primary: { top: 459, left: 24, bottom: 506 },
     },
   ];
 
@@ -174,6 +174,10 @@ test("/products/aegis-waf/ keeps its boxes below the 851 px two-column break", a
     await page.setViewportSize(row.viewport);
     await page.goto("/products/aegis-waf/?cb=r355-pin");
     await page.evaluate(() => document.fonts.ready);
+    // Give the bar-suppression IntersectionObserver its initial callback
+    // before pinning the bar box (it is display: none at 390/320 while the
+    // hero brief CTA is on screen).
+    await page.waitForTimeout(300);
     const m = await measure(page);
     const label = `${row.viewport.width}x${row.viewport.height}`;
     expect(Math.round(m.barBox!.y), `${label} bar top`).toBe(row.bar);

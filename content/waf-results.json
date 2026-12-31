@@ -1,0 +1,44 @@
+{
+  "protection": {
+    "tested": "December 30, 2026",
+    "attacksStopped": {
+      "count": 674,
+      "total": 675,
+      "percent": 99.9,
+      "goal": 90,
+      "goalDirection": "more",
+      "goalMet": true
+    },
+    "harmlessStopped": {
+      "count": 7,
+      "total": 141,
+      "percent": 5.0,
+      "goal": 5,
+      "goalDirection": "less",
+      "goalMet": true
+    },
+    "everydayStopped": {
+      "count": 41,
+      "total": 1247,
+      "percent": 3.3,
+      "goal": 3,
+      "goalDirection": "less",
+      "goalMet": false
+    }
+  },
+  "speed": {
+    "tested": "December 30, 2026",
+    "direct": {
+      "ms": 0.83,
+      "requestsPerSecond": 19207
+    },
+    "noRules": {
+      "ms": 1.76,
+      "requestsPerSecond": 9087
+    },
+    "withRules": {
+      "ms": 1.76,
+      "requestsPerSecond": 9043
+    }
+  }
+}

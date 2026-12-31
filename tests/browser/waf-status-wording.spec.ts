@@ -1,19 +1,19 @@
 import { expect, test } from "@playwright/test";
 
-// Aegis line overhaul, row E (2026-12-29): the page is written from the
-// README at main f7401587. The chip states the release and licence —
-// "v1.0.0 · free, open source (AGPL-3.0)" — and the first screen says the
-// tool enforces the limits, not the prompt, with AI optional. The rc1
-// walkthrough video and storyboard are retired; the README's own graphics
-// (banner, request-path, states, results, speed) replace them, so the
-// honesty pins move to the published results, including the missed goal.
+// Aegis WAF page redesign (2026-12-30): Ben's design replaces the row-E
+// page. The hero eyebrow carries the release line — "v1.0.1 · free, open
+// source (AGPL-3.0) · released 2026-12-30" — the first screen says an
+// agent is optional, and the published results (content/waf-results.json,
+// December 30, 2026) include the missed goal. The README graphics of the
+// row-E page are replaced by the live-page screenshot and the page's own
+// canvas drawings.
 const WIDTHS = [
   { width: 1440, height: 900 },
   { width: 390, height: 844 },
 ] as const;
 
 for (const { width, height } of WIDTHS) {
-  test(`/products/aegis-waf/ describes the released v1.0.0, at ${width}px`, async ({
+  test(`/products/aegis-waf/ describes the released v1.0.1, at ${width}px`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height });
@@ -25,37 +25,45 @@ for (const { width, height } of WIDTHS) {
       () => document.querySelector("main")?.innerText ?? "",
     );
 
-    // The chip is the product's status claim and must stay exactly as approved.
-    // innerText follows rendered casing: .aegis-kicker is text-transform: uppercase,
-    // so the chip reads "V1.0.0 · FREE, OPEN SOURCE (AGPL-3.0)" here and the
-    // source text is what the page declares. Match case-insensitively.
+    // The hero eyebrow is the product's status claim and must stay exactly
+    // as approved (change 2: v1.0.1, released 2026-12-30).
     expect(
       text,
-      `${width}px: the status chip reads v1.0.0 · free, open source (AGPL-3.0)`,
-    ).toMatch(/v1\.0\.0 · free, open source \(AGPL-3\.0\)/i);
+      `${width}px: the status line reads v1.0.1 · free, open source (AGPL-3.0) · released 2026-12-30`,
+    ).toContain("v1.0.1 · free, open source (AGPL-3.0) · released 2026-12-30");
     expect(
       text,
-      `${width}px: no stale release-candidate or dated-chip label`,
+      `${width}px: no stale release-candidate or v1.0.0-as-current label`,
     ).not.toMatch(/v1\.0\.0 (release candidate|· released)/i);
+    expect(
+      text,
+      `${width}px: v1.0.0 is not presented as current`,
+    ).not.toContain("v1.0.0 · free, open source");
 
-    // First screen: the tool enforces the limits, and AI is optional.
-    expect(text, `${width}px: enforcement stated in plain words`).toContain(
-      "the limits are enforced by the tool, not asked for in the prompt",
+    // First screen: the agent is optional.
+    expect(text, `${width}px: AI optional in the hero`).toContain(
+      "Let an AI agent help run it, or don’t. It works fully without one",
     );
-    expect(text, `${width}px: AI optional, none built in`).toContain(
-      "AI is optional: Aegis works fully without it, and has none built in",
-    );
+    // Propose keys: newest build only, not in v1.0.1 (change 3).
+    expect(
+      text,
+      `${width}px: Propose hedge is the plain statement`,
+    ).toContain("Propose keys are in the newest build only, not in v1.0.1");
 
-    // Published results, including the missed goal, exactly as the README
-    // states them (tested December 28, 2026, GoTestWAF).
+    // Published results, including the missed goal, from the data file
+    // (December 30, 2026, GoTestWAF + the everyday-request set).
     expect(text, `${width}px: attacks stopped figure`).toContain(
-      "674 of 675 (99.9%)",
+      "674 of 675. Goal: 90% or more",
     );
+    expect(text, `${width}px: attacks stopped percent`).toContain("99.9%");
     expect(text, `${width}px: false-positive figure`).toContain(
-      "7 of 141 (5.0%)",
+      "7 of 141. Goal: 5% or less",
     );
     expect(text, `${width}px: the missed goal stays prominent`).toContain(
-      "41 of 1,247 (3.3%). Goal: 3% or less — not met yet",
+      "41 of 1,247. Goal: 3% or less",
+    );
+    expect(text, `${width}px: the miss is named`).toContain(
+      "Goal not met yet",
     );
 
     // Nothing on the page may describe a shipped deployment.
@@ -66,38 +74,25 @@ for (const { width, height } of WIDTHS) {
   });
 }
 
-test("the README graphics render with real images and honest captions", async ({
+test("the live-page screenshot renders with its honest caption", async ({
   page,
 }) => {
-  await page.goto("/products/aegis-waf/?cb=r849-graphics");
+  await page.goto("/products/aegis-waf/?cb=wafred-graphics");
   // The retired rc1 video and storyboard are gone.
   expect(await page.locator("video").count()).toBe(0);
   expect(
     await page.locator("details.aegis-walkthrough-storyboard").count(),
   ).toBe(0);
-  // The README's own graphics render: banner in the hero, request-path,
-  // states, results and speed figures further down, all with real images.
-  for (const source of [
-    "/aegis/readme-banner-light.png",
-    "/aegis/request-path-light.png",
-    "/aegis/states-light.png",
-    "/aegis/results-light.png",
-    "/aegis/speed-light.png",
-  ]) {
-    const image = page.locator(`img[src="${source}"]`);
-    await expect(image, `${source} renders`).toHaveCount(1);
-    // The lower figures are loading="lazy": bring them into view so the
-    // browser actually fetches them, then require a real bitmap.
-    await image.scrollIntoViewIfNeeded();
-    await expect
-      .poll(() =>
-        image.evaluate((img) => (img as HTMLImageElement).naturalWidth),
-      )
-      .toBeGreaterThan(0);
-  }
-  // Each graphic carries a caption naming it as the README's own.
+  // The real screenshot (change 4) renders with a real bitmap.
+  const image = page.locator('img[src="/aegis/waf-live-page-top.png"]');
+  await expect(image, "the live-page screenshot renders").toHaveCount(1);
+  await image.scrollIntoViewIfNeeded();
+  await expect
+    .poll(() =>
+      image.evaluate((img) => (img as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  // Caption stays: "The live page, with made-up traffic."
   const body = await page.locator("main").innerText();
-  expect(body).toContain("The project’s own README graphic.");
-  expect(body).toContain("The README’s request-path graphic.");
-  expect(body).toContain("The README’s results graphic");
+  expect(body).toContain("The live page, with made-up traffic.");
 });

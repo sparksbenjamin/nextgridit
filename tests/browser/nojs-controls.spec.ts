@@ -130,8 +130,8 @@ test("no-JS Aegis showcase presents only screens that exist", async ({
     ).toBe(state.images);
     expect(
       state.images,
-      `${width}px: the README graphics and screenshot all render`,
-    ).toBeGreaterThanOrEqual(6);
+      `${width}px: the live-page screenshot is the one figure`,
+    ).toBe(1);
     expect(state.h1, `${width}px: one visible main heading`).toBe(1);
     expect(state.canonical, `${width}px: canonical`).toBe(
       "https://www.nextgridit.com/products/aegis-waf/",

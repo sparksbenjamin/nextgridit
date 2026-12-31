@@ -90,10 +90,12 @@ test("/products/aegis-waf/ headings never end on a one-word line", async ({
       .filter({ hasText: "The prompt asks. Aegis refuses." })
       .textContent();
     expect(prompt).toContain("Aegis refuses.");
-    const terminal = await page
+    // WAF page redesign (2026-12-30): the install section heading replaces
+    // the old "One line in a terminal." H2.
+    const install = await page
       .getByRole("heading", { level: 2 })
-      .filter({ hasText: "One line in a terminal." })
+      .filter({ hasText: "Install it with one line" })
       .textContent();
-    expect(terminal).toContain("One line in a terminal.");
+    expect(install).toContain("Install it with one line");
   }
 });

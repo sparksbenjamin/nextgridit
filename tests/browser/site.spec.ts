@@ -1536,30 +1536,30 @@ test("Aegis WAF renders the README graphics with no retired media left", async (
 }) => {
   await page.setViewportSize({ width: 320, height: 900 });
   await page.goto("/products/aegis-waf/");
-  // Row E (2026-12-29): the rc1 walkthrough video, captions and storyboard
-  // are retired; the README's own graphics replace them.
+  // WAF page redesign (2026-12-30): the rc1 walkthrough video, captions
+  // and storyboard stay retired, and the README graphics are replaced by
+  // the live-page screenshot (the one figure) — the drawings are canvas
+  // elements with role="img" alt text in the HTML.
   expect(await page.locator("video").count()).toBe(0);
   expect(
     await page.locator(".aegis-walkthrough-storyboard").count(),
   ).toBe(0);
-  // Every README graphic loads a real image at phone width.
-  for (const source of [
-    "/aegis/readme-banner-light.png",
-    "/aegis/request-path-light.png",
-    "/aegis/states-light.png",
-    "/aegis/results-light.png",
-    "/aegis/speed-light.png",
-    "/aegis/live-page-light.png",
-  ]) {
-    const image = page.locator(`img[src="${source}"]`);
-    await image.scrollIntoViewIfNeeded();
-    await expect(image).toBeVisible();
-    await expect
-      .poll(() =>
-        image.evaluate((element) => (element as HTMLImageElement).naturalWidth),
-      )
-      .toBeGreaterThan(0);
-  }
+  const image = page.locator('img[src="/aegis/waf-live-page-top.png"]');
+  await image.scrollIntoViewIfNeeded();
+  await expect(image).toBeVisible();
+  await expect
+    .poll(() =>
+      image.evaluate((element) => (element as HTMLImageElement).naturalWidth),
+    )
+    .toBeGreaterThan(0);
+  // The canvas drawings name themselves for screen readers without JS.
+  const alts = await page.evaluate(() =>
+    [...document.querySelectorAll("canvas[role='img']")].map((c) =>
+      c.getAttribute("aria-label") ?? "",
+    ),
+  );
+  expect(alts.length).toBeGreaterThanOrEqual(4);
+  expect(alts.every((a) => a.length > 20)).toBe(true);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -5781,7 +5781,6 @@ test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
 
   const bar = page.locator(".mobile-contact-bar");
   await expect(bar, "WAF page renders the contact bar").toHaveCount(1);
-  await expect(bar).toBeVisible();
   await expect(
     bar.locator('a[href="tel:+1-864-780-0202"]'),
     "bar carries the one phone number",
@@ -5790,7 +5789,14 @@ test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
     bar.locator('a[href="/contact/#brief"]'),
     "bar carries the one brief link",
   ).toHaveCount(1);
-
+  // WAF page redesign (2026-12-30): the hero now carries the data-hero-cta
+  // marker, so while that CTA is on screen the bar is suppressed
+  // (display: none, R-303 pattern). The R-206 guarantee — a phone visitor
+  // always has a call/brief path — now reads: the bar is in the DOM in the
+  // first screen, and it is painted again once the hero CTA scrolls out of
+  // view.
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await expect(bar).toBeVisible();
   const geometry = await bar.evaluate((element) => {
     const box = element.getBoundingClientRect();
     return {
@@ -5806,6 +5812,9 @@ test("/products/aegis-waf/ carries the mobile contact bar at 390x844", async ({
     Math.abs(geometry.bottom - geometry.innerHeight),
     "bar bottom sits on the viewport edge",
   ).toBeLessThanOrEqual(1);
+  // Back at the top the hero CTA is on screen again, so the bar yields.
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await expect(bar).toBeHidden();
 });
 
 test("/services/ai-security/ links to the AI red team service", async ({

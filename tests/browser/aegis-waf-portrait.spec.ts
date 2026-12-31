@@ -35,9 +35,13 @@ async function measure(page: import("@playwright/test").Page) {
       return { x: r.x, y: r.y, width: r.width, height: r.height };
     };
     const bar = document.querySelector(".mobile-contact-bar");
-    const secondary = document.querySelector("main .aegis-secondary");
+    const secondary = [...document.querySelectorAll("main a")].find((a) =>
+      (a.textContent ?? "").includes("View the repo on GitHub"),
+    ) ?? null;
     const heading = document.querySelector("main h1");
-    const primary = document.querySelector("main .aegis-primary");
+    const primary = [...document.querySelectorAll("main a")].find((a) =>
+      (a.textContent ?? "").includes("Have us set it up"),
+    ) ?? null;
     const cta = document.querySelector("main .button-primary");
     const probe = (el: Element | null) => {
       if (!el) return null;
@@ -86,6 +90,7 @@ test("/products/aegis-waf/ gives the portrait hero actions clear air above the b
     await page.setViewportSize(viewport);
     await page.goto("/products/aegis-waf/?cb=r345-portrait");
     await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
     const m = await measure(page);
     const label = `${viewport.width}x${viewport.height}`;
 
@@ -98,9 +103,13 @@ test("/products/aegis-waf/ gives the portrait hero actions clear air above the b
     });
 
     expect(m.secondary, `${label} secondary action exists`).not.toBeNull();
+    // WAF page redesign (2026-12-30): while the hero brief CTA (marked
+    // data-hero-cta) is on screen the bar is display: none — a 0x0 box at
+    // y 0 imposes no band, so treat its top as the viewport height.
+    const barTop = m.bar!.height === 0 ? viewport.height : m.bar!.y;
     const onScreen = m.secondary!.y < viewport.height;
     if (onScreen) {
-      const clearsBar = bottom(m.secondary!) <= m.bar!.y - 8;
+      const clearsBar = bottom(m.secondary!) <= barTop - 8;
       const centreHitsButton =
         m.secondaryProbe?.inBar === false && m.secondaryProbe?.isElement === true;
       expect(
@@ -122,7 +131,7 @@ test("/products/aegis-waf/ gives the portrait hero actions clear air above the b
 
     // The heading must stay out of the bar band at both portrait widths.
     expect(bottom(m.heading!), `${label} h1 above the bar`).toBeLessThanOrEqual(
-      m.bar!.y,
+      barTop,
     );
   }
 });

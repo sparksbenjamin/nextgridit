@@ -111,12 +111,20 @@ test("320x568: every visible product-hero action is tappable above the bar", asy
   for (const path of PRODUCTS) {
     await page.goto(`${path}?cb=r366-320`);
     await page.evaluate(() => document.fonts.ready);
+    // The WAF page's hero brief CTA (data-hero-cta) suppresses the bar via
+    // an IntersectionObserver callback that lands shortly after load; let
+    // it settle before pinning the bar box.
+    await page.waitForTimeout(300);
     const m = await measure(page);
     const label = `${path} at 320x568`;
 
     expect(m.bar, `${label} bar rendered`).not.toBeNull();
     expect(m.barPosition, `${label} bar fixed`).toBe("fixed");
-    expect(Math.round(m.bar!.y), `${label} bar top`).toBe(513);
+    // WAF page redesign (2026-12-30): while the hero brief CTA (marked
+    // data-hero-cta) is on screen the bar is suppressed — display: none,
+    // a 0x0 box at y 0. Only the WAF page carries the marker today.
+    const expectedBarTop = path === "/products/aegis-waf/" ? 0 : 513;
+    expect(Math.round(m.bar!.y), `${label} bar top`).toBe(expectedBarTop);
     expect(m.widths, `${label} width equality`).toEqual({
       scroll: 320,
       client: 320,
