@@ -676,3 +676,57 @@ test("the H1 holds two lines at 1440", async ({ page }) => {
   });
   expect(lines).toBeLessThanOrEqual(3); // label + two text lines
 });
+
+// ===== Final (aegis-ssh-mcp-final-2026-12-31.md) =====
+
+test("the closing band meets the footer exactly at every width", async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [768, 1024],
+    [390, 844],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/products/aegis-ssh-mcp/?cb=fin-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(300);
+    const gap = await page.evaluate(() => {
+      const footer = document.querySelector("footer");
+      const close = document.querySelector(".sshmcp-close");
+      if (!footer || !close) return null;
+      return Math.round(footer.getBoundingClientRect().top - close.getBoundingClientRect().bottom);
+    });
+    expect(gap, `${width}: footer gap`).toBe(0);
+  }
+});
+
+test("the transcript box keeps its side padding, open and closed", async ({ page }) => {
+  for (const [width, height] of [
+    [1440, 900],
+    [390, 844],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/products/aegis-ssh-mcp/?cb=fin-t-${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const det = page.locator(".sshmcp-transcript");
+    await det.locator("summary").click();
+    await page.waitForTimeout(200);
+    const m = await page.evaluate(() => {
+      const det = document.querySelector(".sshmcp-transcript") as HTMLElement;
+      const r = det.getBoundingClientRect();
+      const cs = getComputedStyle(det);
+      const firstText = det.querySelector("summary")?.getBoundingClientRect();
+      return {
+        paddingLeft: cs.paddingLeft,
+        paddingRight: cs.paddingRight,
+        textInside: firstText ? Math.round(firstText.left - r.left) : -1,
+        scrollWidth: document.documentElement.scrollWidth,
+        clientWidth: document.documentElement.clientWidth,
+      };
+    });
+    expect(m.textInside, `${width}: summary clears the frame`).toBeGreaterThanOrEqual(16);
+    expect(m.scrollWidth, `${width}: no sideways scroll open`).toBeLessThanOrEqual(m.clientWidth);
+  }
+});

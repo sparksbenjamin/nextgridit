@@ -3957,15 +3957,23 @@ main > div.page-shell.container {
 .sshmcp-transcript {
   max-width: none;
   margin: 32px 0 0;
-  padding-left: 0;
-  padding-right: 0;
+  /* the box keeps its own 18px vertical padding; the sides match the
+     other details boxes so the marker arrow clears the frame */
+  padding-left: 22px;
+  padding-right: 22px;
   box-sizing: border-box;
 }
+@media (max-width: 700px) {
+  .sshmcp-transcript {
+    padding-left: 18px;
+    padding-right: 18px;
+  }
+}
 
-/* item 2: the closing band meets the footer like the WAF page — the
-   bar reservation on main shrinks to the standard 16px for this page */
+/* final: the closing band meets the footer exactly — no pale strip at
+   any width; the footer keeps its own contact-bar reservation */
 main:has(.sshmcp-page) {
-  padding-bottom: 1rem;
+  padding-bottom: 0;
 }
 
 /* item 3: the guide link's underline must carry into the last word */
