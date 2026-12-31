@@ -294,17 +294,24 @@ test("version wording: the quick start runs the current build; 1.00 is only the 
   expect(await page.locator(".style-band").count()).toBe(0);
 });
 
-test("kept facts: 16 starter profiles, both transports, nonces not yet available", async ({
+test("kept facts: the profile count once, both transports, nonces not yet available", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/products/aegis-ssh-mcp/?cb=sshmcp-facts");
-  await expect(page.locator("main")).toContainText("16 starter profiles come with the repo");
+  // the count is said once (round 1, item 5) — read visible text only,
+  // the RSC payload inside main also mentions widths
+  const count = await page.evaluate(() => {
+    const main = document.querySelector("main") as HTMLElement;
+    main.querySelectorAll("script").forEach((el) => el.remove());
+    return (main.textContent ?? "").match(/one of the 16|16 starter profiles/g) ?? [];
+  });
+  expect(count.length).toBe(1);
   await expect(page.locator("main")).toContainText("MCP over HTTP/SSE and stdio");
   await expect(page.locator("main")).toContainText("Anti-replay nonces are not yet available");
-  await expect(page.locator("main")).toContainText("Optional output redaction");
-  await expect(page.locator("main")).toContainText("shell-less, non-root container");
-  await expect(page.locator("main")).toContainText("Password as well as key login");
+  await expect(page.locator(".sshmcp-also-included")).toContainText("Optional output redaction");
+  await expect(page.locator(".sshmcp-also-included")).toContainText("shell-less, non-root container");
+  await expect(page.locator(".sshmcp-also-included")).toContainText("Password as well as key login");
 });
 
 test("the custom-profile example is shown and links the rule guide", async ({ page }) => {
@@ -354,4 +361,141 @@ test("the quick-start anchor contract holds", async ({ page }) => {
     });
     expect(gap).toBeGreaterThanOrEqual(15);
   }
+});
+
+// ===== Round 1 fixes (aegis-ssh-mcp-round1-fixes-2026-12-31.md) =====
+
+test("every section has side margins at every width", async ({ page }) => {
+  test.setTimeout(180_000);
+  for (const [width, height] of [
+    [1440, 900],
+    [1024, 768],
+    [768, 1024],
+    [390, 844],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/products/aegis-ssh-mcp/?cb=r1-m${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    const bad = await page.evaluate((w) => {
+      const out: string[] = [];
+      for (const el of document.querySelectorAll(
+        "main h1, main h2, main h3, main p, main li, main pre, main code, main video, main button, main a, main canvas, main details",
+      )) {
+        const cs = getComputedStyle(el);
+        if (cs.display === "none" || cs.visibility === "hidden") continue;
+        const r = el.getBoundingClientRect();
+        if (r.width === 0 || r.height === 0) continue;
+        // only leaf-ish visible boxes
+        if (el.children.length > 0 && el.querySelector("h1,h2,h3,p,pre,li")) continue;
+        if (r.left < 20 || r.right > w - 20)
+          out.push(`${el.tagName}@${Math.round(r.left)}..${Math.round(r.right)} ${(el.textContent ?? "").slice(0, 20)}`);
+      }
+      return out.slice(0, 5);
+    }, width);
+    expect(bad, `${width}: ${JSON.stringify(bad)}`).toEqual([]);
+  }
+});
+
+test("at 1440 the H1, demo heading, section headings and closing headings share one left edge", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=r1-edge");
+  await page.evaluate(() => document.fonts.ready);
+  const edges = await page.evaluate(() => {
+    const pick = (sel: string) => {
+      const el = document.querySelector(sel);
+      return el ? Math.round(el.getBoundingClientRect().left) : null;
+    };
+    return {
+      h1: pick("main h1"),
+      demo: pick("main .sshmcp-try"),
+      limits: pick(".sshmcp-limits h2"),
+      // the video section's heading rides its right column by design;
+      // the figure carries the section's left edge
+      video: pick(".sshmcp-video figure"),
+      quick: pick(".sshmcp-get-started h2"),
+      close: pick(".sshmcp-close h2"),
+    };
+  });
+  const values = Object.values(edges).filter((v): v is number => v !== null);
+  expect(values.length).toBe(6);
+  expect(Math.max(...values) - Math.min(...values), JSON.stringify(edges)).toBeLessThanOrEqual(1);
+});
+
+test("phone lane: the gates match their labels, the box holds Fresh session, the host sits near the bottom", async ({
+  page,
+}) => {
+  for (const [width, height] of [
+    [390, 844],
+    [320, 568],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto(`/products/aegis-ssh-mcp/?cb=r1-lane${width}`);
+    await page.evaluate(() => document.fonts.ready);
+    await page.waitForTimeout(400);
+    const m = await page.evaluate(() => {
+      const lane = document.querySelector(".sshmcp-demo .lane") as HTMLElement;
+      const canvas = document.querySelector(".sshmcp-demo canvas") as HTMLCanvasElement;
+      const lr = lane.getBoundingClientRect();
+      const gates = JSON.parse(canvas.dataset.gates ?? "[]") as number[];
+      const labels = [".sshmcp-stp0", ".sshmcp-stp1", ".sshmcp-stp2", ".sshmcp-stp3"].map((sel) => {
+        const el = lane.querySelector(sel) as HTMLElement;
+        const r = el.getBoundingClientRect();
+        return Math.round(r.top + r.height / 2 - lr.top);
+      });
+      return {
+        laneH: Math.round(lr.height),
+        pathLength: Number(canvas.dataset.pathLength ?? 0),
+        gates,
+        labels,
+        usedPath: gates[2] ?? 0,
+      };
+    });
+    // the path length is the lane's HEIGHT (not its width)
+    expect(m.pathLength, `${width}: path is the lane height`).toBe(m.laneH);
+    // each of the first three gates sits within 12px of its label centre
+    for (let i = 0; i < 3; i++) {
+      expect(
+        Math.abs(m.gates[i] - m.labels[i]),
+        `${width}: gate ${i} at ${m.gates[i]} vs label at ${m.labels[i]}`,
+      ).toBeLessThanOrEqual(12);
+    }
+    // "Fresh session" (label 3) sits inside the drawn region, above the
+    // host: its centre is below gate 2 and above the lane bottom
+    expect(m.labels[3]).toBeGreaterThan(m.gates[2]);
+    expect(m.labels[3]).toBeLessThan(m.laneH - 10);
+  }
+});
+
+test("the audit caller label is the real key: form", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=r1-actor");
+  await expect(page.locator(`${DEMO} .sshmcp-log li`).first()).toContainText(/key:[0-9a-f]{12}/);
+});
+
+test("the Also included list sits near the quick start; the count is said once", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=r1-facts");
+  const body = await page.locator("main").textContent();
+  const count = (body?.match(/16 starter profiles|one of the 16/g) ?? []).length;
+  expect(count, "the profile count appears exactly once").toBe(1);
+  const details = page.locator(".sshmcp-also-included");
+  await expect(details).toContainText("MCP over HTTP/SSE and stdio");
+  await expect(details).toContainText("Password as well as key login");
+  const qs = page.locator("#quick-start");
+  expect(
+    (await details.boundingBox())!.y,
+    "the list is near the quick start",
+  ).toBeGreaterThan((await qs.boundingBox())!.y);
+  // the not-does section keeps only the nonce limit
+  await expect(page.locator(".sshmcp-notdoes")).toContainText("Anti-replay nonces are not yet available");
+  await expect(page.locator(".sshmcp-notdoes")).not.toContainText("Two transports");
+});
+
+test("the wrong-token limit reads plainly", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=r1-token");
+  await expect(page.locator("main")).toContainText("The wrong token gets nothing.");
 });

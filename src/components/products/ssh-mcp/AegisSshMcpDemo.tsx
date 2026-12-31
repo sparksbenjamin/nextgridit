@@ -76,11 +76,15 @@ function classify(cmd: string, verdict: { passed: boolean; reason: string }) {
   };
 }
 
+// Over HTTP/SSE the real caller label is "key:" plus a short hash of
+// the bearer token (internal/audit/logger.go); this value is
+// obviously made up.
+const ACTOR = "key:4f9c2a1b7d3e";
 const SEED_LOG: LogRow[] = [
-  { program: "uptime", decision: "PASS", actor: "local-stdio", host: "docker", duration: "45 ms" },
-  { program: "df", decision: "PASS", actor: "local-stdio", host: "docker", duration: "42 ms" },
-  { program: "cat", decision: "FAIL", actor: "local-stdio", host: "docker", duration: "0 ms" },
-  { program: "unclassified", decision: "FAIL", actor: "local-stdio", host: "docker", duration: "0 ms" },
+  { program: "uptime", decision: "PASS", actor: ACTOR, host: "docker", duration: "45 ms" },
+  { program: "df", decision: "PASS", actor: ACTOR, host: "docker", duration: "42 ms" },
+  { program: "cat", decision: "FAIL", actor: ACTOR, host: "docker", duration: "0 ms" },
+  { program: "unclassified", decision: "FAIL", actor: ACTOR, host: "docker", duration: "0 ms" },
 ];
 
 export function AegisSshMcpDemo() {
@@ -169,7 +173,7 @@ export function AegisSshMcpDemo() {
         [
           {
             ...cls,
-            actor: "local-stdio",
+            actor: ACTOR,
             host: "docker",
             duration: j.res.passed ? `${20 + Math.floor(Math.random() * 40)} ms` : "0 ms",
           },
@@ -234,7 +238,9 @@ export function AegisSshMcpDemo() {
       s.hits = s.hits.map(old) as number[][];
       const live = s.seen.has(laneRef.current as Element);
       const el = laneRef.current;
-      const L = (el && el.clientWidth) || 1200;
+      // the path runs vertically on phones: its length is the lane's
+      // HEIGHT when tall, not its width (round 1, item 2)
+      const L = el ? (s.tall ? el.clientHeight : el.clientWidth) : 1200;
       if (live && !s.job && !touchedRef.current) {
         s.wait -= dt;
         if (s.wait <= 0) run(examples[s.turn++ % examples.length], false);
@@ -336,9 +342,10 @@ export function AegisSshMcpDemo() {
       { const c = ctx(laneRef.current);
       if (c) {
         const el = laneRef.current!;
-        const L = el.clientWidth || 1200;
-        const h = el.clientHeight || 250;
-        const mid = s.tall ? L * 0.67 : 145;
+        const W = el.clientWidth || 1200;
+        const H = el.clientHeight || 250;
+        const L = s.tall ? H : W;
+        const mid = s.tall ? W * 0.67 : 145;
         const atL = [0.17, 0.35, 0.53];
         const j = s.job;
         const s0 = s.tall ? L * 0.66 : L * 0.68;
@@ -434,6 +441,18 @@ export function AegisSshMcpDemo() {
     const onVis = () => go();
     document.addEventListener("visibilitychange", onVis);
     fit();
+    // expose the drawn gate centres (path px) so tests can compare them
+    // with the visible labels (round 1, item 2)
+    const markGates = () => {
+      const el = laneRef.current;
+      if (!el) return;
+      const L = s.tall ? el.clientHeight : el.clientWidth;
+      el.dataset.gates = JSON.stringify([0.17, 0.35, 0.53].map((v) => Math.round(v * L)));
+      el.dataset.pathLength = String(Math.round(L));
+    };
+    markGates();
+    const ro0 = new ResizeObserver(markGates);
+    if (laneRef.current) ro0.observe(laneRef.current);
     for (let k = 0; k < 1530; k++) step(0.03);
     const ro = new ResizeObserver(() => {
       fit();
@@ -454,6 +473,7 @@ export function AegisSshMcpDemo() {
     return () => {
       cancelAnimationFrame(s.raf);
       ro.disconnect();
+      ro0.disconnect();
       io.disconnect();
       still.removeEventListener("change", onStill);
       document.removeEventListener("visibilitychange", onVis);
@@ -496,6 +516,7 @@ export function AegisSshMcpDemo() {
   return (
     <div className="sshmcp-page">
       <section className="sshmcp-hero">
+        <div className="sshmcp-hero-inner">
         <nav className="sshmcp-crumbs" aria-label="Breadcrumb">
           <Link href="/">Home</Link>
           <span aria-hidden="true">/</span>
@@ -507,6 +528,7 @@ export function AegisSshMcpDemo() {
           <h1 className="sshmcp-h1">
             <span className="sshmcp-h1-label">Aegis SSH-MCP</span>
             Your agent runs commands.{" "}
+            <br />{" "}
             <span className="sshmcp-h1-accent">It never gets a shell.</span>
           </h1>
           <div className="sshmcp-hero-side">
@@ -539,6 +561,7 @@ export function AegisSshMcpDemo() {
               Jump to the quick start
             </a>
           </div>
+        </div>
         </div>
       </section>
 

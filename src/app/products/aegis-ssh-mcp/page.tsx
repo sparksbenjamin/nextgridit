@@ -43,7 +43,7 @@ const limits = [
   },
   {
     title: "One token per host",
-    text: "Each host has its own endpoint, token and rules. The wrong token gets nothing — refused with a 401 before the audit logger, so it adds no row.",
+    text: "Each host has its own endpoint, token and rules. The wrong token gets nothing.",
   },
   {
     title: "Every command is logged",
@@ -68,34 +68,21 @@ const notStops = [
     title: "It's early, and maintained by one person",
     text: "Support is best effort. There's no single sign-on, session recording or compliance reporting.",
   },
-];
-
-// Facts the design dropped, kept as short lines (handoff change 7).
-const keptFacts = [
-  {
-    title: "Two transports",
-    text: "MCP over HTTP/SSE and stdio.",
-  },
-  {
-    title: "Password as well as key login",
-    text: "SSH key authentication (Ed25519/RSA) and password authentication.",
-  },
-  {
-    title: "Optional output redaction",
-    text: "Masks secrets before results return to the agent.",
-  },
-  {
-    title: "A shell-less, non-root container",
-    text: "The gateway runs without a shell and without root inside its container.",
-  },
-  {
-    title: "16 starter profiles come with the repo",
-    text: "readonly, ops, docker, proxmox, kubernetes, network-diagnostics and more, in rules/.",
-  },
   {
     title: "Anti-replay nonces are not yet available",
     text: "Neither is request-ID correlation into auditd.",
   },
+];
+
+// Positive facts the design dropped (handoff change 7), kept as a short
+// "Also included" list near the quick start (round 1, item 5). The
+// profile count lives once, in "Your rules, your patterns".
+const keptFacts = [
+  "MCP over HTTP/SSE and stdio",
+  "Password as well as key login",
+  "Optional output redaction that masks secrets before results return to the agent",
+  "A shell-less, non-root container",
+  "Starter rule profiles to copy and narrow",
 ];
 
 // Each row is checked against the shipped transcript (the vtt and the
@@ -185,7 +172,7 @@ export default function AegisSshMcpPage() {
   };
 
   return (
-    <>
+    <div className="sshmcp-page">
       <JsonLd id="aegis-ssh-mcp-breadcrumb-schema" data={breadcrumbSchema} />
       <JsonLd id="aegis-ssh-mcp-software-schema" data={softwareSchema} />
 
@@ -216,8 +203,11 @@ export default function AegisSshMcpPage() {
                 Start from one of the 16 in the repo or write your own. Changes load
                 without a restart.{" "}
                 <a href={rulesDoc} target="_blank" rel="noopener noreferrer">
-                  Read the rule guide
-                  <IconArrowUpRight size={16} aria-hidden="true" />
+                  Read the rule{" "}
+                  <span className="sshmcp-nw">
+                    guide
+                    <IconArrowUpRight size={16} aria-hidden="true" />
+                  </span>
                 </a>
               </p>
               <p>
@@ -241,7 +231,6 @@ export default function AegisSshMcpPage() {
                 ].map((name) => (
                   <li key={name}>{name}</li>
                 ))}
-                <li className="sshmcp-profiles-note">16 starter profiles come with the repo</li>
               </ul>
               <div className="sshmcp-custom-profile">
                 <div className="sshmcp-file-label">rules/webhost-readonly.json</div>
@@ -386,6 +375,14 @@ export default function AegisSshMcpPage() {
             Aegis only listens on the machine it runs on, because the token and commands
             would otherwise travel in plain text.
           </p>
+          <details className="sshmcp-also-included">
+            <summary>Also included</summary>
+            <ul>
+              {keptFacts.map((f) => (
+                <li key={f}>{f}</li>
+              ))}
+            </ul>
+          </details>
         </div>
       </section>
 
@@ -400,12 +397,6 @@ export default function AegisSshMcpPage() {
               <div key={n.title}>
                 <h3>{n.title}</h3>
                 <p>{n.text}</p>
-              </div>
-            ))}
-            {keptFacts.map((f) => (
-              <div key={f.title}>
-                <h3>{f.title}</h3>
-                <p>{f.text}</p>
               </div>
             ))}
           </div>
@@ -464,6 +455,6 @@ export default function AegisSshMcpPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

@@ -252,24 +252,22 @@ export function AegisSshMcpCards() {
             <p>The agent holds the key. The session stays open, and everything it types gets through.</p>
           </div>
           <div className="sshmcp-card sshmcp-card-brg">
-            <div className="sshmcp-card-top">
-              <h3>Use Aegis</h3>
-              <button
-                type="button"
-                className="sshmcp-pause"
-                aria-label={paused ? "Play animation" : "Pause animation"}
-                onClick={() => setPaused((p) => !p)}
-              >
-                {paused ? "Play" : "Pause"}
-              </button>
-            </div>
+            <h3>Use Aegis</h3>
             <canvas
               ref={brgRef}
               role="img"
               aria-label="With Aegis: the key stays with the gateway. A connection to the host opens only for each approved command, then closes. Refused commands break up at the gate."
-              style={{ display: "block", width: "100%", height: 130, marginTop: 12, fontFamily: `${MONO}` }}
+              style={{ display: "block", width: "100%", height: 130, marginTop: 12 }}
             />
             <p>Aegis holds the key. A session opens for one approved command, then closes.</p>
+            <button
+              type="button"
+              className="sshmcp-pause"
+              aria-label={paused ? "Play animation" : "Pause animation"}
+              onClick={() => setPaused((p) => !p)}
+            >
+              {paused ? "Play" : "Pause"}
+            </button>
           </div>
         </div>
       </div>

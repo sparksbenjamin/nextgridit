@@ -3664,3 +3664,184 @@ main > div.page-shell.container {
     padding: 8px 14px;
   }
 }
+
+
+/* ===== Round 1 fixes (aegis-ssh-mcp-round1-fixes) ===== */
+
+/* 1: every section's container — sections keep their own vertical
+   padding; only the inner column is constrained. */
+.sshmcp-page section {
+  box-sizing: border-box;
+}
+.sshmcp-page .sshmcp-hero-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+/* the demo's own try-section already constrains; keep it */
+
+/* 3: no margin escaping the white video section — the transcript sits
+   inside the section's own bottom padding */
+.sshmcp-video {
+  padding-bottom: 0;
+}
+.sshmcp-transcript {
+  margin: 0 auto 0;
+  width: calc(100% - 48px);
+  max-width: 1232px;
+  margin-bottom: clamp(56px, 7vw, 88px);
+}
+/* the closing band reaches the footer (no stray strip) */
+.sshmcp-close .sshmcp-section-inner {
+  padding-bottom: 0;
+}
+.sshmcp-close-grid {
+  padding-bottom: clamp(56px, 6vw, 80px);
+}
+
+/* 4: the file label reads on the dark sections */
+.sshmcp-get-started .sshmcp-file-label,
+.sshmcp-demo .sshmcp-file-label {
+  color: #c1d1c8;
+}
+
+/* 5: the Also included list */
+.sshmcp-also-included {
+  flex: 1 1 100%;
+  border: 1px solid #355345;
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+.sshmcp-also-included summary {
+  cursor: pointer;
+  font-weight: 500;
+  color: #f1f6ec;
+}
+.sshmcp-also-included ul {
+  margin: 10px 0 0;
+  padding-left: 22px;
+  list-style: disc outside;
+  color: #c1d1c8;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* 7: the pause control under the drawing, left-aligned */
+.sshmcp-card-brg .sshmcp-pause {
+  margin-top: 12px;
+}
+
+/* 8: the rule-guide arrow stays on the last word's line; paragraphs
+   get air */
+.sshmcp-rules-copy a {
+  white-space: nowrap;
+}
+.sshmcp-rules-copy a svg {
+  display: inline;
+  vertical-align: -0.15em;
+}
+.sshmcp-rules-copy p + p {
+  margin-top: 12px;
+}
+
+/* 11: the audit row details wrap under the program name on phones */
+.sshmcp-log-left {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+.sshmcp-log-meta {
+  white-space: normal;
+}
+@media (max-width: 700px) {
+  .sshmcp-log-meta {
+    flex: 1 1 100%;
+    padding-left: 23px;
+  }
+}
+
+/* 12: dark-section links keep their underline, as in the design */
+.sshmcp-nextsteps,
+.sshmcp-readmore,
+.sshmcp-close-secondary {
+  text-decoration: underline;
+}
+
+
+/* round 1 item 8: only the last word and its arrow refuse to wrap */
+.sshmcp-rules-copy a {
+  white-space: normal;
+}
+.sshmcp-nw {
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 3px;
+}
+
+/* 390x844: trim the hero so the install box's Copy button clears the
+   fixed contact bar (Copy bottom 815 > bar 789 before) */
+@media (max-width: 700px) {
+  .sshmcp-crumbs {
+    padding-top: 20px;
+  }
+  .sshmcp-hero-grid {
+    margin-top: 20px;
+    gap: 18px;
+    padding-bottom: 18px;
+  }
+  .sshmcp-h1 {
+    font-size: 40px;
+  }
+  .sshmcp-hero-lead {
+    font-size: 17px;
+  }
+  .sshmcp-repo {
+    margin-top: 12px;
+    padding: 11px 18px;
+  }
+  .sshmcp-install {
+    padding-bottom: 32px;
+  }
+  .sshmcp-install-h {
+    font-size: 19px;
+  }
+  .sshmcp-clonebox {
+    padding: 14px 16px;
+  }
+}
+
+
+/* 320x568: the repo link must clear the bar (592 > 513 before) */
+@media (max-width: 640px) and (max-height: 640px) {
+  .sshmcp-crumbs {
+    padding-top: 10px;
+    font-size: 13px;
+  }
+  .sshmcp-hero-grid {
+    margin-top: 10px;
+    gap: 10px;
+    padding-bottom: 10px;
+  }
+  .sshmcp-h1 {
+    font-size: 29px;
+    line-height: 1.1;
+  }
+  .sshmcp-h1-label {
+    margin-bottom: 4px;
+  }
+  .sshmcp-hero-lead {
+    font-size: 15px;
+  }
+  .sshmcp-repo {
+    margin-top: 8px;
+    padding: 9px 14px;
+    font-size: 15px;
+  }
+  .sshmcp-install {
+    padding-bottom: 16px;
+  }
+  .sshmcp-install-h {
+    font-size: 16px;
+  }
+}
