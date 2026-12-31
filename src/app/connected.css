@@ -2709,3 +2709,20 @@ main > div.page-shell.container {
 :root[data-theme="light"] .glass-card-link {
   color: var(--accent);
 }
+
+
+/* Batch 3a round 3: name and price on one line; the detail stack
+   wraps below it. The closing line gets 16px of air. */
+.price-row-line {
+  display: block;
+}
+.price-closing {
+  margin: 16px 0;
+}
+
+
+/* Batch 3a round 3, item 4: the compliance cards keep the same 64px
+   before the closing band as the other pages' card grids. */
+.page-shell > .compliance-cards {
+  margin-bottom: 64px;
+}

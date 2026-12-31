@@ -108,7 +108,7 @@ export default function CompliancePage() {
       />
       <div className="page-shell container mx-auto px-4 py-24 min-h-[70vh]">
 
-      <div className="grid grid-cols-1 gap-8 md:grid-cols-3">
+      <div className="compliance-cards grid grid-cols-1 gap-8 md:grid-cols-3">
         {frameworks.map((framework) => (
           <section
             key={framework.title}

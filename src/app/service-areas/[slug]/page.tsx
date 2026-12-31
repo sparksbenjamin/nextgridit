@@ -62,7 +62,7 @@ const ANDERSON_ROWS: DescriptionBlock = {
       detail:
         "The Cyber Insurance Readiness Review is NextGridIT's lead offer for Anderson businesses with a policy: $1,500 fixed to walk your carrier's application or renewal questionnaire line by line, verify each control answer against real evidence, and deliver an underwriter-ready evidence pack, a prioritized fix list, and a one-hour walkthrough.",
       detailList: [
-        "multi-factor authentication on email and remote access",
+        "Multi-factor authentication on email and remote access",
         "Endpoint detection coverage",
         "Backups that have actually been restored",
         "A written incident response plan",
@@ -112,13 +112,16 @@ const GREENVILLE_ROWS: DescriptionBlock = {
       text: "$1,750 when a risk analysis from the last 24 months exists",
     },
     {
-      text: "A Microsoft 365 Security Review is $1,250 fixed — read-only, up to 50 users, with a prioritized fix list and a one-hour walkthrough.",
+      name: "Microsoft 365 Security Review",
+      text: "$1,250 fixed — read-only, up to 50 users, with a prioritized fix list and a one-hour walkthrough.",
     },
     {
-      text: "An External Vulnerability Assessment is $2,500 fixed for one primary domain, up to 32 public IPs.",
+      name: "External Vulnerability Assessment",
+      text: "$2,500 fixed for one primary domain, up to 32 public IPs.",
     },
     {
-      text: "The lead offer for Greenville businesses with a cyber policy is the Cyber Insurance Readiness Review: $1,500 fixed to walk your carrier's renewal questionnaire line by line and verify every control answer against real evidence.",
+      name: "Cyber Insurance Readiness Review",
+      text: "$1,500 fixed to walk your carrier's renewal questionnaire line by line and verify every control answer against real evidence.",
     },
   ],
 };
@@ -280,15 +283,21 @@ export default async function ServiceAreaDetailPage({
       : splitDescription(location.description);
   if (location.slug === "anderson-sc") {
     const rowsBlock = ANDERSON_ROWS;
-    const insertAt = descriptionBlocks.findIndex(
-      (block) =>
-        block.kind === "prices" ||
-        (block.kind === "paragraph" && block.text.startsWith("The fixed prices run")),
-    );
+    // The rows block carries the Readiness Review's limit sentence and
+    // the credit/travel/no-retainer closing line itself, so the
+    // splitter's own paragraphs for them are dropped (fff38f5 review:
+    // each rendered twice).
+    const andersonReplaced = (block: DescriptionBlock) =>
+      block.kind === "prices" ||
+      (block.kind === "paragraph" &&
+        (block.text.startsWith("The fixed prices run") ||
+          block.text.startsWith("What the review does not do is promise") ||
+          block.text.startsWith(
+            "Up to the full assessment fee is credited",
+          )));
+    const insertAt = descriptionBlocks.findIndex(andersonReplaced);
     descriptionBlocks = descriptionBlocks.filter(
-      (block) =>
-        block.kind !== "prices" &&
-        !(block.kind === "paragraph" && block.text.startsWith("The fixed prices run")),
+      (block) => !andersonReplaced(block),
     );
     descriptionBlocks.splice(
       insertAt === -1 ? descriptionBlocks.length : insertAt,
@@ -388,9 +397,9 @@ export default async function ServiceAreaDetailPage({
                 {block.rows.map((row) => (
                   <li key={row.name ?? row.text.slice(0, 32)}>
                     {row.name ? (
-                      <>
+                      <span className="price-row-line">
                         <strong>{row.name}</strong> — {row.text}
-                      </>
+                      </span>
                     ) : (
                       row.text
                     )}
@@ -409,7 +418,7 @@ export default async function ServiceAreaDetailPage({
                 ))}
               </ul>
               {block.closing ? (
-                <p className="theme-copy">{block.closing}</p>
+                <p className="theme-copy price-closing">{block.closing}</p>
               ) : null}
             </div>
           ),

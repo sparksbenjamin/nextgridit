@@ -88,6 +88,14 @@ for path in PAGES:
         "Greenville engagements start where the money questions are concrete: a HIPAA Security Risk Assessment at $3,000 fixed for one location, up to 15 workstations ($750 per additional location; larger practices quoted inside the published $3,000-$7,000 range), or the assessment refresh at $1,750 when a risk analysis from the last 24 months exists",
         "The Cyber Insurance Readiness Review is NextGridIT&#x27;s lead offer for Anderson businesses with a policy: $1,500 fixed to walk your carrier&#x27;s application or renewal questionnaire line by line, verify each control answer against real evidence — multi-factor authentication on email and remote access, endpoint detection coverage, backups that have actually been restored, a written incident response plan, staff training — and deliver an underwriter-ready evidence pack, a prioritized fix list, and a one-hour walkthrough",
         "The fixed prices run the same way across the rest of the work: a Microsoft 365 Security Review at $1,250 (read-only, up to 50 users), an External Vulnerability Assessment at $2,500 (one primary domain, up to 32 public IPs), a HIPAA Security Risk Assessment at $3,000 for one location with up to 15 workstations ($750 per additional location) and the assessment refresh at $1,750 when a risk analysis from the last 24 months exists, and ad hoc work at $125/hour with a one-hour remote minimum",
+        # Round 3 rulings (batch3a-round3-fix-2026-12-31.md): the
+        # evidence item gets a capital M like its neighbours, and the
+        # Greenville rows take the name — price one-line shape (the
+        # "A ... is" sentence openers become the row names).
+        "multi-factor authentication on email and remote access",
+        "A Microsoft 365 Security Review is $1,250 fixed — read-only, up to 50 users, with a prioritized fix list and a one-hour walkthrough",
+        "An External Vulnerability Assessment is $2,500 fixed for one primary domain, up to 32 public IPs",
+        "The lead offer for Greenville businesses with a cyber policy is the Cyber Insurance Readiness Review: $1,500 fixed to walk your carrier&#x27;s renewal questionnaire line by line and verify every control answer against real evidence",
     }
     missing_s = {s for s in missing_s if s not in whitelist}
     if missing_s or missing_l:
