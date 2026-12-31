@@ -62,6 +62,28 @@ const definedGroups = [
   },
 ] as const;
 
+// The hub's price column (site-alignment copy batch 1 §2): exactly what
+// /pricing/ or the record publishes today; services with no published
+// price carry the house non-numeric sentence.
+const HUB_PRICES: Record<string, string> = {
+  "cyber-insurance-readiness": "$1,500 fixed",
+  "msp-transition": "$3,000–$8,000",
+  "vendor-lockout-recovery": "$2,000–$6,000",
+  "hipaa-security-assessment": "$3,000 fixed",
+  "vulnerability-assessment": "$2,500–$6,000",
+  "nist-800-171-readiness": "$4,000–$10,000",
+  "infrastructure-hardening": "$4,000–$10,000",
+  "microsoft-365": "$2,000–$6,000",
+  "network-wifi": "$3,000–$12,000",
+  "security-audits-pentesting": "$4,000–$12,000",
+  "camera-systems": "$2,500–$10,000 labor",
+  "private-ai": "$3,000–$8,000",
+  "ai-security": "Assessment $3,500 fixed",
+  "coding-automation": "$750 / $2,500 fixed",
+  "staff-security-briefing": "$750 per session",
+};
+const NO_PRICE = "Scoped with a written plan — price before work starts";
+
 // Existing page wording, used only when site-data grows ahead of this file.
 const fallbackGroup = {
   id: "more-services",
@@ -118,6 +140,19 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
         accent="and Upstate SC."
         description="Deploy AI hosted, locally, or in a hybrid pattern — or recover access, strengthen security, and build more dependable infrastructure. Find the service that fits the problem you need solved."
       />
+      {/* Batch 1 §2: the lead-offer band, tightened to the pattern. */}
+      <aside className="services-lead-band">
+        <p className="services-lead-title">Renewal questionnaire due? Start here.</p>
+        <p>
+          The Cyber Insurance Readiness Review — $1,500 fixed — walks your
+          carrier’s questionnaire line by line and verifies every control
+          answer with evidence.{" "}
+          <Link href="/services/cyber-insurance-readiness/" className="text-link">
+            Start with the Readiness Review
+            <IconArrowRight size={17} aria-hidden="true" />
+          </Link>
+        </p>
+      </aside>
       {getServiceGroups().map((group) => (
         <section key={group.id} id={group.id} className="service-group">
           <div className="service-group-heading">
@@ -128,23 +163,30 @@ export function ServicesPage2026({ breadcrumbs }: { breadcrumbs?: ReactNode }) {
             {group.services.map((service, index) => (
               <li key={service.slug} role="listitem">
               <Link
-                className="service-card"
+                className="service-card service-card-row"
                 // R-592: every hub card deep-links to its scope section. The
                 // ai-security card used to point at the bare canonical intro
                 // (41290f5), but that page has carried id="scope" since, and the
                 // lone fragment-less card was the only inconsistency in the hub.
                 href={`/services/${service.slug}/#scope`}
               >
-                <span className="service-number" aria-hidden="true">
-                  {String(index + 1).padStart(2, "0")}
+                {/* Batch 1 §2 row shape: short label and price on the
+                    left, one line under, link right. */}
+                <span className="service-row-top">
+                  <h3>{service.shortLabel}</h3>
+                  <span className="service-row-price">
+                    {HUB_PRICES[service.slug] ?? NO_PRICE}
+                  </span>
                 </span>
-                <h3>{service.title}</h3>
                 <p>{service.summary}</p>
                 <span className="text-link">
                   {service.slug === "ai-security"
                     ? "Explore the service"
                     : "See what’s included"}
                   <IconArrowRight size={17} aria-hidden="true" />
+                </span>
+                <span className="service-number" aria-hidden="true">
+                  {String(index + 1).padStart(2, "0")}
                 </span>
               </Link>
               </li>

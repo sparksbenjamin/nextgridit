@@ -15,16 +15,44 @@ test("pricing page publishes every fixed-price package with its terms", async ({
   const cards = page.locator(".pricing-card");
   expect(await cards.count(), "eleven package cards").toBe(11);
 
-  // Verbatim prices from the pricing note (Readiness Review is card 1, R-835;
-  // MCP Server Security Review follows the AI Guardrails card, R-846; Coding &
-  // Automation follows the MCP card, R-849).
-  const prices = ["$1,500 fixed", "$3,000 fixed", "$1,750 fixed", "$1,250 fixed", "$1,500 fixed", "$2,500 fixed", "$3,500 fixed", "$2,500 fixed", "$750 / $2,500 fixed", "$750 per session", "$125/hour"];
+  // Verbatim prices from the pricing note. Visible order (Batch B §3):
+  // the Readiness Review leads (R-835), then the need groups — Compliance
+  // and risk, Microsoft 365 and vendors, AI, Builds and briefings, hourly.
+  const prices = ["$1,500 fixed", "$3,000 fixed", "$1,750 fixed", "$2,500 fixed", "$1,250 fixed", "$1,500 fixed", "$3,500 fixed", "$2,500 fixed", "$750 / $2,500 fixed", "$750 per session", "$125/hour"];
   for (let i = 0; i < prices.length; i += 1) {
     await expect(cards.nth(i).locator(".pricing-price")).toHaveText(prices[i]!);
   }
   await expect(cards.first().locator("h2")).toHaveText(
     "Cyber Insurance Readiness Review",
   );
+
+  // Batch B §3: the start-here line and tag, the group labels in order,
+  // and the scope-and-limits details (closed, but in the HTML).
+  await expect(page.locator(".pricing-start-here")).toHaveText(
+    "Not sure where to start? Most businesses with a cyber policy start with the Readiness Review.",
+  );
+  await expect(cards.first().locator(".pricing-start-tag")).toHaveText(
+    "Start here",
+  );
+  const labels = await page
+    .locator(".pricing-group-label")
+    .allTextContents();
+  expect(labels).toEqual([
+    "Compliance and risk",
+    "Microsoft 365 and vendors",
+    "AI",
+    "Builds and briefings",
+    "Everything else",
+  ]);
+  const details = page.locator(".pricing-scope-limits");
+  // Hourly/ad-hoc has no fine print, so 10 of the 11 cards carry one.
+  expect(await details.count(), "a details on every card with fine print").toBe(10);
+  // The scope sentence and every not-in-scope limit stay in the page's
+  // HTML even while the details are closed.
+  const htmlEarly = await page.content();
+  expect(htmlEarly).toContain("one carrier application or renewal questionnaire, one policy, one organization of up to 25 employees");
+  expect(htmlEarly).toContain("Any promise of coverage, approval, or a premium outcome");
+  expect(htmlEarly).toContain("Bugs found during acceptance testing are never a change — they are the work");
 
   // Terms block: assessment credit, payment, travel, partner rate, scoping
   // call, and the out-of-scope rule.

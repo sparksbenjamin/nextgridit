@@ -1878,11 +1878,18 @@ html[data-theme="dark"] .meet-aegis-link {
   align-items: center;
   margin: 10px 24px 0 0;
 }
-/* Round 2 item 10: long related lists flow in two columns on desktop. */
-@media (min-width: 1024px) {
-  .style-related-groups ul {
+/* Round 2 item 10 + d69ca06 leftover 1: the first group (Related
+   services) is wider and its links flow in two columns on desktop —
+   measured as two different left positions for the links. */
+/* Only from 1280: at 1024 the wider first group would push the other
+   groups under the 240px column floor the shared spec enforces. */
+@media (min-width: 1280px) {
+  .style-related-groups {
+    grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .style-related-groups > div:first-child ul {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px 32px;
   }
 }
@@ -1899,4 +1906,140 @@ html[data-theme="dark"] .meet-aegis-link {
   font-size: 15px;
   line-height: 1.5;
   color: #e8f0e2;
+}
+
+
+/* ============================================================
+   Batch B: the services hub rows and lead band (copy §2).
+   ============================================================ */
+.services-lead-band {
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--accent-soft);
+  padding: 20px 24px;
+  margin: 32px 0 8px;
+}
+.services-lead-band .services-lead-title {
+  margin: 0 0 6px;
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.services-lead-band p {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.6;
+  color: var(--foreground);
+  max-width: 72ch;
+}
+/* The row shape: label and price on the first line, one line under,
+   link right. */
+.service-card-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 4px 24px;
+  padding: 16px 20px;
+}
+.service-card-row .service-row-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 24px;
+  grid-column: 1 / -1;
+}
+.service-card-row h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.service-card-row .service-row-price {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+  /* No nowrap: the house non-numeric sentence must wrap at 320/200%. */
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+.service-card-row p {
+  grid-column: 1 / -1;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 80ch;
+}
+.service-card-row .text-link {
+  grid-column: 2;
+  grid-row: 3;
+  justify-self: end;
+}
+.service-card-row .service-number {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: center;
+}
+@media (max-width: 700px) {
+  .service-card-row .text-link,
+  .service-card-row .service-number {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+}
+
+
+/* ============================================================
+   Batch B: pricing groups, start-here tag, scope-and-limits.
+   ============================================================ */
+.pricing-start-here {
+  margin: 24px 0 8px;
+  font-size: 17px;
+  color: var(--foreground);
+}
+.pricing-start-tag {
+  display: inline-block;
+  margin: 0 0 10px;
+  padding: 3px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--foreground);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.pricing-card-lead {
+  border-color: var(--accent);
+}
+.pricing-group {
+  margin-top: 40px;
+}
+.pricing-group-label {
+  margin: 0 0 16px;
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.pricing-card h3 {
+  margin: 0 0 8px;
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.pricing-scope-limits {
+  margin-top: 12px;
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+}
+.pricing-scope-limits summary {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--foreground);
+  cursor: pointer;
+}
+.pricing-scope-limits ul {
+  margin-top: 8px;
 }

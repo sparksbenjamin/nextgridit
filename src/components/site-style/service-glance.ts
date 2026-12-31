@@ -16,7 +16,7 @@ export type GlanceFacts = {
 
 export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
   "msp-transition": {
-    where: "On-site and remote.",
+    where: "On-site and remote",
     youReceive: [
       "MSP dependency audit",
       "Transition plan with timeline",
@@ -24,7 +24,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "vendor-lockout-recovery": {
-    where: "On-site preferred.",
+    where: "On-site preferred",
     youReceive: [
       "Authorization documentation",
       "System-by-system access recovery",
@@ -39,7 +39,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "it-consulting": {
-    where: "On-site when the work calls for it.",
+    where: "On-site when the work calls for it",
     youReceive: [
       "Assessment and inventory",
       "Options analysis with numbers",
@@ -47,7 +47,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "infrastructure-hardening": {
-    where: "On-site and remote.",
+    where: "On-site and remote",
     youReceive: [
       "Hardening assessment",
       "Perimeter review",
@@ -55,7 +55,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "microsoft-365": {
-    where: "Remote-first.",
+    where: "Remote-first",
     youReceive: [
       "Tenant review and roadmap",
       "Identity and access improvements",
@@ -63,7 +63,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "network-wifi": {
-    where: "On-site.",
+    where: "On-site",
     youReceive: [
       "Network assessment and topology",
       "Coverage and hardware recommendations",
@@ -71,7 +71,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "security-audits-pentesting": {
-    where: "Remote-first for external testing.",
+    where: "Remote-first for external testing",
     youReceive: [
       "Scoping and rules of engagement",
       "Findings report with risk review",
@@ -86,7 +86,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "ransomware-response-recovery": {
-    where: "Remote and on-site from Seneca.",
+    where: "Remote and on-site from Seneca",
     youReceive: [
       "Readiness review",
       "Prioritized readiness work list",
@@ -94,14 +94,14 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "camera-systems": {
-    where: "On-site.",
+    where: "On-site",
     youReceive: [
       "Site coverage planning",
       "Camera and NVR installation",
     ],
   },
   "private-ai": {
-    where: "Remote-first.",
+    where: "Remote-first",
     youReceive: [
       "Workflow assessment",
       "Model selection and configuration",
@@ -109,7 +109,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "ai-security": {
-    where: "Remote and on-site from Seneca.",
+    where: "Remote and on-site from Seneca",
     youReceive: [
       "Data-flow and model-routing map",
       "Agent permissions inventory",
@@ -117,7 +117,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "ai-red-team-testing": {
-    where: "Remote-first.",
+    where: "Remote-first",
     youReceive: [
       "Scope and rules of engagement",
       "Adversarial test record",
@@ -125,8 +125,8 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "staff-security-briefing": {
-    where: "On-site or remote.",
-    sessionLength: "Session length: 60 to 90 minutes",
+    where: "On-site or remote",
+    sessionLength: "60 to 90 minutes",
     youReceive: [
       "Scenario-based staff session",
       "Takeaway one-pager",
@@ -134,7 +134,7 @@ export const SERVICE_GLANCE: Record<string, GlanceFacts> = {
     ],
   },
   "coding-automation": {
-    where: "Remote.",
+    where: "Remote",
     youReceive: [
       "Automation Starter, $750 fixed",
       "Custom Build, $2,500 fixed",

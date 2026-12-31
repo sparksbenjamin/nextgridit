@@ -176,7 +176,7 @@ export function ServicePageTemplate({
             ? [{ term: "Price", detail: fill.priceLine.replace(/\.$/, "") }]
             : []),
           ...(glance?.sessionLength
-            ? [{ term: "Session", detail: glance.sessionLength }]
+            ? [{ term: "Session length", detail: glance.sessionLength }]
             : []),
           ...(glance?.where ? [{ term: "Where", detail: glance.where }] : []),
           ...(glance?.youReceive
@@ -309,7 +309,11 @@ export function ServicePageTemplate({
               text; the entry-package link sits under Price. */}
           <FactRows
             rows={[
-              { term: "Price", detail: service.pricing },
+              // Leftover 2 (d69ca06 look): a Price row only where the
+              // record publishes a dollar amount.
+              ...(showsOwnPrice
+                ? [{ term: "Price", detail: service.pricing }]
+                : []),
               ...(service.delivery
                 ? [{ term: "How it is delivered", detail: service.delivery }]
                 : []),

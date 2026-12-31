@@ -264,6 +264,15 @@ const terms = [
   },
 ];
 
+// Batch 1 §3: the cards grouped by need; the lead card stays first.
+const PRICING_GROUPS: Array<{ label: string; ids: string[] }> = [
+  { label: "Compliance and risk", ids: ["hipaa-security-risk-assessment", "hipaa-assessment-refresh", "external-vulnerability-assessment"] },
+  { label: "Microsoft 365 and vendors", ids: ["microsoft-365-security-review", "msp-vendor-independence-review"] },
+  { label: "AI", ids: ["ai-security-agent-guardrails-assessment", "mcp-server-security-review"] },
+  { label: "Builds and briefings", ids: ["coding-automation", "staff-security-briefing"] },
+  { label: "Everything else", ids: ["hourly-ad-hoc"] },
+];
+
 export default function PricingPage() {
   const breadcrumbSchema = createBreadcrumbSchema([
     { name: "Home", path: "/" },
@@ -276,7 +285,14 @@ export default function PricingPage() {
     "@context": "https://schema.org",
     "@type": "ItemList",
     name: "NextGridIT fixed-price packages",
-    itemListElement: packages
+    itemListElement: [
+      packages[0],
+      ...PRICING_GROUPS.flatMap((group) =>
+        group.ids
+          .map((id) => packages.find((pkg) => pkg.id === id))
+          .filter((pkg): pkg is PricingPackage => Boolean(pkg)),
+      ),
+    ]
       .filter((pkg) => pkg.priceValue !== undefined)
       .map((pkg, index) => ({
         "@type": "ListItem",
@@ -306,32 +322,37 @@ export default function PricingPage() {
         title="Pricing"
         description="Every package below is a fixed fee with a written scope — you know the number before the work starts. If a package is not the right fit, the free scoping call says so. Up to the full assessment fee is credited toward a follow-on project booked within 60 days, capped at half the project fee."
       />
+      {/* Batch 1 §3: the place to start. */}
+      <p className="pricing-start-here">
+        Not sure where to start? Most businesses with a cyber policy start
+        with the Readiness Review.
+      </p>
       <div className="pricing-grid">
-        {packages.map((pkg) => (
-          <article className="pricing-card" key={pkg.id} id={pkg.id}>
+        {[packages[0]].map((pkg) => (
+          <article className="pricing-card pricing-card-lead" key={pkg.id} id={pkg.id}>
+            <p className="pricing-start-tag">Start here</p>
             <h2>{pkg.name}</h2>
             <p className="pricing-price">{pkg.price}</p>
             <p className="pricing-who">{pkg.who}</p>
-            {pkg.inScope.length > 0 && (
-              <ul className="check-list">
-                {pkg.inScope.map((item) => (
-                  <li key={item}>
-                    <IconCheck size={18} aria-hidden="true" />
-                    <span>{item}</span>
-                  </li>
-                ))}
-              </ul>
-            )}
-            {pkg.notInScope.length > 0 && (
-              <ul className="pricing-exclusions">
-                {pkg.notInScope.map((item) => (
+            <ul className="check-list">
+              {pkg.inScope.slice(0, 3).map((item) => (
+                <li key={item}>
+                  <IconCheck size={18} aria-hidden="true" />
+                  <span>{item}</span>
+                </li>
+              ))}
+            </ul>
+            {/* The most important limit stays visible on the card. */}
+            <ul className="pricing-exclusions">
+              {pkg.notInScope
+                .filter((item) => item.includes("Any promise"))
+                .map((item) => (
                   <li key={item}>
                     <IconX size={16} aria-hidden="true" />
                     <span>{item}</span>
                   </li>
                 ))}
-              </ul>
-            )}
+            </ul>
             {pkg.turnaround && <p className="pricing-turnaround">{pkg.turnaround}</p>}
             <Link
               href={`/contact/?package=${encodeURIComponent(pkg.ctaPackage)}#brief`}
@@ -340,9 +361,95 @@ export default function PricingPage() {
               {pkg.ctaLabel}
               <IconArrowRight size={18} aria-hidden="true" />
             </Link>
+            {/* Scope and limits: closed details, still in the HTML, opens
+                without JavaScript. */}
+            <details className="pricing-scope-limits">
+              <summary>Scope and limits</summary>
+              <ul className="check-list">
+                {pkg.inScope.slice(3).map((item) => (
+                  <li key={item}>
+                    <IconCheck size={18} aria-hidden="true" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+              <ul className="pricing-exclusions">
+                {pkg.notInScope
+                  .filter((item) => !item.includes("Any promise"))
+                  .map((item) => (
+                    <li key={item}>
+                      <IconX size={16} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
+              </ul>
+            </details>
           </article>
         ))}
       </div>
+      {PRICING_GROUPS.map((group) => (
+        <section className="pricing-group" key={group.label} aria-labelledby={`pricing-${group.label.replace(/[^a-z]/gi, "")}`}>
+          <h2 id={`pricing-${group.label.replace(/[^a-z]/gi, "")}`} className="pricing-group-label">
+            {group.label}
+          </h2>
+          <div className="pricing-grid">
+            {group.ids.map((id) => {
+              const pkg = packages.find((entry) => entry.id === id);
+              if (!pkg) return null;
+              return (
+                <article className="pricing-card" key={pkg.id} id={pkg.id}>
+                  <h3>{pkg.name}</h3>
+                  <p className="pricing-price">{pkg.price}</p>
+                  <p className="pricing-who">{pkg.who}</p>
+                  {pkg.inScope.length > 0 && (
+                    <ul className="check-list">
+                      {pkg.inScope.slice(0, 3).map((item) => (
+                        <li key={item}>
+                          <IconCheck size={18} aria-hidden="true" />
+                          <span>{item}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {pkg.turnaround && <p className="pricing-turnaround">{pkg.turnaround}</p>}
+                  <Link
+                    href={`/contact/?package=${encodeURIComponent(pkg.ctaPackage)}#brief`}
+                    className="button-primary pricing-cta"
+                  >
+                    {pkg.ctaLabel}
+                    <IconArrowRight size={18} aria-hidden="true" />
+                  </Link>
+                  {(pkg.inScope.length > 3 || pkg.notInScope.length > 0) && (
+                    <details className="pricing-scope-limits">
+                      <summary>Scope and limits</summary>
+                      {pkg.inScope.length > 3 && (
+                        <ul className="check-list">
+                          {pkg.inScope.slice(3).map((item) => (
+                            <li key={item}>
+                              <IconCheck size={18} aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      {pkg.notInScope.length > 0 && (
+                        <ul className="pricing-exclusions">
+                          {pkg.notInScope.map((item) => (
+                            <li key={item}>
+                              <IconX size={16} aria-hidden="true" />
+                              <span>{item}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                    </details>
+                  )}
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      ))}
       <section className="pricing-terms" aria-labelledby="pricing-terms-title">
         <h2 id="pricing-terms-title">Terms</h2>
         <dl>
