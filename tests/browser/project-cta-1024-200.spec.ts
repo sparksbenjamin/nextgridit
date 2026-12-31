@@ -17,7 +17,9 @@ const PAGES = [
   "/technologies/",
   "/labs/",
   "/case-studies/",
-  "/services/cybersecurity-services/",
+  // Service template (rollout): the service pages no longer render the
+  // shared section.project-cta (one closing section, round 1 item 2) —
+  // the band's own button is guarded by the template and bar specs.
   "/industries/medical-offices/",
   // Products redesign (2026-12-30): /products/ no longer renders the shared
   // section.project-cta (its own closing section replaced it) — the page's

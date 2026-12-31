@@ -61,17 +61,22 @@ export function QuestionList({
 
 export function ClosingBand({
   line,
+  note,
   buttonLabel,
   buttonHref,
 }: {
   line: string;
+  note?: string;
   buttonLabel: string;
   buttonHref: string;
 }) {
   return (
     <section className="style-band style-band-closing">
       <div className="style-band-inner">
-        <p className="style-band-headline">{line}</p>
+        <div>
+          <p className="style-band-headline">{line}</p>
+          {note && <p className="style-band-note">{note}</p>}
+        </div>
         <Link href={buttonHref} className="style-button style-button-primary">
           {buttonLabel}
         </Link>

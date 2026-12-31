@@ -233,3 +233,84 @@ test("every template page opens with its own band", async ({ page }) => {
     ).toHaveCount(1);
   }
 });
+
+
+// ============================================================
+// Round 1 items: one closing section, no stray punctuation, no
+// paragraph over 60 words (body-copy handoff).
+// ============================================================
+
+test("one closing section per template page", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of PAGES.slice(0, 5)) {
+    await page.goto(`${path}?cb=r1-closing`);
+    await page.evaluate(() => document.fonts.ready);
+    const m = await page.evaluate(() => {
+      const closings = [...document.querySelectorAll(".style-band-closing")];
+      const projectCtas = [...document.querySelectorAll(".project-cta")];
+      const note = document.querySelector(".style-band-note");
+      return {
+        closings: closings.length,
+        projectCtas: projectCtas.length,
+        hasNote:
+          note !== null && /one business week/.test(note.textContent ?? ""),
+        hasPhone: /864-780-0202|864\) 780-0202/.test(
+          document.querySelector(".style-band-closing")?.textContent ?? "",
+        ),
+      };
+    });
+    expect(m.closings, `${path}: one closing band`).toBe(1);
+    expect(m.projectCtas, `${path}: no ProjectCTA section`).toBe(0);
+    expect(m.hasNote, `${path}: the one-business-week line is inside it`).toBe(true);
+    expect(m.hasPhone, `${path}: the phone number is inside it`).toBe(true);
+  }
+});
+
+test("no stray punctuation in visible text or schema", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of PAGES) {
+    await page.goto(`${path}?cb=r1-punct`);
+    const m = await page.evaluate(() => {
+      const text = (document.querySelector("main")?.textContent ?? "") + " " +
+        ([...document.querySelectorAll("script[type='application/ld+json'")])
+          .map((s) => s.textContent ?? "")
+          .join(" ");
+      return {
+        dotComma: text.includes(".,"),
+        dotDot: /\.{2,}/.test(text),
+      };
+    });
+    expect(m.dotComma, `${path}: no ".," in text or schema`).toBe(false);
+    expect(m.dotDot, `${path}: no ".." in text or schema`).toBe(false);
+  }
+});
+
+test("no visible paragraph over 60 words on template pages", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  for (const path of PAGES) {
+    await page.goto(`${path}?cb=r1-words`);
+    await page.evaluate(() => document.fonts.ready);
+    const longest = await page.evaluate(() => {
+      let worst = 0;
+      let worstText = "";
+      for (const p of [
+        ...document.querySelectorAll(
+          "main .style-body, main .style-band-body",
+        ),
+      ]) {
+        const words = (p.textContent ?? "").trim().split(/\s+/).filter(Boolean);
+        if (words.length > worst) {
+          worst = words.length;
+          worstText = words.slice(0, 8).join(" ");
+        }
+      }
+      return { worst, worstText };
+    });
+    expect(
+      longest.worst,
+      `${path}: longest paragraph/list item is ${longest.worst} words ("${longest.worstText}…")`,
+    ).toBeLessThanOrEqual(60);
+  }
+});

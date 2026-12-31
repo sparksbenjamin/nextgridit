@@ -272,102 +272,105 @@ export default async function ServiceDetailPage({
       {/* The old FAQ section is gone — the template's QuestionList renders
           the record's FAQs once. */}
       <section className="detail-section style-section">
-        <h2>Relevant to your organization.</h2>
-        <div className="related-grid">
-          {service.relatedIndustries.map((slug) => {
-            const industry = getIndustry(slug);
-            return (
-              industry && (
-                <Link
-                  className="related-link"
-                  key={slug}
-                  href={`/industries/${slug}/`}
-                >
-                  <h3>{industry.title}</h3>
-                  <p>{industry.summary}</p>
-                </Link>
-              )
-            );
-          })}
+        <h2 className="style-h2">Relevant to your organization.</h2>
+        {/* Round 1 item 6: the three labelled link groups from the
+            insurance page, all links kept; the industries grid becomes
+            the Who-it-is-for group. */}
+        <div className="style-related-groups">
+          <div>
+            <h3 className="style-related-label">Related services</h3>
+            <ul>
+              {(service.relatedServices ?? []).map((serviceSlug) => {
+                const related = getService(serviceSlug);
+                return (
+                  related && (
+                    <li key={serviceSlug}>
+                      <Link href={`/services/${related.slug}/`} className="text-link">
+                        {related.shortLabel}
+                        <IconArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  )
+                );
+              })}
+              {(service.relatedPages ?? []).length > 0 && (
+                <nav aria-label="Related pages">
+                  <ul>
+                    {(service.relatedPages ?? []).map((page) => (
+                      <li key={page.href}>
+                        <Link href={page.href} className="text-link">
+                          {page.label}
+                          <IconArrowRight size={15} aria-hidden="true" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                </nav>
+              )}
+              {relatedGuides.map((guide) => (
+                <li key={guide.slug}>
+                  <Link href={`/guides/${guide.slug}/`} className="text-link">
+                    {guide.title}
+                    <IconArrowRight size={15} aria-hidden="true" />
+                  </Link>
+                </li>
+              ))}
+              {(service.relatedTechnologies ?? []).map((techSlug) => {
+                const technology = getTechnology(techSlug);
+                return (
+                  technology && (
+                    <li key={techSlug}>
+                      <Link
+                        href={`/technologies/${technology.slug}/`}
+                        className="text-link"
+                      >
+                        {technology.name}
+                        <IconArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  )
+                );
+              })}
+            </ul>
+          </div>
+          <div>
+            <h3 className="style-related-label">Who it is for</h3>
+            <ul>
+              {service.relatedIndustries.map((slug) => {
+                const industry = getIndustry(slug);
+                return (
+                  industry && (
+                    <li key={slug}>
+                      <Link href={`/industries/${slug}/`} className="text-link">
+                        {industry.title}
+                        <IconArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  )
+                );
+              })}
+            </ul>
+          </div>
+          <div>
+            <h3 className="style-related-label">Where we work</h3>
+            <ul>
+              {service.relatedLocations.map((slug) => {
+                const location = getLocation(slug);
+                return (
+                  location && (
+                    <li key={slug}>
+                      <Link href={`/service-areas/${slug}/`} className="text-link">
+                        {location.city}, SC
+                        <IconArrowRight size={15} aria-hidden="true" />
+                      </Link>
+                    </li>
+                  )
+                );
+              })}
+            </ul>
+          </div>
         </div>
-        <nav
-          className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
-          aria-label="Related service areas"
-        >
-          {service.relatedLocations.map((slug) => {
-            const location = getLocation(slug);
-            return (
-              location && (
-                <Link
-                  key={slug}
-                  href={`/service-areas/${slug}/`}
-                  className="text-link"
-                >
-                  {location.city}, SC
-                  <IconArrowRight size={15} aria-hidden="true" />
-                </Link>
-              )
-            );
-          })}
-        </nav>
-        {service.relatedTechnologies?.length ? (
-          <nav
-            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
-            aria-label="Related technology"
-          >
-            {service.relatedTechnologies.map((techSlug) => {
-              const technology = getTechnology(techSlug);
-              return (
-                technology && (
-                  <Link
-                    key={techSlug}
-                    href={`/technologies/${technology.slug}/`}
-                    className="text-link"
-                  >
-                    {technology.name}
-                    <IconArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                )
-              );
-            })}
-          </nav>
-        ) : null}
-        {service.relatedServices?.length ? (
-          <nav
-            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
-            aria-label="Related services"
-          >
-            {service.relatedServices.map((serviceSlug) => {
-              const related = getService(serviceSlug);
-              return (
-                related && (
-                  <Link
-                    key={serviceSlug}
-                    href={`/services/${related.slug}/`}
-                    className="text-link"
-                  >
-                    {related.shortLabel}
-                    <IconArrowRight size={15} aria-hidden="true" />
-                  </Link>
-                )
-              );
-            })}
-          </nav>
-        ) : null}
-        {service.relatedPages?.length ? (
-          <nav
-            className="mt-6 flex flex-wrap gap-x-6 gap-y-2"
-            aria-label="Related pages"
-          >
-            {service.relatedPages.map((page) => (
-              <Link key={page.href} href={page.href} className="text-link">
-                {page.label}
-                <IconArrowRight size={15} aria-hidden="true" />
-              </Link>
-            ))}
-          </nav>
-        ) : null}
-        <p className="mt-6">
+        <p className="style-body">
           Not sure this is the right kind of work?{" "}
           <Link href="/project-fit/" className="text-link">
             Is this a fit for us?
@@ -375,24 +378,11 @@ export default async function ServiceDetailPage({
           </Link>
         </p>
       </section>
-      {relatedGuides.length > 0 && (
-        <section className="detail-section style-section">
-          <h2>Useful reading.</h2>
-          <div className="related-grid">
-            {relatedGuides.map((guide) => (
-              <Link
-                className="related-link"
-                key={guide.slug}
-                href={`/guides/${guide.slug}/`}
-              >
-                <h3>{guide.title}</h3>
-                <p>{guide.summary}</p>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-      <ProjectCTA title="Let’s work through your next step." />
+      {/* Round 1 item 6: the guides links live in the Related services group
+            above; no separate Useful reading section. */}
+      {/* Round 1 item 2: one closing section — the template's closing
+          band carries the phone number and the one-business-week reply
+          line that ProjectCTA used to hold. */}
     </ServicePageTemplate>
     </>
   );

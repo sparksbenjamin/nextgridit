@@ -181,11 +181,15 @@ test("200% text: the first heading line clears the bar", async ({ page }) => {
       // begins below the fold cannot be behind the bar.
       if (m.heading!.y >= viewport.height) continue;
 
+      // Service template (rollout): while the band's brief CTA is on
+      // screen the bar is suppressed (display: none, y 0) — nothing can be
+      // behind a bar that is not painted.
+      const barTop = m.bar!.height === 0 ? viewport.height : m.bar!.y;
       const firstLineBottom = m.heading!.y + m.headingLineHeight!;
       expect(
         firstLineBottom,
         `${label} first heading line (${Math.round(m.heading!.y)}+${Math.round(m.headingLineHeight!)}) clears the bar top ${Math.round(m.bar!.y)}`,
-      ).toBeLessThanOrEqual(m.bar!.y - 8);
+      ).toBeLessThanOrEqual(barTop - 8);
     }
   }
 });

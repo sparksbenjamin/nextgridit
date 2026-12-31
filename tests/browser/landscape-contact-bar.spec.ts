@@ -263,10 +263,11 @@ test("portrait keeps the pre-fix hero geometry", async ({ page }) => {
       // a dev server. The portrait rubric this test guards is unchanged: h1
       // font-size, one column, and scroll == client == inner.
       path: "/services/cybersecurity-services/",
-      // Service template (rollout): re-measured on the shared band.
+      // Service template (rollout): re-measured on the shared band (round-1
+      // layout: the fact panel moved the button up).
       heading: { top: 235, bottom: 306 },
       fontSize: 34,
-      cta: { top: 620, bottom: 674 },
+      cta: { top: 584, bottom: 638 },
     },
     {
       path: "/products/aegis-dns/",
@@ -330,10 +331,11 @@ test("desktop keeps the pre-fix hero geometry", async ({ page }) => {
     },
     {
       path: "/services/cybersecurity-services/",
-      // Service template (rollout): re-measured on the shared band.
+      // Service template (rollout): re-measured on the shared band (round-1
+      // layout: the fact panel moved the button up).
       heading: { top: 213, bottom: 339 },
       fontSize: 60,
-      cta: { top: 684, bottom: 739 },
+      cta: { top: 629, bottom: 684 },
     },
     {
       path: "/products/aegis-dns/",

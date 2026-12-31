@@ -8,6 +8,10 @@ import {
   SectionHeading,
 } from "@/components/site-style/Sections";
 import { ServiceDrawing } from "@/components/site-style/ServiceDrawing";
+import {
+  SERVICE_BODY_COPY,
+  type BodyBlock,
+} from "@/components/site-style/service-body-copy";
 import type { Service } from "@/lib/site-data";
 
 // The shared service-page pattern (site-alignment-copy-batch1.md §4):
@@ -21,33 +25,38 @@ export type ServiceFill = {
   headline: string;
   priceLine: string;
   button: string;
-  family: keyof typeof import("./ServiceDrawing").FAMILIES;
+  family?: "verification";
 };
+
+// Round 1 item 1: a drawing only where checking against a standard is
+// the service (the four assessment pages); the others carry a fact panel.
+const ASSESSMENT_PAGES = new Set([
+  "hipaa-security-assessment",
+  "vulnerability-assessment",
+  "nist-800-171-readiness",
+  "cybersecurity-services",
+]);
 
 export const SERVICE_FILLS: Record<string, ServiceFill> = {
   "cyber-insurance-readiness": {
     headline: "Your renewal questionnaire, answered with proof.",
     priceLine: "$1,500 fixed",
     button: "Bring your renewal questionnaire",
-    family: "verification",
   },
   "msp-transition": {
     headline: "Leave your MSP with a plan and your access in hand.",
     priceLine: "$3,000–$8,000; entry review $1,500 fixed.",
     button: "Plan the transition",
-    family: "transition",
   },
   "vendor-lockout-recovery": {
     headline: "Take your systems back from a provider who walked away.",
     priceLine: "$2,000–$6,000.",
     button: "Start the recovery",
-    family: "transition",
   },
   "managed-it-co-managed-it": {
     headline: "The IT help you have, with the depth you're missing.",
     priceLine: "Scoped with a written plan — price before work starts.",
     button: "Scope the arrangement",
-    family: "transition",
   },
   "hipaa-security-assessment": {
     headline: "A risk analysis your practice can actually act on.",
@@ -77,79 +86,66 @@ export const SERVICE_FILLS: Record<string, ServiceFill> = {
     headline: "Fix what the assessment found, in the right order.",
     priceLine: "$4,000–$10,000.",
     button: "Prioritize the fixes",
-    family: "cleanup",
   },
   "it-consulting": {
     headline: "Straight answers about your IT, on your side of the table.",
     priceLine: "Scoped with a written plan — price before work starts.",
     button: "Ask the question",
-    family: "transition",
   },
   "microsoft-365": {
     headline: "A Microsoft 365 tenant that is set up right.",
     priceLine: "$2,000–$6,000; security review $1,250 fixed.",
     button: "Review your tenant",
-    family: "cleanup",
   },
   "network-wifi": {
     headline: "A network that works where your people actually are.",
     priceLine: "$3,000–$12,000.",
     button: "Scope the network",
-    family: "network",
   },
   "security-audits-pentesting": {
     headline: "Find out what a real attacker would reach.",
     priceLine: "$4,000–$12,000.",
     button: "Scope the test",
-    family: "verification",
   },
   "vciso-security-leadership": {
     headline: "Security leadership without a full-time hire.",
     priceLine: "Scoped with a written plan — price before work starts.",
     button: "Talk to the vCISO",
-    family: "leadership",
   },
   "ransomware-response-recovery": {
     headline: "Know the first steps before ransomware hits.",
     priceLine: "Scoped with a written plan — price before work starts.",
     button: "Plan your recovery",
-    family: "response",
   },
   "camera-systems": {
     headline: "Cameras that watch what matters, and keep the footage.",
     priceLine: "$2,500–$10,000 labor; hardware quoted per project.",
     button: "Scope the system",
-    family: "network",
   },
   "private-ai": {
     headline: "AI that works for your business, where the data lives.",
     priceLine: "$3,000–$8,000.",
     button: "Scope the deployment",
-    family: "ai",
   },
   "ai-security": {
     headline: "Limits on your AI that don't depend on the prompt.",
     priceLine: "Assessment $3,500 fixed; MCP review $2,500 fixed.",
     button: "Put guardrails on your AI",
-    family: "ai",
   },
   "ai-red-team-testing": {
     headline: "Your AI systems, tested like an attacker would.",
     priceLine: "Scoped with a written plan — price before work starts.",
     button: "Scope the testing",
-    family: "ai",
   },
   "staff-security-briefing": {
     headline: "Security your staff can actually use.",
     priceLine: "$750 per session.",
     button: "Book a briefing",
-    family: "briefing",
   },
   "coding-automation": {
     headline: "Make one task stop being manual.",
     priceLine: "$750 / $2,500 fixed.",
     button: "Tell us about the task",
-    family: "build",
   },
 };
 
@@ -164,6 +160,56 @@ export function ServicePageTemplate({
 }) {
   const fill = SERVICE_FILLS[service.slug];
   const showsOwnPrice = /\$[\d,]+/.test(service.pricing);
+  const isAssessment = service.slug !== undefined && ASSESSMENT_PAGES.has(service.slug);
+  // Round 1 item 1: only the four assessment pages carry the drawing; the
+  // other sixteen carry a fact panel with only that record's own facts.
+  const bandRight = isAssessment ? (
+    <ServiceDrawing family="verification" />
+  ) : (
+    <div className="style-band-facts">
+      <p className="style-band-facts-label">At a glance</p>
+      <FactRows
+        rows={[
+          ...(showsOwnPrice
+            ? [{ term: "Price", detail: fill.priceLine.replace(/\.$/, "") }]
+            : []),
+          ...(service.process.length > 0
+            ? [
+                {
+                  term: "Typical time",
+                  detail:
+                    service.process[0]?.duration && service.process[service.process.length - 1]?.duration
+                      ? `${service.process[0].duration} to ${service.process[service.process.length - 1].duration}`
+                      : (service.process[0]?.duration ?? ""),
+                },
+              ]
+            : []),
+          ...(service.delivery
+            ? [
+                {
+                  term: "Where",
+                  // The first sentence of the record's delivery line — it
+                  // already ends with its own period.
+                  detail: service.delivery.split(/(?<=\.)\s/)[0].trim(),
+                },
+              ]
+            : []),
+          ...(service.deliverables.length > 0
+            ? [
+                {
+                  term: "You receive",
+                  detail: service.deliverables
+                    .slice(0, 3)
+                    .map((item) => item.split("—")[0].trim())
+                    .join("; ")
+                    .replace(/\.$/, "") + ".",
+                },
+              ]
+            : []),
+        ].filter((row) => row.detail && row.detail.length > 0)}
+      />
+    </div>
+  );
   return (
     <>
       <OpeningBand
@@ -171,12 +217,12 @@ export function ServicePageTemplate({
         title={service.title}
         headline={fill.headline}
         body={service.summary}
-        priceLine={fill.priceLine}
+        priceLine={fill.priceLine.replace(/\.$/, "")}
         buttonLabel={fill.button}
         buttonHref={service.primaryCta?.href ?? "/contact/#brief"}
         limit="Scope, deliverables, and a clear quote are agreed before work begins."
         breadcrumb={breadcrumb}
-        drawing={<ServiceDrawing family={fill.family} />}
+        drawing={bandRight}
       >
         <p className="style-band-jumps">
           <a href="#scope" className="text-link">
@@ -192,28 +238,54 @@ export function ServicePageTemplate({
         <section className="style-section" id="scope" aria-labelledby="what-you-get">
           <div id="what-you-get" />
           <SectionHeading>What you get</SectionHeading>
-          {/* The record's own description — it carries each service's
-              limit sentences (R-288) and provider caveats, which must
-              stay visible. The insurance page (the worked example) is the
-              one exception: its copy ruling replaces the block. */}
-          <p className="style-body">{service.description}</p>
-          {service.deploymentNote && (
-            <p className="style-body">
-              {service.deploymentNote.text}{" "}
-              <Link
-                href={service.deploymentNote.href}
-                className="text-link"
-              >
-                {service.deploymentNote.linkLabel}
-              </Link>
-              .
-            </p>
-          )}
           <ul className="style-check-list">
             {service.deliverables.map((item) => (
               <li key={item}>{item}</li>
             ))}
           </ul>
+          {/* Round 1 order + body-copy handoff: the deliverables list
+              first, then Content's split blocks under their own short
+              heading — every limit, price, credential and source sentence
+              is the record's own, blocks of at most 60 words. */}
+          <div className="style-section-sub">
+            <h3 className="style-h3">About this work</h3>
+            {(SERVICE_BODY_COPY[service.slug] ?? [{ text: service.description }]).map(
+              (block: BodyBlock, index: number) => {
+                if ("subheading" in block) {
+                  return (
+                    <h4 className="style-h4" key={`h-${index}`}>
+                      {block.subheading}
+                    </h4>
+                  );
+                }
+                if ("list" in block) {
+                  return (
+                    <ul className="style-check-list" key={`l-${index}`}>
+                      {block.list.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                  );
+                }
+                return (
+                  <p className="style-body" key={`p-${index}`}>
+                    {block.text}
+                  </p>
+                );
+              },
+            )}
+            {service.deploymentNote && (
+              <p className="style-body">
+                {service.deploymentNote.text}{" "}
+                <Link
+                  href={service.deploymentNote.href}
+                  className="text-link"
+                >
+                  {service.deploymentNote.linkLabel}
+                </Link>
+              </p>
+            )}
+          </div>
         </section>
 
         <section className="style-section" aria-labelledby="steps">
@@ -246,7 +318,17 @@ export function ServicePageTemplate({
           <SectionHeading>
             {showsOwnPrice ? "Price and limits" : "How pricing works"}
           </SectionHeading>
-          <p className="style-body">{service.pricing}</p>
+          {/* Round 1 item 4: the record's pricing as short paragraphs,
+              one per sentence — the strings do not split into clean fact
+              rows across 21 records. */}
+          {service.pricing
+            .split(/(?<=\.)\s+(?=[A-Z$])/)
+            .filter((sentence) => sentence.trim().length > 0)
+            .map((sentence) => (
+              <p className="style-body" key={sentence.slice(0, 32)}>
+                {sentence.trim().replace(/\.$/, "")}.
+              </p>
+            ))}
           {service.pricingEntry && (
             <p className="style-body">
               <Link className="text-link" href={service.pricingEntry.href}>
@@ -259,7 +341,16 @@ export function ServicePageTemplate({
               .
             </p>
           )}
-          <p className="style-body">{service.delivery}</p>
+          {/* The record's delivery line, one short paragraph per
+              sentence — same rule as the pricing text. */}
+          {service.delivery
+            .split(/(?<=\.)\s+(?=[A-Z])/)
+            .filter((sentence) => sentence.trim().length > 0)
+            .map((sentence) => (
+              <p className="style-body" key={sentence.slice(0, 32)}>
+                {sentence.trim()}
+              </p>
+            ))}
         </section>
 
         <section className="style-section" aria-labelledby="questions">
@@ -273,6 +364,7 @@ export function ServicePageTemplate({
 
       <ClosingBand
         line={`${service.shortLabel} starts with a free scoping call — scope, deliverables and a clear quote, agreed before work begins.`}
+        note="Send a project brief and you’ll hear back within one business week. Prefer to talk now? Call (864) 780-0202."
         buttonLabel={fill.button}
         buttonHref={service.primaryCta?.href ?? "/contact/#brief"}
       />

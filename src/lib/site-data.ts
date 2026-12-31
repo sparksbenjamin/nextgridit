@@ -251,7 +251,7 @@ export const services: Service[] = [
       { title: "Cutover execution", description: "We coordinate the transition — migrating services, resetting credentials, standing up new management systems, and ensuring the former MSP's access is completely revoked across every system.", duration: "1-3 weeks" },
       { title: "Verification and handoff", description: "We verify that no residual access exists, all documentation is complete, and your team has everything needed to operate independently going forward.", duration: "1 week" },
     ],
-    pricing: "Project-based. Typical MSP transition engagements range from $3,000-$8,000 depending on environment complexity and the number of systems involved. Entry package: MSP/Vendor Independence Review — fixed $1,500: who holds admin access, domains, licenses, backups, and documentation, a contract and exit-clause read, and a written transition plan.,",
+    pricing: "Project-based. Typical MSP transition engagements range from $3,000-$8,000 depending on environment complexity and the number of systems involved. Entry package: MSP/Vendor Independence Review — fixed $1,500: who holds admin access, domains, licenses, backups, and documentation, a contract and exit-clause read, and a written transition plan.",
     pricingEntry: { label: "MSP/Vendor Independence Review", href: "/pricing/#msp-vendor-independence-review" },
     delivery: "Hybrid. On-site for discovery and cutover in Upstate SC; remote for planning, documentation, and follow-up. Travel available for clients outside the region.",
     buyerPersonas: [
@@ -421,7 +421,7 @@ export const services: Service[] = [
       { title: "Risk prioritization", description: "Findings are ranked by real exploitability and business impact, not theoretical severity. You get a clear picture of what matters most and what can wait.", duration: "3-5 days" },
       { title: "Remediation roadmap", description: "We deliver a practical remediation plan with implementation steps, effort estimates, and documentation suitable for compliance records and audit preparation.", duration: "3-5 days" },
     ],
-    pricing: "Project-based. HIPAA security assessments for small to mid-sized practices typically range from $3,000-$7,000 depending on the number of systems and locations involved. Entry package: HIPAA Security Risk Assessment — fixed $3,000 for one location, up to 15 workstations; additional locations $750 each.,",
+    pricing: "Project-based. HIPAA security assessments for small to mid-sized practices typically range from $3,000-$7,000 depending on the number of systems and locations involved. Entry package: HIPAA Security Risk Assessment — fixed $3,000 for one location, up to 15 workstations; additional locations $750 each.",
     pricingEntry: { label: "HIPAA Security Risk Assessment", href: "/pricing/#hipaa-security-risk-assessment" },
     delivery: "Hybrid. On-site for physical security review and stakeholder interviews in Upstate SC; remote for technical assessment, analysis, and documentation delivery.",
     buyerPersonas: [
@@ -473,7 +473,7 @@ export const services: Service[] = [
       { title: "Analysis and prioritization", description: "Every finding is evaluated for real exploitability and business impact — not just CVSS score. You get a prioritized list that reflects what an actual attacker would target.", duration: "3-5 days" },
       { title: "Remediation planning and delivery", description: "We deliver a remediation roadmap with clear steps, effort estimates, and priority ordering. Optional follow-up helps you close the gaps and validates that fixes actually work.", duration: "3-5 days" },
     ],
-    pricing: "Project-based. Vulnerability assessments typically range from $2,500-$6,000 depending on scope (external-only vs. external+internal) and the number of systems involved. Entry package: External Vulnerability Assessment — fixed $2,500 for external-only scope, one primary domain, up to 32 public IPs.,",
+    pricing: "Project-based. Vulnerability assessments typically range from $2,500-$6,000 depending on scope (external-only vs. external+internal) and the number of systems involved. Entry package: External Vulnerability Assessment — fixed $2,500 for external-only scope, one primary domain, up to 32 public IPs.",
     pricingEntry: { label: "External Vulnerability Assessment", href: "/pricing/#external-vulnerability-assessment" },
     delivery: "Remote-first for scanning and analysis. On-site available for internal scanner deployment and stakeholder briefings in Upstate SC.",
     buyerPersonas: [
@@ -1256,7 +1256,7 @@ export const services: Service[] = [
       { title: "Policy handoff and rollback", description: "We deliver the guardrail policy, an owner for each control, a review cadence, and a tested rollback path for an agent or workflow that misbehaves. The plan is written for your team to operate after the engagement.", duration: "2-3 days" },
     ],
     pricing:
-      "Scoped per engagement — a focused review, a full guardrail program, and validation-only work each carry their own project pricing, agreed before work begins. There is no Aegis managed service SKU; Aegis products remain free and self-hosted. Entry package: AI Security & Agent Guardrails Assessment — fixed $3,500 for one AI tool or agent deployment: data-flow map, permission inventory, control validation, and a written policy with a tested rollback. The scoping call is free.,",
+      "Scoped per engagement — a focused review, a full guardrail program, and validation-only work each carry their own project pricing, agreed before work begins. There is no Aegis managed service SKU; Aegis products remain free and self-hosted. Entry package: AI Security & Agent Guardrails Assessment — fixed $3,500 for one AI tool or agent deployment: data-flow map, permission inventory, control validation, and a written policy with a tested rollback. The scoping call is free.",
     pricingEntry: { label: "AI Security & Agent Guardrails Assessment", href: "/pricing/#ai-security-agent-guardrails-assessment" },
     delivery:
       "Remote and scoped on-site work from Seneca across Greenville, Spartanburg, Anderson, Pickens, and Oconee counties. Remote-first for mapping, policy, and evidence review; project travel when the engagement requires it.",

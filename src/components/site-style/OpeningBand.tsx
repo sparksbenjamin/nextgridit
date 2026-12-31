@@ -48,7 +48,17 @@ export function OpeningBand({
         <p className="style-band-body">{body}</p>
         {(priceLine || buttonLabel) && (
           <div className="style-band-actions">
-            {priceLine && <p className="style-price-line">{priceLine}</p>}
+            {priceLine && (
+              <p
+                className={
+                  /^\$/.test(priceLine.trim())
+                    ? "style-price-line"
+                    : "style-price-note"
+                }
+              >
+                {priceLine}
+              </p>
+            )}
             <Link
               href={buttonHref}
               data-hero-cta
