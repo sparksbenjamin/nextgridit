@@ -4,7 +4,7 @@ import {
   IconArrowUpRight,
   IconMapPin,
 } from "@tabler/icons-react";
-import { NetworkGlobe } from "@/components/sections/NetworkGlobe";
+import { DefenseRings } from "@/components/sections/DefenseRings";
 import { ProjectCTA } from "@/components/content/ProjectCTA";
 import { SampleFindingSection } from "@/components/sections/SampleFindingSection";
 import { AcknowledgmentWall } from "@/components/sections/AcknowledgmentWall";
@@ -169,7 +169,7 @@ export function HomePage2026() {
               ))}
             </ul>
           </div>
-          <NetworkGlobe />
+          <DefenseRings />
         </div>
         <div className="connected-service-strip site-shell">
           <Link href="/services/cybersecurity-services/">
@@ -194,6 +194,59 @@ export function HomePage2026() {
 
       {/* R-837.3 section 3: the Microsoft acknowledgment, unchanged. */}
       <AcknowledgmentWall />
+
+      {/* Defense-rings release (2026-12-30): "Meet Aegis" band. One slim
+          full-width band after the acknowledgment and before the engagement
+          section — not in the hero and not above the $1,500 Readiness Review
+          offer. The Aegis feature section was taken off this page in R-837;
+          this is a band, not that section returning. */}
+      <aside className="meet-aegis" aria-labelledby="meet-aegis-title">
+        <div className="meet-aegis-inner site-shell">
+          {/* A small still pixel drawing: an agent meeting a gate. Static, so
+              it is still for reduced motion by construction. */}
+          <svg
+            className="meet-aegis-drawing"
+            viewBox="0 0 132 48"
+            width="132"
+            height="48"
+            aria-hidden="true"
+            focusable="false"
+          >
+            {/* agent */}
+            <g fill="#c9df9c">
+              <rect x="18" y="8" width="4" height="4" />
+              <rect x="14" y="12" width="12" height="4" />
+              <rect x="12" y="16" width="16" height="8" />
+              <rect x="14" y="24" width="4" height="8" />
+              <rect x="22" y="24" width="4" height="8" />
+            </g>
+            {/* the tool enforces the limit — the gate */}
+            <g fill="#f1f6ec">
+              <rect x="60" y="4" width="4" height="40" />
+              <rect x="64" y="8" width="4" height="4" />
+              <rect x="64" y="16" width="4" height="4" />
+              <rect x="64" y="24" width="4" height="4" />
+              <rect x="64" y="32" width="4" height="4" />
+              <rect x="64" y="40" width="4" height="4" />
+            </g>
+            {/* the request, stopped by the gate, not the prompt */}
+            <g fill="#ff926a">
+              <rect x="48" y="20" width="4" height="4" />
+              <rect x="52" y="20" width="4" height="4" />
+            </g>
+          </svg>
+          <div>
+            <h2 id="meet-aegis-title">Meet Aegis</h2>
+            <p>
+              Free, open-source security tools you host yourself. When an AI
+              agent is involved, the limits live in the tool, not the prompt.
+            </p>
+          </div>
+          <Link href="/products/" className="meet-aegis-link">
+            Explore the Aegis tools
+          </Link>
+        </div>
+      </aside>
 
       {/* R-837.3 section 4: how an engagement works / pricing teaser.
           R-832's /pricing/ is live in this candidate, so the teaser link

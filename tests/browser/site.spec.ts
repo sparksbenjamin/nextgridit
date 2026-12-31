@@ -4175,19 +4175,42 @@ test("section motion runs once, respects changed preferences, and content works 
   await context.close();
 });
 
-test("decorative globe has no controls, stops offscreen, and responds to reduced-motion changes", async ({
+test("defense rings pause, stop offscreen, and respond to reduced-motion changes", async ({
   page,
 }) => {
+  // Defense-rings release (2026-12-30): the globe was replaced by Ben's
+  // four-ring design. Unlike the globe it carries real controls — the four
+  // layer chips and Pause — so the "no controls" clause is now "only the
+  // intended controls". Offscreen stopping and reduced-motion behaviour
+  // carry over unchanged.
   await page.setViewportSize({ width: 1440, height: 1000 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
-  const canvas = page.locator(".network-globe canvas[data-ready=true]");
+  const canvas = page.locator(".defense-rings canvas[data-ready=true]");
   await expect(canvas).toBeVisible();
   const picture = () =>
     canvas.evaluate((element) => (element as HTMLCanvasElement).toDataURL());
   const first = await picture();
   await expect.poll(picture).not.toBe(first);
-  await expect(page.locator(".network-globe button")).toHaveCount(0);
+  // Only the intended controls: four layer chips and one pause button.
+  await expect(page.locator(".defense-rings button")).toHaveCount(5);
+  await expect(
+    page.locator(".defense-rings-layers button"),
+  ).toHaveCount(4);
+  // Pause freezes the drawing.
+  await page
+    .getByRole("button", { name: "Pause animation" })
+    .first()
+    .click();
+  const still = await picture();
+  await page.waitForTimeout(250);
+  expect(await picture()).toBe(still);
+  await page
+    .getByRole("button", { name: "Play animation" })
+    .first()
+    .click();
+  await expect.poll(picture).not.toBe(still);
+  // Offscreen the drawing stops; back on screen it resumes.
   await page.locator("footer").scrollIntoViewIfNeeded();
   await page.waitForTimeout(150);
   const offscreen = await picture();
@@ -4196,12 +4219,10 @@ test("decorative globe has no controls, stops offscreen, and responds to reduced
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   await expect.poll(picture).not.toBe(offscreen);
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await expect(page.locator(".network-globe canvas")).toHaveCount(0);
-  await expect(page.locator(".network-globe img")).toBeVisible();
-  await expect(page.locator(".network-globe button")).toHaveCount(0);
+  await expect(page.locator(".defense-rings canvas")).toHaveCount(0);
+  await expect(page.locator(".defense-rings img")).toBeVisible();
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await expect(canvas).toBeVisible();
-  await expect(page.locator(".network-globe button")).toHaveCount(0);
 });
 
 test("a saved dark theme is applied before the first content paint", async ({
