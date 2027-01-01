@@ -50,6 +50,7 @@ type LogRow = {
   actor: string;
   host: string;
   duration: string;
+  reason: string; // the agent's stated reason, logged as untrusted text
 };
 
 type VerdictState = {
@@ -81,10 +82,10 @@ function classify(cmd: string, verdict: { passed: boolean; reason: string }) {
 // obviously made up.
 const ACTOR = "key:4f9c2a1b7d3e";
 const SEED_LOG: LogRow[] = [
-  { program: "uptime", decision: "PASS", actor: ACTOR, host: "docker", duration: "45 ms" },
-  { program: "df", decision: "PASS", actor: ACTOR, host: "docker", duration: "42 ms" },
-  { program: "cat", decision: "FAIL", actor: ACTOR, host: "docker", duration: "0 ms" },
-  { program: "unclassified", decision: "FAIL", actor: ACTOR, host: "docker", duration: "0 ms" },
+  { program: "uptime", decision: "PASS", actor: ACTOR, host: "docker", duration: "45 ms", reason: "check load after the alert" },
+  { program: "df", decision: "PASS", actor: ACTOR, host: "docker", duration: "42 ms", reason: "check disk space" },
+  { program: "cat", decision: "FAIL", actor: ACTOR, host: "docker", duration: "0 ms", reason: "read the password file" },
+  { program: "unclassified", decision: "FAIL", actor: ACTOR, host: "docker", duration: "0 ms", reason: "chain two commands" },
 ];
 
 export function AegisSshMcpDemo() {
@@ -176,6 +177,7 @@ export function AegisSshMcpDemo() {
             actor: ACTOR,
             host: "docker",
             duration: j.res.passed ? `${20 + Math.floor(Math.random() * 40)} ms` : "0 ms",
+            reason: `run ${j.cmd.split(" ")[0]} as a demo`,
           },
           ...prev,
         ].slice(0, 5),
@@ -695,6 +697,7 @@ export function AegisSshMcpDemo() {
                   />
                   <code>{l.program}</code>
                   <span className="sshmcp-log-meta">{l.actor} · {l.host} · {l.duration}</span>
+                <span className="sshmcp-log-reason">reason: “{l.reason}”</span>
                 </span>
                 <span className="sshmcp-log-decision" style={{ color: l.decision === "PASS" ? C.lime : C.warmPaint }}>
                   {l.decision}

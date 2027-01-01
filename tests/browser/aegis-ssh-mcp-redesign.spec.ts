@@ -308,7 +308,7 @@ test("kept facts: the profile count once, both transports, nonces not yet availa
   const count = await page.evaluate(() => {
     const main = document.querySelector("main") as HTMLElement;
     main.querySelectorAll("script").forEach((el) => el.remove());
-    return (main.textContent ?? "").match(/one of the 16|16 starter profiles/g) ?? [];
+    return (main.textContent ?? "").match(/one of the 19|19 come with the repo/g) ?? [];
   });
   expect(count.length).toBe(1);
   await expect(page.locator("main")).toContainText("MCP over HTTP/SSE and stdio");
@@ -488,7 +488,7 @@ test("the Also included list sits near the quick start; the count is said once",
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/products/aegis-ssh-mcp/?cb=r1-facts");
   const body = await page.locator("main").textContent();
-  const count = (body?.match(/16 starter profiles|one of the 16/g) ?? []).length;
+  const count = (body?.match(/19 come with the repo|one of the 19/g) ?? []).length;
   expect(count, "the profile count appears exactly once").toBe(1);
   const details = page.locator(".sshmcp-also-included");
   await expect(details).toContainText("MCP over HTTP/SSE and stdio");

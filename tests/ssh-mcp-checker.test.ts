@@ -86,10 +86,11 @@ test("pipe filter refusals", () => {
 
 // The readonly-safe anchors (PR #9): bare env is allowed; env with any
 // argument is not; multi-file cat out of the named set is not.
-test("PR-9 anchored patterns", () => {
+test("anchored patterns (rules at main 5d8f6b2)", () => {
   assert.equal(check("env").passed, true);
   assert.equal(check("printenv").passed, true);
-  assert.equal(check("printenv PATH").passed, true);
+  // ^printenv$ — printing a named variable is no longer allowed
+  assert.equal(check("printenv PATH").passed, false);
   assert.equal(check("env reboot").passed, false);
   assert.equal(check("cat /etc/hostname /etc/shadow").passed, false);
   assert.equal(check("uptime extra-arg").passed, true); // ^uptime(\s+.*)?$

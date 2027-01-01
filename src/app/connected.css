@@ -4035,3 +4035,13 @@ main:has(.sshmcp-page) {
     padding-bottom: 40px;
   }
 }
+
+
+/* the agent's stated reason, logged as untrusted text */
+.sshmcp-log-reason {
+  flex: 1 1 100%;
+  padding-left: 23px;
+  color: #a9beb2;
+  font-size: 13px;
+  font-style: italic;
+}

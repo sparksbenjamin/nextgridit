@@ -47,7 +47,7 @@ const limits = [
   },
   {
     title: "Every command is logged",
-    text: "Allowed or refused, the audit log records who asked, which host, which program and the decision. It leaves out arguments and output, so secrets don't end up in your logs.",
+    text: "Allowed or refused, the audit log records who asked, which host, which program, the decision and the reason the agent gave for asking. The command itself and its output stay out unless you turn on per-host command logging.",
   },
 ];
 
@@ -82,7 +82,7 @@ const keptFacts = [
   "Password as well as key login",
   "Optional output redaction that masks secrets before results return to the agent",
   "A shell-less, non-root container",
-  "Starter rule profiles to copy and narrow",
+  "Starter rule profiles to copy and narrow (19 come with the repo)",
 ];
 
 // Each row is checked against the shipped transcript (the vtt and the
@@ -200,7 +200,7 @@ export default function AegisSshMcpPage() {
               <h3>Your rules, your patterns</h3>
               <p>
                 Each host uses one rule profile, a JSON file of patterns you control.
-                Start from one of the 16 in the repo or write your own. Changes load
+                Start from one of the 19 in the repo or write your own. Changes load
                 without a restart.{" "}
                 <a href={rulesDoc} target="_blank" rel="noopener noreferrer">
                   Read the rule{" "}
