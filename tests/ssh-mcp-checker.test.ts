@@ -96,6 +96,22 @@ test("anchored patterns (rules at main 5d8f6b2)", () => {
   assert.equal(check("uptime extra-arg").passed, true); // ^uptime(\s+.*)?$
 });
 
+// bfd4050f: a command may not switch to another host (blacklist at main
+// 94bac976) and systemctl's whitelist no longer accepts any operand.
+test("host-switching systemctl is refused", () => {
+  for (const cmd of [
+    "systemctl status -H otherhost nginx",
+    "systemctl status --host=otherhost nginx",
+    "systemctl -M otherhost status nginx",
+    "hostnamectl -H otherhost",
+    "timedatectl --machine=otherhost",
+  ]) {
+    const v = check(cmd);
+    assert.equal(v.passed, false, cmd);
+  }
+  assert.equal(check("systemctl status nginx").passed, true);
+});
+
 // Shell-operator refusal happens at parse time, before any rule.
 test("operators are refused at parse time", () => {
   for (const cmd of ["uptime && id", "uptime; id", "uptime > /tmp/x", "echo $(id)", "`uptime`", "uptime |  "]) {
