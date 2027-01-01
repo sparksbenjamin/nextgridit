@@ -8296,8 +8296,11 @@ test("printed documents drop the footer navigation and keep the letterhead", asy
     expect(state.footerText, `${item.path} footer base line`).toContain(
       "Based in Seneca, South Carolina",
     );
+    // the footer year is rendered from the current date — expect the
+    // rendered year, not a hardcoded one (the pin broke at the 2027
+    // rollover)
     expect(state.footerText, `${item.path} footer copyright`).toContain(
-      "© 2026 NextGridIT Systems LLC",
+      `© ${new Date().getFullYear()} NextGridIT Systems LLC`,
     );
     // The contact icons carry visually hidden labels, so the number and the
     // address are real footer text on paper, not just an href suffix.

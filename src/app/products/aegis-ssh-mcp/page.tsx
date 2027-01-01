@@ -82,7 +82,7 @@ const keptFacts = [
   "Password as well as key login",
   "Optional output redaction that masks secrets before results return to the agent",
   "A shell-less, non-root container",
-  "Starter rule profiles to copy and narrow (19 come with the repo)",
+  "Starter rule profiles to copy and narrow",
 ];
 
 // Each row is checked against the shipped transcript (the vtt and the
