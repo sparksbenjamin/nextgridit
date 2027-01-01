@@ -47,7 +47,7 @@ const limits = [
   },
   {
     title: "Every command is logged",
-    text: "Allowed or refused, the audit log records who asked, which host, which program, the decision and the reason the agent gave for asking. The command itself and its output stay out unless you turn on per-host command logging.",
+    text: "Allowed or refused, the audit log records who asked, which host, which program, the decision and the reason the agent gave. Command output is never logged. The full command stays out unless you turn on command logging for that host.",
   },
 ];
 

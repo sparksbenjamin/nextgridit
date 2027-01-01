@@ -730,3 +730,14 @@ test("the transcript box keeps its side padding, open and closed", async ({ page
     expect(m.scrollWidth, `${width}: no sideways scroll open`).toBeLessThanOrEqual(m.clientWidth);
   }
 });
+
+// a22211f2 visual open:1 — command OUTPUT is never logged (docs/security.md
+// at 5d8f6b2); only the full command can be, per host.
+test("audit wording: output is never logged", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto("/products/aegis-ssh-mcp/?cb=audit-wording");
+  const body = await page.locator("main").textContent();
+  expect(body).toContain("Command output is never logged.");
+  expect(body).toContain("The full command stays out unless you turn on command logging for that host.");
+  expect(body).not.toContain("its output stay out");
+});

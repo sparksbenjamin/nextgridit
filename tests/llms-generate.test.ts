@@ -310,6 +310,8 @@ test("llms generation emits the full file tree with site-derived links", () => {
     const productTwinStatus = new Map<string, RegExp>([
       ["aegis-waf", /Status: v1\.0\.1 · free, open source \(AGPL-3\.0\)/],
       ["aegis-ssh-mcp", /Status: free, open source · the quick start runs the current build from main; the last tagged release is 1\.00/],
+      // a22211f2 visual open:1 — output is never logged
+      ["aegis-ssh-mcp", /Command output is never logged; the full command is logged only if the operator turns on per-host command logging/],
       ["aegis-api-mcp", /at version 1\.0, free and open source under the MIT license/],
       ["dns-blocking", /no release version/],
       ["aegis-dns", /Status: in development · source public/],
